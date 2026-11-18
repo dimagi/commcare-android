@@ -39,11 +39,15 @@ public class EncryptionIO {
     public static void encryptFile(String sourceFilePath, String destPath, SecretKeySpec symmetricKey) throws IOException {
         Trace trace = CCPerfMonitoring.INSTANCE.startTracing(CCPerfMonitoring.TRACE_FILE_ENCRYPTION_TIME);
 
-        OutputStream os;
-        FileInputStream is;
-        os = createFileOutputStream(destPath, symmetricKey);
-        is = new FileInputStream(sourceFilePath);
+        FileInputStream is = new FileInputStream(sourceFilePath);
         int fileSize = is.available();
+        OutputStream os;
+        try {
+            os = createFileOutputStream(destPath, symmetricKey);
+        } catch (FileNotFoundException e) {
+            StreamsUtil.closeStream(is);
+            throw e;
+        }
         StreamsUtil.writeFromInputToOutputNew(is, os);
 
         CCPerfMonitoring.INSTANCE.stopFileEncryptionTracing(
