@@ -36,19 +36,34 @@ import javax.crypto.spec.SecretKeySpec;
  */
 public class EncryptionIO {
 
+    // Not in FormUploadUtil's supported extensions, so a leftover temp file is never uploaded
+    private static final String TEMP_FILE_EXTENSION = ".tmp";
+
     public static void encryptFile(String sourceFilePath, String destPath, SecretKeySpec symmetricKey) throws IOException {
         Trace trace = CCPerfMonitoring.INSTANCE.startTracing(CCPerfMonitoring.TRACE_FILE_ENCRYPTION_TIME);
 
-        FileInputStream is = new FileInputStream(sourceFilePath);
-        int fileSize = is.available();
-        OutputStream os;
+        // Write to a temp file and rename it into place, so an interrupted write can't leave a
+        // truncated file at destPath that later fails to decrypt ("pad block corrupted")
+        File tempFile = new File(destPath + TEMP_FILE_EXTENSION);
+        int fileSize;
         try {
-            os = createFileOutputStream(destPath, symmetricKey);
-        } catch (FileNotFoundException e) {
-            StreamsUtil.closeStream(is);
-            throw e;
+            FileInputStream is = new FileInputStream(sourceFilePath);
+            fileSize = is.available();
+            OutputStream os;
+            try {
+                os = createFileOutputStream(tempFile.getPath(), symmetricKey);
+            } catch (FileNotFoundException e) {
+                StreamsUtil.closeStream(is);
+                throw e;
+            }
+            StreamsUtil.writeFromInputToOutputNew(is, os);
+            if (!tempFile.renameTo(new File(destPath))) {
+                throw new IOException("Failed to move encrypted file into place at " + destPath);
+            }
+        } finally {
+            // No-op once the rename has succeeded
+            tempFile.delete();
         }
-        StreamsUtil.writeFromInputToOutputNew(is, os);
 
         CCPerfMonitoring.INSTANCE.stopFileEncryptionTracing(
                 trace,
