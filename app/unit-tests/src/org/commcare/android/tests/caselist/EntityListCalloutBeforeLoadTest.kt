@@ -28,7 +28,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -100,7 +99,6 @@ class EntityListCalloutBeforeLoadTest {
         assertListFilteredByCallout(finishLoading(activity), activity)
     }
 
-    @Ignore("Temporarily disabled to isolate FormRecordListActivityTest flakiness")
     @Test
     fun calloutResultOnLoadedList_replacesStoredResultsForRecreatedActivity() {
         val activity = ActivityLaunchUtils.launchEntitySelectActivity("m1-f0")
