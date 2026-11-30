@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.annotation.StringRes
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import org.commcare.connect.messaging.ConnectMessagingFormat
 import org.commcare.dalvik.R
 import java.util.Collections
 
@@ -12,7 +13,7 @@ import java.util.Collections
  * 4 and 6.1).
  */
 object ConnectMessageCardSupport {
-    const val FORMAT = "card-html"
+    const val FORMAT = ConnectMessagingFormat.CARD_HTML
 
     private val REQUIRED_FEATURES =
         listOf(

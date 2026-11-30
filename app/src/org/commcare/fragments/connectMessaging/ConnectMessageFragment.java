@@ -341,7 +341,7 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
 
             for (ConnectMessagingMessageRecord message : messages) {
                 chats.add(fromMessage(message, attachmentsByMessageId));
-                hasUnsupportedMessages |= message.isUnsupportedVersion();
+                hasUnsupportedMessages |= message.needsAppUpdate();
 
                 if (!message.getUserViewed()) {
                     message.setUserViewed(true);
@@ -400,7 +400,7 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
                 message.getTimeStamp(),
                 message.getConfirmed(),
                 attachments,
-                message.isUnsupportedVersion(),
+                message.needsAppUpdate(),
                 pendingDownloadState,
                 message.getFormat());
     }

@@ -142,7 +142,7 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             return oldChat.getType() == newChat.getType()
                     && Objects.equals(oldChat.getMessage(), newChat.getMessage())
                     && Objects.equals(oldChat.getTimestamp(), newChat.getTimestamp())
-                    && oldChat.isUnsupportedVersion() == newChat.isUnsupportedVersion()
+                    && oldChat.needsAppUpdate() == newChat.needsAppUpdate()
                     && Objects.equals(oldChat.getFormat(), newChat.getFormat());
         }
     }
@@ -180,10 +180,10 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         }
 
         public void bindAttachments(ConnectMessageChatData chat) {
-            boolean unsupported = chat.isUnsupportedVersion();
+            boolean needsAppUpdate = chat.needsAppUpdate();
             boolean awaitingDownload = chat.isAwaitingDownload();
             boolean isCard = ConnectMessageCardSupport.isCard(chat.getFormat());
-            boolean showsTile = unsupported || awaitingDownload;
+            boolean showsTile = needsAppUpdate || awaitingDownload;
             boolean hasAttachments = showsTile || isCard || !chat.getAttachments().isEmpty();
             boolean hasText = chat.getMessage() != null && !chat.getMessage().trim().isEmpty();
             richBinding.tvChatMessage.setVisibility(showsTile || !hasText ? View.GONE : View.VISIBLE);
@@ -195,7 +195,7 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             richBinding.guideline.setLayoutParams(guidelineParams);
 
             ConnectMessageAttachmentsBinder.Layout layout;
-            if (unsupported) {
+            if (needsAppUpdate) {
                 layout = attachmentsBinder.bindUnsupportedMessage();
             } else if (awaitingDownload) {
                 layout = attachmentsBinder.bindPendingMessage(chat.getMessageId(), chat.getPendingDownloadState());
