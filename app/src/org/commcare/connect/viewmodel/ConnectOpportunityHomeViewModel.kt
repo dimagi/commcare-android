@@ -24,7 +24,7 @@ class ConnectOpportunityHomeViewModel(
 
     /** Fetches only when the repository's refresh policy finds the cache stale, and never twice at once. */
     fun refreshOpportunities() {
-        if (refreshJob?.isActive == true) {
+        if (refreshJob?.isActive == true || !repository.shouldRefreshOpportunities()) {
             return
         }
         refreshJob = collectInto(repository.getOpportunities(), _opportunities)

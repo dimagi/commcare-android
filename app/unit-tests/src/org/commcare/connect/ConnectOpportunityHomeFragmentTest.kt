@@ -36,13 +36,16 @@ import org.commcare.connect.viewmodel.ConnectAppInstallViewModel
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
 import org.commcare.fragments.connect.BaseConnectJobIntroTest
+import org.commcare.fragments.connect.ConnectDeliveryDashboardFragment
 import org.commcare.fragments.connect.ConnectDeliveryHomeFragment
 import org.commcare.fragments.connect.ConnectJobIntroFragment
 import org.commcare.fragments.connect.ConnectLearningProgressFragment
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.views.connect.SemiCircleProgressBar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -67,6 +70,7 @@ class ConnectOpportunityHomeFragmentTest : BaseConnectJobIntroTest() {
         repository = ConnectRepository.getInstance()
         every { repository.getLearningProgress(any(), any(), any()) } returns emptyFlow()
         every { repository.getDeliveryProgress(any(), any(), any()) } returns emptyFlow()
+        every { repository.shouldRefreshOpportunities(any()) } returns true
     }
 
     private fun openPage(args: Bundle? = null): ConnectOpportunityHomeFragment {
@@ -478,16 +482,15 @@ class ConnectOpportunityHomeFragmentTest : BaseConnectJobIntroTest() {
     }
 
     @Test
-    fun `a fresh cache leaves the shown job in place`() {
-        job.status = ConnectJobRecord.STATUS_AVAILABLE
-        val refreshed = refreshedJob(ConnectJobRecord.STATUS_LEARNING)
-        every { repository.getOpportunities(any(), any()) } returns
-            flowOf(DataState.Cached(listOf(refreshed), Date()))
+    fun `a fresh cache skips the refresh`() {
+        job.status = ConnectJobRecord.STATUS_LEARNING
+        every { repository.shouldRefreshOpportunities(any()) } returns false
+        clearOpportunityListCalls()
 
         openPage()
 
-        assertSame(job, activity.activeJob)
-        navHostFragment.opportunityHomeSurface<ConnectJobIntroFragment>()
+        verify(exactly = 0) { repository.getOpportunities(any(), any()) }
+        navHostFragment.opportunityHomeSurface<ConnectLearningProgressFragment>()
     }
 
     @Test
@@ -526,6 +529,50 @@ class ConnectOpportunityHomeFragmentTest : BaseConnectJobIntroTest() {
     }
 
     @Test
+    fun `an opportunity that ends during the refresh shows as ended on the delivery screen`() {
+        job.status = ConnectJobRecord.STATUS_DELIVERING
+        val refreshed = refreshedJob(ConnectJobRecord.STATUS_DELIVERING)
+        refreshed.setIsActive(false)
+        val opportunities = MutableSharedFlow<DataState<List<ConnectJobRecord>>>(replay = 1)
+        every { repository.getOpportunities(any(), any()) } returns opportunities
+        openPage()
+        val delivery = navHostFragment.opportunityHomeSurface<ConnectDeliveryHomeFragment>()
+        val endedMessage = activity.getString(R.string.connect_progress_warning_ended)
+        assertNotEquals(endedMessage, deliveryDashboard(delivery).progressCardMessage())
+
+        opportunities.tryEmit(DataState.Success(listOf(refreshed)))
+        ShadowLooper.idleMainLooper()
+
+        assertSame(delivery, navHostFragment.opportunityHomeSurface<ConnectDeliveryHomeFragment>())
+        assertEquals(endedMessage, deliveryDashboard(delivery).progressCardMessage())
+        assertTrue(PersonalIdUserPreferences.wasEndedOpportunitySeen(job.jobUUID))
+    }
+
+    @Test
+    fun `an extension while on the delivery screen shows the new end date and visit limit`() {
+        job.status = ConnectJobRecord.STATUS_DELIVERING
+        val refreshed = refreshedJob(ConnectJobRecord.STATUS_DELIVERING)
+        refreshed.projectEndDate = Date(job.projectEndDate.time + TimeUnit.DAYS.toMillis(30))
+        refreshed.maxVisits = job.maxVisits + 50
+        val opportunities = MutableSharedFlow<DataState<List<ConnectJobRecord>>>(replay = 1)
+        every { repository.getOpportunities(any(), any()) } returns opportunities
+        openPage()
+        val delivery = navHostFragment.opportunityHomeSurface<ConnectDeliveryHomeFragment>()
+
+        opportunities.tryEmit(DataState.Success(listOf(refreshed)))
+        ShadowLooper.idleMainLooper()
+
+        assertSame(delivery, navHostFragment.opportunityHomeSurface<ConnectDeliveryHomeFragment>())
+        val dashboard = deliveryDashboard(delivery).requireView()
+        val expiry = dashboard.findViewById<TextView>(R.id.delivery_expiry_value)
+        assertEquals(ConnectDateUtils.formatDate(refreshed.projectEndDate, DateFormat.SHORT), expiry.text.toString())
+        assertEquals(
+            refreshed.maxVisits,
+            dashboard.findViewById<SemiCircleProgressBar>(R.id.progress_card_semi_circle).max,
+        )
+    }
+
+    @Test
     fun `a failed refresh keeps the cached surface`() {
         job.status = ConnectJobRecord.STATUS_AVAILABLE
         every { repository.getOpportunities(any(), any()) } returns
@@ -549,6 +596,27 @@ class ConnectOpportunityHomeFragmentTest : BaseConnectJobIntroTest() {
 
         verify(exactly = 1) { repository.getOpportunities(any(), any()) }
     }
+
+    /** The dashboard is a ViewPager2 page, so it exists only once the pager has been laid out. */
+    private fun deliveryDashboard(delivery: ConnectDeliveryHomeFragment): ConnectDeliveryDashboardFragment {
+        val root = activity.window.decorView
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY),
+        )
+        root.layout(0, 0, 1080, 2400)
+        ShadowLooper.idleMainLooper()
+        return delivery.childFragmentManager.fragments
+            .filterIsInstance<ConnectDeliveryDashboardFragment>()
+            .single()
+    }
+
+    private fun ConnectDeliveryDashboardFragment.progressCardMessage(): String? =
+        requireView()
+            .takeIf { it.findViewById<View>(R.id.progress_card_info_message).visibility == View.VISIBLE }
+            ?.findViewById<TextView>(R.id.progress_card_info_text)
+            ?.text
+            ?.toString()
 
     /** The Opportunity List the activity boots on fetches opportunities too. */
     private fun clearOpportunityListCalls() = clearMocks(repository, answers = false)
