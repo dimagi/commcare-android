@@ -277,7 +277,6 @@ public class AdvancedActionsPreferences extends CommCarePreferenceFragment {
         DialogInterface.OnClickListener listener = (dialog, which) -> {
             if (which == AlertDialog.BUTTON_POSITIVE) {
                 AppUtils.clearUserData();
-                activity.setResult(HomeResultCodes.RESULT_DATA_RESET);
                 activity.finish();
             }
             dialog.dismiss();
