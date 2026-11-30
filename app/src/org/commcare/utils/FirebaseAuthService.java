@@ -34,8 +34,6 @@ public class FirebaseAuthService implements OtpAuthService {
     private static final String REGION = "region";
     private static final String REGION_BLOCK_UNDETECTED_MESSAGE =
             "Firebase ERROR_OPERATION_NOT_ALLOWED without a region in its message";
-    private static final String SEVERITY_KEY = "severity";
-    private static final String SEVERITY_CRITICAL = "critical";
     @VisibleForTesting
     static final String ERROR_NO_VERIFICATION_ID = "NO_VERIFICATION_ID";
     @VisibleForTesting
@@ -178,7 +176,7 @@ public class FirebaseAuthService implements OtpAuthService {
         if (!regionBlocked) {
             Logger.exception(REGION_BLOCK_UNDETECTED_MESSAGE,
                     new RegionBlockDetectionException(REGION_BLOCK_UNDETECTED_MESSAGE, e),
-                    Collections.singletonMap(SEVERITY_KEY, SEVERITY_CRITICAL));
+                    Collections.singletonMap(CrashUtil.SEVERITY_KEY, CrashUtil.SEVERITY_CRITICAL));
         }
         return regionBlocked;
     }
