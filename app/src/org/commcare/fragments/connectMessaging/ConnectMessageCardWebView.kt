@@ -23,8 +23,9 @@ class ConnectMessageCardWebView(
         ConnectMessageCardSandbox.useCardProfile(this)
         isFocusable = false
         isFocusableInTouchMode = false
-        isLongClickable = false
         isHapticFeedbackEnabled = false
+        // Consuming the long press stops WebView starting text selection and its paste menu. Setting a
+        // listener makes the view long-clickable, so isLongClickable = false would have no effect here
         setOnLongClickListener { true }
         setOnDragListener { _, _ -> true }
         overScrollMode = View.OVER_SCROLL_NEVER

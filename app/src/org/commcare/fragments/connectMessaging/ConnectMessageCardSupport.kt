@@ -2,6 +2,7 @@ package org.commcare.fragments.connectMessaging
 
 import android.os.Build
 import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.commcare.connect.messaging.ConnectMessagingFormat
@@ -22,8 +23,10 @@ object ConnectMessageCardSupport {
             WebViewFeature.WEB_MESSAGE_LISTENER,
         )
 
+    // Cached once per process. Tests set it, as Robolectric cannot answer WebViewFeature checks
     @Volatile
-    private var deviceSupported: Boolean? = null
+    @VisibleForTesting
+    var deviceSupported: Boolean? = null
 
     // Cards whose renderer crashed or hung in this process; not loaded again until the app restarts
     private val stoppedCards: MutableSet<String> = Collections.synchronizedSet(HashSet())

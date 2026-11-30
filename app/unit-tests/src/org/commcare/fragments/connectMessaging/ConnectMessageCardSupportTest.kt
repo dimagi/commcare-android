@@ -24,7 +24,7 @@ class ConnectMessageCardSupportTest {
     }
 
     @Test
-    fun `a device that cannot sandbox cards gets the device notice`() {
+    fun `S10 a device that cannot sandbox cards gets the device notice`() {
         assertEquals(
             R.string.connect_messaging_card_unsupported_device,
             ConnectMessageCardSupport.unavailableNotice(messageId, listOf("index.html"), false),
@@ -40,7 +40,7 @@ class ConnectMessageCardSupportTest {
     }
 
     @Test
-    fun `a card that stopped stays stopped`() {
+    fun `S11 a card that stopped stays stopped`() {
         ConnectMessageCardSupport.markStopped(messageId)
 
         assertEquals(

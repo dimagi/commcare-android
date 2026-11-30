@@ -15,14 +15,19 @@ import org.commcare.dalvik.databinding.ViewConnectMessageAttachmentPendingBindin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
 
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
 class ConnectMessageAttachmentsBinderTest {
+    @get:Rule
+    val cardSandbox = CardSandboxRule()
+
     private val context: Context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.ConnectTheme)
     private val container = LinearLayout(context)
     private val requestedDownloads = mutableListOf<String>()
@@ -177,7 +182,7 @@ class ConnectMessageAttachmentsBinderTest {
     }
 
     @Test
-    fun `card on a device that cannot sandbox it shows the device notice instead of its files`() {
+    fun `S10 S17 card on a device that cannot sandbox it shows the device notice instead of its files`() {
         val tile = bindCard(cardsSupported = false, "index.html", "data.json")
 
         assertEquals(context.getString(R.string.connect_messaging_card_unsupported_device), tile.tvLabel.text.toString())
@@ -186,7 +191,7 @@ class ConnectMessageAttachmentsBinderTest {
     }
 
     @Test
-    fun `card without index html says it cannot be shown instead of listing its files`() {
+    fun `S17 card without index html says it cannot be shown instead of listing its files`() {
         val tile = bindCard(cardsSupported = true, "card.html", "style.css")
 
         assertEquals(context.getString(R.string.connect_messaging_card_missing_entry), tile.tvLabel.text.toString())
@@ -194,7 +199,7 @@ class ConnectMessageAttachmentsBinderTest {
     }
 
     @Test
-    fun `card whose renderer stopped earlier is not loaded again`() {
+    fun `S11 card whose renderer stopped earlier is not loaded again`() {
         ConnectMessageCardSupport.markStopped(CARD_MESSAGE_ID)
 
         val tile = bindCard(cardsSupported = true, "index.html")
@@ -202,24 +207,96 @@ class ConnectMessageAttachmentsBinderTest {
         assertEquals(context.getString(R.string.connect_messaging_card_stopped), tile.tvLabel.text.toString())
     }
 
+    @Test
+    fun `S17 a card is shown as one card, never as its files`() {
+        val card = showCard(CARD_MESSAGE_ID, WINDOW_HEIGHT)
+
+        assertEquals(1, container.childCount)
+        assertEquals(card, container.getChildAt(0))
+        assertEquals(
+            200,
+            cardSandbox.started
+                .single()
+                .loader
+                .respond("https://$CARD_MESSAGE_ID.invalid/data.json", "GET")
+                .statusCode,
+        )
+    }
+
+    @Test
+    fun `the same card at the same width is kept on rebind and takes the current cap`() {
+        val card = showCard(CARD_MESSAGE_ID, windowHeight = 100)
+        assertEquals(60, card.inlineHeightPx)
+
+        val again = showCard(CARD_MESSAGE_ID, windowHeight = 200)
+
+        assertEquals(card, again)
+        assertEquals(1, cardSandbox.started.size)
+        assertEquals(120, again.inlineHeightPx)
+    }
+
+    @Test
+    fun `S15 another message in the row destroys the old card's WebView`() {
+        showCard(CARD_MESSAGE_ID, WINDOW_HEIGHT)
+        val first = cardSandbox.started.single().webView
+
+        showCard(OTHER_CARD_MESSAGE_ID, WINDOW_HEIGHT)
+
+        assertTrue(shadowOf(first).wasDestroyCalled())
+        assertEquals(2, cardSandbox.started.size)
+    }
+
+    @Test
+    fun `S15 releasing the row destroys its card's WebView`() {
+        showCard(CARD_MESSAGE_ID, WINDOW_HEIGHT)
+
+        cardBinder.release()
+
+        assertTrue(shadowOf(cardSandbox.started.single().webView).wasDestroyCalled())
+        assertEquals(0, container.childCount)
+    }
+
+    @Test
+    fun `S16 cards pause and resume with the chat`() {
+        showCard(CARD_MESSAGE_ID, WINDOW_HEIGHT)
+        val webView = cardSandbox.started.single().webView
+
+        cardBinder.setCardsActive(false)
+        assertTrue(shadowOf(webView).wasOnPauseCalled())
+
+        cardBinder.setCardsActive(true)
+        assertTrue(shadowOf(webView).wasOnResumeCalled())
+    }
+
+    private val cardBinder by lazy { ConnectMessageAttachmentsBinder(container, binderListener) { true } }
+
+    private fun showCard(
+        messageId: String,
+        windowHeight: Int,
+    ): ConnectMessageCardView {
+        cardBinder.bindCard(messageId, cardFiles("index.html", "data.json"), MAX_WIDTH, windowHeight)
+        return container.getChildAt(0) as ConnectMessageCardView
+    }
+
+    private fun cardFiles(vararg names: String) =
+        names.map { name ->
+            val file = File(context.cacheDir, "card-$name").apply { writeText(name) }
+            ConnectMessageAttachmentItem(
+                name,
+                name,
+                "application/octet-stream",
+                file.length(),
+                ConnectMessagingAttachmentState.AVAILABLE,
+                file,
+            )
+        }
+
     private fun bindCard(
         cardsSupported: Boolean,
         vararg names: String,
     ): ViewConnectMessageAttachmentPendingBinding {
-        val cardBinder = ConnectMessageAttachmentsBinder(container, binderListener) { cardsSupported }
-        val files =
-            names.map { name ->
-                val file = File(context.cacheDir, "card-$name").apply { writeText(name) }
-                ConnectMessageAttachmentItem(
-                    name,
-                    name,
-                    "application/octet-stream",
-                    file.length(),
-                    ConnectMessagingAttachmentState.AVAILABLE,
-                    file,
-                )
-            }
-        cardBinder.bindCard(CARD_MESSAGE_ID, files, MAX_WIDTH, WINDOW_HEIGHT)
+        val noticeBinder = ConnectMessageAttachmentsBinder(container, binderListener) { cardsSupported }
+        noticeBinder.bindCard(CARD_MESSAGE_ID, cardFiles(*names), MAX_WIDTH, WINDOW_HEIGHT)
         return ViewConnectMessageAttachmentPendingBinding.bind(container.getChildAt(0))
     }
 
@@ -266,5 +343,6 @@ class ConnectMessageAttachmentsBinderTest {
         const val MAX_HEIGHT = 361
         const val WINDOW_HEIGHT = 1800
         const val CARD_MESSAGE_ID = "5b1c0d2e-0000-4000-8000-0000000000c1"
+        const val OTHER_CARD_MESSAGE_ID = "5b1c0d2e-0000-4000-8000-0000000000c2"
     }
 }

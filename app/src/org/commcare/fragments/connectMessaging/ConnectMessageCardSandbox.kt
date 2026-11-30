@@ -10,7 +10,6 @@ import android.os.Looper
 import android.os.Message
 import android.view.View
 import android.webkit.ConsoleMessage
-import android.webkit.CookieManager
 import android.webkit.GeolocationPermissions
 import android.webkit.JsPromptResult
 import android.webkit.JsResult
@@ -21,42 +20,35 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
-import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.core.content.edit
-import androidx.webkit.ProfileStore
+import androidx.annotation.VisibleForTesting
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import androidx.webkit.WebViewRenderProcess
 import androidx.webkit.WebViewRenderProcessClient
-import java.util.UUID
 import kotlin.math.roundToInt
 
 /**
- * Sets up a card's WebView as the sandbox in rich-messaging spec 12, section 6: files only from
- * its own message, no network, no navigation, no dialogs or permissions, and one channel back to
- * the app, for the page's height. Never add a JavaScript interface to a card.
+ * Sets up a card's WebView as the sandbox: files only from its own message, no network, no
+ * navigation, no dialogs or permissions, and one channel back to the app, for the page's height.
+ * Invariants S2 to S8 and S11 to S13 in docs/connect/messaging-cards.md. Never add a JavaScript
+ * interface to a card.
  */
 object ConnectMessageCardSandbox {
     // The object the page sees as window.cardHost; it only carries the height
     const val HOST_OBJECT_NAME = "cardHost"
 
-    // Cards keep their cookies and storage in a WebView profile of their own, apart from the app's other
-    // WebViews. Each login gets a fresh one, named "connect-message-cards-<random id>" (see clearStoredData)
-    private const val PROFILE_PREFIX = "connect-message-cards"
-    private const val PROFILE_PREFERENCES = "connect_message_cards"
-    private const val CURRENT_PROFILE_KEY = "current_profile"
+    // Card storage per login. Tests replace it, as Robolectric has no WebView profile store
+    @VisibleForTesting
+    var profiles = ConnectMessageCardProfiles(WebViewCardProfileBackend)
 
-    // Sentinel left by a logout that could not delete the old card profile (see retireCardProfile)
-    private const val CLEANUP_PENDING_KEY = "cleanup_pending"
-
-    // Profiles left by earlier logins are deleted once per run, before the current one is first loaded
-    @Volatile
-    private var staleProfilesDeleted = false
+    // Adds the androidx.webkit parts and loads the page. Tests replace it, as Robolectric cannot run them
+    @VisibleForTesting
+    var startPage: (WebView, ConnectMessageCardLoader, Callbacks) -> Unit = ::addChannelsAndLoad
 
     /**
-     * Section 6.7. Removes WebRTC before the page's own scripts run (a speed bump, not a wall: D28
+     * S8 and S14. Removes WebRTC before the page's own scripts run (a speed bump, not a wall: D28
      * accepts the bypass), then reports the html element's laid-out height whenever it changes.
      * Not scrollHeight, which never drops below the view's current height.
      */
@@ -91,34 +83,24 @@ object ConnectMessageCardSandbox {
     }
 
     /**
-     * Puts a new card WebView in the cards' current profile, where the WebView supports profiles. Must
-     * run before anything else uses the WebView. The first time in each run it also deletes the
-     * profiles earlier logins left behind: a profile can only be deleted before it is loaded in the
-     * running app. On older WebViews cards share the default profile.
+     * Puts a new card WebView in the cards' current profile, where the WebView supports profiles (S12).
+     * Must run before anything else uses the WebView. On older WebViews cards share the default profile.
      */
     @JvmStatic
     @SuppressLint("RequiresFeature")
     fun useCardProfile(webView: WebView) {
-        if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
-            return
-        }
-        val current = currentProfileName(webView.context)
-        // Usually already done at startup (deleteStaleProfilesIfPending); this covers a run that skipped it
-        deleteStaleProfiles(webView.context, current)
-        ProfileStore.getInstance().getOrCreateProfile(current)
-        WebViewCompat.setProfile(webView, current)
+        profiles.prepareForCard(webView.context)?.let { WebViewCompat.setProfile(webView, it) }
     }
 
     /**
-     * The startup half of the logout cleanup. Never throws, so it is safe to call from
+     * The startup half of the logout cleanup (S13). Never throws, so it is safe to call from
      * Application.onCreate.
      *
      * WebView refuses to delete a profile once it has been loaded in the running process, and a
      * loaded profile stays loaded until the process ends. So the card profile in use at logout cannot
      * be deleted then: its Cache Storage in particular stays on disk until a new process deletes the
-     * whole profile, before any card loads one. Logout leaves a sentinel for this (retireCardProfile);
-     * this deletes the old profiles at the next app start, without waiting for the user to open
-     * messaging again.
+     * whole profile, before any card loads one. Logout leaves a sentinel for this; this deletes the
+     * old profiles at the next app start, without waiting for the user to open messaging again.
      *
      * With no sentinel this is one preferences read. WebView is only touched, which loads its engine
      * and is a real cost at startup, when there is something to delete, and that work is posted to
@@ -128,37 +110,29 @@ object ConnectMessageCardSandbox {
     fun deleteStaleProfilesIfPending(context: Context) {
         try {
             val appContext = context.applicationContext
-            if (!isCleanupPending(appContext)) {
-                return
-            }
-            Handler(Looper.getMainLooper()).post {
-                try {
-                    if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
-                        deleteStaleProfiles(appContext, currentProfileName(appContext))
-                    } else {
-                        // The WebView no longer supports profiles, so none can be deleted; stop asking
-                        setCleanupPending(appContext, false)
-                    }
-                } catch (e: RuntimeException) {
-                    // No WebView provider right now: the sentinel stays for the next start
-                }
+            val cardProfiles = profiles
+            if (cardProfiles.isCleanupPending(appContext)) {
+                Handler(Looper.getMainLooper()).post { cardProfiles.deleteStaleProfiles(appContext) }
             }
         } catch (e: RuntimeException) {
             // Card cleanup must never affect app startup
         }
     }
 
-    /** The card profiles to delete: every one but the current, including the unnumbered name early builds used. */
-    @JvmStatic
-    fun staleCardProfiles(
-        profileNames: List<String>,
-        current: String,
-    ): List<String> = profileNames.filter { it.startsWith(PROFILE_PREFIX) && it != current }
-
     /** Configures the WebView as a sandbox for this card and loads it. Device support must already be checked. */
     @JvmStatic
-    @SuppressLint("RequiresFeature")
     fun load(
+        webView: WebView,
+        loader: ConnectMessageCardLoader,
+        callbacks: Callbacks,
+    ) {
+        install(webView, loader, callbacks)
+        startPage(webView, loader, callbacks)
+    }
+
+    /** The settings and clients: the part of the sandbox that plain WebView calls set up (S4 to S6). */
+    @VisibleForTesting
+    fun install(
         webView: WebView,
         loader: ConnectMessageCardLoader,
         callbacks: Callbacks,
@@ -168,6 +142,26 @@ object ConnectMessageCardSandbox {
         webView.setDownloadListener { _, _, _, _, _ -> }
         webView.webViewClient = CardClient(loader, callbacks)
         webView.webChromeClient = CardChromeClient()
+    }
+
+    /**
+     * S7: a message on the height channel counts only from the card's main frame and origin, and only
+     * as a whole number. Null for anything else.
+     */
+    @VisibleForTesting
+    fun reportedHeight(
+        data: String?,
+        sourceOrigin: Uri,
+        isMainFrame: Boolean,
+        loader: ConnectMessageCardLoader,
+    ): Int? = if (isMainFrame && loader.isOrigin(sourceOrigin)) data?.trim()?.toIntOrNull() else null
+
+    @SuppressLint("RequiresFeature")
+    private fun addChannelsAndLoad(
+        webView: WebView,
+        loader: ConnectMessageCardLoader,
+        callbacks: Callbacks,
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             WebViewFeature.isFeatureSupported(WebViewFeature.WEB_VIEW_RENDERER_CLIENT_BASIC_USAGE)
         ) {
@@ -175,113 +169,19 @@ object ConnectMessageCardSandbox {
         }
         val origins = setOf(loader.origin)
         WebViewCompat.addWebMessageListener(webView, HOST_OBJECT_NAME, origins) { _, message, sourceOrigin, isMainFrame, _ ->
-            if (isMainFrame && loader.isOrigin(sourceOrigin)) {
-                message.data
-                    ?.trim()
-                    ?.toIntOrNull()
-                    ?.let(callbacks::onHeightReported)
-            }
+            reportedHeight(message.data, sourceOrigin, isMainFrame, loader)?.let(callbacks::onHeightReported)
         }
         WebViewCompat.addDocumentStartJavaScript(webView, DOCUMENT_START_SCRIPT, origins)
         webView.loadUrl(loader.entryUrl)
     }
 
-    /**
-     * Clears what cards stored on their own origins, for logout.
-     *
-     * Where WebView supports profiles, cards from now on use a fresh, empty profile, even before the
-     * app restarts, and the old one is deleted, which removes everything cards stored, Cache Storage
-     * included, without touching the app's other WebViews. If a card was shown in this run, the old
-     * profile is loaded and cannot be deleted until the process restarts: its IndexedDB and cookies
-     * are cleared now, and a sentinel has the next app start delete the rest
-     * (deleteStaleProfilesIfPending).
-     *
-     * Older WebViews keep cards in the default profile, where these calls reach IndexedDB, Web Storage
-     * and cookies but may leave Cache Storage behind.
-     */
+    /** Clears what cards stored on their own origins, for logout (S12, S13; see ConnectMessageCardProfiles.retire). */
     @JvmStatic
     fun clearStoredData(context: Context) {
         val appContext = context.applicationContext
-        Handler(Looper.getMainLooper()).post {
-            try {
-                if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
-                    retireCardProfile(appContext)
-                } else {
-                    WebStorage.getInstance().deleteAllData()
-                    CookieManager.getInstance().removeAllCookies(null)
-                }
-            } catch (e: RuntimeException) {
-                // No WebView provider on this device, so no card ever stored anything
-            }
-        }
+        val cardProfiles = profiles
+        Handler(Looper.getMainLooper()).post { cardProfiles.retire(appContext) }
     }
-
-    @SuppressLint("RequiresFeature")
-    private fun retireCardProfile(context: Context) {
-        val previous = currentProfileName(context)
-        startNewProfile(context)
-        if (!deleteUnloadedProfile(previous)) {
-            // A card loaded this profile in the running process, so WebView will not delete it until the
-            // process restarts. Leave the sentinel for the next app start, and meanwhile clear what the
-            // profile's own APIs reach (IndexedDB and cookies, not Cache Storage). It is already loaded,
-            // so getProfile changes nothing.
-            setCleanupPending(context, true)
-            ProfileStore.getInstance().getProfile(previous)?.let { profile ->
-                profile.webStorage.deleteAllData()
-                profile.cookieManager.removeAllCookies(null)
-            }
-        }
-    }
-
-    // Once per run, before the current profile is loaded: no other card profile can be loaded yet, so
-    // each deletion succeeds. The sentinel is cleared only when every old profile is gone.
-    @SuppressLint("RequiresFeature")
-    private fun deleteStaleProfiles(
-        context: Context,
-        current: String,
-    ) {
-        if (staleProfilesDeleted) {
-            return
-        }
-        staleProfilesDeleted = true
-        val stale = staleCardProfiles(ProfileStore.getInstance().allProfileNames, current)
-        val deleted = stale.map { deleteUnloadedProfile(it) }
-        if (deleted.all { it }) {
-            setCleanupPending(context, false)
-        }
-    }
-
-    // False when the profile is loaded in this run, which deleteProfile refuses; a later run deletes it
-    @SuppressLint("RequiresFeature")
-    private fun deleteUnloadedProfile(name: String): Boolean =
-        try {
-            ProfileStore.getInstance().deleteProfile(name)
-            true
-        } catch (e: IllegalStateException) {
-            false
-        }
-
-    private fun currentProfileName(context: Context): String =
-        profilePreferences(context).getString(CURRENT_PROFILE_KEY, null) ?: startNewProfile(context)
-
-    private fun startNewProfile(context: Context): String {
-        val name = "$PROFILE_PREFIX-${UUID.randomUUID()}"
-        profilePreferences(context).edit { putString(CURRENT_PROFILE_KEY, name) }
-        return name
-    }
-
-    private fun isCleanupPending(context: Context): Boolean = profilePreferences(context).getBoolean(CLEANUP_PENDING_KEY, false)
-
-    private fun setCleanupPending(
-        context: Context,
-        pending: Boolean,
-    ) {
-        profilePreferences(context).edit { putBoolean(CLEANUP_PENDING_KEY, pending) }
-    }
-
-    // Not the messaging preferences, which logout clears: the current profile's name must outlive logout
-    private fun profilePreferences(context: Context) =
-        context.applicationContext.getSharedPreferences(PROFILE_PREFERENCES, Context.MODE_PRIVATE)
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun configure(
@@ -307,7 +207,8 @@ object ConnectMessageCardSandbox {
         settings.textZoom = (fontScale * 100).roundToInt()
     }
 
-    private class CardClient(
+    @VisibleForTesting
+    class CardClient(
         private val loader: ConnectMessageCardLoader,
         private val callbacks: Callbacks,
     ) : WebViewClient() {
@@ -339,7 +240,8 @@ object ConnectMessageCardSandbox {
         }
     }
 
-    private class CardChromeClient : WebChromeClient() {
+    @VisibleForTesting
+    class CardChromeClient : WebChromeClient() {
         override fun onPermissionRequest(request: PermissionRequest) {
             request.deny()
         }

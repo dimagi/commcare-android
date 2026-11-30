@@ -14,6 +14,7 @@ import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ItemChatLeftRichViewBinding
 import org.commcare.dalvik.databinding.ItemChatRightViewBinding
 import org.commcare.dalvik.databinding.ViewConnectMessageAttachmentPendingBinding
+import org.commcare.fragments.connectMessaging.CardSandboxRule
 import org.commcare.fragments.connectMessaging.ConnectMessageAttachmentItem
 import org.commcare.fragments.connectMessaging.ConnectMessageAttachmentListener
 import org.commcare.fragments.connectMessaging.ConnectMessageAudioAttachmentView
@@ -23,6 +24,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows
@@ -33,6 +35,9 @@ import java.util.Date
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
 class ConnectMessageAdapterTest {
+    @get:Rule
+    val cardSandbox = CardSandboxRule()
+
     private lateinit var adapter: ConnectMessageAdapter
     private lateinit var observer: RecordingObserver
 
@@ -176,6 +181,20 @@ class ConnectMessageAdapterTest {
         adapter.updateData(listOf(card))
 
         assertEquals(ConnectMessageAdapter.LEFT_RICH_VIEW, adapter.getItemViewType(0))
+    }
+
+    @Test
+    fun `S15 S16 a card's row pauses it off screen and destroys its WebView when recycled`() {
+        adapter.updateData(listOf(getCardChat("5b1c0d2e-0000-4000-8000-0000000000c1")))
+        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), ConnectMessageAdapter.LEFT_RICH_VIEW)
+        adapter.onBindViewHolder(holder, 0)
+        val webView = cardSandbox.started.single().webView
+
+        adapter.onViewDetachedFromWindow(holder)
+        assertTrue(Shadows.shadowOf(webView).wasOnPauseCalled())
+
+        adapter.onViewRecycled(holder)
+        assertTrue(Shadows.shadowOf(webView).wasDestroyCalled())
     }
 
     @Test
@@ -357,6 +376,31 @@ class ConnectMessageAdapterTest {
     }
 
     private fun themedContext(): Context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.ConnectTheme)
+
+    private fun getCardChat(id: String): ConnectMessageChatData {
+        val file = File(themedContext().cacheDir, "card-$id").apply { writeText("<p>card</p>") }
+        val index =
+            ConnectMessageAttachmentItem(
+                "index-$id",
+                "index.html",
+                "text/html",
+                file.length(),
+                ConnectMessagingAttachmentState.AVAILABLE,
+                file,
+            )
+        return ConnectMessageChatData(
+            id,
+            ConnectMessageAdapter.LEFTVIEW,
+            "caption",
+            "them",
+            Date(TIMESTAMP),
+            false,
+            listOf(index),
+            false,
+            null,
+            "card-html",
+        )
+    }
 
     private fun getPendingChat(
         id: String,

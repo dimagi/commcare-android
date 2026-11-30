@@ -14,21 +14,21 @@ class ConnectMessageAttachmentOpenPolicyTest {
     }
 
     @Test
-    fun `a script-capable declared type is refused whatever the name`() {
+    fun `S17 a script-capable declared type is refused whatever the name`() {
         for (type in listOf("text/html", "application/xhtml+xml", "image/svg+xml", "text/xml", "application/javascript")) {
             assertFalse(type, ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp(type, "harmless.pdf"))
         }
     }
 
     @Test
-    fun `a script-capable extension is refused whatever the declared type`() {
+    fun `S17 a script-capable extension is refused whatever the declared type`() {
         for (name in listOf("index.html", "page.HTM", "chart.svg", "data.xml", "app.js", "module.mjs", "archive.mhtml")) {
             assertFalse(name, ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("application/pdf", name))
         }
     }
 
     @Test
-    fun `type parameters and case do not get around the rule`() {
+    fun `S17 type parameters and case do not get around the rule`() {
         assertFalse(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("Text/HTML; charset=utf-8", "page"))
         assertFalse(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp(" image/svg+xml ", "drawing"))
     }

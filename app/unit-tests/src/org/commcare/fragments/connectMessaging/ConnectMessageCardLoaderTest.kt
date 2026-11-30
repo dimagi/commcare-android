@@ -29,13 +29,13 @@ class ConnectMessageCardLoaderTest {
     private val loader = ConnectMessageCardLoader.forMessage(MESSAGE_ID, files)!!
 
     @Test
-    fun `each card gets its own lower-case https origin`() {
+    fun `S1 each card gets its own lower-case https origin`() {
         assertEquals("https://3f2a6c1e-0000-4000-8000-00000000abcd.invalid", loader.origin)
         assertEquals(loader.origin + "/index.html", loader.entryUrl)
     }
 
     @Test
-    fun `cards share no parent domain that a cookie could be set on`() {
+    fun `S1 cards share no parent domain that a cookie could be set on`() {
         val other = ConnectMessageCardLoader.forMessage("8d2b0c4f-0000-4000-8000-0000000000ef", files)!!
 
         // One label under .invalid: the only common suffix is the reserved name, which takes no cookies
@@ -44,13 +44,13 @@ class ConnectMessageCardLoaderTest {
     }
 
     @Test
-    fun `a message id that cannot be a host name gets no loader`() {
+    fun `S1 a message id that cannot be a host name gets no loader`() {
         assertNull(ConnectMessageCardLoader.forMessage("not a uuid/../x", files))
         assertNull(ConnectMessageCardLoader.forMessage("", files))
     }
 
     @Test
-    fun `paths resolve to attachments by exact name`() {
+    fun `S2 paths resolve to attachments by exact name`() {
         assertEquals("index.html", resolve("/index.html"))
         assertEquals("index.html", resolve("/"))
         assertEquals("index.html", resolve(""))
@@ -60,7 +60,7 @@ class ConnectMessageCardLoaderTest {
     }
 
     @Test
-    fun `anything that is not an exact match with an allowed type resolves to nothing`() {
+    fun `S2 anything that is not an exact match with an allowed type resolves to nothing`() {
         assertNull(resolve("/Index.html"))
         assertNull(resolve("/missing.txt"))
         assertNull(resolve("/notes.exe"))
@@ -69,7 +69,7 @@ class ConnectMessageCardLoaderTest {
     }
 
     @Test
-    fun `other origins resolve to nothing`() {
+    fun `S2 other origins resolve to nothing`() {
         val names = files.keys
         val otherUrls =
             listOf(
@@ -89,7 +89,7 @@ class ConnectMessageCardLoaderTest {
     }
 
     @Test
-    fun `a served file carries the sandbox headers and its type from the extension`() {
+    fun `S2 S3 a served file carries the sandbox headers and its type from the extension`() {
         val response = loader.respond(loader.origin + "/data.json", "GET")
 
         assertEquals(200, response.statusCode)
@@ -99,7 +99,7 @@ class ConnectMessageCardLoaderTest {
     }
 
     @Test
-    fun `everything else is an empty 404 with the same headers, never null`() {
+    fun `S2 S3 everything else is an empty 404 with the same headers, never null`() {
         val urls = listOf(loader.origin + "/missing.txt", "https://example.com/tracker.gif", "ws://example.com/socket")
         for (url in urls) {
             val response = loader.respond(url, "GET")
@@ -112,14 +112,14 @@ class ConnectMessageCardLoaderTest {
     }
 
     @Test
-    fun `a listed attachment whose file has gone is a 404`() {
+    fun `S2 a listed attachment whose file has gone is a 404`() {
         val gone = ConnectMessageCardLoader.forMessage(MESSAGE_ID, mapOf("index.html" to File(folder, "deleted")))!!
 
         assertEquals(404, gone.respond(gone.entryUrl, "GET").statusCode)
     }
 
     @Test
-    fun `only messages from the card's own origin count`() {
+    fun `S7 only messages from the card's own origin count`() {
         assertTrue(loader.isOrigin(Uri.parse(loader.origin)))
         assertFalse(loader.isOrigin(Uri.parse("https://example.com")))
         assertFalse(loader.isOrigin(Uri.parse("http://" + loader.host)))
@@ -127,7 +127,7 @@ class ConnectMessageCardLoaderTest {
     }
 
     @Test
-    fun `the policy blocks every network directive the spec lists`() {
+    fun `S3 the policy blocks every network directive the spec lists`() {
         val policy = ConnectMessageCardLoader.CONTENT_SECURITY_POLICY
         val directives =
             listOf(
@@ -143,6 +143,17 @@ class ConnectMessageCardLoaderTest {
         for (directive in directives) {
             assertTrue(directive, policy.contains(directive))
         }
+    }
+
+    // A tripwire: any change to the policy must be checked against S3 in docs/connect/messaging-cards.md
+    @Test
+    fun `S3 the policy is exactly the reviewed one`() {
+        assertEquals(
+            "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; " +
+                "img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; " +
+                "frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'",
+            ConnectMessageCardLoader.CONTENT_SECURITY_POLICY,
+        )
     }
 
     private fun resolve(

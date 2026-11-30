@@ -16,13 +16,13 @@ class ConnectMessageCardSizerTest {
     }
 
     @Test
-    fun `a reported height becomes pixels, with a minimum`() {
+    fun `S14 a reported height becomes pixels, with a minimum`() {
         assertEquals(1050, ConnectMessageCardSizer.contentHeightPx(400, DENSITY))
         assertEquals(126, ConnectMessageCardSizer.contentHeightPx(0, DENSITY))
     }
 
     @Test
-    fun `implausible heights are ignored`() {
+    fun `S14 implausible heights are ignored`() {
         assertNull(ConnectMessageCardSizer.contentHeightPx(-1, DENSITY))
         assertNull(ConnectMessageCardSizer.contentHeightPx(4001, DENSITY))
     }
