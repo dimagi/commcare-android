@@ -63,6 +63,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/connect_space_lg"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/sync_result_details">
@@ -72,11 +74,13 @@
             style="@style/Widget.CommCare.Button.Outlined"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:letterSpacing="0.0417"
             android:minHeight="0dp"
             android:paddingHorizontal="@dimen/connect_space_lg"
             android:paddingTop="@dimen/connect_space_sm"
             android:paddingBottom="@dimen/connect_space_sm"
             android:text="@string/connect_sync_dialog_details"
+            android:textSize="@dimen/connect_text_caption"
             android:visibility="gone"
             app:cornerRadius="@dimen/connect_radius_pill"
             tools:visibility="visible" />
