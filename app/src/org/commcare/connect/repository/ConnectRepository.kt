@@ -127,7 +127,9 @@ class ConnectRepository
                 networkCall = { networkClient.claimJob(getConnectUser(), job.jobUUID) },
                 onNetworkSuccess = {
                     job.status = ConnectJobRecord.STATUS_DELIVERING
-                    ConnectJobUtils.upsertJob(job)
+                    ConnectJobUtils.updateStoredJob(job.jobUUID) { stored ->
+                        stored.status = ConnectJobRecord.STATUS_DELIVERING
+                    }
                 },
             )
 

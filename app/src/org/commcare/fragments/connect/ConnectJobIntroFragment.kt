@@ -124,7 +124,9 @@ class ConnectJobIntroFragment :
                     reportApiCall(true)
 
                     job.status = ConnectJobRecord.STATUS_LEARNING
-                    ConnectJobUtils.upsertJob(job)
+                    ConnectJobUtils.updateStoredJob(job.jobUUID) { stored ->
+                        stored.status = ConnectJobRecord.STATUS_LEARNING
+                    }
 
                     if (!hasLiveView()) return@observe
                     hideError()

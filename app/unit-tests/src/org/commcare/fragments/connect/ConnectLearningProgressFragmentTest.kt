@@ -552,7 +552,9 @@ class ConnectLearningProgressFragmentTest {
             ViewModelProvider.AndroidViewModelFactory.getInstance(activity.application),
         )[ConnectLearningProgressViewModel::class.java]
 
+    /** The claim writes its status onto the stored job, which the opportunity list would have saved. */
     private fun clickCta(fragment: ConnectLearningProgressFragment) {
+        ConnectJobUtils.upsertJob(activity.activeJob)
         val ctaButton = learnCompleteCta(fragment)
         activity.runOnUiThread { ctaButton.performClick() }
         ShadowLooper.idleMainLooper()
