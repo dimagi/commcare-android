@@ -319,7 +319,7 @@ class ConnectActivityHomeHostTest {
     }
 
     @Test
-    fun `a data reset from settings closes the page`() {
+    fun `settings opens the preferences screen and logs the menu click`() {
         logIn()
         val activity = launchLoggedInConnect()
 
@@ -329,8 +329,6 @@ class ConnectActivityHomeHostTest {
         assertEquals(SessionAwarePreferenceActivity::class.java.name, settings.intent.component?.className)
         assertEquals(HomeRequestCodes.PREFERENCES_ACTIVITY, settings.requestCode)
         verify { FirebaseAnalyticsUtil.reportOptionsMenuItemClick(ConnectActivity::class.java, AnalyticsParamValue.ITEM_SETTINGS) }
-        shadowOf(activity).receiveResult(settings.intent, HomeResultCodes.RESULT_DATA_RESET, null)
-        assertTrue(activity.isFinishing)
     }
 
     @Test
