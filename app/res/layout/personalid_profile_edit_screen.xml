@@ -138,6 +138,7 @@
                 android:layout_marginTop="@dimen/connect_space_sm"
                 app:hintEnabled="false">
 
+                <!-- saveEnabled is off on the demographic fields so a language change redraws them from the ViewModel, not the old label -->
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/profile_gender_dropdown"
                     android:saveEnabled="false"
