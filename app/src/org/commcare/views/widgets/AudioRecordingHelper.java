@@ -83,6 +83,24 @@ public class AudioRecordingHelper {
         return recorder;
     }
 
+    /**
+     * @return the file extension matching what setupRecorder() will write for this profile
+     */
+    public String getFileExtension(String profile) {
+        return fileExtensionFor(filterBestSupportedEncoder(profile));
+    }
+
+    static String fileExtensionFor(EncoderProfile profile) {
+        switch (profile.container) {
+            case MediaRecorder.OutputFormat.MPEG_4:
+                return profile.encoder == MediaRecorder.AudioEncoder.AMR_NB ? ".3gp" : ".m4a";
+            case MediaRecorder.OutputFormat.OGG:
+                return ".ogg";
+            default:
+                throw new IllegalArgumentException("No file extension for output format " + profile.container);
+        }
+    }
+
     // Checks whether the device supports High Efficiency AAC (HE-AAC) audio codec
     private EncoderProfile filterBestSupportedEncoder(String profileKey) {
 

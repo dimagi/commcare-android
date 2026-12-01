@@ -38,7 +38,6 @@ import org.commcare.CommCareNoficationManager;
 import org.commcare.activities.DispatchActivity;
 import org.commcare.dalvik.R;
 import org.commcare.preferences.DeveloperPreferences;
-import org.commcare.preferences.PrefValues;
 import org.commcare.util.LogTypes;
 import org.commcare.utils.NotificationUtil;
 import org.commcare.utils.StringUtils;
@@ -83,8 +82,6 @@ public class RecordingFragment extends DialogFragment {
     private static final String PAUSED_BY_USER_STATE_KEY = "paused-by-user-state-key";
 
     private String fileName;
-    private static final String FILE_EXT_LEGACY = ".mp3";
-    private static final String FILE_EXT_BALANCED = ".m4a";
 
     private ScrollView layout;
     private FrameLayout recordingContainer;
@@ -185,12 +182,7 @@ public class RecordingFragment extends DialogFragment {
     }
 
     private void initAudioFile() {
-        String extension;
-        if (DeveloperPreferences.getAudioQualityProfile().equals(PrefValues.AUDIO_QUALITY_BALANCED)) {
-            extension = FILE_EXT_BALANCED;
-        } else {
-            extension = FILE_EXT_LEGACY;
-        }
+        String extension = new AudioRecordingHelper().getFileExtension(DeveloperPreferences.getAudioQualityProfile());
         fileName = CommCareApplication.instance().getAndroidFsTemp() + new Date().getTime() + extension;
     }
 
