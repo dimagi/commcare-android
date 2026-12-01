@@ -49,6 +49,7 @@ This file is meant as an easy way for us to collate notes and change logs across
   - Fill in some fields and Save, then recover the account on another device (or after reinstalling the app); confirm the saved values come back and the rest show a dash.
   - Remove a saved language and Save, then recover the account again; confirm Languages spoken is still empty.
   - With mobile data and Wi-Fi off, change a field and Save; confirm an error is shown, the edit screen stays open, and the profile still shows the previous values.
+- On a release build, open PersonalID photo capture and confirm the camera and face detection start without the app crashing.
 
 ## CommCare 2.65
 
