@@ -75,6 +75,9 @@ class ConnectRepository
                 mapToEmit = { jobs -> jobs },
             )
 
+        fun shouldRefreshOpportunities(policy: RefreshPolicy = RefreshPolicy.SESSION_AND_TIME_BASED()): Boolean =
+            syncPrefs.shouldRefresh(SYNC_KEY_OPPORTUNITIES, policy)
+
         fun getLearningProgress(
             job: ConnectJobRecord,
             forceRefresh: Boolean = false,
@@ -127,7 +130,9 @@ class ConnectRepository
                 networkCall = { networkClient.claimJob(getConnectUser(), job.jobUUID) },
                 onNetworkSuccess = {
                     job.status = ConnectJobRecord.STATUS_DELIVERING
-                    ConnectJobUtils.upsertJob(job)
+                    ConnectJobUtils.updateStoredJob(job.jobUUID) { stored ->
+                        stored.status = ConnectJobRecord.STATUS_DELIVERING
+                    }
                 },
             )
 
