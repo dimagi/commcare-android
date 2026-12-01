@@ -13,6 +13,7 @@ import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
 import org.commcare.core.graph.model.GraphData;
 import org.commcare.core.graph.util.GraphUtil;
 import org.commcare.util.LogTypes;
+import org.commcare.views.RendererSafeWebViewClient;
 import org.javarosa.core.services.Logger;
 
 /**
@@ -54,6 +55,7 @@ public class GraphView {
         }
 
         WebView webView = new GraphWebView(mContext);
+        webView.setWebViewClient(new RendererSafeWebViewClient());
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
