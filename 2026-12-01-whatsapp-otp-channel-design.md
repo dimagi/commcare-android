@@ -135,7 +135,7 @@ The chosen design is **pick before sending, two buttons, SMS filled and WhatsApp
 ## Testing
 
 - **Robolectric UI tests** for both flows: choose SMS → SMS status line; choose WhatsApp → WhatsApp status line and `channel` sent; cooldown states on the choose-channel screen (pending button opens code entry without a send, other button disabled with countdown, both enabled after expiry); switch link appears only after the timer; `WHATSAPP_UNAVAILABLE` dialog → Send by SMS works immediately and Go back shows both buttons enabled; code no longer valid disables both buttons; reopening code entry after a Firebase send verifies the code; rotation and process death keep the cooldown; Change Number clears it; toggle off matches today.
-- **Unit tests** for the cooldown holder, the request body, error-code mapping and analytics mapping.
+- **Unit tests** for the cooldown holder (including a late failure from an earlier request leaving a newer cooldown in place), the request body, error-code mapping and analytics mapping.
 
 ---
 
@@ -174,9 +174,9 @@ The chosen design is **pick before sending, two buttons, SMS filled and WhatsApp
 
 ### Cooldown holder
 
-- New activity-scoped `ViewModel` with a `SavedStateHandle` (for example `PersonalIdOtpSendViewModel`), used by both activities. It holds: `otpRequestTime`, `resendCooldownSeconds`, `lastChannel`, `codeNoLongerValid`, the last SMS method (`lastOtpMethod`, today fragment state at `Base…:58,116`), the Firebase `verificationId`, and an SMS-send count for the first-resend fallback.
+- New activity-scoped `ViewModel` with a `SavedStateHandle` (for example `PersonalIdOtpSendViewModel`), used by both activities. It holds: `otpRequestTime`, `resendCooldownSeconds`, `lastChannel`, `codeNoLongerValid`, the last SMS method (`lastOtpMethod`, today fragment state at `Base…:58,116`), the Firebase `verificationId`, an SMS-send count for the first-resend fallback, and a `requestId` counter.
 - **Used only with the toggle on.** Toggle off, the fragment keeps today's saved-instance state (`restoreState` `:284-296`) untouched.
-- Record the request time when the code is requested, as `requestOtp` `:484` does today. On `WHATSAPP_UNAVAILABLE`, clear it, but only if the failed request's time still matches the holder's `otpRequestTime`; a late failure from an earlier request (e.g. before Change Number) is ignored. `showCodeNoLongerValid` `:350-362` sets `codeNoLongerValid` and the server wait.
+- Record the request time when the code is requested, as `requestOtp` `:484` does today, and increment `requestId`; each send keeps its own `requestId`. On `WHATSAPP_UNAVAILABLE`, clear the cooldown only if the failed send's `requestId` still matches the holder's; a late failure from an earlier request (e.g. before Change Number) is ignored. `requestId` is not reset when the holder is cleared. `showCodeNoLongerValid` `:350-362` sets `codeNoLongerValid` and the server wait.
 - **Firebase:** the `verificationId` lives only in its `FirebaseAuthService` instance (`FirebaseAuthService.java:48`; `verifyOtp` fails without it at `:91-94`). `OtpVerificationCallback.onCodeSent` already receives it (`OtpVerificationCallback.java:20`), but the fragment ignores it; store it in the holder and pass it into a new `FirebaseAuthService` when code entry is reopened without a send.
 - **Attempt counts:** signup's stay on `PersonalIdSessionData`. Move Manage Profile's `CommCareAttemptCounter` (fragment-scoped today, `PersonalIdProfilePhoneVerificationFragment.kt:28-32`) into the holder when the toggle is on, so re-entering code entry doesn't reset it.
 - The first-resend fallback (`:301`, `requestCount == 1`) uses the holder's SMS-send count instead, so a WhatsApp send doesn't trigger it. Switching to SMS calls `setupOtpManager(useOtpFallback = false)`.
