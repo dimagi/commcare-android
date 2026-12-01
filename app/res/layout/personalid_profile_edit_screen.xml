@@ -140,6 +140,7 @@
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/profile_gender_dropdown"
+                    android:saveEnabled="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/personalid_profile_select_hint"
@@ -205,6 +206,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/profile_date_of_birth_edit_text"
+                    android:saveEnabled="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:cursorVisible="false"
@@ -239,6 +241,7 @@
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/profile_education_dropdown"
+                    android:saveEnabled="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/personalid_profile_select_hint"
@@ -264,6 +267,7 @@
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/profile_chw_experience_dropdown"
+                    android:saveEnabled="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/personalid_profile_select_hint"
@@ -289,6 +293,7 @@
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/profile_tech_proficiency_dropdown"
+                    android:saveEnabled="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/personalid_profile_select_hint"
