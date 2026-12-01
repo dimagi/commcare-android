@@ -9,6 +9,7 @@ import org.commcare.AppUtils
 import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.ConnectOpportunityNavigator
+import org.commcare.connect.ConnectOpportunitySurface
 import org.commcare.connect.ConnectSyncBannerHost
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectJobUtils
@@ -31,7 +32,8 @@ import java.util.Date
 class ConnectLearningProgressFragment :
     ConnectJobFragment<FragmentConnectLearningProgressBinding>(),
     RefreshableFragment,
-    ConnectSyncBannerHost {
+    ConnectSyncBannerHost,
+    ConnectOpportunitySurface {
     private lateinit var viewModel: ConnectLearningProgressViewModel
     private val appSyncStatus by lazy { ConnectAppSyncStatusViewModel.of(requireActivity()) }
 
@@ -67,6 +69,11 @@ class ConnectLearningProgressFragment :
 
     override fun refresh(forceRefresh: Boolean) {
         viewModel.loadLearningProgress(job, forceRefresh)
+    }
+
+    override fun onActiveJobRefreshed() {
+        reloadActiveJob()
+        updateLearningUI()
     }
 
     override fun informSyncStatus(
@@ -127,6 +134,9 @@ class ConnectLearningProgressFragment :
                 ConnectUserDatabaseUtil.getUser().name,
                 { onDeliveryCtaClicked() },
             )
+            if (viewModel.claimJob.value is DataState.Loading) {
+                binding.learnCompleteView.isCtaEnabled = false
+            }
         } else {
             binding.learnProgressView.bind(
                 job,
