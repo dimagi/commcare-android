@@ -7,22 +7,66 @@ import org.junit.Test
 class ConnectMessageAttachmentOpenPolicyTest {
     @Test
     fun `ordinary documents and media can be opened in another app`() {
-        assertTrue(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("application/pdf", "report.pdf"))
-        assertTrue(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("image/png", "photo.png"))
-        assertTrue(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("text/plain", "notes.txt"))
-        assertTrue(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("application/octet-stream", "no-extension"))
+        val ordinary =
+            listOf(
+                "application/pdf" to "report.pdf",
+                "image/png" to "photo.png",
+                "text/plain" to "notes.txt",
+                "text/csv" to "visits.csv",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document" to "letter.docx",
+                "audio/mpeg" to "note.mp3",
+                "application/octet-stream" to "no-extension",
+            )
+        for ((type, name) in ordinary) {
+            assertTrue(type, ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp(type, name))
+        }
     }
 
     @Test
     fun `S17 a script-capable declared type is refused whatever the name`() {
-        for (type in listOf("text/html", "application/xhtml+xml", "image/svg+xml", "text/xml", "application/javascript")) {
+        val scriptCapable =
+            listOf(
+                "text/html",
+                "application/xhtml+xml",
+                "image/svg+xml",
+                "text/xml",
+                "application/xml",
+                "application/xslt+xml",
+                "text/javascript",
+                "application/javascript",
+                "application/x-javascript",
+                "text/ecmascript",
+                "application/ecmascript",
+                "text/jscript",
+                "message/rfc822",
+                "multipart/related",
+            )
+        for (type in scriptCapable) {
             assertFalse(type, ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp(type, "harmless.pdf"))
         }
     }
 
     @Test
+    fun `S17 any XML type is refused, including harmless ones such as KML`() {
+        assertFalse(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("application/rss+xml", "feed"))
+        assertFalse(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("application/vnd.google-earth.kml+xml", "route"))
+    }
+
+    @Test
     fun `S17 a script-capable extension is refused whatever the declared type`() {
-        for (name in listOf("index.html", "page.HTM", "chart.svg", "data.xml", "app.js", "module.mjs", "archive.mhtml")) {
+        val names =
+            listOf(
+                "index.html",
+                "page.HTM",
+                "include.shtml",
+                "chart.svg",
+                "data.xml",
+                "transform.xslt",
+                "app.js",
+                "module.mjs",
+                "archive.mhtml",
+            )
+        for (name in names) {
             assertFalse(name, ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("application/pdf", name))
         }
     }
@@ -31,5 +75,6 @@ class ConnectMessageAttachmentOpenPolicyTest {
     fun `S17 type parameters and case do not get around the rule`() {
         assertFalse(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("Text/HTML; charset=utf-8", "page"))
         assertFalse(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp(" image/svg+xml ", "drawing"))
+        assertFalse(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("Application/X-JavaScript", "code"))
     }
 }
