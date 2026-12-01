@@ -38,7 +38,7 @@ Each must hold after any change. Tests that guard one carry its id in their name
 | S10 | Cards show only where the renderer runs out of process and `DOCUMENT_START_SCRIPT` and `WEB_MESSAGE_LISTENER` exist (in practice Android 8+). A WebView that fails to create counts as unsupported. Otherwise a notice, with the text still shown | On Android 6 and 7 the renderer runs inside the app's process, so a renderer exploit would run as CommCare | `ConnectMessageCardSupport.isDeviceSupported`, `ConnectMessageCardView.start` |
 | S11 | A renderer crash or hang never takes the app down: `onRenderProcessGone` returns `true`, the card is marked stopped and not loaded again in this process; Android 10+ terminates an unresponsive renderer. Every other WebView in the app (graphs, print) also survives renderer death, through `RendererSafeWebViewClient` | Without this, a crashing card crashes the app every time the chat opens. All WebViews share one renderer, so every card on screen stops, and Android kills the app if any live WebView, such as a graph in a screen behind the chat, does not handle it | `CardClient`, `UnresponsiveRendererClient`, `ConnectMessageCardSupport.markStopped`; `RendererSafeWebViewClient` |
 | S12 | Card storage is per login and apart from the app's other WebViews: `localStorage` off; cards use profile `connect-message-cards-<uuid>`, set first in the WebView's constructor; logout switches to a new name before anything else | IndexedDB, Cache Storage and cookies stay on the card's origin, unencrypted, and must not reach the next user | `ConnectMessageCardProfiles.prepareForCard`, `retire`; `ConnectMessageCardWebView` |
-| S13 | An old profile is deleted only when this process has not loaded it: at logout if possible, otherwise a `cleanup_pending` sentinel triggers deletion at the next app start (and before the first card of a run). Never `getProfile` before deleting. Startup touches WebView only when the sentinel is set. Without profile support, logout clears IndexedDB and cookies app-wide | See "Platform facts" | `ConnectMessageCardProfiles.retire`, `deleteStaleProfiles`; `ConnectMessageCardSandbox.deleteStaleProfilesIfPending` |
+| S13 | An old profile is deleted only when this process has not loaded it: at logout if possible, otherwise a `cleanup_pending` sentinel triggers deletion at the next app start (and before the first card of a run). Never `getProfile` before deleting. Startup touches WebView only when the sentinel is set. Logout does nothing unless a card was shown since the last one; without profile support it then clears IndexedDB, web storage and cookies app-wide (decision 14) | See "Platform facts" | `ConnectMessageCardProfiles.retire`, `deleteStaleProfiles`; `ConnectMessageCardSandbox.deleteStaleProfilesIfPending` |
 | S14 | Heights from the page cannot hurt the app: under 48dp is raised to 48, over 4000 is ignored, unchanged values are skipped, at most one layout per frame | A hostile card can post heights in a loop | `ConnectMessageCardView`, `ConnectMessageCardSizer` |
 | S15 | One WebView per shown card, never reused for another message; destroyed on recycle, when the binder clears, and when the chat's view is destroyed | A reused WebView would carry one message's page into another | `ConnectMessageAdapter.onViewRecycled`, `ConnectMessageAttachmentsBinder.clear`, `ConnectMessageFragment.onDestroyView` |
 | S16 | A card is paused (`onPause`) when its row leaves the window or the chat pauses. `pauseTimers` is never called | `pauseTimers` acts on every WebView in the app, including form graphs | `ConnectMessageAdapter`, `ConnectMessageAttachmentsBinder.setCardsActive` |
@@ -63,6 +63,17 @@ These shape the code and are easy to undo by accident.
 - Robolectric cannot create a Chromium WebView or answer `WebViewFeature` checks, so unit tests
   inject device support and cover only paths that create no card WebView.
 
+## Adding a WebView to the app
+
+Cards share the app's one WebView renderer, and on some devices its storage. A new WebView must:
+
+- use `RendererSafeWebViewClient`, or return `true` from `onRenderProcessGone` itself; otherwise a
+  card that crashes the renderer kills the app while the new WebView is alive (S11);
+- not rely on cookies, IndexedDB or web storage surviving a PersonalID logout on devices whose
+  WebView has no profiles: once a card has been shown, logout clears them for every WebView in the
+  app (S13, decision 14);
+- never call `pauseTimers`, which would pause cards too (S16).
+
 ## Decisions
 
 | # | Decision | Why | Rejected |
@@ -79,7 +90,8 @@ These shape the code and are easy to undo by accident.
 | 10 | Height reports coalesced per frame (2026-11-18) | S14 | |
 | 11 | A renderer crash stops every card on screen (2026-11-18) | The culprit cannot be identified in a shared renderer | Per-card tap to reload, for now |
 | 12 | Without profiles, Cache Storage residue is accepted (2026-11-19) | It stays app-private and other cards cannot read it (S1) | Deleting `window.caches` in the start script: an iframe bypasses it |
-| 13 | No telemetry on WebView feature support (2026-11-19) | Not needed yet | |
+| 13 | No telemetry on WebView feature support (2026-11-19). Superseded by 14 | Not needed yet | |
+| 14 | For the first release, keep the fallback for WebViews without profiles, clearing default-profile storage at logout only after a card was shown, and report once per device (PersonalID users) whether WebView supports profiles, with its version and the Android version. After release, decide from the numbers whether cards should require profiles, which would remove the fallback (2026-12-01) | Nothing else in the app keeps WebView storage today, and how many devices lack profiles is unknown | Requiring profiles now; clearing only card origins with `deleteOrigin` |
 
 ## Testing
 
