@@ -40,7 +40,11 @@ class ConnectMessageCardProfiles(
         /** Clears a loaded profile's IndexedDB and cookies; Cache Storage has no such call. */
         fun clearLoaded(name: String)
 
-        /** For WebViews without profiles: clears IndexedDB, web storage and cookies for every WebView in the app. */
+        /**
+         * For WebViews without profiles: clears IndexedDB, web storage and cookies for every WebView in
+         * the app, not only cards. Nothing else in the app keeps state there today; a new WebView that
+         * does must allow for it (see RendererSafeWebViewClient).
+         */
         fun clearDefaultProfile()
     }
 
@@ -53,6 +57,7 @@ class ConnectMessageCardProfiles(
      * profiles. The first time in each run it first deletes the profiles earlier logins left.
      */
     fun prepareForCard(context: Context): String? {
+        markCardShown(context)
         if (!backend.isSupported()) {
             return null
         }
@@ -63,28 +68,42 @@ class ConnectMessageCardProfiles(
     }
 
     /**
-     * Logout. Cards from now on use a fresh, empty profile, even before the app restarts, and the old
-     * one is deleted, which removes everything cards stored without touching the app's other
-     * WebViews. If a card was shown in this run, the old profile is loaded and cannot be deleted
-     * until the process restarts: its IndexedDB and cookies are cleared now, and a sentinel has the
-     * next app start delete the rest.
+     * Logout. Does nothing, and does not touch WebView, unless a card was shown since the last logout.
+     *
+     * Cards from now on use a fresh, empty profile, even before the app restarts, and the old one is
+     * deleted, which removes everything cards stored without touching the app's other WebViews. If a
+     * card was shown in this run, the old profile is loaded and cannot be deleted until the process
+     * restarts: its IndexedDB and cookies are cleared now, and a sentinel has the next app start
+     * delete the rest.
+     *
+     * Where WebView has no profiles, cards share the default profile with every other WebView in the
+     * app, so this clears IndexedDB, web storage and cookies for all of them (see
+     * RendererSafeWebViewClient). Kept for now and measured; docs/connect/messaging-cards.md, decision 14.
      */
     fun retire(context: Context) {
+        if (!wasCardShown(context)) {
+            return
+        }
         try {
-            if (!backend.isSupported()) {
+            if (backend.isSupported()) {
+                retireCurrentProfile(context)
+            } else {
                 // Cache Storage may survive this (accepted; see the doc's decisions)
                 backend.clearDefaultProfile()
-                return
             }
-            val previous = currentProfileName(context)
-            startNewProfile(context)
-            // Delete before anything else touches the old profile: loading it would make deletion fail
-            if (!backend.deleteIfUnloaded(previous)) {
-                setCleanupPending(context, true)
-                backend.clearLoaded(previous)
-            }
+            setCardShown(context, false)
         } catch (e: RuntimeException) {
             // No WebView provider on this device, so no card ever stored anything
+        }
+    }
+
+    private fun retireCurrentProfile(context: Context) {
+        val previous = currentProfileName(context)
+        startNewProfile(context)
+        // Delete before anything else touches the old profile: loading it would make deletion fail
+        if (!backend.deleteIfUnloaded(previous)) {
+            setCleanupPending(context, true)
+            backend.clearLoaded(previous)
         }
     }
 
@@ -131,6 +150,21 @@ class ConnectMessageCardProfiles(
         return name
     }
 
+    private fun markCardShown(context: Context) {
+        if (!wasCardShown(context)) {
+            setCardShown(context, true)
+        }
+    }
+
+    private fun wasCardShown(context: Context): Boolean = preferences(context).getBoolean(CARD_SHOWN_KEY, false)
+
+    private fun setCardShown(
+        context: Context,
+        shown: Boolean,
+    ) {
+        preferences(context).edit { putBoolean(CARD_SHOWN_KEY, shown) }
+    }
+
     private fun setCleanupPending(
         context: Context,
         pending: Boolean,
@@ -147,6 +181,9 @@ class ConnectMessageCardProfiles(
 
         /** Sentinel left by a logout that could not delete the old card profile. */
         private const val CLEANUP_PENDING_KEY = "cleanup_pending"
+
+        /** Set when a card WebView is created; logout has nothing to clear without it. */
+        private const val CARD_SHOWN_KEY = "card_shown_since_logout"
 
         /** The card profiles to delete: every one but the current, including the unnumbered name early builds used. */
         fun staleCardProfiles(

@@ -183,12 +183,35 @@ class ConnectMessageCardProfilesTest {
     }
 
     @Test
-    fun `S13 without profiles, logout clears the default profile`() {
+    fun `S13 without profiles, logout after a card clears the default profile`() {
         backend.supported = false
+        assertNull(profiles.prepareForCard(context))
+        backend.calls.clear()
 
         profiles.retire(context)
 
         assertEquals(listOf("isSupported", "clearDefault"), backend.calls)
+    }
+
+    @Test
+    fun `S13 logout with no card shown since the last one leaves WebView alone`() {
+        backend.supported = false
+
+        profiles.retire(context)
+
+        assertEquals("No card, so nothing to clear: WebView must not be touched", emptyList<String>(), backend.calls)
+    }
+
+    @Test
+    fun `S13 only the first logout after a card clears anything`() {
+        val current = profiles.prepareForCard(context)
+        profiles.retire(context)
+        backend.calls.clear()
+
+        profiles.retire(context)
+
+        assertEquals(emptyList<String>(), backend.calls)
+        assertNotEquals(current, profiles.prepareForCard(context))
     }
 
     @Test
