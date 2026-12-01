@@ -12,7 +12,6 @@ object ConnectMessageCardSizer {
     const val MIN_HEIGHT_DP = 48
     const val MAX_REPORTED_HEIGHT_DP = 4000
 
-    // A starting value, to tune on device
     const val MAX_HEIGHT_FRACTION_OF_WINDOW = 0.6f
 
     @JvmStatic

@@ -3,6 +3,7 @@ package org.commcare.adapters
 import android.content.Context
 import android.view.ContextThemeWrapper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -195,6 +196,21 @@ class ConnectMessageAdapterTest {
 
         adapter.onViewRecycled(holder)
         assertTrue(Shadows.shadowOf(webView).wasDestroyCalled())
+    }
+
+    @Test
+    fun `S11 a card that stops shrinks its row's bubble to the notice`() {
+        adapter.updateData(listOf(getCardChat("5b1c0d2e-0000-4000-8000-0000000000c4")))
+        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), ConnectMessageAdapter.LEFT_RICH_VIEW)
+        adapter.onBindViewHolder(holder, 0)
+        val bubble = ItemChatLeftRichViewBinding.bind(holder.itemView).llBubble
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, bubble.layoutParams.width)
+
+        val card = cardSandbox.started.single()
+
+        card.callbacks.onStopped()
+
+        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, bubble.layoutParams.width)
     }
 
     @Test

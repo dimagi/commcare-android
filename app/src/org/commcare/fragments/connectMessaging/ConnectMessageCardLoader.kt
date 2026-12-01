@@ -50,13 +50,13 @@ class ConnectMessageCardLoader private constructor(
         const val ENTRY_FILE = "index.html"
         private const val SCHEME_PREFIX = "https://"
 
-        // One label under the reserved .invalid name, so no two cards share a parent domain (see above)
+        /** One label under the reserved .invalid name, so no two cards share a parent domain (S1). */
         private const val HOST_SUFFIX = ".invalid"
 
         private const val HTTP_OK = 200
         private const val HTTP_NOT_FOUND = 404
 
-        // Message ids are UUIDs; anything else could not be a single host name label
+        /** Message ids are UUIDs; anything else could not be a single host name label. */
         private val MESSAGE_ID = Regex("^[0-9A-Fa-f-]{1,63}$")
 
         /**
@@ -77,7 +77,7 @@ class ConnectMessageCardLoader private constructor(
                 "Cache-Control" to "no-store",
             )
 
-        // Section 3: the only file types a card can use, by extension. The sender's declared type is ignored
+        /** The only file types a card can use, by extension (S2). The sender's declared type is ignored. */
         private val MIME_TYPES =
             mapOf(
                 "html" to "text/html",

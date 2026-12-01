@@ -200,9 +200,10 @@ class ConnectMessageAttachmentsBinderTest {
 
     @Test
     fun `S11 card whose renderer stopped earlier is not loaded again`() {
-        ConnectMessageCardSupport.markStopped(CARD_MESSAGE_ID)
+        // Its own id: a stopped card stays stopped for the rest of the test run
+        ConnectMessageCardSupport.markStopped(STOPPED_CARD_MESSAGE_ID)
 
-        val tile = bindCard(cardsSupported = true, "index.html")
+        val tile = bindCard(cardsSupported = true, "index.html", messageId = STOPPED_CARD_MESSAGE_ID)
 
         assertEquals(context.getString(R.string.connect_messaging_card_stopped), tile.tvLabel.text.toString())
     }
@@ -268,6 +269,21 @@ class ConnectMessageAttachmentsBinderTest {
         assertTrue(shadowOf(webView).wasOnResumeCalled())
     }
 
+    @Test
+    fun `S11 a card that stops is replaced by its notice, and its row hears the narrower layout`() {
+        val layouts = mutableListOf<ConnectMessageAttachmentsBinder.Layout>()
+        cardBinder.layoutChangeListener = ConnectMessageAttachmentsBinder.LayoutChangeListener { layouts += it }
+        showCard(CARD_MESSAGE_ID_TO_STOP, WINDOW_HEIGHT)
+
+        val card = cardSandbox.started.single()
+
+        card.callbacks.onStopped()
+
+        val tile = ViewConnectMessageAttachmentPendingBinding.bind(container.getChildAt(0))
+        assertEquals(context.getString(R.string.connect_messaging_card_stopped), tile.tvLabel.text.toString())
+        assertFalse(layouts.single().fillsBubbleWidth)
+    }
+
     private val cardBinder by lazy { ConnectMessageAttachmentsBinder(container, binderListener) { true } }
 
     private fun showCard(
@@ -294,9 +310,10 @@ class ConnectMessageAttachmentsBinderTest {
     private fun bindCard(
         cardsSupported: Boolean,
         vararg names: String,
+        messageId: String = CARD_MESSAGE_ID,
     ): ViewConnectMessageAttachmentPendingBinding {
         val noticeBinder = ConnectMessageAttachmentsBinder(container, binderListener) { cardsSupported }
-        noticeBinder.bindCard(CARD_MESSAGE_ID, cardFiles(*names), MAX_WIDTH, WINDOW_HEIGHT)
+        noticeBinder.bindCard(messageId, cardFiles(*names), MAX_WIDTH, WINDOW_HEIGHT)
         return ViewConnectMessageAttachmentPendingBinding.bind(container.getChildAt(0))
     }
 
@@ -344,5 +361,7 @@ class ConnectMessageAttachmentsBinderTest {
         const val WINDOW_HEIGHT = 1800
         const val CARD_MESSAGE_ID = "5b1c0d2e-0000-4000-8000-0000000000c1"
         const val OTHER_CARD_MESSAGE_ID = "5b1c0d2e-0000-4000-8000-0000000000c2"
+        const val CARD_MESSAGE_ID_TO_STOP = "5b1c0d2e-0000-4000-8000-0000000000c3"
+        const val STOPPED_CARD_MESSAGE_ID = "5b1c0d2e-0000-4000-8000-0000000000c5"
     }
 }

@@ -14,8 +14,10 @@ object ConnectMessagingFormat {
 
     private const val MEDIA_PREFIX = "media-"
 
-    // "attachment" is what PersonalID sets when a sender attaches files and names no format;
-    // "gallery" is the format's name before the media- prefix
+    /**
+     * "attachment" is what PersonalID sets when a sender attaches files and names no format;
+     * "gallery" is the format's name before the media- prefix.
+     */
     private val GALLERY_ALIASES = setOf("attachment", "gallery")
 
     /** Whether this app can show a message in [format]; null or empty means none was given. */

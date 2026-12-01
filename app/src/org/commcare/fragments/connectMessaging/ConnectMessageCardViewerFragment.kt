@@ -70,7 +70,6 @@ class ConnectMessageCardViewerFragment : Fragment() {
             )
     }
 
-    // The same checks the chat makes before loading the card inline
     private fun canShow(
         messageId: String,
         format: String?,

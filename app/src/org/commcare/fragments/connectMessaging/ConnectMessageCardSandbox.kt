@@ -36,14 +36,14 @@ import kotlin.math.roundToInt
  * interface to a card.
  */
 object ConnectMessageCardSandbox {
-    // The object the page sees as window.cardHost; it only carries the height
+    /** The object the page sees as window.cardHost. It carries only the height (S7). */
     const val HOST_OBJECT_NAME = "cardHost"
 
-    // Card storage per login. Tests replace it, as Robolectric has no WebView profile store
+    /** Card storage per login. Tests replace it, as Robolectric has no WebView profile store. */
     @VisibleForTesting
     var profiles = ConnectMessageCardProfiles(WebViewCardProfileBackend)
 
-    // Adds the androidx.webkit parts and loads the page. Tests replace it, as Robolectric cannot run them
+    /** Adds the androidx.webkit parts and loads the page. Tests replace it, as Robolectric cannot run them. */
     @VisibleForTesting
     var startPage: (WebView, ConnectMessageCardLoader, Callbacks) -> Unit = ::addChannelsAndLoad
 
@@ -201,7 +201,6 @@ object ConnectMessageCardSandbox {
         settings.setSupportZoom(false)
         settings.builtInZoomControls = false
         settings.displayZoomControls = false
-        // The layout width is the view's width in CSS pixels; any viewport meta tag is ignored
         settings.useWideViewPort = false
         settings.loadWithOverviewMode = false
         settings.textZoom = (fontScale * 100).roundToInt()
@@ -218,7 +217,7 @@ object ConnectMessageCardSandbox {
             request: WebResourceRequest,
         ): WebResourceResponse = loader.respond(request.url.toString(), request.method)
 
-        // Links, location changes, form posts and window.open all end here; the app's own loadUrl does not
+        // Links, location changes and window.open end here; form posts skip it, so the CSP's form-action stops them
         override fun shouldOverrideUrlLoading(
             view: WebView,
             request: WebResourceRequest,
@@ -230,7 +229,8 @@ object ConnectMessageCardSandbox {
             url: String,
         ): Boolean = true
 
-        // Returning true keeps the app alive. Every WebView in the app hears this, as they share one renderer
+        // Returning true keeps the app alive. Every WebView in the app hears this, as they share one renderer, so
+        // the app's other WebViews use RendererSafeWebViewClient
         override fun onRenderProcessGone(
             view: WebView,
             detail: RenderProcessGoneDetail,
@@ -319,7 +319,7 @@ object ConnectMessageCardSandbox {
         override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean = true
     }
 
-    // Android 10 and later: a card stuck in a loop has its renderer ended, which onRenderProcessGone then reports
+    /** Android 10 and later: a card stuck in a loop has its renderer ended, which onRenderProcessGone then reports. */
     private object UnresponsiveRendererClient : WebViewRenderProcessClient() {
         override fun onRenderProcessUnresponsive(
             view: WebView,

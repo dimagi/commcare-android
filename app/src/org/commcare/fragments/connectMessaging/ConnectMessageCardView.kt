@@ -45,7 +45,7 @@ class ConnectMessageCardView
             private set
         private var contentHeightPx = 0
 
-        // The page can post heights as fast as it likes; the chat lays out for at most one per frame
+        /** The page can post heights as fast as it likes; the chat lays out for at most one per frame (S14). */
         private var pendingContentHeightPx: Int? = null
         private val applyPendingHeight =
             Runnable {
@@ -176,7 +176,6 @@ class ConnectMessageCardView
             applyCap()
         }
 
-        // Cuts the card off at the cap, with the fade and "Open", or shows it whole
         private fun applyCap() {
             inlineHeightPx = minOf(contentHeightPx, maxInlineHeightPx)
             val cutOff = contentHeightPx > maxInlineHeightPx
@@ -192,7 +191,7 @@ class ConnectMessageCardView
         private companion object {
             const val HEIGHT_CACHE_ENTRIES = 100
 
-            // Last height each card reported, by width, so a card scrolled back into view does not jump
+            /** Last height each card reported, by width, so a card scrolled back into view does not jump. */
             val heightCache = LruCache<String, Int>(HEIGHT_CACHE_ENTRIES)
 
             fun cacheKey(

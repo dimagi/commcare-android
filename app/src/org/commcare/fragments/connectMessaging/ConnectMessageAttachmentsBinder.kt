@@ -31,13 +31,21 @@ class ConnectMessageAttachmentsBinder(
         val contentWidth: Int,
     )
 
+    /** Hears that a card shown here stopped and was replaced by its notice, which needs a different layout. */
+    fun interface LayoutChangeListener {
+        fun onLayoutChanged(layout: Layout)
+    }
+
+    var layoutChangeListener: LayoutChangeListener? = null
+
     private val context = container.context
     private val inflater = LayoutInflater.from(context)
 
     private val cardListener =
         object : ConnectMessageCardView.Listener {
             override fun onCardStopped(messageId: String) {
-                bindNotice(R.string.connect_messaging_card_stopped)
+                val layout = bindNotice(R.string.connect_messaging_card_stopped)
+                layoutChangeListener?.onLayoutChanged(layout)
             }
 
             override fun onCardOpenRequested(messageId: String) {

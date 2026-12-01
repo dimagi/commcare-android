@@ -23,12 +23,12 @@ object ConnectMessageCardSupport {
             WebViewFeature.WEB_MESSAGE_LISTENER,
         )
 
-    // Cached once per process. Tests set it, as Robolectric cannot answer WebViewFeature checks
+    /** Cached once per process. Tests set it, as Robolectric cannot answer WebViewFeature checks. */
     @Volatile
     @VisibleForTesting
     var deviceSupported: Boolean? = null
 
-    // Cards whose renderer crashed or hung in this process; not loaded again until the app restarts
+    /** Cards whose renderer crashed or hung in this process; not loaded again until the app restarts. */
     private val stoppedCards: MutableSet<String> = Collections.synchronizedSet(HashSet())
 
     @JvmStatic

@@ -44,7 +44,7 @@ class ConnectMessageCardProfiles(
         fun clearDefaultProfile()
     }
 
-    // Profiles left by earlier logins are deleted once per run, before the current one is first loaded
+    /** Profiles left by earlier logins are deleted once per run, before the current one is first loaded. */
     @Volatile
     private var staleProfilesDeleted = false
 
@@ -57,7 +57,6 @@ class ConnectMessageCardProfiles(
             return null
         }
         val current = currentProfileName(context)
-        // Usually already done at startup (deleteStaleProfiles); this covers a run that skipped it
         deleteStaleProfilesOnce(context, current)
         backend.load(current)
         return current
@@ -98,7 +97,6 @@ class ConnectMessageCardProfiles(
             if (backend.isSupported()) {
                 deleteStaleProfilesOnce(context, currentProfileName(context))
             } else {
-                // The WebView no longer supports profiles, so none can be deleted; stop asking
                 setCleanupPending(context, false)
             }
         } catch (e: RuntimeException) {
@@ -106,8 +104,10 @@ class ConnectMessageCardProfiles(
         }
     }
 
-    // In a new process no other card profile can be loaded yet, so each deletion succeeds. The sentinel
-    // is cleared only when every old profile is gone.
+    /**
+     * In a new process no other card profile can be loaded yet, so each deletion succeeds. The sentinel
+     * is cleared only when every old profile is gone.
+     */
     private fun deleteStaleProfilesOnce(
         context: Context,
         current: String,
@@ -141,11 +141,11 @@ class ConnectMessageCardProfiles(
     companion object {
         const val PROFILE_PREFIX = "connect-message-cards"
 
-        // Not the messaging preferences, which logout clears: the current profile's name must outlive logout
+        /** Not the messaging preferences, which logout clears: the current profile's name must outlive logout. */
         const val PREFERENCES = "connect_message_cards"
         private const val CURRENT_PROFILE_KEY = "current_profile"
 
-        // Sentinel left by a logout that could not delete the old card profile
+        /** Sentinel left by a logout that could not delete the old card profile. */
         private const val CLEANUP_PENDING_KEY = "cleanup_pending"
 
         /** The card profiles to delete: every one but the current, including the unnumbered name early builds used. */

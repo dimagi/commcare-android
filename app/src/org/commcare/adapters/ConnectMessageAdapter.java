@@ -41,7 +41,7 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     private static final float MEDIA_BUBBLE_WIDTH_FRACTION = 1f;
     private List<ConnectMessageChatData> messages;
     private final ConnectMessageAttachmentListener attachmentListener;
-    // Whether the chat is showing; cards run only while it is and their row is on screen
+    /** Whether the chat is showing; cards run only while it is and their row is on screen. */
     private boolean cardsActive = true;
 
     public ConnectMessageAdapter(List<ConnectMessageChatData> messages,
@@ -171,6 +171,8 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             this.messageList = messageList;
             this.attachmentsBinder = new ConnectMessageAttachmentsBinder(binding.llAttachments,
                     attachmentListener);
+            // A card that stops is replaced by its notice, which is narrower than the card
+            attachmentsBinder.setLayoutChangeListener(layout -> applyAttachmentLayout(layout, true));
         }
 
         @Override
@@ -206,7 +208,10 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             } else {
                 layout = attachmentsBinder.bind(chat.getAttachments(), maxMediaWidth(), maxMediaHeight());
             }
+            applyAttachmentLayout(layout, hasAttachments);
+        }
 
+        private void applyAttachmentLayout(ConnectMessageAttachmentsBinder.Layout layout, boolean hasAttachments) {
             ViewGroup.LayoutParams bubbleParams = richBinding.llBubble.getLayoutParams();
             bubbleParams.width = layout.getFillsBubbleWidth()
                     ? ViewGroup.LayoutParams.MATCH_PARENT
