@@ -194,6 +194,7 @@ The chosen design is **pick before sending, two buttons, SMS filled and WhatsApp
 - New Kotlin fragment for signup, `PersonalIdOtpChannelFragment`, inflating `fragment_personalid_send_otp.xml`. Extract the two-button + cooldown logic into a helper both it and `PersonalIdProfileSendPhoneOtpFragment` use, so the cooldown rules exist once.
 - Add a second button to `fragment_personalid_send_otp.xml` using `Widget.CommCare.Button.Outlined` (`styles.xml:519`), hidden by default so the email send screen and toggle-off stay unchanged.
 - Update button labels every second while the cooldown runs, the same way `updateResendButtonState` does.
+- A disabled channel button uses the primary button's disabled look, white text on `@color/button_disabled` (`connect_primary_button_background`), whatever its enabled style. `Widget.CommCare.Button.Outlined` has no disabled colors, so a disabled outlined button would otherwise look enabled.
 - Add a WhatsApp vector drawable (the standard glyph, single tint; no existing one in the app) and use it on every WhatsApp button and the "Send by WhatsApp instead" link.
 - Signup shows the full number through `PhoneNumberHelper.formatForDisplay` (`PhoneNumberHelper.java:64-74`), as the profile does; Manage Profile keeps `maskPhone`.
 
