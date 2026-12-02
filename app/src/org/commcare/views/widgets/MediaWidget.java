@@ -312,7 +312,9 @@ public abstract class MediaWidget extends QuestionWidget implements QuestionWidg
             return;
         }
 
-        encryptRecordedFileToDestination(binaryPath);
+        if (!encryptRecordedFileToDestination(binaryPath)) {
+            return;
+        }
         File newMedia = new File(destMediaPath);
 
         if (newMedia.exists()) {
@@ -331,7 +333,10 @@ public abstract class MediaWidget extends QuestionWidget implements QuestionWidg
         return fileName;
     }
 
-    private void encryptRecordedFileToDestination(String binaryPath) {
+    /**
+     * @return whether the media was saved to the instance folder
+     */
+    private boolean encryptRecordedFileToDestination(String binaryPath) {
         String extension = FileUtil.getExtension(binaryPath);
         destMediaPath = mInstanceFolder + System.currentTimeMillis() +
                 customFileTag + "." + extension;
@@ -349,7 +354,9 @@ public abstract class MediaWidget extends QuestionWidget implements QuestionWidg
         } catch (IOException e) {
             showToast("form.attachment.copy.fail");
             Logger.exception(LogTypes.TYPE_MAINTENANCE, e);
+            return false;
         }
+        return true;
     }
 
     /**
