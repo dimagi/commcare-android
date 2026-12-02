@@ -13,6 +13,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.io.File
 import java.io.IOException
+import java.io.RandomAccessFile
 import javax.crypto.spec.SecretKeySpec
 
 @Config(application = CommCareTestApplication::class)
@@ -61,5 +62,29 @@ class EncryptionIOTest {
 
         assertTrue(thrown is IOException)
         assertTrue(tempFolder.root.list()!!.isEmpty())
+    }
+
+    @Test
+    fun `encrypted files round-trip for sizes around a block boundary`() {
+        for (size in listOf(0, 15, 16, 17, 8192, 2_317_520)) {
+            val content = ByteArray(size) { (it % 251).toByte() }
+            val source = tempFolder.newFile().apply { writeBytes(content) }
+            val dest = File(tempFolder.root, "$size.aes")
+
+            EncryptionIO.encryptFile(source.path, dest.path, key)
+
+            val decrypted = EncryptionIO.getFileInputStream(dest.path, key).use { it.readBytes() }
+            assertArrayEquals("size $size", content, decrypted)
+        }
+    }
+
+    @Test(expected = IOException::class)
+    fun `an encrypted file missing its final block is rejected`() {
+        val source = tempFolder.newFile().apply { writeBytes(ByteArray(2_317_520)) }
+        val dest = File(tempFolder.root, "truncated.aes")
+        EncryptionIO.encryptFile(source.path, dest.path, key)
+        RandomAccessFile(dest, "rw").use { it.setLength(it.length() - 16) }
+
+        EncryptionIO.verifyEncryptedLength(source.length(), dest)
     }
 }
