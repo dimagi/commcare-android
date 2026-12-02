@@ -85,6 +85,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="80dp"
             android:layout_marginTop="@dimen/connect_space_xs"
+            android:layout_marginEnd="@dimen/connect_space_lg"
             tools:text="Resend OTP in 60s" />
 
         <RelativeLayout
@@ -99,11 +100,14 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/personalid_email_resend_button"
                 style="@style/NegativeButtonStyle"
-                android:layout_width="150dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_marginEnd="@dimen/connect_space_lg"
+                android:layout_toStartOf="@id/personalid_email_verify_button"
+                android:minWidth="150dp"
                 android:visibility="gone"
-                android:text="@string/connect_verify_phone_resend_code"
-                />
+                android:text="@string/connect_verify_phone_resend_code" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/personalid_email_verify_button"

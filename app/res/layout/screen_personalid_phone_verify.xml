@@ -26,6 +26,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/connect_space_lg"
             android:layout_marginTop="@dimen/connect_space_sm"
+            android:layout_marginEnd="@dimen/connect_space_lg"
             tools:text="+91 7748962888" />
 
         <TextView
@@ -96,6 +97,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="80dp"
             android:layout_marginTop="@dimen/connect_space_xs"
+            android:layout_marginEnd="@dimen/connect_space_lg"
             tools:text="Resend OTP in 60s" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -109,14 +111,18 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/connect_deactivate_button"
                 style="@style/NegativeButtonStyle"
-                android:layout_width="150dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/connect_space_lg"
                 android:gravity="center"
+                android:minWidth="150dp"
                 android:text="@string/connect_deactivate_account"
                 android:visibility="gone"
+                app:layout_constrainedWidth="true"
+                app:layout_constraintEnd_toStartOf="@id/connect_phone_verify_button"
+                app:layout_constraintHorizontal_bias="0"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                />
+                app:layout_constraintTop_toTopOf="parent" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/connect_resend_button"
