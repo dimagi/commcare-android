@@ -531,4 +531,5 @@
     <string name="connect_messaging_settings_large_on_wifi_only">Store vedlegg (over 1 MB) bare på Wi-Fi</string>
     <string name="connect_messaging_settings_manual_only">Bare manuell nedlasting</string>
     <string name="connect_messaging_preview_pending_download">[Mediemelding som må lastes ned]</string>
+    <string name="connect_app_media_missing">Noen av mediefilene til denne appen mangler. Prøv igjen.</string>
 </resources>

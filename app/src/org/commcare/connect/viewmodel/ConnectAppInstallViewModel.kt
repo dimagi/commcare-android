@@ -6,14 +6,25 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.commcare.AppUtils
+import org.commcare.CommCareApp
+import org.commcare.CommCareApplication
 import org.commcare.connect.ConnectAppUtils
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
 import org.commcare.resources.model.InvalidResourceException
 import org.commcare.resources.model.UnresolvedResourceException
 import org.commcare.tasks.ResourceEngineListener
+import org.commcare.tasks.VerificationTask
+import org.commcare.util.LogTypes
+import org.commcare.utils.coroutines.DispatcherProvider
 import org.commcare.views.notifications.NotificationActionButtonInfo
 import org.javarosa.core.reference.InvalidReferenceException
+import org.javarosa.core.services.Logger
 import org.javarosa.core.services.locale.LocaleTextException
 import org.javarosa.core.services.locale.Localization
 import org.javarosa.core.util.NoLocalizedTextException
@@ -31,6 +42,9 @@ sealed interface AppInstallState {
     data object Installed : AppInstallState
 
     data object Verifying : AppInstallState
+
+    /** Media checked out; the screen that owns the install launches the app. */
+    data object Verified : AppInstallState
 
     data object Launching : AppInstallState
 
@@ -80,6 +94,9 @@ class ConnectAppInstallViewModel(
     var target: AppInstallTarget? = null
         private set
 
+    /** The app whose media a check reads; replaced in tests. */
+    internal var seatedApp: () -> CommCareApp? = { CommCareApplication.instance().currentApp }
+
     /** Guards the one-shot handling of a failure, which otherwise replays on every recreation. */
     private var failureHandled = false
 
@@ -89,6 +106,7 @@ class ConnectAppInstallViewModel(
                 it is AppInstallState.Downloading ||
                     it is AppInstallState.Installed ||
                     it is AppInstallState.Verifying ||
+                    it is AppInstallState.Verified ||
                     it is AppInstallState.Launching
             }
 
@@ -100,14 +118,10 @@ class ConnectAppInstallViewModel(
         target: AppInstallTarget,
         installUrl: String?,
     ): Boolean {
-        if (isInstalling) {
+        // Claimed before starting so a callback arriving immediately has somewhere to land.
+        if (!claim(target, AppInstallState.Downloading(0))) {
             return false
         }
-        // Set before starting so a callback arriving immediately has somewhere to land.
-        this.target = target
-        failureHandled = false
-        _installState.value = AppInstallState.Downloading(0)
-
         if (!ConnectAppUtils.downloadApp(installUrl, this)) {
             clear()
             return false
@@ -127,9 +141,63 @@ class ConnectAppInstallViewModel(
         return true
     }
 
-    fun markVerifying() {
-        _installState.value = AppInstallState.Verifying
+    /** Moves a finished install on to its media check; does nothing unless the state is [AppInstallState.Installed]. */
+    fun checkInstalledMedia() {
+        if (_installState.value == AppInstallState.Installed) {
+            startMediaCheck()
+        }
     }
+
+    /**
+     * Checks [target]'s media in the background, ending in [AppInstallState.Verified] or a failure.
+     * Only the seated app's media can be checked, so a target that is not seated goes straight to
+     * [AppInstallState.Verified] and is left for the launch to deal with, rather than checking and
+     * marking whichever app happens to be seated.
+     */
+    private fun startMediaCheck() {
+        val appId = target?.appId
+        if (appId == null || seatedAppId() != appId) {
+            _installState.value = AppInstallState.Verified
+            return
+        }
+        _installState.value = AppInstallState.Verifying
+        viewModelScope.launch {
+            val problems =
+                try {
+                    withContext(DispatcherProvider.io()) { VerificationTask.findMissingMedia(null, null) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Logger.exception("Connect app media verification failed", e)
+                    failInstall(AppInstallStatus.UnknownFailure)
+                    return@launch
+                }
+            if (problems.isNullOrEmpty()) {
+                seatedApp()?.takeIf { it.uniqueId == appId }?.setMMResourcesValidated()
+                _installState.value = AppInstallState.Verified
+            } else {
+                Logger.log(LogTypes.TYPE_RESOURCES, "Connect app is missing media: ${problems.first().message}")
+                fail(getApplication<Application>().getString(R.string.connect_app_media_missing))
+            }
+        }
+    }
+
+    /**
+     * Checks the media of [target]'s installed app again after it failed to check out. Answers false
+     * when an install is already running.
+     */
+    fun recheckMedia(target: AppInstallTarget): Boolean {
+        if (!claim(target, AppInstallState.Verifying)) {
+            return false
+        }
+        startMediaCheck()
+        return true
+    }
+
+    private fun seatedAppId() = seatedApp()?.uniqueId
+
+    /** An install whose media failed to check out leaves its app seated but unvalidated; retrying re-checks it. */
+    fun needsMediaVerification(appId: String) = AppUtils.getAppById(appId)?.resourcesValidated() == false && seatedAppId() == appId
 
     fun markLaunching() {
         _installState.value = AppInstallState.Launching
@@ -139,13 +207,19 @@ class ConnectAppInstallViewModel(
      * Marks the launch of [target]'s already-installed app as in flight, so it holds the screen the
      * way an install does. Answers false when an install is already running.
      */
-    fun launch(target: AppInstallTarget): Boolean {
+    fun launch(target: AppInstallTarget): Boolean = claim(target, AppInstallState.Launching)
+
+    /** Makes [target] the install in flight, starting at [state]. Answers false when one is already running. */
+    private fun claim(
+        target: AppInstallTarget,
+        state: AppInstallState,
+    ): Boolean {
         if (isInstalling) {
             return false
         }
         this.target = target
         failureHandled = false
-        _installState.value = AppInstallState.Launching
+        _installState.value = state
         return true
     }
 
@@ -227,8 +301,13 @@ class ConnectAppInstallViewModel(
     private fun failInstall(
         status: AppInstallStatus,
         recovery: AppInstallFailureRecovery = AppInstallFailureRecovery.None,
+    ) = fail(installErrorMessage(status), recovery)
+
+    private fun fail(
+        message: String,
+        recovery: AppInstallFailureRecovery = AppInstallFailureRecovery.None,
     ) {
-        _installState.value = AppInstallState.Failed(installErrorMessage(status), recovery)
+        _installState.value = AppInstallState.Failed(message, recovery)
     }
 
     /** Not every status carries a localized title — [AppInstallStatus.IncorrectTargetPackage] has no key at all. */
