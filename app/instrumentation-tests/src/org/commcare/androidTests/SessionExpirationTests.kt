@@ -10,6 +10,7 @@ import org.commcare.AppUtils
 import org.commcare.annotations.BrowserstackTests
 import org.commcare.dalvik.test.BuildConfig
 import org.commcare.utils.InstrumentationUtility
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,6 +28,11 @@ class SessionExpirationTests : BaseTest() {
     fun setup() {
         installApp(APP_NAME, CCZ_NAME)
         InstrumentationUtility.login("test_session_1", "123")
+    }
+
+    @After
+    fun closeNotificationShade() {
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).executeShellCommand("cmd statusbar collapse")
     }
 
     @Test
