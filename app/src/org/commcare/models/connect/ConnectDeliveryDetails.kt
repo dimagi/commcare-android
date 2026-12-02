@@ -4,8 +4,11 @@ data class ConnectDeliveryDetails(
     val unitUUID: String,
     val deliveryName: String,
     val approvedCount: Int,
-    val pendingCount: Int,
-    val totalAmount: String,
-    val remainingDays: Int,
-    val approvedPercentage: Double,
-)
+    val maxTotal: Int,
+) {
+    val hasLimit: Boolean
+        get() = maxTotal > 0
+
+    val isLimitReached: Boolean
+        get() = hasLimit && approvedCount >= maxTotal
+}

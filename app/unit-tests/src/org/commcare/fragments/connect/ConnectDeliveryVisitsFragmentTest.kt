@@ -23,7 +23,6 @@ import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.android.util.ReflectionUtils
 import org.commcare.connect.ConnectJobTestData
 import org.commcare.connect.MessageManager
 import org.commcare.connect.PersonalIdSessionManager
@@ -68,7 +67,6 @@ class ConnectDeliveryVisitsFragmentTest {
     private var deliveryProgressBody: String = "{}"
 
     private val visitDateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.US)
-    private val endDateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
     private val navController: NavController get() = navHostFragment.navController
     private val appContext get() = ApplicationProvider.getApplicationContext<CommCareTestApplication>()
 
@@ -80,7 +78,7 @@ class ConnectDeliveryVisitsFragmentTest {
         savedStatus = PersonalIdSessionManager.getInstance().status
         PersonalIdSessionManager.getInstance().status = PersonalIdSessionManager.PersonalIdStatus.LoggedIn
         mockApi.start()
-        mockApi.server.dispatcher = pathRoutingDispatcher()
+        mockApi.server.dispatcher = createPathRoutingDispatcher()
         ConnectSyncPreferences.getInstance().clearAll()
 
         mockkStatic(MessageManager::class)
@@ -127,143 +125,101 @@ class ConnectDeliveryVisitsFragmentTest {
     fun `a card is shown for each payment unit`() {
         val cards =
             getPaymentUnitCards(
-                launchVisitsTab(deliveryProgressJson(deliveries = approvedDeliveriesFor(unit = 1, count = 2))),
+                launchVisitsTab(buildDeliveryProgressJson(deliveries = buildApprovedDeliveriesJson(unit = 1, count = 2))),
             )
 
         assertEquals(ConnectJobTestData.PAYMENT_UNIT_COUNT, cards.size)
-        assertEquals("Unit 1", cards[0].title())
-        assertEquals("Unit 2", cards[1].title())
+        assertEquals("Unit 1", cards[0].getTitleText())
+        assertEquals("Unit 2", cards[1].getTitleText())
     }
 
     @Test
-    fun `cards are listed by their unit's most recent visit with unvisited units last`() {
+    fun `cards are listed by their payment unit's most recent visit with unvisited payment units last`() {
         val cards =
             getPaymentUnitCards(
-                launchVisitsTab(deliveryProgressJson(deliveries = approvedDeliveriesFor(unit = 2, count = 1))),
+                launchVisitsTab(buildDeliveryProgressJson(deliveries = buildApprovedDeliveriesJson(unit = 2, count = 1))),
             )
 
-        assertEquals(listOf("Unit 2", "Unit 1"), cards.map { it.title() })
+        assertEquals(listOf("Unit 2", "Unit 1"), cards.map { it.getTitleText() })
     }
 
     @Test
-    fun `a card shows its unit's approved count, amount earned and visits remaining`() {
+    fun `a card shows its payment unit's approved count out of its limit`() {
         val card =
             getPaymentUnitCards(
-                launchVisitsTab(deliveryProgressJson(deliveries = approvedDeliveriesFor(unit = 1, count = 2))),
+                launchVisitsTab(buildDeliveryProgressJson(deliveries = buildApprovedDeliveriesJson(unit = 1, count = 2))),
             )[0]
 
-        assertEquals("2", card.approved())
-        assertEquals("50 ${ConnectJobTestData.CURRENCY}", card.amount())
-        assertEquals(
-            appContext.getString(
-                R.string.connect_results_summary_remaining_days,
-                perUnitTotal - 2,
-                job.daysRemaining,
-            ),
-            card.remaining(),
-        )
+        assertEquals("2/$perUnitTotal", card.getCountText())
     }
 
     @Test
-    fun `each card counts only its own unit's deliveries`() {
+    fun `a payment unit without a limit shows only its approved count`() {
+        job = seedDeliveryJob { it.paymentUnits.single { unit -> unit.name == "Unit 2" }.setMaxTotal(0) }
+
+        val cards =
+            getPaymentUnitCards(
+                launchVisitsTab(buildDeliveryProgressJson(deliveries = buildApprovedDeliveriesJson(unit = 2, count = 3))),
+            )
+
+        assertEquals("3", cards.findCardWithTitle("Unit 2").getCountText())
+        assertEquals("0/$perUnitTotal", cards.findCardWithTitle("Unit 1").getCountText())
+    }
+
+    @Test
+    fun `the subtitle stays hidden while a payment unit has none`() {
+        val card =
+            getPaymentUnitCards(
+                launchVisitsTab(buildDeliveryProgressJson(deliveries = buildApprovedDeliveriesJson(unit = 1, count = 2))),
+            )[0]
+
+        assertEquals(View.GONE, card.findViewById<View>(R.id.tvDeliverySubtitle).visibility)
+    }
+
+    @Test
+    fun `each card counts only its own payment unit's deliveries`() {
         val cards =
             getPaymentUnitCards(
                 launchVisitsTab(
-                    deliveryProgressJson(
+                    buildDeliveryProgressJson(
                         deliveries =
-                            approvedDeliveriesFor(unit = 1, count = 2) +
-                                approvedDeliveriesFor(unit = 2, count = 3, startId = 50),
+                            buildApprovedDeliveriesJson(unit = 1, count = 2) +
+                                buildApprovedDeliveriesJson(unit = 2, count = 3, startId = 50),
                     ),
                 ),
             )
 
-        assertEquals("2", cards.findCardWithTitle("Unit 1").approved())
-        assertEquals("3", cards.findCardWithTitle("Unit 2").approved())
+        assertEquals("2/$perUnitTotal", cards.findCardWithTitle("Unit 1").getCountText())
+        assertEquals("3/$perUnitTotal", cards.findCardWithTitle("Unit 2").getCountText())
     }
 
     @Test
-    fun `only approved deliveries count toward a unit's progress`() {
+    fun `only approved deliveries count toward a payment unit's progress`() {
         val card =
             getPaymentUnitCards(
                 launchVisitsTab(
-                    deliveryProgressJson(
+                    buildDeliveryProgressJson(
                         deliveries =
-                            approvedDeliveriesFor(unit = 1, count = 2) +
-                                deliveriesJsonFor(unit = 1, count = 4, status = "rejected", startId = 20) +
-                                deliveriesJsonFor(unit = 1, count = 3, status = "pending", startId = 30),
+                            buildApprovedDeliveriesJson(unit = 1, count = 2) +
+                                buildDeliveriesJson(unit = 1, count = 4, status = "rejected", startId = 20) +
+                                buildDeliveriesJson(unit = 1, count = 3, status = "pending", startId = 30),
                     ),
                 ),
             )[0]
 
-        assertEquals("2", card.approved())
-        assertEquals("50 ${ConnectJobTestData.CURRENCY}", card.amount())
+        assertEquals("2/$perUnitTotal", card.getCountText())
     }
 
     @Test
-    fun `the progress bar tracks the unit's share of its target`() {
-        val cards =
+    fun `a payment unit that has reached its limit shows its full count`() {
+        val card =
             getPaymentUnitCards(
                 launchVisitsTab(
-                    deliveryProgressJson(
-                        deliveries = approvedDeliveriesFor(unit = 1, count = perUnitTotal / 4),
-                    ),
+                    buildDeliveryProgressJson(deliveries = buildApprovedDeliveriesJson(unit = 1, count = perUnitTotal)),
                 ),
-            )
+            )[0]
 
-        assertEquals(25f, cards[0].progress(), 0.01f)
-        assertEquals("a unit with no deliveries sits at zero", 0f, cards[1].progress(), 0.01f)
-    }
-
-    @Test
-    fun `a unit that has met its target reports that all visits are done`() {
-        val cards =
-            getPaymentUnitCards(
-                launchVisitsTab(
-                    deliveryProgressJson(deliveries = approvedDeliveriesFor(unit = 1, count = perUnitTotal)),
-                ),
-            )
-
-        assertEquals(
-            appContext.getString(R.string.connect_results_summary_visits_done),
-            cards[0].remaining(),
-        )
-        assertEquals(100f, cards[0].progress(), 0.01f)
-    }
-
-    @Test
-    fun `remaining visits are counted against the last day when the job ends today`() {
-        val cards =
-            getPaymentUnitCards(
-                launchVisitsTab(
-                    deliveryProgressJson(
-                        deliveries = approvedDeliveriesFor(unit = 1, count = 2),
-                        endDate = endDateDaysFromToday(0),
-                    ),
-                ),
-            )
-
-        assertEquals(
-            appContext.getString(R.string.connect_results_summary_remaining_today, perUnitTotal - 2),
-            cards[0].remaining(),
-        )
-    }
-
-    @Test
-    fun `a card reports the days are over once the job has ended`() {
-        val cards =
-            getPaymentUnitCards(
-                launchVisitsTab(
-                    deliveryProgressJson(
-                        deliveries = approvedDeliveriesFor(unit = 1, count = 2),
-                        endDate = endDateDaysFromToday(-1),
-                    ),
-                ),
-            )
-
-        assertEquals(
-            appContext.getString(R.string.connect_results_summary_days_over),
-            cards[0].remaining(),
-        )
+        assertEquals("$perUnitTotal/$perUnitTotal", card.getCountText())
     }
 
     /**
@@ -271,18 +227,18 @@ class ConnectDeliveryVisitsFragmentTest {
      * destination is that page rather than a delivery home the generated action could start from.
      */
     @Test
-    fun `tapping a card opens that unit's visits and lists only its own deliveries`() {
+    fun `tapping View Details opens that payment unit's visits and lists only its own deliveries`() {
         val visits =
             launchVisitsTab(
-                deliveryProgressJson(
+                buildDeliveryProgressJson(
                     deliveries =
-                        approvedDeliveriesFor(unit = 1, count = 2) +
-                            approvedDeliveriesFor(unit = 2, count = 3, startId = 50),
+                        buildApprovedDeliveriesJson(unit = 1, count = 2) +
+                            buildApprovedDeliveriesJson(unit = 2, count = 3, startId = 50),
                 ),
             )
         val unitTwoCard = getPaymentUnitCards(visits).findCardWithTitle("Unit 2")
 
-        activity.runOnUiThread { unitTwoCard.performClick() }
+        activity.runOnUiThread { unitTwoCard.findViewById<View>(R.id.btnViewDetails).performClick() }
         ShadowLooper.idleMainLooper()
         layOutHierarchy()
 
@@ -297,15 +253,28 @@ class ConnectDeliveryVisitsFragmentTest {
         assertEquals(
             "only the tapped unit's visits are listed",
             listOf("Entity 50", "Entity 51", "Entity 52"),
-            visitNamesOnDetailScreen(),
+            getVisitNamesOnDetailScreen(),
         )
     }
 
     @Test
-    fun `a unit with no visits shows the empty visits placeholder`() {
-        openDetailForPaymentUnit(index = 1, deliveries = approvedDeliveriesFor(unit = 1, count = 2))
+    fun `tapping a card outside View Details stays on the visits tab`() {
+        val visits = launchVisitsTab(buildDeliveryProgressJson(deliveries = buildApprovedDeliveriesJson(unit = 1, count = 2)))
+        val destinationBeforeTap = navController.currentDestination?.id
+        val unitOneCard = getPaymentUnitCards(visits).findCardWithTitle("Unit 1")
 
-        assertEquals(emptyList<String>(), visitNamesOnDetailScreen())
+        activity.runOnUiThread { unitOneCard.performClick() }
+        ShadowLooper.idleMainLooper()
+        layOutHierarchy()
+
+        assertEquals(destinationBeforeTap, navController.currentDestination?.id)
+    }
+
+    @Test
+    fun `a payment unit with no visits shows the empty visits placeholder`() {
+        openDetailForPaymentUnit(index = 1, deliveries = buildApprovedDeliveriesJson(unit = 1, count = 2))
+
+        assertEquals(emptyList<String>(), getVisitNamesOnDetailScreen())
         assertEquals(View.VISIBLE, getDetailEmptyView().visibility)
         assertEquals(
             appContext.getString(R.string.connect_delivery_visits_empty),
@@ -314,21 +283,21 @@ class ConnectDeliveryVisitsFragmentTest {
     }
 
     @Test
-    fun `a unit with visits hides the empty visits placeholder`() {
-        openDetailForPaymentUnit(index = 0, deliveries = approvedDeliveriesFor(unit = 1, count = 2))
+    fun `a payment unit with visits hides the empty visits placeholder`() {
+        openDetailForPaymentUnit(index = 0, deliveries = buildApprovedDeliveriesJson(unit = 1, count = 2))
 
         assertEquals(View.GONE, getDetailEmptyView().visibility)
     }
 
     @Test
     fun `a filter with no matching visits shows the filter placeholder`() {
-        openDetailForPaymentUnit(index = 0, deliveries = approvedDeliveriesFor(unit = 1, count = 2))
+        openDetailForPaymentUnit(index = 0, deliveries = buildApprovedDeliveriesJson(unit = 1, count = 2))
 
         activity.runOnUiThread { getDetailView().findViewById<View>(R.id.rejectedFilterButton).performClick() }
         ShadowLooper.idleMainLooper()
         layOutHierarchy()
 
-        assertEquals(emptyList<String>(), visitNamesOnDetailScreen())
+        assertEquals(emptyList<String>(), getVisitNamesOnDetailScreen())
         assertEquals(View.VISIBLE, getDetailEmptyView().visibility)
         assertEquals(
             appContext.getString(R.string.connect_delivery_visits_filter_empty),
@@ -340,8 +309,8 @@ class ConnectDeliveryVisitsFragmentTest {
         index: Int,
         deliveries: List<String>,
     ) {
-        val card = getPaymentUnitCards(launchVisitsTab(deliveryProgressJson(deliveries = deliveries)))[index]
-        activity.runOnUiThread { card.performClick() }
+        val card = getPaymentUnitCards(launchVisitsTab(buildDeliveryProgressJson(deliveries = deliveries)))[index]
+        activity.runOnUiThread { card.findViewById<View>(R.id.btnViewDetails).performClick() }
         ShadowLooper.idleMainLooper()
         layOutHierarchy()
     }
@@ -404,7 +373,7 @@ class ConnectDeliveryVisitsFragmentTest {
         return (0 until recycler.childCount).map { recycler.getChildAt(it) }
     }
 
-    private fun visitNamesOnDetailScreen(): List<String> {
+    private fun getVisitNamesOnDetailScreen(): List<String> {
         val detail =
             navHostFragment.childFragmentManager.primaryNavigationFragment
                 as ConnectDeliveryVisitsDetailFragment
@@ -418,25 +387,18 @@ class ConnectDeliveryVisitsFragmentTest {
         }
     }
 
-    private fun View.title(): String = findViewById<TextView>(R.id.tvDeliveryTitle).text.toString()
+    private fun View.getTitleText(): String = findViewById<TextView>(R.id.tvDeliveryTitle).text.toString()
 
-    private fun List<View>.findCardWithTitle(title: String): View = single { it.title() == title }
+    private fun List<View>.findCardWithTitle(title: String): View = single { it.getTitleText() == title }
 
-    private fun View.approved(): String = findViewById<TextView>(R.id.tvApproved).text.toString()
-
-    private fun View.amount(): String = findViewById<TextView>(R.id.tvDeliveryTotalAmount).text.toString()
-
-    private fun View.remaining(): String = findViewById<TextView>(R.id.tvRemaining).text.toString()
-
-    /** [org.commcare.views.connect.LinearProgressBar] draws its progress without exposing it. */
-    private fun View.progress(): Float = ReflectionUtils.readField(findViewById<View>(R.id.linearProgressBar), "progress") as Float
+    private fun View.getCountText(): String = findViewById<TextView>(R.id.tvDeliveryCount).text.toString()
 
     /**
      * Answers by path so the opportunity-list sync the start destination fires cannot consume the
      * tab's response. An empty opportunities body is deliberate: a parsed empty list would prune the
      * seeded job out of the database.
      */
-    private fun pathRoutingDispatcher(): Dispatcher =
+    private fun createPathRoutingDispatcher(): Dispatcher =
         object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val body =
@@ -468,26 +430,17 @@ class ConnectDeliveryVisitsFragmentTest {
         ShadowLooper.idleMainLooper()
     }
 
-    private fun deliveryProgressJson(
-        deliveries: List<String> = emptyList(),
-        endDate: String? = null,
-    ): String {
-        val fields =
-            buildList {
-                add(""""deliveries": [${deliveries.joinToString(",")}]""")
-                endDate?.let { add(""""end_date": "$it"""") }
-            }
-        return "{${fields.joinToString(",")}}"
-    }
+    private fun buildDeliveryProgressJson(deliveries: List<String> = emptyList()): String =
+        """{"deliveries": [${deliveries.joinToString(",")}]}"""
 
-    private fun approvedDeliveriesFor(
+    private fun buildApprovedDeliveriesJson(
         unit: Int,
         count: Int,
         startId: Int = 1,
-    ): List<String> = deliveriesJsonFor(unit, count, status = "approved", startId = startId)
+    ): List<String> = buildDeliveriesJson(unit, count, status = "approved", startId = startId)
 
     /** One visit per earlier day, so a unit can reach its total cap without hitting a daily cap. */
-    private fun deliveriesJsonFor(
+    private fun buildDeliveriesJson(
         unit: Int,
         count: Int,
         status: String,
@@ -510,19 +463,15 @@ class ConnectDeliveryVisitsFragmentTest {
             """.trimIndent()
         }
 
-    private fun endDateDaysFromToday(offset: Int): String =
-        endDateFormat.format(
-            Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) }.time,
-        )
-
     /**
      * Writes the opportunity through the real storage layer so the repository's cache read and the
      * tab both see the same record production would.
      */
-    private fun seedDeliveryJob(): ConnectJobRecord {
+    private fun seedDeliveryJob(configureJob: (ConnectJobRecord) -> Unit = {}): ConnectJobRecord {
         val seeded =
             ConnectJobTestData.job().apply {
                 status = ConnectJobRecord.STATUS_DELIVERING
+                configureJob(this)
             }
         ConnectJobUtils.storeJobs(appContext, listOf(seeded), true)
         return ConnectJobUtils.getCompositeJob(ConnectJobTestData.JOB_UUID)!!
@@ -550,11 +499,11 @@ class ConnectDeliveryVisitsFragmentTest {
                 PersonalIdSessionData.PIN,
                 true,
             )
-        user.updateConnectToken("test-token", tomorrow())
+        user.updateConnectToken("test-token", getTomorrow())
         ConnectUserDatabaseUtil.storeUser(user)
     }
 
-    private fun tomorrow(): Date = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }.time
+    private fun getTomorrow(): Date = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }.time
 
     private companion object {
         const val DELIVERY_PROGRESS_PATH = "/delivery_progress"

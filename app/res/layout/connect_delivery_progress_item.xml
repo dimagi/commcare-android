@@ -2,16 +2,13 @@
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/rootView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="@dimen/connect_space_md"
-    android:clickable="true"
-    android:focusable="true"
-    android:foreground="?android:attr/selectableItemBackground"
+    android:layout_marginHorizontal="@dimen/connect_space_lg"
+    android:layout_marginVertical="@dimen/connect_space_sm"
     app:cardBackgroundColor="?attr/colorSurface"
-    app:cardCornerRadius="@dimen/connect_radius_lg"
-    app:cardElevation="@dimen/connect_card_elevation_high"
+    app:cardCornerRadius="@dimen/connect_radius_card"
+    app:cardElevation="@dimen/connect_card_elevation_none"
     tools:theme="@style/ConnectTheme">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -19,139 +16,71 @@
         android:layout_height="wrap_content"
         android:padding="@dimen/connect_space_lg">
 
+        <androidx.constraintlayout.helper.widget.Flow
+            android:id="@+id/headerFlow"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:constraint_referenced_ids="tvDeliveryTitle,tvDeliveryCount"
+            app:flow_horizontalGap="@dimen/connect_space_sm"
+            app:flow_verticalAlign="center"
+            app:flow_wrapMode="none"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
         <TextView
             android:id="@+id/tvDeliveryTitle"
             style="@style/TextStyle.Connect.TitleM"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:textColor="?attr/connectOnSurfaceEmphasis"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="Household visit" />
+            app:layout_constraintHorizontal_weight="1"
+            tools:text="Primary Visits" />
 
-        <ImageView
-            android:id="@+id/imgApproved"
-            android:layout_width="13dp"
-            android:layout_height="13dp"
-            android:layout_marginStart="@dimen/connect_space_xs"
-            android:layout_marginTop="@dimen/connect_space_sm"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_connect_thumb_up"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvDeliveryTitle" />
+        <TextView
+            android:id="@+id/tvDeliveryCount"
+            style="@style/TextStyle.Connect.TitleXl"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="?attr/colorPrimary"
+            tools:text="12/25" />
 
-        <LinearLayout
-            android:id="@+id/approvedStats"
+        <TextView
+            android:id="@+id/tvDeliverySubtitle"
+            style="@style/TextStyle.Connect.LabelS"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/connect_space_sm"
-            android:orientation="vertical"
-            app:layout_constraintEnd_toStartOf="@id/centerGuideline"
-            app:layout_constraintStart_toEndOf="@id/imgApproved"
-            app:layout_constraintTop_toTopOf="@id/imgApproved">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                style="@style/TextStyle.Connect.LabelM"
-                android:text="@string/connect_results_summary_approved"
-                android:textColor="?attr/connectOnSurfaceMuted" />
-
-            <TextView
-                android:id="@+id/tvApproved"
-                style="@style/TextStyle.Connect.LabelM"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/connect_space_xs"
-                android:textColor="?attr/connectStatusPositive"
-                tools:text="10" />
-
-            <TextView
-                android:id="@+id/tvDeliveryTotalAmount"
-                style="@style/TextStyle.Connect.LabelM"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/connect_space_xs"
-                android:textColor="?attr/connectStatusPositive"
-                tools:text="10,000 MWK" />
-        </LinearLayout>
-
-        <ImageView
-            android:id="@+id/imgRemaining"
-            android:layout_width="13dp"
-            android:layout_height="13dp"
-            android:layout_marginStart="@dimen/connect_space_xs"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_connect_delivery_check_circle"
-            app:layout_constraintStart_toStartOf="@id/centerGuideline"
-            app:layout_constraintTop_toTopOf="@id/imgApproved" />
-
-        <LinearLayout
-            android:id="@+id/remainingStats"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/connect_space_sm"
-            android:orientation="vertical"
+            android:textColor="?attr/connectOnSurfaceSecondary"
+            android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/imgRemaining"
-            app:layout_constraintTop_toTopOf="@id/imgRemaining">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                style="@style/TextStyle.Connect.LabelM"
-                android:text="@string/connect_results_summary_remaining"
-                android:textColor="?attr/connectOnSurfaceMuted" />
-
-            <TextView
-                android:id="@+id/tvRemaining"
-                style="@style/TextStyle.Connect.LabelM"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/connect_space_xs"
-                android:textColor="?attr/colorPrimary"
-                tools:text="6 in 3 days" />
-        </LinearLayout>
-
-        <androidx.constraintlayout.widget.Barrier
-            android:id="@+id/statsBottomBarrier"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:barrierDirection="bottom"
-            app:constraint_referenced_ids="approvedStats, remainingStats" />
-
-        <org.commcare.views.connect.LinearProgressBar
-            android:id="@+id/linearProgressBar"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/connect_progress_card_bar_height"
-            android:layout_marginTop="@dimen/connect_space_sm"
-            app:layout_constraintEnd_toStartOf="@id/progressEndGuideline"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/statsBottomBarrier" />
+            app:layout_constraintTop_toBottomOf="@id/headerFlow"
+            tools:text="Complete all follow up visits to earn towards payment."
+            tools:visibility="visible" />
 
-        <ImageView
-            android:id="@+id/imgArrowForward"
-            android:layout_width="15dp"
-            android:layout_height="15dp"
-            android:layout_marginEnd="@dimen/connect_space_sm"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_connect_arrow_forward"
-            app:layout_constraintBottom_toBottomOf="parent"
+        <View
+            android:id="@+id/separator"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/connect_stroke_hairline"
+            android:layout_marginTop="@dimen/connect_space_md"
+            android:background="?attr/connectOutlineVariant"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/linearProgressBar" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvDeliverySubtitle" />
 
-        <androidx.constraintlayout.widget.Guideline
-            android:id="@+id/centerGuideline"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnViewDetails"
+            style="@style/Widget.Connect.ProgressCardButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            app:layout_constraintGuide_percent="0.5" />
-
-        <androidx.constraintlayout.widget.Guideline
-            android:id="@+id/progressEndGuideline"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            app:layout_constraintGuide_percent="0.75" />
+            android:layout_marginTop="@dimen/connect_space_md"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="0dp"
+            android:paddingVertical="@dimen/connect_space_sm"
+            android:text="@string/connect_delivery_view_details"
+            android:textColor="?attr/colorPrimary"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/separator" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.cardview.widget.CardView>

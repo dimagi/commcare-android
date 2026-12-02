@@ -8,6 +8,7 @@ import com.google.android.material.color.MaterialColors
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ConnectDeliveryProgressItemBinding
 import org.commcare.models.connect.ConnectDeliveryDetails
+import androidx.appcompat.R as AppCompatR
 
 class ConnectDeliveryPaymentUnitAdapter(
     private val onPaymentUnitClicked: (ConnectDeliveryDetails) -> Unit,
@@ -36,49 +37,24 @@ class ConnectDeliveryPaymentUnitAdapter(
         position: Int,
     ) {
         val details = paymentUnits[position]
-        val context = holder.itemView.context
+        val countColorAttr = if (details.isLimitReached) R.attr.connectOnSurfaceVariant else AppCompatR.attr.colorPrimary
         with(holder.binding) {
-            linearProgressBar.setProgress(details.approvedPercentage.toFloat())
-            linearProgressBar.setProgressColor(
-                MaterialColors.getColor(holder.itemView, R.attr.connectStatusPositive),
-            )
             tvDeliveryTitle.text = details.deliveryName
-            tvApproved.text = details.approvedCount.toString()
-            tvDeliveryTotalAmount.text = details.totalAmount
-            tvRemaining.text = remainingText(context, details)
-            rootView.setOnClickListener { onPaymentUnitClicked(details) }
+            tvDeliveryCount.text = formatDeliveryCount(root.context, details)
+            tvDeliveryCount.setTextColor(MaterialColors.getColor(root, countColorAttr))
+            btnViewDetails.setOnClickListener { onPaymentUnitClicked(details) }
         }
     }
 
-    private fun remainingText(
+    private fun formatDeliveryCount(
         context: Context,
         details: ConnectDeliveryDetails,
-    ): String {
-        if (details.pendingCount <= 0) {
-            return context.getString(R.string.connect_results_summary_visits_done)
+    ): String =
+        if (details.hasLimit) {
+            context.getString(R.string.connect_delivery_count_of_max, details.approvedCount, details.maxTotal)
+        } else {
+            details.approvedCount.toString()
         }
-        return when (details.remainingDays) {
-            0 -> {
-                context.getString(R.string.connect_results_summary_days_over)
-            }
-
-            1 -> {
-                context.getString(R.string.connect_results_summary_remaining_today, details.pendingCount)
-            }
-
-            2 -> {
-                context.getString(R.string.connect_results_summary_remaining_tomorrow, details.pendingCount)
-            }
-
-            else -> {
-                context.getString(
-                    R.string.connect_results_summary_remaining_days,
-                    details.pendingCount,
-                    details.remainingDays,
-                )
-            }
-        }
-    }
 
     override fun getItemCount(): Int = paymentUnits.size
 
