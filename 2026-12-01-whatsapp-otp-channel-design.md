@@ -45,7 +45,7 @@ Entry points are unchanged: signup only after the biometric step, Manage Profile
 
 Signup gets a new screen built from the Manage Profile send screen's layout (`fragment_personalid_send_otp.xml`), so both flows look the same:
 
-- Title "Verify your phone number", the line "We'll send a verification code to:", and a card with the masked number.
+- Title "Verify your phone number", the line "We'll send a verification code to:", and a card with the number. Signup shows it in full, since the user just typed it and can spot a typo before a code is sent; Manage Profile keeps today's masking.
 - **Send by SMS** — filled, primary. The default.
 - **Send by WhatsApp** — outlined, secondary.
 
@@ -194,6 +194,7 @@ The chosen design is **pick before sending, two buttons, SMS filled and WhatsApp
 - New Kotlin fragment for signup, `PersonalIdOtpChannelFragment`, inflating `fragment_personalid_send_otp.xml`. Extract the two-button + cooldown logic into a helper both it and `PersonalIdProfileSendPhoneOtpFragment` use, so the cooldown rules exist once.
 - Add a second button to `fragment_personalid_send_otp.xml` using `Widget.CommCare.Button.Outlined` (`styles.xml:519`), hidden by default so the email send screen and toggle-off stay unchanged.
 - Update button labels every second while the cooldown runs, the same way `updateResendButtonState` does.
+- Signup shows the full number through `PhoneNumberHelper.formatForDisplay` (`PhoneNumberHelper.java:64-74`), as the profile does; Manage Profile keeps `maskPhone`.
 
 ### Code-entry changes
 
