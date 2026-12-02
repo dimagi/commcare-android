@@ -158,7 +158,6 @@
     <color name="connect_light_indigo">#E8EAF6</color>
     <color name="connect_un_fill_progress">#ebecfa</color>
     <color name="connect_delivery_rejected_icon">#EA6944</color>
-    <color name="connect_thumb_up">#16A085</color>
     <color name="connect_delivery_pending_icon">#9CA3AF</color>
     <color name="connect_payment_status_transferred_bg">#16A085</color>
     <color name="connect_payment_status_transferred_fg">#E6F5E5</color>

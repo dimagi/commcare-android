@@ -519,8 +519,6 @@ License.
     <string name="connect_results_summary_pending">लंबित</string>
     <string name="connect_results_summary_rejected">अस्वीकृत</string>
     <string name="connect_results_summary_approved">अनुमोदित</string>
-    <string name="connect_results_summary_remaining">शेष</string>
-    <string name="connect_results_summary_remaining_days">%d दिनों में %d</string>
     <string name="back">वापस</string>
     <string name="connect_job_info_delivery_hours">वितरण घंटे</string>
     <string name="connect_job_info_view_more">और देखें</string>
