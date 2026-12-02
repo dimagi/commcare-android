@@ -349,14 +349,27 @@ public abstract class MediaWidget extends QuestionWidget implements QuestionWidg
                 Logger.log(LogTypes.TYPE_MEDIA_EVENT, "Media successfully encrypted and saved: " + destMediaPath);
             } else {
                 FileUtil.copyFile(binaryPath, destMediaPath);
+                verifyCopiedLength(binaryPath, destMediaPath);
                 Logger.log(LogTypes.TYPE_MEDIA_EVENT, "Media successfully saved: " + destMediaPath);
             }
         } catch (IOException e) {
+            // Every file in the instance folder is uploaded, so a partial copy must not stay there
+            new File(destMediaPath).delete();
             showToast("form.attachment.copy.fail");
             Logger.exception(LogTypes.TYPE_MAINTENANCE, e);
             return false;
         }
         return true;
+    }
+
+    // FileChannel.transferFrom can copy fewer bytes than requested without throwing
+    private static void verifyCopiedLength(String sourcePath, String destPath) throws IOException {
+        long expected = new File(sourcePath).length();
+        long actual = new File(destPath).length();
+        if (actual != expected) {
+            throw new IOException("Copied media " + destPath + " is " + actual
+                    + " bytes, expected " + expected);
+        }
     }
 
     /**
