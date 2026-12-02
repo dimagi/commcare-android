@@ -3,9 +3,10 @@ package org.commcare.androidTests
 import android.Manifest
 import android.os.Build
 import androidx.test.espresso.Espresso
-import androidx.test.espresso.intent.rule.IntentsTestRule
+import androidx.test.espresso.intent.rule.IntentsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import androidx.test.rule.ActivityTestRule
 import androidx.test.rule.GrantPermissionRule
 import org.commcare.CommCareApplication
 import org.commcare.activities.DispatchActivity
@@ -16,9 +17,13 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 @LargeTest
 abstract class BaseTest {
-    @Rule
+    @Rule(order = 0)
     @JvmField
-    var intentsRule = IntentsTestRule(DispatchActivity::class.java)
+    var intentsRule = IntentsRule()
+
+    @Rule(order = 1)
+    @JvmField
+    var activityRule = ActivityTestRule(DispatchActivity::class.java)
 
     @Rule
     @JvmField
