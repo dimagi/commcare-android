@@ -32,7 +32,6 @@ class SyncDelegate(
 ) : PullTaskResultReceiver {
     private var formAndDataSyncer = FormAndDataSyncer()
     private var userLaunchedSync = false
-    private var userTriggeredSync = false
     private var formSendProgress = FormSendProgress()
 
     /** The activity this delegate's tasks connect to. */
@@ -48,7 +47,6 @@ class SyncDelegate(
         userTriggered: Boolean,
     ) {
         userLaunchedSync = userTriggered
-        userTriggeredSync = userTriggered
         formSendProgress = FormSendProgress()
         formAndDataSyncer.startUnsentFormsTask(this, syncAfterwards, userTriggered)
     }
@@ -78,7 +76,6 @@ class SyncDelegate(
 
     /** Pull data for the logged-in user without sending forms first. */
     fun syncDataForLoggedInUser(userTriggered: Boolean) {
-        userTriggeredSync = userTriggered
         formAndDataSyncer.syncDataForLoggedInUser(this, false, userTriggered)
     }
 
@@ -160,7 +157,7 @@ class SyncDelegate(
         }
     }
 
-    override fun handlePullTaskError() {
+    override fun handlePullTaskError(userTriggeredSync: Boolean) {
         host.onSyncStepFinished(SyncStepResult(Localization.get("sync.fail.unknown"), FAIL, userTriggeredSync))
     }
 

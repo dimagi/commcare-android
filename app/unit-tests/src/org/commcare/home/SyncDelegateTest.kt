@@ -145,7 +145,7 @@ class SyncDelegateTest {
 
     @Test
     fun `a pull error reports an unknown failure`() {
-        delegate.handlePullTaskError()
+        delegate.handlePullTaskError(false)
 
         assertEquals(listOf(Localization.get("sync.fail.unknown") to false), host.uiUpdates)
     }

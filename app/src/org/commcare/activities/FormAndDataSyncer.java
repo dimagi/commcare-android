@@ -247,7 +247,7 @@ public class FormAndDataSyncer {
                     PullTaskResultReceiver receiver,
                     Exception e
             ) {
-                receiver.handlePullTaskError();
+                receiver.handlePullTaskError(userTriggeredSync);
             }
         };
 
