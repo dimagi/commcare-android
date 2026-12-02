@@ -16,7 +16,6 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 @LargeTest
 abstract class BaseTest {
-
     @Rule
     @JvmField
     var intentsRule = IntentsTestRule(DispatchActivity::class.java)
@@ -25,10 +24,18 @@ abstract class BaseTest {
     @JvmField
     var permissionRule: GrantPermissionRule = GrantPermissionRule.grant(*getAppPermissions())
 
-    protected open fun installApp(appName: String, ccz: String, force: Boolean = false) {
+    protected open fun installApp(
+        appName: String,
+        ccz: String,
+        force: Boolean = false,
+    ) {
         if (CommCareApplication.instance().currentApp == null) {
             InstrumentationUtility.installApp(ccz)
-        } else if (appName != CommCareApplication.instance().currentApp.appRecord.displayName || force) {
+        } else if (appName !=
+            CommCareApplication
+                .instance()
+                .currentApp.appRecord.displayName || force
+        ) {
             // We already have an installed app, But not the one we need for this test.
             InstrumentationUtility.uninstallCurrentApp()
             InstrumentationUtility.installApp(ccz)
@@ -38,22 +45,30 @@ abstract class BaseTest {
     }
 
     private fun getAppPermissions(): Array<String> {
-        var appPermissions = mutableListOf(
+        var appPermissions =
+            mutableListOf(
                 Manifest.permission.READ_PHONE_STATE,
                 Manifest.permission.CALL_PHONE,
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION,
                 Manifest.permission.RECORD_AUDIO,
-                Manifest.permission.CAMERA)
+                Manifest.permission.CAMERA,
+            )
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            appPermissions.addAll(arrayOf(
+            appPermissions.addAll(
+                arrayOf(
                     Manifest.permission.READ_MEDIA_AUDIO,
-                    Manifest.permission.POST_NOTIFICATIONS))
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ),
+            )
         } else {
-            appPermissions.addAll(arrayOf(
+            appPermissions.addAll(
+                arrayOf(
                     Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                    Manifest.permission.READ_EXTERNAL_STORAGE))
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                ),
+            )
         }
         return appPermissions.toTypedArray()
     }
