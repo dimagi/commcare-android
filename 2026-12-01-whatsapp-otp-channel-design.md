@@ -128,6 +128,7 @@ The chosen design is **pick before sending, two buttons, SMS filled and WhatsApp
 | **"Didn't get a code?" bottom sheet** listing channels | Keeps code entry clean; room to explain each channel | Hidden behind an extra tap; WhatsApp not visible up front |
 | **Two outlined buttons** of equal weight | Neutral choice | Doesn't signal SMS as the default, which the design doc requires |
 | **Choice as a state of the code-entry screen** instead of its own screen | No new destination | Mixes "pick a channel" and "enter code" states on one screen; harder Back behavior and tests |
+| **Choose on the phone-number screen** (signup) | No extra screen or tap | The `whatsapp_otp` toggle is unknown until `start_configuration` returns, and country blocking until that response (ConnectID) or the first SMS send (Firebase); the choice would have to carry through the biometric step; Back from code entry would need cooldown states on the number-entry screen |
 | **Skip the choose-channel screen during the cooldown** (Back from code entry goes past it) | No disabled button ever | Users lose sight of the other channel and why it is unavailable |
 | **ConnectID falls back to SMS after a timeout** | Catches users without WhatsApp automatically | Needs Meta delivery webhooks and a wait time; the design doc defers it |
 | **New WhatsApp-only send endpoint** | No change to existing endpoints | Duplicates rate limiting and OTP storage; two endpoints to keep in step |
