@@ -553,11 +553,20 @@ public class ConnectActivity extends NavigationHostCommCareActivity<SyncDelegate
         if (outcome instanceof ConnectSyncFeedback.Outcome.Toast toast) {
             displayToast(toast.getMessage());
         } else if (outcome instanceof ConnectSyncFeedback.Outcome.Complete complete) {
+            refreshPageAfterFormsSent();
             showSyncResult(ConnectSyncResultDialog.complete(complete.getFormsSent()), null);
         } else if (outcome instanceof ConnectSyncFeedback.Outcome.Failed failed) {
             showSyncResult(ConnectSyncResultDialog.failed(failed.getDetails()), failed.getDetails());
         } else if (outcome instanceof ConnectSyncFeedback.Outcome.UpToDate) {
             showSyncUpToDate(getString(R.string.connect_sync_up_to_date));
+        }
+    }
+
+    /** The page's refresh at the sync's start ran alongside the send, so it can miss the visits just sent. */
+    private void refreshPageAfterFormsSent() {
+        RefreshableFragment refreshable = getRefreshableFragment();
+        if (refreshable != null) {
+            refreshable.refresh(true);
         }
     }
 

@@ -421,6 +421,17 @@ class ConnectActivityHomeHostTest {
     }
 
     @Test
+    fun `a user sync that sent forms reloads delivery progress`() {
+        val activity = launchConnect()
+
+        activity.onSyncStepFinished(SyncStepResult("2 forms sent", true, true, formsSent = 2, pullFollows = true))
+        verify(exactly = 0) { repository.getDeliveryProgress(job, true, any()) }
+        activity.onSyncStepFinished(SyncStepResult("synced", true, true))
+
+        verify(exactly = 1) { repository.getDeliveryProgress(job, true, any()) }
+    }
+
+    @Test
     fun `a failed user sync keeps its error behind Details`() {
         val activity = launchConnect()
 
