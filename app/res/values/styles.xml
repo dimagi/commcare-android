@@ -432,6 +432,14 @@
         <item name="android:textAllCaps">false</item>
     </style>
 
+    <style name="Widget.Connect.ProgressCardButton.Compact">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingTop">@dimen/connect_space_sm</item>
+        <item name="android:paddingBottom">@dimen/connect_space_sm</item>
+    </style>
+
     <style name="Widget.CommCare.SemiCircleProgressBar" parent="">
         <item name="progressColor">?attr/colorPrimary</item>
         <item name="trackColor">?attr/connectOutlineVariant</item>

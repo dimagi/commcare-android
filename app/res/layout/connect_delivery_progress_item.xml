@@ -70,14 +70,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnViewDetails"
-            style="@style/Widget.Connect.ProgressCardButton"
+            style="@style/Widget.Connect.ProgressCardButton.Compact"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/connect_space_md"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:minHeight="0dp"
-            android:paddingVertical="@dimen/connect_space_sm"
             android:text="@string/connect_delivery_view_details"
             android:textColor="?attr/colorPrimary"
             app:layout_constraintEnd_toEndOf="parent"
