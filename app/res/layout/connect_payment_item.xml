@@ -50,7 +50,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/connect_space_md"
             android:layout_marginEnd="@dimen/connect_space_sm"
-            app:constraint_referenced_ids="imgReceived,tvPaymentStatus,imgStatusDot,date"
+            app:constraint_referenced_ids="imgReceived,tvPaymentStatus,imgStatusDot,tvPaymentDate"
             app:flow_horizontalGap="@dimen/connect_space_xs"
             app:flow_verticalAlign="center"
             app:flow_wrapMode="none"
@@ -81,7 +81,7 @@
             android:src="@drawable/ic_connect_payment_status_dot" />
 
         <TextView
-            android:id="@+id/date"
+            android:id="@+id/tvPaymentDate"
             style="@style/TextStyle.Connect.BodyS"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -96,54 +96,33 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:barrierDirection="start"
-            app:constraint_referenced_ids="cardConfirmReceived,cardRevertPayment" />
+            app:constraint_referenced_ids="btnConfirmReceived,btnRevertPayment" />
 
-        <androidx.cardview.widget.CardView
-            android:id="@+id/cardConfirmReceived"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnConfirmReceived"
+            style="@style/Widget.Connect.PillButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:foreground="?android:attr/selectableItemBackground"
-            app:cardBackgroundColor="?attr/connectPrimaryContainer"
-            app:cardCornerRadius="@dimen/connect_radius_pill"
-            app:cardElevation="@dimen/connect_card_elevation_none"
+            android:text="@string/connect_payment_received"
+            android:textColor="?attr/colorPrimary"
+            app:backgroundTint="?attr/connectPrimaryContainer"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toTopOf="parent" />
 
-            <TextView
-                style="@style/TextStyle.Connect.LabelS"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/connect_space_md"
-                android:paddingVertical="@dimen/connect_space_xs"
-                android:text="@string/connect_payment_received"
-                android:textColor="?attr/colorPrimary" />
-        </androidx.cardview.widget.CardView>
-
-        <androidx.cardview.widget.CardView
-            android:id="@+id/cardRevertPayment"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRevertPayment"
+            style="@style/Widget.Connect.PillButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:foreground="?android:attr/selectableItemBackground"
+            android:paddingStart="@dimen/connect_space_xs"
+            android:text="@string/connect_payment_revert"
+            android:textColor="?attr/connectStatusNegative"
             android:visibility="gone"
-            app:cardBackgroundColor="?attr/connectStatusNegativeContainer"
-            app:cardCornerRadius="@dimen/connect_radius_pill"
-            app:cardElevation="@dimen/connect_card_elevation_none"
+            app:backgroundTint="?attr/connectStatusNegativeContainer"
+            app:icon="@drawable/ic_connect_payment_revert"
+            app:iconTint="?attr/connectStatusNegative"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            tools:visibility="visible">
-
-            <TextView
-                style="@style/TextStyle.Connect.LabelS"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:drawablePadding="@dimen/connect_space_xs"
-                android:gravity="center_vertical"
-                android:paddingVertical="@dimen/connect_space_xs"
-                android:paddingStart="@dimen/connect_space_xs"
-                android:paddingEnd="@dimen/connect_space_md"
-                android:text="@string/connect_payment_revert"
-                android:textColor="?attr/connectStatusNegative"
-                app:drawableStartCompat="@drawable/ic_connect_payment_revert" />
-        </androidx.cardview.widget.CardView>
+            tools:visibility="visible" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

@@ -14,12 +14,12 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import org.commcare.android.database.connect.models.ConnectJobDeliveryRecord;
+import com.google.android.material.button.MaterialButton;
+
 import org.commcare.android.database.connect.models.ConnectJobPaymentRecord;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.connect.ConnectDateUtils;
@@ -69,7 +69,7 @@ public class ConnectDeliveryPaymentFragment extends ConnectJobFragment<FragmentC
         RecyclerView rvPayments = getBinding().rvPayments;
         LinearLayoutManager layoutManager = new LinearLayoutManager(getContext());
         rvPayments.setLayoutManager(layoutManager);
-        adapter = new ResultsAdapter(requireContext(), job, true);
+        adapter = new ResultsAdapter(requireContext(), job);
         rvPayments.setAdapter(adapter);
     }
 
@@ -87,44 +87,28 @@ public class ConnectDeliveryPaymentFragment extends ConnectJobFragment<FragmentC
         return FragmentConnectDeliveryPaymentBinding.inflate(inflater, container, false);
     }
 
-    private static class ResultsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+    private static class ResultsAdapter extends RecyclerView.Adapter<ResultsAdapter.PaymentViewHolder> {
         private ConnectJobRecord job;
-        private final boolean showPayments;
         private final Context context;
         private final ArrayList<ConnectJobPaymentRecord> payments = new ArrayList<>();
 
-        public ResultsAdapter(Context context, ConnectJobRecord job, boolean showPayments) {
+        public ResultsAdapter(Context context, ConnectJobRecord job) {
             this.context = context;
             this.job = job;
-            this.showPayments = showPayments;
-
-            if (showPayments) {
-                buildPaymentsDisplayList();
-            }
+            buildPaymentsDisplayList();
         }
 
         @NonNull
         @Override
-        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            int layoutRes = showPayments ? R.layout.connect_payment_item : R.layout.connect_verification_item;
-            View view = LayoutInflater.from(parent.getContext()).inflate(layoutRes, parent, false);
-            return showPayments ? new PaymentViewHolder(view) : new VerificationViewHolder(view);
+        public PaymentViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.connect_payment_item, parent, false);
+            return new PaymentViewHolder(view);
         }
 
         @Override
-        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-            if (holder instanceof VerificationViewHolder vh) {
-                bindVerificationItem(vh, job.getDeliveries().get(position));
-            } else if (holder instanceof PaymentViewHolder ph) {
-                bindPaymentItem(ph, payments.get(position), job);
-            }
-        }
-
-        private void bindVerificationItem(VerificationViewHolder holder, ConnectJobDeliveryRecord delivery) {
-            holder.nameText.setText(delivery.getEntityName());
-            holder.dateText.setText(ConnectDateUtils.INSTANCE.formatDate(delivery.getDate()));
-            holder.statusText.setText(delivery.getStatus());
-            holder.reasonText.setText(delivery.getReason());
+        public void onBindViewHolder(@NonNull PaymentViewHolder holder, int position) {
+            bindPaymentItem(holder, payments.get(position), job);
         }
 
         private void bindPaymentItem(PaymentViewHolder holder, ConnectJobPaymentRecord payment,
@@ -134,7 +118,7 @@ public class ConnectDeliveryPaymentFragment extends ConnectJobFragment<FragmentC
                     Integer.parseInt(payment.getAmount())
             );
             holder.tvPaymentAmount.setText(amount);
-            holder.dateText.setText(ConnectDateUtils.INSTANCE.paymentDateFormat(payment.getDate()));
+            holder.tvPaymentDate.setText(ConnectDateUtils.INSTANCE.paymentDateFormat(payment.getDate()));
             boolean enabled = holder.updateConfirmedText(context, payment);
 
             if (enabled) {
@@ -157,9 +141,9 @@ public class ConnectDeliveryPaymentFragment extends ConnectJobFragment<FragmentC
             );
 
             if (isConfirmation) {
-                holder.cardConfirmReceived.setOnClickListener(listener);
+                holder.btnConfirmReceived.setOnClickListener(listener);
             } else {
-                holder.cardRevertPayment.setOnClickListener(listener);
+                holder.btnRevertPayment.setOnClickListener(listener);
             }
         }
 
@@ -182,35 +166,23 @@ public class ConnectDeliveryPaymentFragment extends ConnectJobFragment<FragmentC
 
         @Override
         public int getItemCount() {
-            return showPayments ? payments.size() : job.getDeliveries().size();
-        }
-
-        public static class VerificationViewHolder extends RecyclerView.ViewHolder {
-            final TextView nameText, dateText, statusText, reasonText;
-
-            public VerificationViewHolder(@NonNull View itemView) {
-                super(itemView);
-                nameText = itemView.findViewById(R.id.delivery_item_name);
-                dateText = itemView.findViewById(R.id.delivery_item_date);
-                statusText = itemView.findViewById(R.id.delivery_item_status);
-                reasonText = itemView.findViewById(R.id.delivery_item_reason);
-            }
+            return payments.size();
         }
 
         public static class PaymentViewHolder extends RecyclerView.ViewHolder {
-            final TextView tvPaymentAmount, dateText, tvPaymentStatus;
-            final CardView cardConfirmReceived, cardRevertPayment;
+            final TextView tvPaymentAmount, tvPaymentDate, tvPaymentStatus;
+            final MaterialButton btnConfirmReceived, btnRevertPayment;
             final ImageView imgPaymentStatusIcon, imgReceived;
 
             public PaymentViewHolder(@NonNull View itemView) {
                 super(itemView);
                 tvPaymentAmount = itemView.findViewById(R.id.tvPaymentAmount);
-                dateText = itemView.findViewById(R.id.date);
-                cardConfirmReceived = itemView.findViewById(R.id.cardConfirmReceived);
+                tvPaymentDate = itemView.findViewById(R.id.tvPaymentDate);
+                btnConfirmReceived = itemView.findViewById(R.id.btnConfirmReceived);
                 tvPaymentStatus = itemView.findViewById(R.id.tvPaymentStatus);
                 imgPaymentStatusIcon = itemView.findViewById(R.id.imgPaymentStatusIcon);
                 imgReceived = itemView.findViewById(R.id.imgReceived);
-                cardRevertPayment = itemView.findViewById(R.id.cardRevertPayment);
+                btnRevertPayment = itemView.findViewById(R.id.btnRevertPayment);
             }
 
             public boolean updateConfirmedText(Context context, ConnectJobPaymentRecord payment) {
@@ -225,16 +197,16 @@ public class ConnectDeliveryPaymentFragment extends ConnectJobFragment<FragmentC
 
             private void setConfirmedState(Context context) {
                 imgReceived.setVisibility(View.VISIBLE);
-                cardConfirmReceived.setVisibility(View.GONE);
-                cardRevertPayment.setVisibility(View.VISIBLE);
+                btnConfirmReceived.setVisibility(View.GONE);
+                btnRevertPayment.setVisibility(View.VISIBLE);
                 setPaymentStatus(context, R.string.connect_payment_received,
                         R.drawable.ic_connect_payment_status_transferred);
             }
 
             private void setUnconfirmedState(Context context) {
                 imgReceived.setVisibility(View.GONE);
-                cardConfirmReceived.setVisibility(View.VISIBLE);
-                cardRevertPayment.setVisibility(View.GONE);
+                btnConfirmReceived.setVisibility(View.VISIBLE);
+                btnRevertPayment.setVisibility(View.GONE);
                 setPaymentStatus(context, R.string.connect_payment_transferred,
                         R.drawable.ic_connect_payment_status_not_transferred);
             }
@@ -298,10 +270,8 @@ public class ConnectDeliveryPaymentFragment extends ConnectJobFragment<FragmentC
         }
 
         void rebuildPaymentsDisplayList() {
-            if (showPayments) {
-                payments.clear();
-                buildPaymentsDisplayList();
-            }
+            payments.clear();
+            buildPaymentsDisplayList();
         }
     }
 
