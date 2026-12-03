@@ -202,6 +202,7 @@ public class AnalyticsParamValue {
     public static final String MANAGE_PROFILE_ACTION_NAME_UPDATED = "name_updated";
     public static final String MANAGE_PROFILE_ACTION_CHANGES_DISCARDED = "changes_discarded";
     public static final String MANAGE_PROFILE_ACTION_EMAIL_UPDATE_INITIATED = "email_update_initiated";
+    public static final String MANAGE_PROFILE_ACTION_DEMOGRAPHICS_UPDATED = "demographics_updated";
     public static final String MANAGE_PROFILE_OUTCOME_SUCCESS = "success";
     public static final String MANAGE_PROFILE_OUTCOME_FAILURE = "failure";
 
@@ -276,6 +277,7 @@ public class AnalyticsParamValue {
             "set_backup_code_reminder";
     public static final String USER_PROMPT_INFO_SET_NEW_BACKUP_CODE_ABANDON =
             "set_new_backup_code_abandon";
+    public static final String USER_PROMPT_TYPE_DEMOGRAPHIC_PROFILE = "demographic_profile";
 
     // Param values for account security analytics
     public static final String ACCOUNT_SECURITY_WORKFLOW_CHANGE_BACKUP_CODE = "change_backup_code";

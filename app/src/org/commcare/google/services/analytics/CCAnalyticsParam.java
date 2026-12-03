@@ -58,6 +58,7 @@ public class CCAnalyticsParam {
 
     static final String MANAGE_PROFILE_ACTION = "manage_profile_action";
     static final String MANAGE_PROFILE_OUTCOME = "outcome";
+    static final String MANAGE_PROFILE_DEMOGRAPHIC_FIELDS_FILLED = "demographic_fields_filled";
 
     // Param keys for OTP analytics
     public static final String OTP_OUTCOME = "outcome";
