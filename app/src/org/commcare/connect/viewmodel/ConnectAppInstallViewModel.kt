@@ -119,7 +119,7 @@ class ConnectAppInstallViewModel(
         installUrl: String?,
     ): Boolean {
         // Claimed before starting so a callback arriving immediately has somewhere to land.
-        if (!claim(target, AppInstallState.Downloading(0))) {
+        if (!trySetTargetAndState(target, AppInstallState.Downloading(0))) {
             return false
         }
         if (!ConnectAppUtils.downloadApp(installUrl, this)) {
@@ -156,7 +156,7 @@ class ConnectAppInstallViewModel(
      */
     private fun startMediaCheck() {
         val appId = target?.appId
-        if (appId == null || seatedAppId() != appId) {
+        if (appId == null || getSeatedAppId() != appId) {
             _installState.value = AppInstallState.Verified
             return
         }
@@ -169,7 +169,7 @@ class ConnectAppInstallViewModel(
                     throw e
                 } catch (e: Exception) {
                     Logger.exception("Connect app media verification failed", e)
-                    failInstall(AppInstallStatus.UnknownFailure)
+                    failInstallWithStatus(AppInstallStatus.UnknownFailure)
                     return@launch
                 }
             if (problems.isNullOrEmpty()) {
@@ -177,7 +177,7 @@ class ConnectAppInstallViewModel(
                 _installState.value = AppInstallState.Verified
             } else {
                 Logger.log(LogTypes.TYPE_RESOURCES, "Connect app is missing media: ${problems.first().message}")
-                fail(getApplication<Application>().getString(R.string.connect_app_media_missing))
+                failInstallWithMessage(getApplication<Application>().getString(R.string.connect_app_media_missing))
             }
         }
     }
@@ -187,17 +187,17 @@ class ConnectAppInstallViewModel(
      * when an install is already running.
      */
     fun recheckMedia(target: AppInstallTarget): Boolean {
-        if (!claim(target, AppInstallState.Verifying)) {
+        if (!trySetTargetAndState(target, AppInstallState.Verifying)) {
             return false
         }
         startMediaCheck()
         return true
     }
 
-    private fun seatedAppId() = seatedApp()?.uniqueId
+    private fun getSeatedAppId() = seatedApp()?.uniqueId
 
     /** An install whose media failed to check out leaves its app seated but unvalidated; retrying re-checks it. */
-    fun needsMediaVerification(appId: String) = AppUtils.getAppById(appId)?.resourcesValidated() == false && seatedAppId() == appId
+    fun needsMediaVerification(appId: String) = AppUtils.getAppById(appId)?.resourcesValidated() == false && getSeatedAppId() == appId
 
     fun markLaunching() {
         _installState.value = AppInstallState.Launching
@@ -207,10 +207,10 @@ class ConnectAppInstallViewModel(
      * Marks the launch of [target]'s already-installed app as in flight, so it holds the screen the
      * way an install does. Answers false when an install is already running.
      */
-    fun launch(target: AppInstallTarget): Boolean = claim(target, AppInstallState.Launching)
+    fun launch(target: AppInstallTarget): Boolean = trySetTargetAndState(target, AppInstallState.Launching)
 
     /** Makes [target] the install in flight, starting at [state]. Answers false when one is already running. */
-    private fun claim(
+    private fun trySetTargetAndState(
         target: AppInstallTarget,
         state: AppInstallState,
     ): Boolean {
@@ -262,48 +262,49 @@ class ConnectAppInstallViewModel(
     override fun failMissingResource(
         ure: UnresolvedResourceException,
         statusMissing: AppInstallStatus,
-    ) = failInstall(statusMissing)
+    ) = failInstallWithStatus(statusMissing)
 
     override fun failInvalidResource(
         e: InvalidResourceException,
         statusMissing: AppInstallStatus,
-    ) = failInstall(statusMissing)
+    ) = failInstallWithStatus(statusMissing)
 
     override fun failInvalidReference(
         e: InvalidReferenceException,
         status: AppInstallStatus,
-    ) = failInstall(status)
+    ) = failInstallWithStatus(status)
 
-    override fun failUnknown(statusFailUnknown: AppInstallStatus) = failInstall(statusFailUnknown)
+    override fun failUnknown(statusFailUnknown: AppInstallStatus) = failInstallWithStatus(statusFailUnknown)
 
     override fun failBadReqs(
         vReq: String,
         vAvail: String,
         majorIsProblem: Boolean,
-    ) = failInstall(AppInstallStatus.IncompatibleReqs, AppInstallFailureRecovery.CommCareApkUpdate(vReq, vAvail))
+    ) = failInstallWithStatus(AppInstallStatus.IncompatibleReqs, AppInstallFailureRecovery.CommCareApkUpdate(vReq, vAvail))
 
-    override fun failTargetMismatch() = failInstall(AppInstallStatus.IncorrectTargetPackage, AppInstallFailureRecovery.TargetMismatch)
+    override fun failTargetMismatch() =
+        failInstallWithStatus(AppInstallStatus.IncorrectTargetPackage, AppInstallFailureRecovery.TargetMismatch)
 
     override fun failWithNotification(statusFailState: AppInstallStatus) {
         // An app already on the device needs no download, only the media verification that follows one.
         if (statusFailState == AppInstallStatus.DuplicateApp) {
             _installState.value = AppInstallState.Installed
         } else {
-            failInstall(statusFailState)
+            failInstallWithStatus(statusFailState)
         }
     }
 
     override fun failWithNotification(
         statusFailState: AppInstallStatus,
         buttonAction: NotificationActionButtonInfo.ButtonAction,
-    ) = failInstall(statusFailState)
+    ) = failInstallWithStatus(statusFailState)
 
-    private fun failInstall(
+    private fun failInstallWithStatus(
         status: AppInstallStatus,
         recovery: AppInstallFailureRecovery = AppInstallFailureRecovery.None,
-    ) = fail(installErrorMessage(status), recovery)
+    ) = failInstallWithMessage(installErrorMessage(status), recovery)
 
-    private fun fail(
+    private fun failInstallWithMessage(
         message: String,
         recovery: AppInstallFailureRecovery = AppInstallFailureRecovery.None,
     ) {
