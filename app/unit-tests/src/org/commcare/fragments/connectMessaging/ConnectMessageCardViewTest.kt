@@ -155,6 +155,33 @@ class ConnectMessageCardViewTest {
     }
 
     @Test
+    fun `S11 a card whose renderer the system killed loads again, without being marked stopped`() {
+        val callbacks = showInline()
+        val first = webView()
+
+        callbacks.onRendererKilled()
+
+        assertTrue(shadowOf(first).wasDestroyCalled())
+        assertEquals(2, sandbox.started.size)
+        assertTrue(card.isShowing(messageId))
+        assertFalse(ConnectMessageCardSupport.hasStopped(messageId))
+        assertEquals(emptyList<String>(), events)
+    }
+
+    @Test
+    fun `S11 a paused card whose renderer the system killed waits until it is active to load again`() {
+        val callbacks = showInline()
+        card.setActive(false)
+
+        callbacks.onRendererKilled()
+        assertEquals("No renderer restarts while paused", 1, sandbox.started.size)
+
+        card.setActive(true)
+        assertEquals(2, sandbox.started.size)
+        assertTrue(card.isShowing(messageId))
+    }
+
+    @Test
     fun `a page taller than the cap is cut off, with Open asking for the full-screen view`() {
         val callbacks = showInline(maxInlineHeightPx = dp(200))
 

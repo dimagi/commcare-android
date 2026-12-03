@@ -39,12 +39,17 @@ class ConnectMessageCardSandboxTest {
     private val index = File(context.cacheDir, "sandbox-index").apply { writeText("<p>card</p>") }
     private val loader = ConnectMessageCardLoader.forMessage(MESSAGE_ID, mapOf("index.html" to index))!!
     private var stopped = 0
+    private var killed = 0
     private val callbacks =
         object : ConnectMessageCardSandbox.Callbacks {
             override fun onHeightReported(cssPixels: Int) = Unit
 
             override fun onStopped() {
                 stopped++
+            }
+
+            override fun onRendererKilled() {
+                killed++
             }
         }
     private val webView = WebView(context).also { ConnectMessageCardSandbox.install(it, loader, callbacks) }
@@ -141,9 +146,35 @@ class ConnectMessageCardSandboxTest {
     }
 
     @Test
-    fun `S11 a dead renderer is survived and reported`() {
-        assertTrue(client.onRenderProcessGone(webView, mock(RenderProcessGoneDetail::class.java)))
+    fun `S11 a crashed renderer is survived, and the card stopped`() {
+        assertTrue(client.onRenderProcessGone(webView, rendererGone(crashed = true)))
+
         assertEquals(1, stopped)
+        assertEquals(0, killed)
+    }
+
+    @Test
+    fun `S11 a renderer the system killed is survived, and the card loaded again rather than stopped`() {
+        assertTrue(client.onRenderProcessGone(webView, rendererGone(crashed = false)))
+
+        assertEquals(0, stopped)
+        assertEquals(1, killed)
+    }
+
+    @Test
+    fun `S11 a renderer ended because it hung stops the card, though it did not crash`() {
+        ConnectMessageCardSandbox.recordRendererEndedForHang()
+
+        assertTrue(client.onRenderProcessGone(webView, rendererGone(crashed = false)))
+
+        assertEquals(1, stopped)
+        assertEquals(0, killed)
+    }
+
+    private fun rendererGone(crashed: Boolean): RenderProcessGoneDetail {
+        val detail = mock(RenderProcessGoneDetail::class.java)
+        `when`(detail.didCrash()).thenReturn(crashed)
+        return detail
     }
 
     @Test

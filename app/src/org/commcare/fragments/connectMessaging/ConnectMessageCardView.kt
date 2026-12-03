@@ -34,8 +34,13 @@ class ConnectMessageCardView
         private val binding = ViewConnectMessageCardBinding.inflate(LayoutInflater.from(context), this)
         private var webView: ConnectMessageCardWebView? = null
         private var listener: Listener? = null
+        private var files: Map<String, File> = emptyMap()
         private var inline = false
         private var maxInlineHeightPx = 0
+        private var active = true
+
+        /** The system ended the renderer while this card was paused; it loads again when next active. */
+        private var reloadWhenActive = false
 
         var messageId: String? = null
             private set
@@ -75,6 +80,12 @@ class ConnectMessageCardView
                     ConnectMessageCardSupport.markStopped(id)
                     destroy()
                     listener?.onCardStopped(id)
+                }
+
+                // Reloading while paused would restart the renderer in the background, where memory is short
+                override fun onRendererKilled() {
+                    destroy()
+                    if (active) reload() else reloadWhenActive = true
                 }
             }
 
@@ -130,11 +141,17 @@ class ConnectMessageCardView
          * at once (pauseTimers), which would also stop the app's other WebViews.
          */
         fun setActive(active: Boolean) {
+            this.active = active
+            if (active && reloadWhenActive) {
+                reload()
+                return
+            }
             val view = webView ?: return
             if (active) view.onResume() else view.onPause()
         }
 
         fun destroy() {
+            reloadWhenActive = false
             removeCallbacks(applyPendingHeight)
             pendingContentHeightPx = null
             val view = webView ?: return
@@ -153,6 +170,7 @@ class ConnectMessageCardView
             contentHeightPx = 0
             this.messageId = messageId
             this.listener = listener
+            this.files = files
             val loader = ConnectMessageCardLoader.forMessage(messageId, files) ?: return false
             val view =
                 try {
@@ -165,6 +183,21 @@ class ConnectMessageCardView
             binding.flWebView.addView(view, params)
             ConnectMessageCardSandbox.load(view, loader, sandboxCallbacks)
             return true
+        }
+
+        // After the system ended the renderer: the same card again, in the same place
+        private fun reload() {
+            val id = messageId ?: return
+            val cardListener = listener ?: return
+            val loaded =
+                if (inline) {
+                    showInline(id, files, cardWidthPx, maxInlineHeightPx, cardListener)
+                } else {
+                    showFullScreen(id, files, cardListener)
+                }
+            if (!loaded) {
+                cardListener.onCardStopped(id)
+            }
         }
 
         private fun applyContentHeight(contentHeightPx: Int) {

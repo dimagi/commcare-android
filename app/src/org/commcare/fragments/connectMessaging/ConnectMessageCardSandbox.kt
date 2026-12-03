@@ -27,6 +27,8 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import androidx.webkit.WebViewRenderProcess
 import androidx.webkit.WebViewRenderProcessClient
+import java.util.Collections
+import java.util.WeakHashMap
 import kotlin.math.roundToInt
 
 /**
@@ -78,9 +80,21 @@ object ConnectMessageCardSandbox {
         /** The page's height in CSS pixels, as the page itself reported it. Untrusted: clamp it. */
         fun onHeightReported(cssPixels: Int)
 
-        /** The renderer crashed, hung or was killed. The WebView must be removed and destroyed. */
+        /** The renderer crashed, or hung and was ended. The WebView must be removed and destroyed; the card stays stopped. */
         fun onStopped()
+
+        /**
+         * The system ended the renderer, most likely for memory, as it can while the app is in the
+         * background. No card is at fault: the WebView must be removed and destroyed, and the card loaded again.
+         */
+        fun onRendererKilled()
     }
+
+    // Card WebViews this process has set up, and those whose renderer we ended because it hung, so that
+    // ending it can be told apart from the system killing it (S11). Weak: destroyed WebViews drop out.
+    // Main thread only
+    private val cardWebViews: MutableSet<WebView> = Collections.newSetFromMap(WeakHashMap())
+    private val endedForHang: MutableSet<WebView> = Collections.newSetFromMap(WeakHashMap())
 
     /**
      * Puts a new card WebView in the cards' current profile, where the WebView supports profiles (S12).
@@ -142,6 +156,13 @@ object ConnectMessageCardSandbox {
         webView.setDownloadListener { _, _, _, _, _ -> }
         webView.webViewClient = CardClient(loader, callbacks)
         webView.webChromeClient = CardChromeClient()
+        cardWebViews += webView
+    }
+
+    /** Before ending a hung renderer: every card WebView on it is about to go, and each is stopped, not reloaded. */
+    @VisibleForTesting
+    fun recordRendererEndedForHang() {
+        endedForHang += cardWebViews
     }
 
     /**
@@ -235,7 +256,12 @@ object ConnectMessageCardSandbox {
             view: WebView,
             detail: RenderProcessGoneDetail,
         ): Boolean {
-            callbacks.onStopped()
+            cardWebViews -= view
+            if (detail.didCrash() || endedForHang.remove(view)) {
+                callbacks.onStopped()
+            } else {
+                callbacks.onRendererKilled()
+            }
             return true
         }
     }
@@ -325,8 +351,9 @@ object ConnectMessageCardSandbox {
             view: WebView,
             renderer: WebViewRenderProcess?,
         ) {
-            if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_VIEW_RENDERER_TERMINATE)) {
-                renderer?.terminate()
+            if (renderer != null && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_VIEW_RENDERER_TERMINATE)) {
+                recordRendererEndedForHang()
+                renderer.terminate()
             }
         }
 

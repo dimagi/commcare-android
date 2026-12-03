@@ -174,6 +174,10 @@ class ShownCard(
     @Volatile
     var stopped = false
 
+    /** The renderer went without a crash or a hang, as when the system kills it; a card loads again. */
+    @Volatile
+    var killed = false
+
     val callbacks =
         object : ConnectMessageCardSandbox.Callbacks {
             override fun onHeightReported(cssPixels: Int) {
@@ -182,6 +186,10 @@ class ShownCard(
 
             override fun onStopped() {
                 stopped = true
+            }
+
+            override fun onRendererKilled() {
+                killed = true
             }
         }
 
