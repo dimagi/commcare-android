@@ -11,6 +11,6 @@ public interface PullTaskResultReceiver {
 
     void handlePullTaskUpdate(Integer... update);
 
-    void handlePullTaskError();
+    void handlePullTaskError(boolean userTriggeredSync);
 
 }

@@ -33,7 +33,8 @@ class ConnectOpportunityHomeFragment :
     Fragment(R.layout.fragment_connect_opportunity_home),
     ConnectOpportunityHomeHost,
     ConnectOpportunityNavigator,
-    RefreshableFragment {
+    RefreshableFragment,
+    ConnectSyncBannerHost {
     private val stateController by lazy { ConnectOpportunityHomeStateController(this) }
     private val viewModel: ConnectOpportunityHomeViewModel by viewModels()
 
@@ -118,6 +119,9 @@ class ConnectOpportunityHomeFragment :
         (currentSurface() as? RefreshableFragment)
             ?.refresh(forceRefresh)
     }
+
+    override fun showSyncUpToDate(message: String): Boolean =
+        (currentSurface() as? ConnectSyncBannerHost)?.showSyncUpToDate(message) == true
 
     override fun jobStatus(): Int = job.status
 
