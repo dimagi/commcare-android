@@ -75,7 +75,7 @@ Today's screen, with:
 - **Status line names the channel:** "We sent a code by SMS to your number ending in 0123." or "We sent a code to your WhatsApp on the number ending in 0123." The "code sent" toast changes the same way.
 - **Resend row:** counts down as today (e.g. "Didn't receive your code? Resend in 1:45"). When the timer ends it shows **Resend code** (same channel) and **Send by WhatsApp instead** / **Send by SMS instead**. Either sends a code and restarts the shared cooldown.
 - **Which SMS provider:** switching to SMS from WhatsApp sends the way a first SMS does today (`sms_method`). **Resend code** on SMS keeps today's rule (the first SMS resend goes through PersonalID), counting SMS sends only, so a WhatsApp send never triggers it.
-- **SMS autofill** runs only for SMS sends.
+- **SMS autofill** runs only while the latest send was SMS. Switching to WhatsApp stops it at once, so a late SMS doesn't fill in the old code.
 - Wrong-code handling, attempt limits, Change Number, and verification are unchanged.
 
 ## WhatsApp failed
@@ -205,6 +205,7 @@ The chosen design is **pick before sending, two buttons, SMS filled and WhatsApp
 
 - Status line: choose the SMS or WhatsApp string by channel; keep `connect_verify_phone_label` for toggle off.
 - Resend row: after the timer, show the existing resend button plus a "Send by … instead" text button. Switching changes the screen's channel, rebuilds the `OtpManager`, sends, and updates the status line.
+- SMS autofill: start the consent request and register `smsBroadcastReceiver` (`:389-401`) only while the channel is SMS; switching to WhatsApp unregisters the receiver at once. A pending `startSmsUserConsent` can't be canceled, so `smsConsentLauncher` (`:107-113`) ignores results while the channel is WhatsApp.
 - WhatsApp-failed dialog: a `StandardAlertDialog`, as other PersonalID fragments use (e.g. `PersonalIdEmailFragment.kt:107`), not cancelable on outside touch. Send by SMS switches the screen's channel to SMS and sends; Go back and system Back pop to the choose-channel screen. Recreate it after rotation from saved state.
 
 ### New strings
