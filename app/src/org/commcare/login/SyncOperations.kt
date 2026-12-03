@@ -207,5 +207,5 @@ internal class NoOpPullTaskResultReceiver : PullTaskResultReceiver {
 
     override fun handlePullTaskUpdate(vararg update: Int?) = Unit
 
-    override fun handlePullTaskError() = Unit
+    override fun handlePullTaskError(userTriggeredSync: Boolean) = Unit
 }

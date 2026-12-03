@@ -137,8 +137,8 @@ public class PostRequestActivity
     }
 
     @Override
-    public void handlePullTaskError() {
-        syncDelegate.handlePullTaskError();
+    public void handlePullTaskError(boolean userTriggeredSync) {
+        syncDelegate.handlePullTaskError(userTriggeredSync);
     }
 
     private void performSync() {
