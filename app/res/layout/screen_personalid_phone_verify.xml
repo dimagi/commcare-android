@@ -3,140 +3,147 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="fill_parent"
+        android:layout_height="match_parent"
         android:background="?attr/colorSurface"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/connect_phone_verify_title"
-            style="@style/Widget.Connect.HeadingText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/connect_space_lg"
-            android:layout_marginTop="@dimen/connect_space_xl"
-            android:layout_marginEnd="@dimen/connect_space_lg"
-            android:text="@string/enter_otp" />
-
-        <TextView
-            android:id="@+id/connect_phone_verify_label"
-            style="@style/Widget.Connect.ValueText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/connect_space_lg"
-            android:layout_marginTop="@dimen/connect_space_sm"
-            android:layout_marginEnd="@dimen/connect_space_lg"
-            tools:text="+91 7748962888" />
-
-        <TextView
-            android:id="@+id/connect_phone_verify_change"
-            style="@style/Widget.Connect.LinkText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/connect_space_lg"
-            android:layout_marginTop="@dimen/connect_space_xs"
-            android:text="@string/connect_verify_phone_change"
-            android:visibility="visible" />
+        android:fillViewport="true">
 
         <LinearLayout
-            android:id="@+id/otp_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/connect_space_lg"
-            android:layout_marginTop="@dimen/connect_space_xl"
-            android:layout_marginEnd="@dimen/connect_space_lg"
-            android:gravity="start"
-            android:orientation="horizontal">
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/connect_phone_verify_title"
+                style="@style/Widget.Connect.HeadingText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/connect_space_lg"
+                android:layout_marginTop="@dimen/connect_space_xl"
+                android:layout_marginEnd="@dimen/connect_space_lg"
+                android:text="@string/enter_otp" />
+
+            <TextView
+                android:id="@+id/connect_phone_verify_label"
+                style="@style/Widget.Connect.ValueText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/connect_space_lg"
+                android:layout_marginTop="@dimen/connect_space_sm"
+                android:layout_marginEnd="@dimen/connect_space_lg"
+                tools:text="+91 7748962888" />
+
+            <TextView
+                android:id="@+id/connect_phone_verify_change"
+                style="@style/Widget.Connect.LinkText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/connect_space_lg"
+                android:layout_marginTop="@dimen/connect_space_xs"
+                android:text="@string/connect_verify_phone_change"
+                android:visibility="visible" />
 
             <LinearLayout
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:background="@drawable/connect_side_icon_bg"
-                android:gravity="center"
-                android:layout_gravity="center">
+                android:id="@+id/otp_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/connect_space_lg"
+                android:layout_marginTop="@dimen/connect_space_xl"
+                android:layout_marginEnd="@dimen/connect_space_lg"
+                android:gravity="start"
+                android:orientation="horizontal">
 
-                <ImageView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:padding="1dp"
-                    android:src="@drawable/ic_outline_lock_24" />
+                <LinearLayout
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/connect_side_icon_bg"
+                    android:gravity="center"
+                    android:layout_gravity="center">
+
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:padding="1dp"
+                        android:src="@drawable/ic_outline_lock_24" />
+
+                </LinearLayout>
+
+                <org.commcare.views.connect.NumericCodeView
+                    android:id="@+id/customOtpView"
+                    android:layout_width="match_parent"
+                    android:layout_height="55dp"
+                    app:codeViewDigitCount="6"
+                    android:layout_marginStart="@dimen/connect_space_lg"
+                    app:codeViewTextColor="@color/connect_blue_color"
+                    app:codeViewBorderColor="@color/connect_blue_color"
+                    app:codeViewBorderRadius="4dp"
+                    app:codeViewBorderWidth="0.5dp"
+                    app:codeViewErrorTextColor="@color/connect_red"
+                    app:codeViewErrorBorderColor="@color/connect_red"
+                    app:codeViewTextSize="6sp" />
 
             </LinearLayout>
 
-            <org.commcare.views.connect.NumericCodeView
-                android:id="@+id/customOtpView"
+            <TextView
+                android:id="@+id/connect_phone_verify_error"
+                style="@style/Widget.Connect.ErrorText"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/connect_space_lg"
+                android:layout_marginTop="@dimen/connect_space_xs"
+                android:gravity="start"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/connect_phone_verify_resend"
+                style="@style/Widget.Connect.HelperText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="80dp"
+                android:layout_marginTop="@dimen/connect_space_xs"
+                android:layout_marginEnd="@dimen/connect_space_lg"
+                tools:text="Resend OTP in 60s" />
+
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="55dp"
-                app:codeViewDigitCount="6"
+                android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/connect_space_lg"
-                app:codeViewTextColor="@color/connect_blue_color"
-                app:codeViewBorderColor="@color/connect_blue_color"
-                app:codeViewBorderRadius="4dp"
-                app:codeViewBorderWidth="0.5dp"
-                app:codeViewErrorTextColor="@color/connect_red"
-                app:codeViewErrorBorderColor="@color/connect_red"
-                app:codeViewTextSize="6sp" />
+                android:layout_marginTop="@dimen/connect_space_lg"
+                android:layout_marginEnd="@dimen/connect_space_lg"
+                android:layout_marginBottom="@dimen/connect_space_lg"
+                android:orientation="vertical">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/connect_phone_verify_button"
+                    style="@style/ConnectPrimaryButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/connect_verify_phone_verify" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/connect_resend_button"
+                    style="@style/NegativeButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/connect_space_sm"
+                    android:padding="@dimen/connect_space_md"
+                    android:text="@string/connect_verify_phone_resend_code"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/connect_deactivate_button"
+                    style="@style/NegativeButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/connect_space_sm"
+                    android:gravity="center"
+                    android:text="@string/connect_deactivate_account"
+                    android:visibility="gone" />
+
+            </LinearLayout>
 
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/connect_phone_verify_error"
-            style="@style/Widget.Connect.ErrorText"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/connect_space_lg"
-            android:layout_marginTop="@dimen/connect_space_xs"
-            android:gravity="start"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/connect_phone_verify_resend"
-            style="@style/Widget.Connect.HelperText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="80dp"
-            android:layout_marginTop="@dimen/connect_space_xs"
-            android:layout_marginEnd="@dimen/connect_space_lg"
-            tools:text="Resend OTP in 60s" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/connect_space_lg"
-            android:layout_marginTop="@dimen/connect_space_lg"
-            android:layout_marginEnd="@dimen/connect_space_lg"
-            android:layout_marginBottom="@dimen/connect_space_lg"
-            android:orientation="vertical">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/connect_phone_verify_button"
-                style="@style/ConnectPrimaryButtonStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/connect_verify_phone_verify" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/connect_resend_button"
-                style="@style/NegativeButtonStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/connect_space_sm"
-                android:padding="@dimen/connect_space_md"
-                android:text="@string/connect_verify_phone_resend_code"
-                android:visibility="gone" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/connect_deactivate_button"
-                style="@style/NegativeButtonStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/connect_space_sm"
-                android:gravity="center"
-                android:text="@string/connect_deactivate_account"
-                android:visibility="gone" />
-
-        </LinearLayout>
-
-    </LinearLayout>
+    </ScrollView>
 </layout>
