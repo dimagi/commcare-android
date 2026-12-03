@@ -74,10 +74,10 @@ public class ConnectDeliveryPaymentFragment extends ConnectJobFragment<FragmentC
     }
 
     private void updateSummaryView() {
-        getBinding().tvPaymentEarnedAmount.setText(
+        getBinding().tilePaymentEarned.setValueText(
                 ConnectMoneyUtils.moneyStringWithSymbol(job.getCurrency(), job.getPaymentAccrued())
         );
-        getBinding().tvPaymentTransferredAmount.setText(
+        getBinding().tilePaymentTransferred.setValueText(
                 ConnectMoneyUtils.moneyStringWithSymbol(job.getCurrency(), job.getPaymentTotal())
         );
     }

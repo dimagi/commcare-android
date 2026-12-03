@@ -14,125 +14,43 @@
             android:layout_height="wrap_content"
             android:paddingTop="@dimen/connect_space_lg">
 
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cardPaymentEarned"
+            <org.commcare.views.connect.ConnectSummaryTile
+                android:id="@+id/tilePaymentEarned"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/connect_space_lg"
                 android:layout_marginEnd="@dimen/connect_space_md"
-                app:cardBackgroundColor="?attr/colorPrimary"
-                app:cardCornerRadius="@dimen/connect_radius_card"
-                app:cardElevation="@dimen/connect_card_elevation_none"
-                app:layout_constraintEnd_toStartOf="@id/cardPaymentTransferred"
+                app:icon="@drawable/ic_connect_payment_earned"
+                app:layout_constraintEnd_toStartOf="@id/tilePaymentTransferred"
                 app:layout_constraintHorizontal_chainStyle="packed"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+                app:layout_constraintTop_toTopOf="parent"
+                app:tileColor="?attr/colorPrimary"
+                app:tileContentColor="?attr/colorOnPrimary"
+                app:titleText="@string/connect_results_summary_earned"
+                tools:valueText="₹700" />
 
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="@dimen/connect_tile_min_width"
-                    android:padding="@dimen/connect_space_sm">
-
-                    <ImageView
-                        android:id="@+id/imgPaymentEarned"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_connect_payment_earned"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:tint="?attr/colorOnPrimary" />
-
-                    <TextView
-                        android:id="@+id/tvPaymentEarnedLabel"
-                        style="@style/TextStyle.Connect.LabelS"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/connect_space_sm"
-                        android:text="@string/connect_results_summary_earned"
-                        android:textColor="?attr/colorOnPrimary"
-                        app:layout_constraintBottom_toTopOf="@id/tvPaymentEarnedAmount"
-                        app:layout_constraintStart_toEndOf="@id/imgPaymentEarned"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:layout_constraintVertical_chainStyle="packed" />
-
-                    <TextView
-                        android:id="@+id/tvPaymentEarnedAmount"
-                        style="@style/TextStyle.Connect.BodyLg"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="?attr/colorOnPrimary"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="@id/tvPaymentEarnedLabel"
-                        app:layout_constraintTop_toBottomOf="@id/tvPaymentEarnedLabel"
-                        tools:text="₹700" />
-                </androidx.constraintlayout.widget.ConstraintLayout>
-            </androidx.cardview.widget.CardView>
-
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cardPaymentTransferred"
+            <org.commcare.views.connect.ConnectSummaryTile
+                android:id="@+id/tilePaymentTransferred"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/connect_space_md"
                 android:layout_marginEnd="@dimen/connect_space_lg"
-                app:cardBackgroundColor="?attr/connectStatusSuccess"
-                app:cardCornerRadius="@dimen/connect_radius_card"
-                app:cardElevation="@dimen/connect_card_elevation_none"
+                app:icon="@drawable/ic_connect_payment_transferred"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/cardPaymentEarned"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="@dimen/connect_tile_min_width"
-                    android:padding="@dimen/connect_space_sm">
-
-                    <ImageView
-                        android:id="@+id/imgPaymentTransferred"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_connect_payment_transferred"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:tint="?attr/colorOnPrimary" />
-
-                    <TextView
-                        android:id="@+id/tvPaymentTransferredLabel"
-                        style="@style/TextStyle.Connect.LabelS"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/connect_space_sm"
-                        android:text="@string/connect_results_summary_transferred"
-                        android:textColor="?attr/colorOnPrimary"
-                        app:layout_constraintBottom_toTopOf="@id/tvPaymentTransferredAmount"
-                        app:layout_constraintStart_toEndOf="@id/imgPaymentTransferred"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:layout_constraintVertical_chainStyle="packed" />
-
-                    <TextView
-                        android:id="@+id/tvPaymentTransferredAmount"
-                        style="@style/TextStyle.Connect.BodyLg"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="?attr/colorOnPrimary"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="@id/tvPaymentTransferredLabel"
-                        app:layout_constraintTop_toBottomOf="@id/tvPaymentTransferredLabel"
-                        tools:text="₹700" />
-                </androidx.constraintlayout.widget.ConstraintLayout>
-            </androidx.cardview.widget.CardView>
+                app:layout_constraintStart_toEndOf="@id/tilePaymentEarned"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tileColor="?attr/connectStatusSuccess"
+                app:tileContentColor="?attr/connectOnStatusSuccess"
+                app:titleText="@string/connect_results_summary_transferred"
+                tools:valueText="₹700" />
 
             <androidx.constraintlayout.widget.Barrier
                 android:id="@+id/summaryTilesBarrier"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:barrierDirection="bottom"
-                app:constraint_referenced_ids="cardPaymentEarned,cardPaymentTransferred" />
+                app:constraint_referenced_ids="tilePaymentEarned,tilePaymentTransferred" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvPayments"
