@@ -22,9 +22,14 @@ class ConnectMessageCardSizerTest {
     }
 
     @Test
-    fun `S14 implausible heights are ignored`() {
+    fun `S14 a negative height is ignored`() {
         assertNull(ConnectMessageCardSizer.contentHeightPx(-1, DENSITY))
-        assertNull(ConnectMessageCardSizer.contentHeightPx(4001, DENSITY))
+    }
+
+    @Test
+    fun `S14 a height over the maximum is clamped to it`() {
+        assertEquals(10500, ConnectMessageCardSizer.contentHeightPx(4400, DENSITY))
+        assertEquals(10500, ConnectMessageCardSizer.contentHeightPx(Int.MAX_VALUE, DENSITY))
     }
 
     @Test

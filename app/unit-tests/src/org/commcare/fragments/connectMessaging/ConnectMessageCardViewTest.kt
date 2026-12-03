@@ -80,18 +80,31 @@ class ConnectMessageCardViewTest {
     }
 
     @Test
-    fun `S14 tiny heights are raised to the minimum and implausible ones ignored`() {
+    fun `S14 heights are kept between the minimum and the maximum, and negative ones ignored`() {
         val callbacks = showInline()
 
         callbacks.onHeightReported(10)
         nextFrame()
         assertEquals(dp(48), card.inlineHeightPx)
 
-        for (implausible in listOf(-20, 5000)) {
-            callbacks.onHeightReported(implausible)
-            nextFrame()
-            assertEquals("$implausible", dp(48), card.inlineHeightPx)
-        }
+        callbacks.onHeightReported(-20)
+        nextFrame()
+        assertEquals(dp(48), card.inlineHeightPx)
+
+        callbacks.onHeightReported(5000)
+        nextFrame()
+        assertEquals(dp(4000), webView().layoutParams.height)
+    }
+
+    @Test
+    fun `S14 a page taller than the maximum is cut off at the cap, with Open`() {
+        val callbacks = showInline(maxInlineHeightPx = dp(200))
+
+        callbacks.onHeightReported(4400)
+        nextFrame()
+
+        assertEquals(dp(200), card.inlineHeightPx)
+        assertEquals(View.VISIBLE, card.findViewById<View>(R.id.tvOpen).visibility)
     }
 
     @Test
