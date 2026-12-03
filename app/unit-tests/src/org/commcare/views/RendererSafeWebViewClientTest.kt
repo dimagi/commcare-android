@@ -47,4 +47,17 @@ class RendererSafeWebViewClientTest {
 
         assertTrue(shadowOf(graph).webViewClient is RendererSafeWebViewClient)
     }
+
+    @Test
+    fun `S11 a graph's owner hears that its WebView is gone, so it can drop a cached copy`() {
+        var gone = 0
+        val graph = GraphView(context, "Weight", false).getView("<html></html>") { gone++ }
+
+        val client = shadowOf(graph).webViewClient as RendererSafeWebViewClient
+
+        client.onRenderProcessGone(graph, mock(RenderProcessGoneDetail::class.java))
+
+        assertEquals(1, gone)
+        assertTrue(shadowOf(graph).wasDestroyCalled())
+    }
 }

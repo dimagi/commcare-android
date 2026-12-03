@@ -68,7 +68,9 @@ These shape the code and are easy to undo by accident.
 Cards share the app's one WebView renderer, and on some devices its storage. A new WebView must:
 
 - use `RendererSafeWebViewClient`, or return `true` from `onRenderProcessGone` itself; otherwise a
-  card that crashes the renderer kills the app while the new WebView is alive (S11);
+  card that crashes the renderer kills the app while the new WebView is alive (S11). The client
+  destroys the WebView, so anything that keeps it, as `EntityDetailView` caches graphs, must drop it
+  in `onRendererGone` and build a new one;
 - not rely on cookies, IndexedDB or web storage surviving a PersonalID logout on devices whose
   WebView has no profiles: once a card has been shown, logout clears them for every WebView in the
   app (S13, decision 14);
