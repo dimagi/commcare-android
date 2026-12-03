@@ -63,7 +63,7 @@ One resend cooldown per phone verification, shared by both channels and both scr
 
 - The user can always get back to a code that is still usable.
 - Nothing — going back, re-entering from the biometric step, rotating — sends a code faster than the resend timer allows.
-- ConnectID's rate limit (`RATE_LIMITED` with `retry_after_seconds`) is the backstop for ConnectID sends. It already applies across both channels, because both send endpoints store one OTP per phone and session.
+- ConnectID's rate limits (`RATE_LIMITED` with `retry_after_seconds`) are the backstop for ConnectID sends, shared by both channels (see API contract).
 - Firebase SMS sends don't reach ConnectID and rely on Firebase's own limits, as today.
 
 The cooldown is cleared when the user changes the phone number (signup's Change Number) and when verification succeeds.
@@ -100,6 +100,9 @@ Users without WhatsApp usually get **no error**: Meta accepts the send and the m
 - A missing `channel` means SMS, so older app versions keep working.
 - **New error:** HTTP 503 `{"error_code": "WHATSAPP_UNAVAILABLE"}`. A rejected WhatsApp send must not count against the rate limit, so an immediate SMS send succeeds.
 - Existing errors keep their meaning for both channels: `RATE_LIMITED` (+ `retry_after_seconds`), `OTP_LIMIT_EXCEEDED`, `INCORRECT_OTP` (+ `attempts_left`).
+- **Proposed, to confirm with CCCT-3031** (neither changes the app):
+  - WhatsApp sends count against the same per-user and per-number limits as SMS (`sms/limits.py`), so switching channels doesn't double a user's sends. Whether WhatsApp gets its own per-country limit is ConnectID's call.
+  - `UNSUPPORTED_COUNTRY` applies to both channels; `start_device_configuration` already blocks these countries before the choose-channel screen.
 - The parameter follows the neighboring endpoints' flat snake_case fields (`otp`, `token`, `phone_number`).
 - The toggle `whatsapp_otp` comes from `start_configuration`'s toggles (signup) and `/toggles` (Manage Profile), like `email_otp_verification`.
 
