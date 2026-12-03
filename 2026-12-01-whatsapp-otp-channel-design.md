@@ -118,7 +118,13 @@ With the toggle on, the app sends `channel` on every send through these endpoint
 
 ## Analytics
 
-The OTP events' `method` parameter gains `whatsapp`, so WhatsApp sends and verifications are counted separately from `firebase` and `personal_id`.
+To measure whether WhatsApp helps delivery, the existing OTP events gain:
+
+- **`method=whatsapp`**, so WhatsApp sends and verifications are counted separately from `firebase` and `personal_id`.
+- **A `trigger` param on requests:** `choose_channel` (a pick on the choose-channel screen), `resend` (same channel), `switch` (the "instead" button) or `whatsapp_failed_sms` (Send by SMS in the WhatsApp-failed dialog).
+- **A `whatsapp_failed_go_back` event type** for Go back in that dialog.
+
+The dialog being shown is a failed request with `error_code=WHATSAPP_UNAVAILABLE`.
 
 ## Rejected alternatives
 
@@ -139,7 +145,7 @@ The chosen design is **pick before sending, two buttons, SMS filled and WhatsApp
 ## Testing
 
 - **Robolectric UI tests** for both flows: choose SMS → SMS status line; choose WhatsApp → WhatsApp status line and `channel` sent; cooldown states on the choose-channel screen (pending button opens code entry without a send, other button disabled with countdown, both enabled after expiry); switch link appears only after the timer; `WHATSAPP_UNAVAILABLE` dialog → Send by SMS works immediately and Go back shows both buttons enabled; code no longer valid disables both buttons; reopening code entry after a Firebase send verifies the code; rotation and process death keep the cooldown; Change Number clears it; toggle off matches today.
-- **Unit tests** for the cooldown holder (including a late failure from an earlier request leaving a newer cooldown in place), the request body, error-code mapping and analytics mapping.
+- **Unit tests** for the cooldown holder (including a late failure from an earlier request leaving a newer cooldown in place), the request body, error-code mapping and analytics mapping (each `trigger` value and the Go back event).
 
 ---
 
@@ -232,6 +238,8 @@ Add to `res/values/strings.xml` and every locale folder (translations, not Engli
 ### Analytics
 
 Add `AnalyticsParamValue.OTP_METHOD_WHATSAPP = "whatsapp"` and report it for every OTP event on a WhatsApp send or verification. Without this, WhatsApp sends through `PersonalIdAuthService` would be logged as `personal_id`.
+
+Add a `trigger` param (`CCAnalyticsParam.OTP_TRIGGER`) to `reportOtpEvent` for request events, with values `choose_channel`, `resend`, `switch` and `whatsapp_failed_sms`, set from the button that started the send and omitted with the toggle off. Add an `OtpOp` that maps to event type `whatsapp_failed_go_back`. Pass `WHATSAPP_UNAVAILABLE` as `errorCode` through the existing `reportOtpAnalytics` path.
 
 ### Tests to extend
 
