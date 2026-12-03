@@ -236,7 +236,7 @@ class HomeSyncTest : BaseHomeScreenActivityTest() {
     fun `a pull error toasts an unknown failure`() {
         val home = buildVisibleHome()
 
-        receiverOf(home).handlePullTaskError()
+        receiverOf(home).handlePullTaskError(false)
         ShadowLooper.idleMainLooper()
 
         assertEquals(Localization.get("sync.fail.unknown"), ShadowToast.getTextOfLatestToast())
@@ -353,7 +353,7 @@ class HomeSyncTest : BaseHomeScreenActivityTest() {
             receiver: SyncDelegate,
             e: Exception,
         ) {
-            receiver.handlePullTaskError()
+            receiver.handlePullTaskError(true)
         }
     }
 
