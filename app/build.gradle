@@ -541,6 +541,8 @@ android {
             forkEvery = 100
             systemProperty 'robolectric.logging.enable', true
             systemProperty 'robolectric.logging', 'stdout'
+            // Robolectric downloads its Android jars at test time from Maven Central unless told otherwise
+            systemProperty 'robolectric.dependency.repo.url', maven_central_mirror
 
             def testTmpDir = project.findProperty('test.tmpdir')
             if (testTmpDir) {
