@@ -6,6 +6,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipToPadding="false"
         android:paddingHorizontal="@dimen/connect_space_lg"
         android:paddingVertical="@dimen/connect_space_sm">
 
@@ -106,8 +107,9 @@
             android:text="@string/connect_payment_received"
             android:textColor="?attr/colorPrimary"
             app:backgroundTint="?attr/connectPrimaryContainer"
+            app:layout_constraintBottom_toBottomOf="@id/tvPaymentAmount"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="@id/tvPaymentAmount" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRevertPayment"
@@ -121,8 +123,9 @@
             app:backgroundTint="?attr/connectStatusNegativeContainer"
             app:icon="@drawable/ic_connect_payment_revert"
             app:iconTint="?attr/connectStatusNegative"
+            app:layout_constraintBottom_toBottomOf="@id/tvPaymentAmount"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tvPaymentAmount"
             tools:visibility="visible" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
