@@ -3,6 +3,8 @@ name: commcare-android PR CI
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  schedule:
+    - cron: '17 4 * * 1'
   workflow_dispatch:
     inputs:
       commcare_core_sha:
@@ -57,12 +59,12 @@ jobs:
       - name: Run cross request script
         if: ${{ github.event_name == 'pull_request' }}
         run: python checkout_cross_request_repo.py commcare-android ${{ github.event.number }} commcare-core . ${{ secrets.GITHUB_TOKEN }}
-      - name: Checkout commcare-core for cross-repo CI
-        if: ${{ inputs.commcare_core_sha }}
+      - name: Checkout commcare-core
+        if: ${{ github.event_name != 'pull_request' }}
         uses: actions/checkout@v6
         with:
           repository: dimagi/commcare-core
-          ref: ${{ inputs.commcare_core_sha }}
+          ref: ${{ inputs.commcare_core_sha || 'master' }}
           path: commcare-core
       - name: Generate GitHub App token
         if: ${{ always() && inputs.commcare_core_check_name && inputs.commcare_core_sha }}
@@ -100,6 +102,8 @@ jobs:
           java-version: '17'
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-cleanup: never
       - name: Run Tests
         if: ${{ env.MINIMAL_BUILD != 'true' }}
         run: ./gradlew testCommcareDebug
