@@ -79,6 +79,9 @@
         <item name="connectTextFieldOutline">@color/connect_text_field_outline</item>
         <item name="connectStatusPositive">@color/connect_green</item>
         <item name="connectStatusPositiveContainer">@color/connect_light_green</item>
+        <item name="connectStatusSuccess">@color/forest_green</item>
+        <item name="connectStatusSuccessContainer">@color/honeydew</item>
+        <item name="connectOnStatusSuccess">@color/white</item>
         <item name="connectStatusNegative">@color/red_600</item>
         <item name="connectStatusNegativeContainer">@color/misty_rose</item>
         <item name="connectOnStatusNegativeContainer">@color/dark_maroon</item>

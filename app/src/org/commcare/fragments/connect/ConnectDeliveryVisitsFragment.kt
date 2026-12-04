@@ -44,17 +44,15 @@ class ConnectDeliveryVisitsFragment :
                 .filter { APPROVED_STATUS.equals(it.status, ignoreCase = true) }
                 .groupingBy { it.slugUUID }
                 .eachCount()
+        val paymentUnitsAtLimit = job.paymentUnitsAtLimit
 
         return job.paymentUnitsByMostRecentVisit.map { unit ->
-            val approved = approvedCounts[unit.unitUUID] ?: 0
             ConnectDeliveryDetails(
                 unitUUID = unit.unitUUID,
                 deliveryName = unit.name,
-                approvedCount = approved,
-                pendingCount = unit.maxTotal - approved,
-                totalAmount = job.getMoneyString(approved * unit.amount),
-                remainingDays = job.daysRemaining,
-                approvedPercentage = if (unit.maxTotal > 0) approved.toDouble() / unit.maxTotal * 100 else 0.0,
+                approvedCount = approvedCounts[unit.unitUUID] ?: 0,
+                maxTotal = unit.maxTotal,
+                isLimitReached = unit.unitUUID in paymentUnitsAtLimit,
             )
         }
     }
