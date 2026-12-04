@@ -2,17 +2,23 @@ package org.commcare.personalId.profile
 
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.navigation.fragment.findNavController
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
 import org.commcare.fragments.personalId.BasePersonalIdBackupCodeFragment
 import org.commcare.fragments.personalId.EmailWorkFlow
+import org.commcare.google.services.analytics.AnalyticsParamValue
+import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.utils.AccountSecurityAnalyticsMapper
 
 class PersonalIdProfileBackupCodeFragment : BasePersonalIdBackupCodeFragment() {
-    private val forgotBackupCodeButton get() = binding.notMeButton
+    private val args by lazy { PersonalIdProfileBackupCodeFragmentArgs.fromBundle(requireArguments()) }
+    private val pendingEmail get() = args.pendingEmail
+
     private var isLocked = false
+
+    private val analyticsWorkflow get() = AccountSecurityAnalyticsMapper.accountSecurityWorkflow(args.backupCodeWorkflow)
 
     override fun onViewCreated(
         view: View,
@@ -29,7 +35,14 @@ class PersonalIdProfileBackupCodeFragment : BasePersonalIdBackupCodeFragment() {
             titleResId = R.string.connect_backup_code_title_confirm,
             showConfirmCode = false,
             subtitle = getString(R.string.connect_backup_code_message),
-            notMeButtonTextId = R.string.personalid_forgot_backup_code,
+        )
+        binding.personalidForgotBackupCode.visibility = View.VISIBLE
+        FirebaseAnalyticsUtil.reportPersonalIdAccountSecurityAction(
+            analyticsWorkflow,
+            AnalyticsParamValue.ACCOUNT_SECURITY_EVENT_CONFIRM_CODE_SHOWN,
+            null,
+            null,
+            null,
         )
     }
 
@@ -37,28 +50,45 @@ class PersonalIdProfileBackupCodeFragment : BasePersonalIdBackupCodeFragment() {
         if (!isLocked) validateBackupCodeAndEnableContinue()
     }
 
-    override fun setupListeners() {
-        super.setupListeners()
-        forgotBackupCodeButton.setOnClickListener { handleForgot() }
+    override fun handleForgotBackupCode() {
+        FirebaseAnalyticsUtil.reportPersonalIdAccountSecurityAction(
+            analyticsWorkflow,
+            AnalyticsParamValue.ACCOUNT_SECURITY_EVENT_FORGOT_CODE_STARTED,
+            null,
+            null,
+            null,
+        )
+        val email = ConnectUserDatabaseUtil.getUser().email
+        when {
+            !email.isNullOrEmpty() -> {
+                navigateToForgotBackupCodeEmailOtp(email, EmailWorkFlow.FORGOT_BACKUP_CODE_EXISTING_USER)
+            }
+
+            isAddingEmail() -> {
+                findNavController().navigate(
+                    PersonalIdProfileBackupCodeFragmentDirections
+                        .actionProfileBackupCodeToProfileSendPhoneOtp(pendingEmail),
+                )
+            }
+
+            else -> {
+                (requireActivity() as PersonalIdProfileActivity).showAddEmailToast()
+                findNavController().popBackStack()
+            }
+        }
     }
 
-    private fun handleForgot() {
-        val email = ConnectUserDatabaseUtil.getUser()?.email
-        if (email != null) {
-            val directions =
-                PersonalIdProfileBackupCodeFragmentDirections
-                    .actionProfileBackupCodeToSendEmailOtp(email, EmailWorkFlow.FORGOT_BACKUP_CODE_EXISTING_USER)
-                    .setMasked(true)
-            findNavController().navigate(directions)
-        } else {
-            Toast
-                .makeText(
-                    requireContext(),
-                    R.string.personalid_no_email_forgot_backup_code_toast,
-                    Toast.LENGTH_LONG,
-                ).show()
-            findNavController().popBackStack()
-        }
+    /** Adding an email from Manage Profile: the gate was opened with a pending email to verify. */
+    private fun isAddingEmail() = args.emailWorkflow == EmailWorkFlow.EXISTING_USER && pendingEmail.isNotEmpty()
+
+    private fun navigateToForgotBackupCodeEmailOtp(
+        email: String,
+        workflow: EmailWorkFlow,
+    ) {
+        findNavController().navigate(
+            PersonalIdProfileBackupCodeFragmentDirections
+                .actionProfileBackupCodeToSendEmailOtp(email, workflow),
+        )
     }
 
     override fun handleBackupCodeSubmission() {
@@ -66,16 +96,57 @@ class PersonalIdProfileBackupCodeFragment : BasePersonalIdBackupCodeFragment() {
         val storedBackupCode = ConnectUserDatabaseUtil.getUser()?.pin
         if (enteredCode == storedBackupCode) {
             PersonalIdUserPreferences.clearBackupCodeLockout()
-            findNavController().navigate(R.id.action_profile_backup_code_to_set_new_backup_code)
+            reportConfirmAttempt(AnalyticsParamValue.OTP_OUTCOME_SUCCESS, null)
+            if (args.emailWorkflow == EmailWorkFlow.EXISTING_USER) {
+                navigateToEmailOtpFragment()
+            } else {
+                navigateToSetNewBackupCode()
+            }
         } else {
             val attempts = PersonalIdUserPreferences.recordBackupCodeFailure()
+            reportConfirmAttempt(AnalyticsParamValue.OTP_OUTCOME_FAILURE, attempts)
             if (attempts >= MAX_ATTEMPTS) {
+                FirebaseAnalyticsUtil.reportPersonalIdAccountSecurityAction(
+                    analyticsWorkflow,
+                    AnalyticsParamValue.ACCOUNT_SECURITY_EVENT_CONFIRM_CODE_MAX_ATTEMPTS,
+                    null,
+                    null,
+                    attempts,
+                )
                 PersonalIdUserPreferences.triggerBackupCodeLockout()
                 enterLockedState()
             } else {
                 showError(getString(R.string.connect_backup_fail_title))
             }
         }
+    }
+
+    private fun navigateToEmailOtpFragment() {
+        val directions =
+            PersonalIdProfileBackupCodeFragmentDirections
+                .actionProfileBackupCodeToSendEmailOtp(pendingEmail, args.emailWorkflow)
+                .setMasked(false)
+        findNavController().navigate(directions)
+    }
+
+    private fun reportConfirmAttempt(
+        outcome: String,
+        failedAttempts: Int?,
+    ) {
+        FirebaseAnalyticsUtil.reportPersonalIdAccountSecurityAction(
+            analyticsWorkflow,
+            AnalyticsParamValue.ACCOUNT_SECURITY_EVENT_CONFIRM_CODE_ATTEMPT,
+            outcome,
+            null,
+            failedAttempts,
+        )
+    }
+
+    private fun navigateToSetNewBackupCode() {
+        val directions =
+            PersonalIdProfileBackupCodeFragmentDirections
+                .actionProfileBackupCodeToSetNewBackupCode(args.backupCodeWorkflow)
+        findNavController().navigate(directions)
     }
 
     private fun enterLockedState() {

@@ -91,6 +91,7 @@ public class ConnectJobRecord extends Persisted implements Serializable {
 
     public static final String META_JOB_UUID = "opportunity_id";
 
+    public static final int NO_DAILY_LIMIT = -1;
 
     @Persisting(1)
     @MetaField(META_JOB_ID)
@@ -195,14 +196,6 @@ public class ConnectJobRecord extends Persisted implements Serializable {
         dailyFinishTime = "";
     }
 
-    public static ConnectJobRecord corruptJobFromJson(JSONObject json) throws JSONException {
-        ConnectJobRecord job = new ConnectJobRecord();
-        job.title = json.has(META_NAME) ? json.getString(META_NAME) : "";
-        job.description = json.has(META_DESCRIPTION) ? json.getString(META_DESCRIPTION) : "";
-        job.organization = json.has(META_ORGANIZATION) ? json.getString(META_ORGANIZATION) : "";
-        return job;
-    }
-
     public static ConnectJobRecord fromJson(JSONObject json) throws JSONException {
         ConnectJobRecord job = new ConnectJobRecord();
         job.jobId = json.getInt(META_JOB_ID);   //  This will be eventually removed
@@ -210,10 +203,10 @@ public class ConnectJobRecord extends Persisted implements Serializable {
         job.title = json.getString(META_NAME);
         job.description = json.getString(META_DESCRIPTION);
         job.organization = json.getString(META_ORGANIZATION);
-        job.projectEndDate = DateUtils.parseDate(json.getString(META_END_DATE));
-        job.projectStartDate = DateUtils.parseDate(json.getString(META_START_DATE));
+        job.projectEndDate = JsonExtensions.requireDate(json, META_END_DATE);
+        job.projectStartDate = JsonExtensions.requireDate(json, META_START_DATE);
         job.maxVisits = json.getInt(META_MAX_VISITS_PER_USER);
-        job.maxDailyVisits = json.getInt(META_MAX_DAILY_VISITS);
+        job.maxDailyVisits = JsonExtensions.optIntSafe(json, META_MAX_DAILY_VISITS, NO_DAILY_LIMIT);
         job.budgetPerVisit = json.getInt(META_BUDGET_PER_VISIT);
         String budgetPerUserKey = "budget_per_user";
         job.totalBudget = json.getInt(budgetPerUserKey);
@@ -261,11 +254,11 @@ public class ConnectJobRecord extends Persisted implements Serializable {
             }
 
             if (claim.has(META_END_DATE)) {
-                job.projectEndDate = DateUtils.parseDate(claim.getString(META_END_DATE));
+                job.projectEndDate = JsonExtensions.requireDate(claim, META_END_DATE);
             }
 
             if (claim.has(META_CLAIM_DATE)) {
-                job.dateClaimed = DateUtils.parseDate(claim.getString(META_CLAIM_DATE));
+                job.dateClaimed = JsonExtensions.requireDate(claim, META_CLAIM_DATE);
             }
 
             if (claim.has(META_PAYMENT_UNITS)) {
@@ -355,6 +348,14 @@ public class ConnectJobRecord extends Persisted implements Serializable {
         return maxDailyVisits;
     }
 
+    public boolean hasDailyLimit() {
+        return maxDailyVisits != NO_DAILY_LIMIT;
+    }
+
+    private boolean isDailyLimitReached() {
+        return hasDailyLimit() && numberOfDeliveriesToday() >= maxDailyVisits;
+    }
+
     public Date getProjectStartDate() {
         return projectStartDate;
     }
@@ -381,7 +382,7 @@ public class ConnectJobRecord extends Persisted implements Serializable {
      */
     public int getLearningPercentComplete(boolean includeAssessmentModule) {
         int totalModules = numLearningModules;
-        int modulesCompleted = learningModulesCompleted;
+        int modulesCompleted = Math.min(learningModulesCompleted, numLearningModules);
 
         if (includeAssessmentModule) {
             // Add 1 to the calculation to represent the assessment module.
@@ -656,6 +657,14 @@ public class ConnectJobRecord extends Persisted implements Serializable {
                 || getAssessmentScore() >= getLearnAppInfo().getPassingScore();
     }
 
+    /**
+     * Whether the user has finished everything required before claiming the job:
+     * every learn module submitted, and a passing assessment score
+     */
+    public boolean isLearningComplete() {
+        return getLearningPercentComplete(true) >= 100;
+    }
+
     public int getAssessmentScore() {
         int mostRecentFailingScore = 0;
         int firstPassingScore = -1;
@@ -733,6 +742,32 @@ public class ConnectJobRecord extends Persisted implements Serializable {
         return paymentUnits;
     }
 
+    /**
+     * Payment units ordered by their latest visit of any status, newest first. Units without a dated
+     * visit keep the server's order at the end.
+     */
+    public List<ConnectPaymentUnitRecord> getPaymentUnitsByMostRecentVisit() {
+        HashMap<String, Date> latestVisitDates = new HashMap<>();
+        for (ConnectJobDeliveryRecord delivery : deliveries) {
+            Date visitDate = delivery.getDate();
+            Date latestVisitDate = latestVisitDates.get(delivery.getSlugUUID());
+            if (visitDate != null && (latestVisitDate == null || visitDate.after(latestVisitDate))) {
+                latestVisitDates.put(delivery.getSlugUUID(), visitDate);
+            }
+        }
+
+        List<ConnectPaymentUnitRecord> sorted = new ArrayList<>(paymentUnits);
+        Collections.sort(sorted, (first, second) -> {
+            Date firstVisitDate = latestVisitDates.get(first.getUnitUUID());
+            Date secondVisitDate = latestVisitDates.get(second.getUnitUUID());
+            if (firstVisitDate == null || secondVisitDate == null) {
+                return Boolean.compare(firstVisitDate == null, secondVisitDate == null);
+            }
+            return secondVisitDate.compareTo(firstVisitDate);
+        });
+        return sorted;
+    }
+
     public boolean isMultiPayment() {
         return paymentUnits.size() > 1;
     }
@@ -759,26 +794,31 @@ public class ConnectJobRecord extends Persisted implements Serializable {
     }
 
     public boolean readyToTransitionToDelivery() {
-        return status == STATUS_LEARNING && passedAssessment();
+        return status == STATUS_LEARNING && isLearningComplete();
     }
 
+    /**
+     * Pass {@code includeDeliveryWarnings = false} on surfaces that don't deliver visits, such as the learn app.
+     */
     @Nullable
-    public String getCardMessageText(Context context) {
+    public String getCardMessageText(Context context, boolean includeDeliveryWarnings) {
         if (isFinished()) {
             return context.getString(R.string.connect_progress_warning_ended);
         } else if (getIsUserSuspended()) {
             return context.getString(R.string.user_suspended);
-        } else if (status == STATUS_DELIVERING && getProjectStartDate().after(new Date())) {
+        } else if (includeDeliveryWarnings && getProjectStartDate().after(new Date())) {
             return context.getString(R.string.connect_progress_warning_not_started);
         } else if (readyToTransitionToDelivery()) {
             return context.getString(R.string.connect_progress_ready_for_transition_to_delivery);
         } else if (ConnectTaskUtils.shouldShowTasksCompletedMessage(context, this)) {
             return context.getString(R.string.connect_progress_relearn_tasks_completed);
+        } else if (!includeDeliveryWarnings) {
+            return null;
         } else if (getDeliveries().size() >= getMaxVisits()) {
             // The job-level caps are checked ahead of the per-unit warnings: once the whole
             // opportunity is spent, which individual unit ran out first no longer matters.
             return context.getString(R.string.connect_progress_warning_max_reached_single);
-        } else if (numberOfDeliveriesToday() >= getMaxDailyVisits()) {
+        } else if (isDailyLimitReached()) {
             return context.getString(R.string.connect_progress_warning_daily_max_reached_single);
         } else if (!getPaymentUnits().isEmpty()) {
             return getMultiVisitWarnings(context);
@@ -802,7 +842,7 @@ public class ConnectJobRecord extends Persisted implements Serializable {
                 totalMaxes.add(unit.getName());
             } else {
                 int todayCount = today.containsKey(key) ? today.get(key) : 0;
-                if (todayCount >= unit.getMaxDaily()) {
+                if (unit.isDailyLimitReached(todayCount)) {
                     dailyMaxes.add(unit.getName());
                 }
             }
@@ -831,6 +871,15 @@ public class ConnectJobRecord extends Persisted implements Serializable {
     }
 
     /**
+     * Whether the worker can earn something by opening the delivery app right now. Not the inverse
+     * of {@link #isFurtherWorkBlocked()}: an outstanding task also stops work, so callers pass the
+     * tasks they have already loaded and the delivery screens decide this the same way.
+     */
+    public boolean canWorkFurther(List<ConnectTaskRecord> pendingTasks) {
+        return !isFurtherWorkBlocked() && pendingTasks.isEmpty();
+    }
+
+    /**
      * Whether no further work on this job can earn progress, so progress displays should render as
      * disabled. For a multi-payment job this is only true once every payment unit is out of visits,
      * either for good or for today; while any unit is still workable the limits are informational.
@@ -841,8 +890,7 @@ public class ConnectJobRecord extends Persisted implements Serializable {
         }
 
         // The job-level caps bind whatever the payment units allow, so they are checked first.
-        if (getDeliveries().size() >= getMaxVisits()
-                || numberOfDeliveriesToday() >= getMaxDailyVisits()) {
+        if (getDeliveries().size() >= getMaxVisits() || isDailyLimitReached()) {
             return true;
         }
 
@@ -866,7 +914,7 @@ public class ConnectJobRecord extends Persisted implements Serializable {
             String key = unit.getUnitUUID();
             int totalCount = total.containsKey(key) ? total.get(key) : 0;
             int todayCount = today.containsKey(key) ? today.get(key) : 0;
-            if (totalCount >= unit.getMaxTotal() || todayCount >= unit.getMaxDaily()) {
+            if (totalCount >= unit.getMaxTotal() || unit.isDailyLimitReached(todayCount)) {
                 atLimit.add(key);
             }
         }

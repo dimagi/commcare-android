@@ -20,16 +20,18 @@ public class ConnectConstants {
     public static final String CCC_DEST_LEARN_PROGRESS = "ccc_learn_progress";
     public static final String CCC_DEST_DELIVERY_PROGRESS = "ccc_delivery_progress";
     public static final String CCC_DEST_PAYMENTS = "ccc_payment";
+    public static final String CCC_DEST_OPPORTUNITY_LIST = "ccc_opportunity_list";
     public static final String CCC_MESSAGE = "ccc_message";
     public static final String CCC_PAYMENT_INFO_CONFIRMATION = "ccc_payment_info_confirmation";
     public static final String CCC_PAYMENT_INFO_CONFIRMATION_STATUS = "confirmation_status";
     public static final String CCC_GENERIC_OPPORTUNITY = "ccc_generic_opportunity";
     public static final String REDIRECT_ACTION = "action";
     public static final String GO_TO_JOB_STATUS = "go_to_job_status";
-    public static final String SHOW_LAUNCH_BUTTON = "show_launch_button";
     public static final String OPPORTUNITY_ID = "opportunity_id";
     public static final String OPPORTUNITY_UUID = "opportunity_uuid";
     public static final String FROM_SMS_INVITE_LINK = "from_sms_invite_link";
+    public static final String FROM_STARTUP_ROUTING = "from_startup_routing";
+    public static final String OPENED_FROM_NOTIFICATION_OR_INVITE = "opened_from_notification_or_invite";
     public static final String PAYMENT_ID = "payment_id";
     public static final String PAYMENT_UUID = "payment_uuid";
     public static final String NOTIFICATION_KEY = "key";
@@ -58,8 +60,6 @@ public class ConnectConstants {
             ConnectConstants.PERSONAL_ID_TASK_ID_OFFSET + 11;
     public final static int PERSONALID_DEVICE_CONFIGURATION_ISSUE_WARNING =
             ConnectConstants.PERSONAL_ID_TASK_ID_OFFSET + 12;
-    public final static int PERSONALID_RECOVERY_EMAIL_OTP_FAILED =
-            ConnectConstants.PERSONAL_ID_TASK_ID_OFFSET + 13;
     public final static String NOTIFICATION_TITLE = "title";
     public final static String NOTIFICATION_BODY = "body";
     public final static String NOTIFICATION_ID = "notification_id";

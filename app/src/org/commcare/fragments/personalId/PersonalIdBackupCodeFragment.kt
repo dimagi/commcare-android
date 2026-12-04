@@ -1,17 +1,12 @@
 package org.commcare.fragments.personalId
 
-import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
+import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
-import androidx.navigation.NavDirections
-import androidx.navigation.findNavController
 import org.commcare.activities.connect.viewmodel.PersonalIdSessionDataViewModel
 import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.connect.ConnectConstants
 import org.commcare.connect.ReleaseToggleHelper
-import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
 import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.connect.network.personalId.PersonalIdApiHandler
 import org.commcare.dalvik.R
@@ -19,6 +14,7 @@ import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalId.PersonalIdRecoveryCompleter
 import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.utils.AccountSecurityAnalyticsMapper
 import org.commcare.utils.MediaUtil
 import java.util.Date
 
@@ -48,7 +44,10 @@ class PersonalIdBackupCodeFragment : BasePersonalIdBackupCodeFragment() {
             binding.recoveryCodeTilte.setText(R.string.connect_backup_code_message_title)
             binding.welcomeBackLayout.visibility = View.VISIBLE
             setUserNameAndPhoto()
+            binding.personalidForgotBackupCode.visibility =
+                if (!personalIdSessionData.maskedEmail.isNullOrEmpty()) View.VISIBLE else View.GONE
         } else {
+            binding.personalidForgotBackupCode.visibility = View.GONE
             setUpInitialState(
                 titleResId = R.string.connect_backup_code_title_set,
                 showConfirmCode = true,
@@ -70,6 +69,23 @@ class PersonalIdBackupCodeFragment : BasePersonalIdBackupCodeFragment() {
         binding.backupCodeView.setCodeCompleteListener { if (isRecovery) submitIfEnabled() }
         binding.confirmCodeView.setCodeCompleteListener { submitIfEnabled() }
         binding.notMeButton.setOnClickListener { handleNotMeButtonPressed() }
+    }
+
+    override fun handleForgotBackupCode() {
+        FirebaseAnalyticsUtil.reportPersonalIdAccountSecurityAction(
+            AccountSecurityAnalyticsMapper.accountSecurityWorkflow(EmailWorkFlow.FORGOT_BACKUP_CODE_RECOVERY),
+            AnalyticsParamValue.ACCOUNT_SECURITY_EVENT_FORGOT_CODE_STARTED,
+            null,
+            null,
+            null,
+        )
+        navigate(
+            PersonalIdBackupCodeFragmentDirections
+                .actionPersonalidBackupCodeToSendEmailOtp(
+                    personalIdSessionData.maskedEmail!!,
+                    EmailWorkFlow.FORGOT_BACKUP_CODE_RECOVERY,
+                ),
+        )
     }
 
     private fun handleNotMeButtonPressed() {
@@ -114,6 +130,12 @@ class PersonalIdBackupCodeFragment : BasePersonalIdBackupCodeFragment() {
                 failureCode: PersonalIdOrConnectApiErrorCodes,
                 t: Throwable?,
             ) {
+                if (failureCode == PersonalIdOrConnectApiErrorCodes.ACCOUNT_LOCKED_ERROR &&
+                    !personalIdSessionData.maskedEmail.isNullOrEmpty()
+                ) {
+                    handleLockedBackupCode()
+                    return
+                }
                 if (handleCommonSignupFailures(failureCode)) {
                     return
                 }
@@ -122,16 +144,25 @@ class PersonalIdBackupCodeFragment : BasePersonalIdBackupCodeFragment() {
                     enableContinueButton(true)
                 }
             }
-        }.confirmBackupCode(activity, backupCode, personalIdSessionData)
+        }.completeRecoveryWithBackupCode(activity, backupCode, personalIdSessionData)
+    }
+
+    private fun handleLockedBackupCode() {
+        Toast.makeText(requireContext(), R.string.personalid_backup_code_locked, Toast.LENGTH_LONG).show()
+        handleForgotBackupCode()
     }
 
     private fun handleConfirmBackupCodeSuccess() {
+        PersonalIdRecoveryCompleter.finalizeAccountRecovery(
+            requireActivity(),
+            personalIdSessionData,
+            AnalyticsParamValue.CCC_RECOVERY_METHOD_BACKUPCODE,
+        )
         if (personalIdSessionData.email == null &&
             ReleaseToggleHelper.isEmailOtpVerificationActive(personalIdSessionData)
         ) {
             navigateToEmail()
         } else {
-            PersonalIdRecoveryCompleter.finalizeAccountRecovery(requireActivity(), personalIdSessionData)
             navigateToSuccess()
         }
     }
@@ -149,6 +180,13 @@ class PersonalIdBackupCodeFragment : BasePersonalIdBackupCodeFragment() {
     private fun navigateToEmail() {
         PersonalIdUserPreferences.setLastEmailOfferDate(Date())
         val emailWorkFlow = if (isRecovery) EmailWorkFlow.RECOVERY else EmailWorkFlow.REGISTRATION
+        FirebaseAnalyticsUtil.reportPersonalIdAccountSecurityAction(
+            AccountSecurityAnalyticsMapper.accountSecurityWorkflow(emailWorkFlow),
+            AnalyticsParamValue.ACCOUNT_SECURITY_EVENT_EMAIL_PROMPT_SHOWN,
+            null,
+            null,
+            null,
+        )
         navigate(
             PersonalIdBackupCodeFragmentDirections
                 .actionPersonalidBackupcodeToPersonalidEmail(emailWorkFlow),
@@ -200,6 +238,4 @@ class PersonalIdBackupCodeFragment : BasePersonalIdBackupCodeFragment() {
                 ).setIsCancellable(isCancellable),
         )
     }
-
-    private fun navigate(directions: NavDirections) = binding.root.findNavController().navigate(directions)
 }

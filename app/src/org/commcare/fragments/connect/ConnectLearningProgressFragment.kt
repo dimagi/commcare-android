@@ -5,28 +5,37 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
-import androidx.navigation.NavDirections
-import androidx.navigation.Navigation
 import org.commcare.AppUtils
-import org.commcare.connect.ConnectAppLaunchController
-import org.commcare.connect.PersonalIdManager
+import org.commcare.activities.connect.ConnectActivity
+import org.commcare.android.database.connect.models.ConnectJobRecord
+import org.commcare.connect.ConnectOpportunityNavigator
+import org.commcare.connect.ConnectOpportunitySurface
+import org.commcare.connect.ConnectSyncBannerHost
+import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
 import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.DataState
+import org.commcare.connect.viewmodel.AppInstallState
+import org.commcare.connect.viewmodel.ConnectAppSyncStatusViewModel
 import org.commcare.connect.viewmodel.ConnectLearningProgressViewModel
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectLearningProgressBinding
 import org.commcare.fragments.RefreshableFragment
 import org.commcare.fragments.extensions.hasLiveView
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.views.connect.opportunitySyncCardState
 import java.util.Date
 
 class ConnectLearningProgressFragment :
     ConnectJobFragment<FragmentConnectLearningProgressBinding>(),
-    RefreshableFragment {
+    RefreshableFragment,
+    ConnectSyncBannerHost,
+    ConnectOpportunitySurface {
     private lateinit var viewModel: ConnectLearningProgressViewModel
+    private val appSyncStatus by lazy { ConnectAppSyncStatusViewModel.of(requireActivity()) }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -35,7 +44,7 @@ class ConnectLearningProgressFragment :
     ): View {
         val view = super.onCreateView(inflater, container, savedInstanceState)
 
-        requireActivity().setTitle(R.string.connect_learn_title)
+        requireActivity().title = job.title
         setWaitDialogEnabled(false)
         viewModel =
             ViewModelProvider(
@@ -46,12 +55,14 @@ class ConnectLearningProgressFragment :
         updateLearningUI()
         observeLearningProgress()
         observeClaimJob()
+        appSyncStatus.status.observe(viewLifecycleOwner) { informSyncStatus(syncStatus, isSynced) }
         return view
     }
 
     override fun onResume() {
         super.onResume()
-        if (PersonalIdManager.getInstance().isloggedIn()) {
+        FirebaseAnalyticsUtil.reportScreenView("fragment_connect_learning_progress", javaClass.name)
+        if (PersonalIdSessionManager.getInstance().isloggedIn()) {
             refresh(false)
         }
     }
@@ -60,23 +71,59 @@ class ConnectLearningProgressFragment :
         viewModel.loadLearningProgress(job, forceRefresh)
     }
 
-    private fun observeLearningProgress() {
-        observeDataState(
-            viewModel.learningProgress,
-            { cached ->
-                job = cached
-                updateLearningUI()
-            },
-            { success ->
-                job = success
-                updateLearningUI()
-            },
+    override fun onActiveJobRefreshed() {
+        reloadActiveJob()
+        updateLearningUI()
+    }
+
+    override fun informSyncStatus(
+        lastSyncStatus: CharSequence,
+        synced: Boolean,
+    ) {
+        binding.learnProgressView.bindSyncCard(
+            opportunitySyncCardState(requireContext(), lastSyncStatus, synced, appSyncStatus.status.value),
         )
     }
 
-    private fun updateLearningUI() {
-        val showLearningComplete = job.getLearningPercentComplete(false) >= 100 && job.passedAssessment()
+    private fun observeLearningProgress() {
+        observeDataState(
+            viewModel.learningProgress,
+            { cached -> publishRefreshedJob(cached) },
+            { success -> publishRefreshedJob(success) },
+        )
+    }
 
+    /** A refresh begun before the claim landed carries the pre-claim job, so once claimed it is dropped. */
+    private fun publishRefreshedJob(refreshed: ConnectJobRecord) {
+        if (viewModel.claimJob.value is DataState.Success) {
+            return
+        }
+        setActiveJob(refreshed)
+        updateLearningUI()
+    }
+
+    /** Read back from storage, since a refresh may have replaced the job instance the claim updated. */
+    private fun publishClaimedJob() {
+        setActiveJob(ConnectJobUtils.getCompositeJob(job.jobUUID))
+    }
+
+    override fun showSyncUpToDate(message: String): Boolean {
+        if (!hasLiveView()) {
+            return false
+        }
+        if (showLearningComplete) {
+            binding.learnCompleteView.showSyncUpToDate(message)
+        } else {
+            binding.learnProgressView.showSyncUpToDate(message)
+        }
+        return true
+    }
+
+    /** Which of this screen's two views is showing: the completion summary, or learning still in progress. */
+    private val showLearningComplete
+        get() = job.getLearningPercentComplete(false) >= 100 && job.passedAssessment()
+
+    private fun updateLearningUI() {
         binding.learnProgressView.visibility = if (showLearningComplete) View.GONE else View.VISIBLE
         binding.learnCompleteView.visibility = if (showLearningComplete) View.VISIBLE else View.GONE
 
@@ -85,10 +132,17 @@ class ConnectLearningProgressFragment :
                 job,
                 job.latestLearningActivityDate ?: Date(),
                 ConnectUserDatabaseUtil.getUser().name,
-                View.OnClickListener { onDeliveryCtaClicked() },
+                { onDeliveryCtaClicked() },
             )
+            if (viewModel.claimJob.value is DataState.Loading) {
+                binding.learnCompleteView.isCtaEnabled = false
+            }
         } else {
-            binding.learnProgressView.bind(job, View.OnClickListener { navigateToLearnAppHome() })
+            binding.learnProgressView.bind(
+                job,
+                { launchApp(isLearning = true) },
+                { (requireActivity() as ConnectActivity).sync() },
+            )
         }
     }
 
@@ -104,10 +158,14 @@ class ConnectLearningProgressFragment :
                 is DataState.Success -> {
                     FirebaseAnalyticsUtil.reportCccApiClaimJob(true)
                     if (hasLiveView()) {
-                        val deliveryAppInstalled = AppUtils.isAppInstalled(job.deliveryAppInfo.appId)
-                        Navigation.findNavController(requireView()).navigate(
-                            if (deliveryAppInstalled) navigateToDeliveryProgress() else navigateToDeliveryDownload(),
-                        )
+                        publishClaimedJob()
+                        if (AppUtils.isAppInstalled(job.deliveryAppInfo.appId)) {
+                            ConnectOpportunityNavigator
+                                .hostOf(this@ConnectLearningProgressFragment)
+                                ?.onPhaseChanged()
+                        } else {
+                            launchApp(isLearning = false)
+                        }
                     }
                 }
 
@@ -133,30 +191,17 @@ class ConnectLearningProgressFragment :
             PersonalIdOrConnectApiErrorHandler.handle(requireContext(), error.errorCode, error.throwable)
         }
 
-    private fun navigateToDeliveryProgress(): NavDirections =
-        ConnectLearningProgressFragmentDirections
-            .actionConnectJobLearningProgressFragmentToConnectJobDeliveryProgressFragment()
-
-    private fun navigateToDeliveryDownload(): NavDirections =
-        ConnectLearningProgressFragmentDirections
-            .actionConnectJobLearningProgressFragmentToConnectDownloadingFragment(
-                getString(R.string.connect_downloading_delivery),
-                false,
-            )
-
-    private fun navigateToLearnAppHome() {
-        val appId = job.learnAppInfo.appId
-
-        if (AppUtils.isAppInstalled(appId)) {
-            ConnectAppLaunchController(this).launchApp(appId, true, Runnable { popSelfOnceHidden() })
+    override fun onAppInstallStateChanged(
+        state: AppInstallState,
+        isLearning: Boolean,
+    ) {
+        if (showLearningComplete) {
+            binding.learnCompleteView.renderAppInstallState(state, isLearning, ::forgetInstallFailure)
+            if (state is AppInstallState.Failed) {
+                binding.learnCompleteView.isCtaEnabled = true
+            }
         } else {
-            Navigation.findNavController(binding.root).navigate(
-                ConnectLearningProgressFragmentDirections
-                    .actionConnectJobLearningProgressFragmentToConnectDownloadingFragment(
-                        getString(R.string.connect_downloading_learn),
-                        true,
-                    ),
-            )
+            binding.learnProgressView.renderAppInstallState(state, isLearning, ::forgetInstallFailure)
         }
     }
 

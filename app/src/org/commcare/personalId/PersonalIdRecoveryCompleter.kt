@@ -3,7 +3,7 @@ package org.commcare.personalId
 import android.app.Activity
 import org.commcare.CommCareNoficationManager
 import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.PersonalIdManager
+import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
@@ -22,16 +22,17 @@ object PersonalIdRecoveryCompleter {
     fun finalizeAccountRecovery(
         activity: Activity,
         sessionData: PersonalIdSessionData,
+        recoveryMethod: String,
     ) {
-        PersonalIdManager.getInstance().onAccountConfigurationSuccess(sessionData)
-        logRecoverySuccessResult()
+        PersonalIdSessionManager.getInstance().onAccountConfigurationSuccess(sessionData)
+        logRecoverySuccessResult(recoveryMethod)
         notifySecondDeviceLoginIfApplicable(activity, sessionData)
     }
 
-    private fun logRecoverySuccessResult() {
+    private fun logRecoverySuccessResult(recoveryMethod: String) {
         FirebaseAnalyticsUtil.reportPersonalIdAccountRecovered(
             true,
-            AnalyticsParamValue.CCC_RECOVERY_METHOD_BACKUPCODE,
+            recoveryMethod,
         )
     }
 

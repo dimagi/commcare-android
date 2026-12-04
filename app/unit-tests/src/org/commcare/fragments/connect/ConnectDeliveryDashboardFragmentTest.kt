@@ -3,17 +3,23 @@ package org.commcare.fragments.connect
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.GridLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.android.material.color.MaterialColors
 import io.mockk.every
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
+import io.mockk.verify
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.RecordedRequest
@@ -21,21 +27,30 @@ import org.commcare.AppUtils
 import org.commcare.CommCareTestApplication
 import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
+import org.commcare.android.database.connect.models.ConnectPaymentUnitRecord
+import org.commcare.android.database.connect.models.ConnectTaskRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.ConnectLearnJobTestData
+import org.commcare.connect.ConnectAppUtils
+import org.commcare.connect.ConnectJobTestData
 import org.commcare.connect.MessageManager
-import org.commcare.connect.PersonalIdManager
+import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.network.ConnectMockApiServer
+import org.commcare.connect.opportunityHomeSurface
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.dalvik.R
+import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.utils.coroutines.DispatcherProvider
 import org.commcare.views.connect.ConnectInfoHalfCard
+import org.commcare.views.connect.ConnectSyncStatusCard
 import org.commcare.views.connect.SemiCircleProgressBar
+import org.commcare.views.extensions.themeColor
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -61,12 +76,15 @@ import java.util.Locale
 class ConnectDeliveryDashboardFragmentTest {
     private lateinit var activity: ConnectActivity
     private lateinit var navHostFragment: NavHostFragment
-    private lateinit var savedStatus: PersonalIdManager.PersonalIdStatus
+    private lateinit var savedStatus: PersonalIdSessionManager.PersonalIdStatus
     private lateinit var job: ConnectJobRecord
     private val mockApi = ConnectMockApiServer()
 
     @Volatile
     private var deliveryProgressBody: String = "{}"
+
+    @Volatile
+    private var deliveryProgressRequests: Int = 0
 
     private val visitDateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.US)
     private val navController: NavController get() = navHostFragment.navController
@@ -74,17 +92,21 @@ class ConnectDeliveryDashboardFragmentTest {
 
     @Before
     fun setUp() {
-        savedStatus = PersonalIdManager.getInstance().status
-        PersonalIdManager.getInstance().status = PersonalIdManager.PersonalIdStatus.LoggedIn
+        savedStatus = PersonalIdSessionManager.getInstance().status
+        PersonalIdSessionManager.getInstance().status = PersonalIdSessionManager.PersonalIdStatus.LoggedIn
         mockApi.start()
         mockApi.server.dispatcher = pathRoutingDispatcher()
         ConnectSyncPreferences.getInstance().clearAll()
+
+        mockkObject(DispatcherProvider)
+        every { DispatcherProvider.io() } returns UnconfinedTestDispatcher()
 
         mockkStatic(MessageManager::class)
         every { MessageManager.retrieveMessages(any(), any()) } returns Unit
 
         mockkStatic(FirebaseAnalyticsUtil::class)
-        every { FirebaseAnalyticsUtil.reportConnectTabChange(any()) } returns Unit
+        every { FirebaseAnalyticsUtil.reportConnectTabChange(any(), any()) } returns Unit
+        every { FirebaseAnalyticsUtil.reportHomeButtonClick(any()) } returns Unit
         every { FirebaseAnalyticsUtil.getNavControllerPageChangeLoggingListener() } returns
             object : NavController.OnDestinationChangedListener {
                 override fun onDestinationChanged(
@@ -117,7 +139,7 @@ class ConnectDeliveryDashboardFragmentTest {
 
     @After
     fun tearDown() {
-        PersonalIdManager.getInstance().status = savedStatus
+        PersonalIdSessionManager.getInstance().status = savedStatus
         mockApi.shutdown()
         unmockkAll()
     }
@@ -159,13 +181,17 @@ class ConnectDeliveryDashboardFragmentTest {
             view.findViewById<TextView>(R.id.progress_card_title).text.toString(),
         )
         assertEquals(
-            "2 of ${ConnectLearnJobTestData.MAX_DAILY_VISITS}",
+            activity.getString(R.string.connect_delivery_daily_visits),
+            view.findViewById<TextView>(R.id.progress_card_bar_label).text.toString(),
+        )
+        assertEquals(
+            "2 of ${ConnectJobTestData.MAX_DAILY_VISITS}",
             view.findViewById<TextView>(R.id.progress_card_bar_count).text.toString(),
         )
 
         val semiCircle = view.findViewById<SemiCircleProgressBar>(R.id.progress_card_semi_circle)
         assertEquals(2, semiCircle.current)
-        assertEquals(ConnectLearnJobTestData.MAX_VISITS, semiCircle.max)
+        assertEquals(ConnectJobTestData.MAX_VISITS, semiCircle.max)
         assertEquals(
             activity.getString(R.string.connect_delivery_total_visits_completed),
             semiCircle.descriptionText.toString(),
@@ -173,17 +199,243 @@ class ConnectDeliveryDashboardFragmentTest {
     }
 
     @Test
-    fun `a card is shown per payment unit plus the total earnings card`() {
+    fun `a job without a daily limit shows only today's overall visit count`() {
+        job = seedDeliveryJob(maxDailyVisits = ConnectJobRecord.NO_DAILY_LIMIT)
+        val view = launch(progressResponse(deliveries = deliveriesToday(unit = 1, count = 3))).requireView()
+        val overallBar = view.findViewById<View>(R.id.progress_card_overall_bar)
+
+        assertEquals(View.VISIBLE, overallBar.visibility)
+        assertEquals(activity.getString(R.string.connect_visits_completed_today), overallBar.getLabelText())
+        assertEquals("3", overallBar.getCountText())
+        assertEquals(View.GONE, overallBar.findViewById<View>(R.id.progress_card_linear_bar).visibility)
+        assertEquals(View.GONE, overallBar.findViewById<View>(R.id.progress_card_bar_caption).visibility)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.progress_card_breakdown).visibility)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.progress_card_info_message).visibility)
+    }
+
+    @Test
+    fun `a job with a daily limit shows the overall daily visits row`() {
+        val view = launch(progressResponse(deliveries = deliveriesToday(unit = 1, count = 2))).requireView()
+        val overallBar = view.findViewById<View>(R.id.progress_card_overall_bar)
+
+        assertEquals(View.VISIBLE, overallBar.visibility)
+        assertEquals(
+            activity.getString(R.string.connect_delivery_daily_visits),
+            overallBar.findViewById<TextView>(R.id.progress_card_bar_label).text.toString(),
+        )
+    }
+
+    @Test
+    fun `each payment unit shows its own daily progress`() {
+        val dashboard = launch(progressResponse(deliveries = deliveriesToday(unit = 1, count = 2)))
+        val max = ConnectJobTestData.PAYMENT_UNIT_MAX_DAILY
+
+        assertEquals(ConnectJobTestData.PAYMENT_UNIT_COUNT, getPaymentUnitRows(dashboard).size)
+
+        val first = getPaymentUnitRows(dashboard)[0]
+        assertEquals("Unit 1", first.getLabelText())
+        assertEquals("2 of $max completed today", first.getCountText())
+        assertEquals(View.VISIBLE, first.findViewById<View>(R.id.progress_card_linear_bar).visibility)
+        assertEquals(getRemainingTodayText(max - 2), first.getCaptionText())
+
+        val second = getPaymentUnitRows(dashboard)[1]
+        assertEquals("Unit 2", second.getLabelText())
+        assertEquals("0 of $max completed today", second.getCountText())
+        assertEquals(getRemainingTodayText(max), second.getCaptionText())
+    }
+
+    @Test
+    fun `a payment unit without a daily limit shows only today's count`() {
+        job = seedDeliveryJob(paymentUnitMaxDailies = listOf(ConnectJobTestData.PAYMENT_UNIT_MAX_DAILY, null))
+        val dashboard =
+            launch(
+                progressResponse(
+                    deliveries = deliveriesToday(unit = 1, count = 1) + deliveriesToday(unit = 2, count = 4, startId = 50),
+                ),
+            )
+        val rows = getPaymentUnitRows(dashboard)
+        val withDailyLimit = rows.single { it.getLabelText() == "Unit 1" }
+        val withoutDailyLimit = rows.single { it.getLabelText() == "Unit 2" }
+
+        assertEquals(View.VISIBLE, withDailyLimit.findViewById<View>(R.id.progress_card_linear_bar).visibility)
+
+        assertEquals("4 completed today", withoutDailyLimit.getCountText())
+        assertEquals(View.GONE, withoutDailyLimit.findViewById<View>(R.id.progress_card_linear_bar).visibility)
+        assertEquals(activity.getString(R.string.connect_delivery_no_daily_visit_target), withoutDailyLimit.getCaptionText())
+        assertEquals(
+            View.GONE,
+            dashboard.requireView().findViewById<View>(R.id.progress_card_info_message).visibility,
+        )
+    }
+
+    @Test
+    fun `a payment unit near its total limit lowers its daily limit to the visits it has left`() {
+        val dashboard = launch(progressResponse(deliveries = deliveriesOnPastDays(unit = 1, count = 17)))
+        val nearTotal = getPaymentUnitRows(dashboard)[0]
+
+        assertEquals("0 of 3 completed today", nearTotal.getCountText())
+        assertEquals(getRemainingTodayText(3), nearTotal.getCaptionText())
+    }
+
+    @Test
+    fun `a payment unit with no visits left today shows today's count with no bar`() {
+        val perUnitTotal = ConnectJobTestData.MAX_VISITS / ConnectJobTestData.PAYMENT_UNIT_COUNT
+        val dashboard =
+            launch(
+                progressResponse(
+                    deliveries =
+                        deliveriesOnPastDays(unit = 1, count = perUnitTotal) +
+                            deliveriesToday(unit = 1, count = 2, startId = 100),
+                ),
+            )
+        val exhausted = getPaymentUnitRows(dashboard)[0]
+
+        assertEquals("2 completed today", exhausted.getCountText())
+        assertEquals(View.GONE, exhausted.findViewById<View>(R.id.progress_card_linear_bar).visibility)
+        assertEquals(getRemainingTodayText(0), exhausted.getCaptionText())
+    }
+
+    @Test
+    fun `a job near its total limit lowers its overall daily limit to the visits it has left`() {
+        val view =
+            launch(
+                progressResponse(
+                    deliveries =
+                        deliveriesOnPastDays(unit = 1, count = 18) +
+                            deliveriesOnPastDays(unit = 2, count = 18, startId = 100),
+                ),
+            ).requireView()
+        val overallBar = view.findViewById<View>(R.id.progress_card_overall_bar)
+
+        assertEquals("0 of 4", overallBar.getCountText())
+        assertEquals(getRemainingTodayText(4), overallBar.getCaptionText())
+    }
+
+    @Test
+    fun `a single payment unit shows no breakdown below the overall daily visits row`() {
+        job = seedDeliveryJob(paymentUnitMaxDailies = listOf(ConnectJobTestData.PAYMENT_UNIT_MAX_DAILY))
+        val view = launch(progressResponse(deliveries = deliveriesToday(unit = 1, count = 1))).requireView()
+
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.progress_card_overall_bar).visibility)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.progress_card_breakdown).visibility)
+    }
+
+    @Test
+    fun `three payment units are all shown without a toggle`() {
+        job = seedDeliveryJob(paymentUnitMaxDailies = listOf(2, 2, null))
+        val dashboard = launch(progressResponse())
+
+        assertEquals(3, getPaymentUnitRows(dashboard).size)
+        assertEquals(View.GONE, getBreakdownToggle(dashboard).visibility)
+    }
+
+    @Test
+    fun `more than three payment units collapse behind a toggle`() {
+        job = seedDeliveryJob(paymentUnitMaxDailies = listOf(2, null, 2, null, 2))
+        val dashboard = launch(progressResponse())
+        val toggle = getBreakdownToggle(dashboard)
+
+        assertEquals(listOf("Unit 1", "Unit 2", "Unit 3"), getPaymentUnitRows(dashboard).map { it.getLabelText() })
+        assertEquals(View.VISIBLE, toggle.visibility)
+        assertEquals("Show 2 more", toggle.text.toString())
+
+        activity.runOnUiThread { toggle.performClick() }
+        ShadowLooper.idleMainLooper()
+
+        assertEquals(5, getPaymentUnitRows(dashboard).size)
+        assertEquals("Show less", toggle.text.toString())
+    }
+
+    @Test
+    fun `payment units are listed by their most recent visit with unvisited units last`() {
+        job = seedDeliveryJob(paymentUnitMaxDailies = listOf(2, 2, 2, 2))
+        val dashboard =
+            launch(
+                progressResponse(
+                    deliveries =
+                        listOf(
+                            deliveryJson(id = 1, unit = 2, date = getDateDaysAgo(3)),
+                            deliveryJson(id = 2, unit = 4, date = getDateDaysAgo(1)),
+                        ),
+                ),
+            )
+        val expectedOrder = listOf("Unit 4", "Unit 2", "Unit 1", "Unit 3")
+
+        activity.runOnUiThread { getBreakdownToggle(dashboard).performClick() }
+        ShadowLooper.idleMainLooper()
+
+        assertEquals(expectedOrder, getPaymentUnitRows(dashboard).map { it.getLabelText() })
+        assertEquals(expectedOrder, halfCards(dashboard).drop(1).map { it.titleText.toString() })
+    }
+
+    /**
+     * The sync card is the in-page equivalent of the action bar's sync, so the click has to make the
+     * same delivery-progress call and land its result on the figures.
+     */
+    @Test
+    fun `tapping the sync card refreshes delivery progress`() {
+        val dashboard = launch(progressResponse(deliveries = deliveriesToday(unit = 1, count = 1)))
+        val view = dashboard.requireView()
+        val syncCard = view.findViewById<ConnectSyncStatusCard>(R.id.delivery_sync_card)
+
+        assertTrue("The sync card invites a tap", syncCard.isClickable)
+
+        val requestsBefore = deliveryProgressRequests
+        deliveryProgressBody = progressResponse(deliveries = deliveriesToday(unit = 1, count = 3))
+        activity.runOnUiThread { syncCard.performClick() }
+        // The response is applied on the IO dispatcher before it reaches the main looper, so the
+        // refreshed figures are waited for rather than assumed to have landed.
+        idleUntil("The tapped sync never refreshed the delivery figures") {
+            view.findViewById<SemiCircleProgressBar>(R.id.progress_card_semi_circle).current == 3
+        }
+
+        assertEquals("The tap asks for delivery progress", requestsBefore + 1, deliveryProgressRequests)
+        assertEquals(
+            "3 of ${ConnectJobTestData.MAX_DAILY_VISITS}",
+            view.findViewById<TextView>(R.id.progress_card_bar_count).text.toString(),
+        )
+        assertEquals(3, view.findViewById<SemiCircleProgressBar>(R.id.progress_card_semi_circle).current)
+        verify(exactly = 1) {
+            FirebaseAnalyticsUtil.reportHomeButtonClick(AnalyticsParamValue.CONNECT_SYNC_CARD)
+        }
+    }
+
+    @Test
+    fun `tapping the task card opens the task and reports the tap`() {
+        val dashboard =
+            launch(
+                progressResponse(
+                    deliveries = deliveriesToday(unit = 1, count = 1),
+                    assignedTasks = listOf(assignedTaskJson()),
+                ),
+            )
+        val taskCard = dashboard.requireView().findViewById<View>(R.id.delivery_task_card)
+
+        mockkObject(ConnectAppUtils)
+        every { ConnectAppUtils.downloadApp(any(), any()) } returns true
+
+        assertTrue("The pending task is shown", taskCard.isVisible)
+        activity.runOnUiThread { taskCard.performClick() }
+        ShadowLooper.idleMainLooper()
+
+        verify(exactly = 1) {
+            FirebaseAnalyticsUtil.reportHomeButtonClick(AnalyticsParamValue.CONNECT_TASK_CARD)
+        }
+        verify(exactly = 1) { ConnectAppUtils.downloadApp(any(), any()) }
+    }
+
+    @Test
+    fun `the total earnings card comes first followed by a card per payment unit`() {
         val dashboard = launch(progressResponse(deliveries = deliveriesToday(unit = 1, count = 2)))
         val cards = halfCards(dashboard)
 
-        assertEquals(ConnectLearnJobTestData.PAYMENT_UNIT_COUNT + 1, cards.size)
-        assertEquals("Unit 1", cards[0].titleText.toString())
-        assertEquals("Unit 2", cards[1].titleText.toString())
+        assertEquals(ConnectJobTestData.PAYMENT_UNIT_COUNT + 1, cards.size)
         assertEquals(
             activity.getString(R.string.connect_delivery_total_earnings),
-            cards.last().titleText.toString(),
+            cards[0].titleText.toString(),
         )
+        assertEquals("Unit 1", cards[1].titleText.toString())
+        assertEquals("Unit 2", cards[2].titleText.toString())
     }
 
     @Test
@@ -196,14 +448,14 @@ class ConnectDeliveryDashboardFragmentTest {
             )
         val cards = halfCards(dashboard)
 
-        assertEquals("2", cards[0].valueText.toString())
-        assertEquals("1", cards[1].valueText.toString())
+        assertEquals("2", cards.single { it.titleText.toString() == "Unit 1" }.valueText.toString())
+        assertEquals("1", cards.single { it.titleText.toString() == "Unit 2" }.valueText.toString())
     }
 
     @Test
     fun `the total earnings card shows the accrued payment`() {
         val dashboard = launch(progressResponse(paymentAccrued = 1700))
-        val earnings = halfCards(dashboard).last()
+        val earnings = halfCards(dashboard).first()
 
         assertEquals("₹1700", earnings.valueText.toString())
         assertEquals(View.INVISIBLE, earnings.findViewById<View>(R.id.info_card_subtitle_text).visibility)
@@ -222,14 +474,14 @@ class ConnectDeliveryDashboardFragmentTest {
     @Test
     fun `the cards are not clickable and tapping one navigates nowhere`() {
         val dashboard = launch(progressResponse(deliveries = deliveriesToday(unit = 1, count = 1)))
-        val unitCard = halfCards(dashboard)[0]
+        val unitCard = halfCards(dashboard)[1]
 
         assertFalse("Payment unit cards are read-only", unitCard.isClickable)
 
         activity.runOnUiThread { unitCard.performClick() }
         ShadowLooper.idleMainLooper()
 
-        assertEquals(R.id.connect_delivery_home_fragment, navController.currentDestination?.id)
+        assertEquals(R.id.connect_opportunity_home_fragment, navController.currentDestination?.id)
     }
 
     @Test
@@ -238,7 +490,7 @@ class ConnectDeliveryDashboardFragmentTest {
         val view = dashboard.requireView()
 
         assertEquals(View.GONE, view.findViewById<View>(R.id.progress_card_info_message).visibility)
-        assertEquals(accentColor(), halfCards(dashboard)[0].valueTextColor())
+        assertEquals(accentColor(), halfCards(dashboard)[1].valueTextColor())
     }
 
     @Test
@@ -252,7 +504,7 @@ class ConnectDeliveryDashboardFragmentTest {
             view.findViewById<TextView>(R.id.progress_card_info_text).text.toString(),
         )
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.progress_card_info_icon).visibility)
-        assertEquals(disabledColor(), halfCards(dashboard)[0].valueTextColor())
+        assertEquals(disabledColor(), halfCards(dashboard)[1].valueTextColor())
     }
 
     @Test
@@ -264,7 +516,7 @@ class ConnectDeliveryDashboardFragmentTest {
             activity.getString(R.string.user_suspended),
             view.findViewById<TextView>(R.id.progress_card_info_text).text.toString(),
         )
-        assertEquals(disabledColor(), halfCards(dashboard)[0].valueTextColor())
+        assertEquals(disabledColor(), halfCards(dashboard)[1].valueTextColor())
     }
 
     @Test
@@ -272,7 +524,7 @@ class ConnectDeliveryDashboardFragmentTest {
         val dashboard =
             launch(
                 progressResponse(
-                    deliveries = deliveriesToday(unit = 1, count = ConnectLearnJobTestData.PAYMENT_UNIT_MAX_DAILY),
+                    deliveries = deliveriesToday(unit = 1, count = ConnectJobTestData.PAYMENT_UNIT_MAX_DAILY),
                 ),
             )
         val view = dashboard.requireView()
@@ -283,9 +535,9 @@ class ConnectDeliveryDashboardFragmentTest {
             "Warning should name the exhausted unit",
             view.findViewById<TextView>(R.id.progress_card_info_text).text.contains("Unit 1"),
         )
-        assertEquals("exhausted unit", disabledColor(), cards[0].valueTextColor())
-        assertEquals("unit with visits left", accentColor(), cards[1].valueTextColor())
-        assertEquals("total earnings", accentColor(), cards.last().valueTextColor())
+        assertEquals("total earnings", accentColor(), cards[0].valueTextColor())
+        assertEquals("exhausted unit", disabledColor(), cards[1].valueTextColor())
+        assertEquals("unit with visits left", accentColor(), cards[2].valueTextColor())
         assertEquals(
             "daily visit count on the progress card stays live",
             accentColor(),
@@ -295,19 +547,19 @@ class ConnectDeliveryDashboardFragmentTest {
 
     @Test
     fun `a unit out of visits for good grays only that unit's card`() {
-        val perUnitTotal = ConnectLearnJobTestData.MAX_VISITS / ConnectLearnJobTestData.PAYMENT_UNIT_COUNT
+        val perUnitTotal = ConnectJobTestData.MAX_VISITS / ConnectJobTestData.PAYMENT_UNIT_COUNT
         val dashboard =
             launch(progressResponse(deliveries = deliveriesOnPastDays(unit = 1, count = perUnitTotal)))
         val cards = halfCards(dashboard)
 
-        assertEquals(perUnitTotal.toString(), cards[0].valueText.toString())
-        assertEquals("exhausted unit", disabledColor(), cards[0].valueTextColor())
-        assertEquals("unit with visits left", accentColor(), cards[1].valueTextColor())
+        assertEquals(perUnitTotal.toString(), cards[1].valueText.toString())
+        assertEquals("exhausted unit", disabledColor(), cards[1].valueTextColor())
+        assertEquals("unit with visits left", accentColor(), cards[2].valueTextColor())
     }
 
     @Test
     fun `every unit at its daily limit grays the figures`() {
-        val perUnit = ConnectLearnJobTestData.PAYMENT_UNIT_MAX_DAILY
+        val perUnit = ConnectJobTestData.PAYMENT_UNIT_MAX_DAILY
         val dashboard =
             launch(
                 progressResponse(
@@ -321,7 +573,7 @@ class ConnectDeliveryDashboardFragmentTest {
             View.VISIBLE,
             dashboard.requireView().findViewById<View>(R.id.progress_card_info_message).visibility,
         )
-        assertEquals(disabledColor(), halfCards(dashboard)[0].valueTextColor())
+        assertEquals(disabledColor(), halfCards(dashboard)[1].valueTextColor())
     }
 
     /**
@@ -333,18 +585,14 @@ class ConnectDeliveryDashboardFragmentTest {
 
         activity.setActiveJob(job)
         activity.runOnUiThread {
-            navController.navigate(
-                R.id.action_connect_jobs_list_fragment_to_connect_job_delivery_progress_fragment,
-            )
+            navController.navigate(R.id.connect_opportunity_home_fragment)
         }
         ShadowLooper.idleMainLooper()
 
         awaitDeliverySync()
         layOutHierarchy()
 
-        val home =
-            navHostFragment.childFragmentManager.primaryNavigationFragment
-                as ConnectDeliveryHomeFragment
+        val home = navHostFragment.opportunityHomeSurface<ConnectDeliveryHomeFragment>()
         val dashboard =
             home.childFragmentManager.fragments
                 .filterIsInstance<ConnectDeliveryDashboardFragment>()
@@ -380,6 +628,7 @@ class ConnectDeliveryDashboardFragmentTest {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val body =
                     if (request.path?.endsWith(DELIVERY_PROGRESS_PATH) == true) {
+                        deliveryProgressRequests++
                         deliveryProgressBody
                     } else {
                         ""
@@ -393,13 +642,24 @@ class ConnectDeliveryDashboardFragmentTest {
      * after the database write — then drains the main looper so the resulting UI update lands.
      */
     private fun awaitDeliverySync() {
-        val syncKey = ConnectRepository.SYNC_KEY_DELIVERY_PREFIX + ConnectLearnJobTestData.JOB_UUID
+        val syncKey = ConnectRepository.SYNC_KEY_DELIVERY_PREFIX + ConnectJobTestData.JOB_UUID
         val prefs = ConnectSyncPreferences.getInstance()
+        idleUntil("Delivery progress was never synced") { prefs.getLastSyncTime(syncKey) != null }
+    }
+
+    /**
+     * Drains the main looper until [condition] holds, bounded so a response that never arrives
+     * fails with [description] rather than hanging.
+     */
+    private fun idleUntil(
+        description: String,
+        condition: () -> Boolean,
+    ) {
         val deadline = System.currentTimeMillis() + SYNC_TIMEOUT_MS
 
-        while (prefs.getLastSyncTime(syncKey) == null) {
+        while (!condition()) {
             if (System.currentTimeMillis() > deadline) {
-                throw AssertionError("Delivery progress was never synced within ${SYNC_TIMEOUT_MS}ms")
+                throw AssertionError("$description within ${SYNC_TIMEOUT_MS}ms")
             }
             ShadowLooper.idleMainLooper()
             Thread.sleep(POLL_INTERVAL_MS)
@@ -414,27 +674,56 @@ class ConnectDeliveryDashboardFragmentTest {
         }
     }
 
+    private fun getPaymentUnitRows(dashboard: ConnectDeliveryDashboardFragment): List<View> {
+        val rows = dashboard.requireView().findViewById<ViewGroup>(R.id.progress_card_breakdown_rows)
+        return (0 until rows.childCount).map { rows.getChildAt(it) }
+    }
+
+    private fun getBreakdownToggle(dashboard: ConnectDeliveryDashboardFragment): TextView =
+        dashboard.requireView().findViewById(R.id.progress_card_breakdown_toggle)
+
+    private fun View.getLabelText(): String = findViewById<TextView>(R.id.progress_card_bar_label).text.toString()
+
+    private fun View.getCountText(): String = findViewById<TextView>(R.id.progress_card_bar_count).text.toString()
+
+    private fun View.getCaptionText(): String = findViewById<TextView>(R.id.progress_card_bar_caption).text.toString()
+
+    private fun getRemainingTodayText(remaining: Int): String =
+        activity.resources.getQuantityString(R.plurals.connect_delivery_visits_remaining_today, remaining, remaining)
+
     private fun ConnectInfoHalfCard.valueTextColor(): Int = findViewById<TextView>(R.id.info_card_value_text).currentTextColor
 
-    private fun accentColor(): Int = ContextCompat.getColor(activity, R.color.connect_dark_blue_color)
+    private fun accentColor(): Int =
+        MaterialColors.getColor(activity.findViewById(android.R.id.content), com.google.android.material.R.attr.colorPrimary)
 
-    private fun disabledColor(): Int = ContextCompat.getColor(activity, R.color.connect_dark_grey)
+    private fun disabledColor(): Int = activity.themeColor(R.attr.connectOnSurfaceDisabled)
 
     private fun progressResponse(
         deliveries: List<String> = emptyList(),
         paymentAccrued: Int? = null,
         endDate: String? = null,
         suspended: Boolean = false,
+        assignedTasks: List<String> = emptyList(),
     ): String {
         val fields =
             buildList {
                 add(""""deliveries": [${deliveries.joinToString(",")}]""")
+                if (assignedTasks.isNotEmpty()) add(""""assigned_tasks": [${assignedTasks.joinToString(",")}]""")
                 paymentAccrued?.let { add(""""payment_accrued": $it""") }
                 endDate?.let { add(""""end_date": "$it"""") }
                 if (suspended) add(""""is_user_suspended": true""")
             }
         return "{${fields.joinToString(",")}}"
     }
+
+    private fun assignedTaskJson(): String =
+        JSONObject()
+            .put("assigned_task_id", "task-1")
+            .put("task_name", "Retake the visit")
+            .put("status", ConnectTaskRecord.STATUS_ASSIGNED)
+            .put("task_mode", "delivery")
+            .put("due_date", "2027-07-24")
+            .toString()
 
     private fun deliveriesToday(
         unit: Int,
@@ -477,16 +766,43 @@ class ConnectDeliveryDashboardFragmentTest {
 
     /**
      * Writes the opportunity through the real storage layer so the repository's cache read and the
-     * dashboard both see the same record production would.
+     * dashboard both see the same record production would. The assessment is stored too: without
+     * learning records the delivery home fires a learn-progress fetch that can outlive the test and
+     * crash whichever test runs next.
      */
-    private fun seedDeliveryJob(): ConnectJobRecord {
+    private fun seedDeliveryJob(
+        maxDailyVisits: Int = ConnectJobTestData.MAX_DAILY_VISITS,
+        paymentUnitMaxDailies: List<Int?>? = null,
+    ): ConnectJobRecord {
         val seeded =
-            ConnectLearnJobTestData.job().apply {
+            ConnectJobTestData.job().apply {
                 status = ConnectJobRecord.STATUS_DELIVERING
+                setMaxDailyVisits(maxDailyVisits)
+                paymentUnitMaxDailies?.let { paymentUnits = buildPaymentUnits(this, it) }
             }
         ConnectJobUtils.storeJobs(appContext, listOf(seeded), true)
-        return ConnectJobUtils.getCompositeJob(ConnectLearnJobTestData.JOB_UUID)!!
+        ConnectJobUtils.storeAssessments(appContext, seeded.assessments, ConnectJobTestData.JOB_UUID, true)
+        return ConnectJobUtils.getCompositeJob(ConnectJobTestData.JOB_UUID)!!
     }
+
+    private fun buildPaymentUnits(
+        job: ConnectJobRecord,
+        maxDailies: List<Int?>,
+    ): List<ConnectPaymentUnitRecord> =
+        maxDailies.mapIndexed { index, maxDaily ->
+            val id = index + 1
+            ConnectPaymentUnitRecord.fromJson(
+                JSONObject().apply {
+                    put("id", id)
+                    put("payment_unit_id", "unit-$id")
+                    put("name", "Unit $id")
+                    put("max_total", ConnectJobTestData.MAX_VISITS / maxDailies.size)
+                    maxDaily?.let { put("max_daily", it) }
+                    put("amount", 25)
+                },
+                job,
+            )
+        }
 
     /**
      * Writes a real user carrying a live Connect token so the progress call skips the SSO
@@ -515,6 +831,8 @@ class ConnectDeliveryDashboardFragmentTest {
     }
 
     private fun tomorrow(): Date = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }.time
+
+    private fun getDateDaysAgo(days: Int): Date = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -days) }.time
 
     private companion object {
         const val DELIVERY_PROGRESS_PATH = "/delivery_progress"

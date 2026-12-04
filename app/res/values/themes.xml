@@ -56,6 +56,8 @@
         <item name="colorSurface">@color/white</item>
         <item name="colorOnSurface">@color/connect_text_color</item>
         <item name="appBarLayoutStyle">@style/Widget.Connect.AppBarLayout</item>
+        <item name="toolbarStyle">@style/Widget.Connect.Toolbar</item>
+        <item name="connectBrandMedium">@color/medium_slate_blue</item>
 
         <item name="connectBackground">@color/connect_background_color</item>
         <item name="connectSurfaceContainerLow">@color/cool_gray_50</item>
@@ -65,11 +67,30 @@
         <item name="connectOnSurfaceEmphasis">@color/cool_gray_900</item>
         <item name="connectOnSurfaceStrong">@color/cool_gray_800</item>
         <item name="connectOnSurfaceVariant">@color/connect_dark_grey</item>
+        <item name="connectOnSurfaceSecondary">@color/slate_gray</item>
         <item name="connectOnSurfaceMuted">@color/connect_subtext_color</item>
+        <item name="connectOnSurfaceDisabled">@color/cool_gray_900</item>
+        <item name="connectDisabledContainer">@color/cool_gray_100</item>
+        <item name="connectOnDisabledContainer">@color/connect_subtext_color</item>
+        <item name="connectCtaButtonBackground">@color/connect_cta_button_background</item>
+        <item name="connectCtaButtonForeground">@color/connect_cta_button_foreground</item>
+        <item name="connectOutline">@color/connect_grey</item>
         <item name="connectOutlineVariant">@color/connect_light_grey</item>
+        <item name="connectTextFieldOutline">@color/connect_text_field_outline</item>
         <item name="connectStatusPositive">@color/connect_green</item>
         <item name="connectStatusPositiveContainer">@color/connect_light_green</item>
         <item name="connectStatusNegative">@color/red_600</item>
+        <item name="connectStatusNegativeContainer">@color/misty_rose</item>
+        <item name="connectOnStatusNegativeContainer">@color/dark_maroon</item>
+        <item name="connectStatusWarning">@color/amber_800</item>
+        <item name="connectStatusWarningContainer">@color/amber_100</item>
+    </style>
+
+    <style name="AppEntryTheme" parent="ConnectTheme">
+        <item name="connectOutlineVariant">@color/mist_gray</item>
+        <item name="connectPrimaryContainer">@color/periwinkle_mist</item>
+        <item name="connectOutlineBrand">@color/cornflower_blue</item>
+        <item name="connectOnSurfaceBrand">@color/deep_indigo</item>
     </style>
 
     <style name="AppBaseTheme" parent="CommonTheme" />
@@ -144,6 +165,11 @@
         <item name="android:stateListAnimator">@null</item>
         <item name="android:elevation">0dp</item>
         <item name="elevation">0dp</item>
+    </style>
+
+    <style name="Widget.Connect.Toolbar" parent="Widget.AppCompat.Toolbar">
+        <item name="titleTextAppearance">@style/TextStyle.Connect.TitleM</item>
+        <item name="subtitleTextAppearance">@style/TextStyle.Connect.LabelS</item>
     </style>
 
     <style name="ToolbarThemeOverlay" parent="ThemeOverlay.MaterialComponents.Dark.ActionBar">

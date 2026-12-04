@@ -2,6 +2,140 @@
 This file is meant as an easy way for us to collate notes and change logs across releases. 
 -->
 
+## CommCare 2.66
+
+### Release Notes
+
+#### What's New
+
+- The delivery dashboard now shows today's visits for each payment unit, with a progress bar only for units that have a daily limit. Opportunities with more than three payment units show the first three, with an option to show the rest.
+- The delivery dashboard and Visits tab now list payment units by their most recent visit.
+- Connect users with an incomplete profile are now prompted to complete it, at most once a day, from the opportunity list and opportunity home screens.
+- Phone verification no longer falls back to PersonalID SMS for a number whose country is blocked for SMS in Firebase. PersonalID signup stops with a message that verification isn't available for that country.
+- The PersonalID profile now has Gender, Languages spoken, Date of birth, Education, Experience as a CHW and Technical proficiency. Workers can fill them in from Edit Profile at their own pace, a few at a time; empty fields are highlighted as a reminder. They are saved to the PersonalID account and restored when the account is recovered on a new device.
+- Connect learn and delivery apps now open straight from the opportunity screen, without the app's home screen. The opportunity screen's menu offers the app's Report an Issue, Update App, Change Language, Settings and Advanced, and its Sync also syncs the app.
+- Syncing from a Connect opportunity screen now shows the sync's progress, including how many forms have been sent, and ends with Sync Complete, Sync Failed (with Details) or an "Everything up to date" banner.
+
+#### Internal Release Notes
+
+- Upgraded Firebase SDKs (BoM 34.19.0) and kotlinx-coroutines (1.9.0).
+
+### QA Notes
+
+- On an opportunity with four or more payment units, record a visit on a payment unit lower in the list and sync; confirm it moves to the top of the dashboard progress breakdown, the dashboard cards and the Visits tab, and that payment units with no visits stay at the bottom in their original order.
+- With the dashboard progress breakdown collapsed, confirm the three payment units shown are the most recently visited ones.
+- On a phone number that already has a PersonalID account, start a new PersonalID signup with a clearly different name; confirm signup stops right after the name step with a message that the user can't register, that it reveals nothing about the existing account, and that dismissing it closes PersonalID.
+- Regression check on sync: from the home screen, Sync with unsent forms sends them and then syncs, and the sync button shows the result; finishing a form still sends it in the background.
+- Regression check on case claim: a successful claim still syncs and continues, and a failed one shows the error with Retry.
+- Regression check on session expiration: when the session times out, whether on the home screen, in the background, or while in a form, returning to home still lands on the login screen.
+- Regression check on form entry: finishing a form sends it and continues; backing out of a new form returns to the menu; saving a form as incomplete and reopening it from Incomplete Forms resumes it; opening a saved form and leaving it returns to Saved Forms; and a form interrupted by session expiration reopens after logging back in.
+- Regression check on the home menu and login checks: Saved Forms, Settings, Advanced, About CommCare, Change Language and Update App each open as before; with "Give option to use PIN for login" on in Developer Options, Set My PIN asks for the password, then sets the PIN, and logging in with that PIN works; a demo user still sees the demo-mode warning after login.
+- Regression check on sync across rotation: rotate the phone while a home-screen sync is running; the sync still finishes and the home screen shows its result.
+- Regression check on menus and case lists: from Start, open a module, its case list, a case's details and a form, and press back at each step; each returns to the previous screen, and backing out of the first menu returns home.
+- With an incomplete PersonalID profile, open Connect and confirm the profile prompt appears on the opportunity list; tap Remind me Later and confirm it does not reappear on the list or opportunity home until the next day (moving the device date forward works).
+- Tap Complete Profile and confirm that, after unlocking, the profile edit screen opens.
+- Across the third and fourth prompts (moving the date forward between them), confirm the third shows the delivery warning and the fourth shows the final message with a Dismiss button.
+- Upgrade from the previous build while signed in to PersonalID and confirm the user stays signed in and Connect opens normally.
+- From an opportunity, launch its learn or delivery app: confirm the app's first menu opens without the app home screen, and backing out of it returns to the opportunity screen.
+- After opening the app once, confirm the opportunity screen's ⋮ menu shows Report an Issue, Update App, Change Language, Settings and Advanced, each opening as it did from the app home screen; on another opportunity's screen, or before the app has been opened, those items don't show.
+- Finishing a form returns to the opportunity screen and sends the form; Sync there with unsent forms sends them and then syncs the app.
+- After opening the app, the opportunity screen's sync card shows the app's last sync. Finish a form offline: the card turns amber with "Forms pending: 1" and the action-bar sync icon gets a red dot. Back online, tapping the card sends the form, and the card turns green again with the dot gone.
+- Sync from an opportunity screen with forms waiting: the dialog counts the forms as they send, then Sync Complete says how many went; with nothing to send, an "Everything up to date." banner shows instead.
+- Sync while offline: Sync Failed shows, and Details gives the reason.
+- Tap Cancel while forms send, and again during the pull: the dialog says "Cancelling...", then closes with no result dialog.
+- App Home's sync dialogs and toasts are unchanged.
+- On an opportunity whose budget is fully used, pass the learning assessment with a new user and tap the button to download the delivery app; confirm the error says no more paid visits are available, instead of the generic "Unable to claim" message.
+  - On an opportunity whose end date has passed, do the same and confirm the error says the opportunity has ended.
+- With a country on the Firebase SMS region deny list, start PersonalID signup with a number there; confirm a "Process Failed" screen says verification isn't available for this country, no code is sent by PersonalID SMS, and OK closes PersonalID.
+  - Signed in, change your phone number from the profile to a number in that country; confirm the same message shows on the verification screen and Resend doesn't send the code by PersonalID SMS.
+  - With Firebase phone sign-in disabled, request an OTP for any number and confirm it still falls back to PersonalID SMS.
+- While logged in to a CommCare app, open Work History from the sidebar, switch to another app and back; confirm the title still reads "My Work History", earned cards show your name, and at the default font size the English text just above the ribbon fits on one line. Then set the device font to its largest size and confirm that text wraps onto a second line if needed, without being cut off.
+- PersonalID translation fixes:
+  - In Hausa and Tigrinya, confirm the PersonalID phone screen's consent text is fully translated and all four policy links open.
+  - In Hindi, Hausa and Tigrinya, confirm the phone placeholders read "+1" and "0000000000", and the country code is still filled in from the SIM.
+  - In Portuguese, confirm the OR divider has lines on both sides on the login, app setup and PersonalID fingerprint/PIN setup screens.
+- In PersonalID, open Profile → Edit and confirm the six new fields appear under Personal information (Gender, Languages spoken, Date of birth) and Work experience (Education, Experience as a CHW, Technical proficiency), and that empty fields have an amber border.
+  - Fill in only some fields and Save; confirm Save is allowed, the profile shows the chosen values and a dash for the rest, and the amber border stays only on the empty fields when editing again.
+  - In Languages spoken, search for a language (e.g. "Hindi"), select it and tap Done; confirm it appears as a chip, the ✕ on a chip removes it, and when reopening the list the selected languages are ticked at the top, followed by the device's language.
+  - Pick a date of birth and confirm future dates can't be selected and the same date shows after saving and reopening.
+  - With the device language set to another supported language (e.g. French or Hindi), confirm the new labels and options are translated.
+  - With values saved, open Edit Profile and switch the device language and back while it is open; confirm the selected values and date of birth follow the language, and a pick made before the switch is kept.
+  - Fill in some fields and Save, then recover the account on another device (or after reinstalling the app); confirm the saved values come back and the rest show a dash.
+  - Remove a saved language and Save, then recover the account again; confirm Languages spoken is still empty.
+  - With mobile data and Wi-Fi off, change a field and Save; confirm an error is shown, the edit screen stays open, and the profile still shows the previous values.
+- On a release build, open PersonalID photo capture and confirm the camera and face detection start without the app crashing.
+
+## CommCare 2.65
+
+### Release Notes
+
+#### What's New
+
+- The CommCare logo no longer appears on any PersonalID sign-up or account recovery screen.
+- PersonalID sign-up, account recovery and profile screens now share consistent headings, text styles, spacing and colors.
+- Messaging and Work History now show the sidebar, and opening another sidebar section replaces the current one instead of stacking on top of it.
+- After an incorrect email or phone OTP code, PersonalID now shows how many attempts remain before a new code must be requested.
+- Opportunities whose visits have no daily limit now show today's visit count without a daily progress bar or "daily limit reached" warning.
+
+#### Important Bug Fixes
+
+- Backing out of the PersonalID phone number screen while the app is contacting the server no longer crashes the app.
+- When too many incorrect email or phone OTP codes are entered, the OTP code is now reported as no longer usable and the user is prompted to request a new one, instead of showing a generic error. The wait before a new OTP code can be requested is now shown accurately.
+- Fixed an issue where the day and year fields of the date widget used by date questions with a `gregorian` appearance could not be edited with the keyboard in landscape.
+- When a phone OTP code sent through Firebase expires or runs out of attempts, PersonalID now asks the user to request a new code instead of reporting the code as wrong.
+
+#### Internal Release Notes
+
+- Removed the root-menu home screen (the root module grid with a side drawer) and the developer setting that enabled it. Consumer apps now open to the standard home screen.
+
+### QA Notes
+
+- Step through PersonalID sign-up and account recovery and verify the CommCare logo no longer appears, including on the phone number screen.
+  - Confirm the name screen's app bar title reads "Name" and not "App Lock".
+- On every PersonalID sign-up, recovery and profile screen, including any message sheets that appear, confirm each screen has a heading and no text is oversized or clipped.
+- On the PersonalID phone number screen, tap Continue and immediately press back before the request finishes; the app should return to the previous screen without crashing.
+- After too many wrong email or phone OTP codes, the field clears, the message explains the OTP code can no longer be used, and Resend is offered straight away.
+- Requesting a new OTP code after that should report the remaining wait in minutes or hours, and Resend should stay hidden until it passes.
+- A single wrong OTP code still shows the usual incorrect OTP code error, and the option to proceed without email during sign-up is still reachable.
+- In the forgot-backup-code recovery flow, running out of attempts keeps the user on the verification screen instead of ending the flow.
+- On an app whose menus display as a grid, open a module from the home screen and confirm the grid shows and items open as before.
+- On a consumer app, confirm login lands on the standard home screen and pressing back from the root menu returns there.
+- Enter wrong email OTP codes during sign-up, profile email edit, and forgot-backup-code recovery, and confirm the error shows the attempts remaining (2, then 1) before the "request a new code" message appears.
+- For an invited user receiving the phone OTP by SMS through PersonalID, confirm a wrong code likewise shows the attempts remaining.
+- Gregorian Date Widget: set a date in portrait, rotate to landscape, and update it with the keyboard. Tapping the day or the year field should bring up the keyboard's own full-width editor with a DONE key, and the value typed there should apply to the widget once DONE is pressed.
+- On an opportunity with no daily visit limit, confirm the delivery dashboard and the job tile on the app home screen show only today's visit count with no progress bar, and no daily-limit warning appears.
+  - Confirm the opportunity intro and learning-complete screens omit the "Up to N per day" text for such opportunities.
+  - On an opportunity that still has daily limits, confirm the daily progress bar and daily-limit warnings work as before.
+- With a phone number that gets its OTP code through Firebase, enter a wrong code three times. Confirm the field clears, the message says the code is no longer valid, and Request Code is offered straight away.
+  - Rotate the device in that state and confirm the code field stays disabled.
+
+## CommCare 2.64.1
+
+### Release Notes
+
+#### Important Bug Fixes
+
+- Fixed an issue where recovering a PersonalID account via backup code could result in the account being stored without a pin, causing authentication to fail after recovery.
+- Fixed an issue where a worker who passed the learning assessment before completing all learn modules was shown as ready to claim the opportunity, and then hit a failure when trying to claim it. They are now directed back to finish the remaining modules first.
+- Backgrounding the app while logging in no longer crashes the app when the login sync finishes.
+- The STOP button on the login sync dialog cancels the login again, instead of hanging on "Cancelling...".
+- Rotating the device during login no longer cancels the sync and leaves the progress dialog stuck part-way.
+
+### QA Notes
+
+- On an opportunity where the assessment can be reached before all learn modules are done, pass the assessment with modules still outstanding and confirm the app keeps directing you to the remaining learning rather than offering to claim the job.
+- With all modules completed and the assessment passed, confirm claiming the opportunity and downloading the delivery app still works as before.
+- Confirm a worker who passed the assessment with modules still outstanding now sees their module progress on the learning screen rather than a blank progress area.
+- The login tests below need a login that takes the remote-sync path: clear the app's data first so the user has no local sandbox on the device. Make sure "Don't keep activities" is OFF in developer options, since it destroys the activity and hides the bug.
+- Log in as a traditional CommCare user (not from a Connect opportunity), background the app while the sync dialog is showing, and stay backgrounded until the restore finishes. The app should not crash. On returning to it, the login should either complete or report a failure you can retry from, and no progress dialog should be left stuck on screen.
+- Repeat the same steps but rotate the device mid-sync. The sync should keep running rather than restarting or stalling, the progress dialog should reappear on the rotated screen and keep advancing from where it was, and the login should finish normally. Rotating several times in a row during one sync should behave the same way.
+- Rotate the device mid-sync and then press STOP on the restored dialog. It should cancel the login just as it does without a rotation.
+- Lock/unlock the screen mid-sync; progress dialogs should reappear correctly with no crash.
+- Rotate the device on the login screen when no login is running, and after a login has failed and returned you to the login screen. No progress dialog should appear in either case.
+- While the login sync dialog is showing, press STOP. The dialog should close and you should be back on the login screen, and logging in again should work normally.
+- Regression check on progress dialogs generally, since the fix touches the shared activity base class: app update installs, form record loading, multimedia inflation and app verification should all still show and dismiss their progress dialogs correctly, including when backgrounded and resumed mid-task.
+- After signing in to PersonalID, including via account recovery, confirm the side drawer that opens immediately afterwards shows the signed-in profile and menu rather than the signed-out Sign In view.
+
 ## CommCare 2.63.5
 
 ### Release Notes
@@ -20,6 +154,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Confirm that entering an incorrect verification code still displays the "incorrect code" error and does not silently trigger a new OTP.
 - On the QA automation build, the photo step of PersonalID sign-up should open with a placeholder photo already shown and Save Photo enabled, and saving it should create the account without the camera ever opening.
 - On a normal build, the photo step should be unchanged: Save Photo stays disabled until a photo is actually taken.
+- Verify that on the PersonalID email verification screen, entering a complete 6-digit code does not submit automatically — the Verify button must be tapped to trigger submission.
 
 ## CommCare 2.63.4
 

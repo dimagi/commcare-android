@@ -16,6 +16,7 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobPaymentRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
+import org.commcare.connect.ConnectConstants
 import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.network.connect.ConnectNetworkClient
@@ -51,6 +52,8 @@ class ConnectRepositoryTest {
         mockkStatic(ConnectJobUtils::class)
         mockkStatic(ConnectUserDatabaseUtil::class)
         every { ConnectUserDatabaseUtil.getUser() } returns mockUser
+        // PersonalIdSessionManager.isloggedIn() resolves the session from this record
+        every { mockUser.registrationPhase } returns ConnectConstants.PERSONAL_ID_USER_STATUS_REGISTERED
 
         repository = ConnectRepository(mockSyncPrefs, mockNetworkClient)
     }
@@ -299,7 +302,7 @@ class ConnectRepositoryTest {
     fun testClaimJob_success_emitsLoadingThenSuccess() =
         runBlocking {
             coEvery { mockNetworkClient.claimJob(any(), any()) } returns Result.success(Unit)
-            every { ConnectJobUtils.upsertJob(any()) } just Runs
+            every { ConnectJobUtils.updateStoredJob(any(), any()) } just Runs
 
             val emissions = repository.claimJob(mockJob).toList()
 
@@ -307,7 +310,7 @@ class ConnectRepositoryTest {
             assertTrue(emissions[0] is DataState.Loading)
             assertTrue(emissions[1] is DataState.Success)
             verify { mockJob.status = ConnectJobRecord.STATUS_DELIVERING }
-            verify { ConnectJobUtils.upsertJob(mockJob) }
+            verify { ConnectJobUtils.updateStoredJob(mockJob.jobUUID, any()) }
         }
 
     @Test

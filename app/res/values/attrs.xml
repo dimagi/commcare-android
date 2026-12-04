@@ -18,11 +18,26 @@
     <attr name="connectOnSurfaceEmphasis" format="reference|color" />
     <attr name="connectOnSurfaceStrong" format="reference|color" />
     <attr name="connectOnSurfaceVariant" format="reference|color" />
+    <attr name="connectOnSurfaceSecondary" format="reference|color" />
     <attr name="connectOnSurfaceMuted" format="reference|color" />
+    <attr name="connectOnSurfaceDisabled" format="reference|color" />
+    <attr name="connectDisabledContainer" format="reference|color" />
+    <attr name="connectOnDisabledContainer" format="reference|color" />
+    <attr name="connectCtaButtonBackground" format="reference|color" />
+    <attr name="connectCtaButtonForeground" format="reference|color" />
+    <attr name="connectBrandMedium" format="reference|color" />
+    <attr name="connectOutline" format="reference|color" />
     <attr name="connectOutlineVariant" format="reference|color" />
+    <attr name="connectTextFieldOutline" format="reference|color" />
     <attr name="connectStatusPositive" format="reference|color" />
     <attr name="connectStatusPositiveContainer" format="reference|color" />
     <attr name="connectStatusNegative" format="reference|color" />
+    <attr name="connectStatusNegativeContainer" format="reference|color" />
+    <attr name="connectOnStatusNegativeContainer" format="reference|color" />
+    <attr name="connectStatusWarning" format="reference|color" />
+    <attr name="connectOutlineBrand" format="reference|color" />
+    <attr name="connectOnSurfaceBrand" format="reference|color" />
+    <attr name="connectStatusWarningContainer" format="reference|color" />
 
     <attr name="detail_even_row_color" format="reference" />
     <attr name="detail_odd_row_color" format="reference" />

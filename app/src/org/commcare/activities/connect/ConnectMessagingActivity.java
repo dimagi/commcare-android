@@ -4,16 +4,16 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.Toast;
 
-import androidx.annotation.Nullable;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
-import androidx.navigation.ui.NavigationUI;
 
+import org.commcare.activities.DispatchActivity;
 import org.commcare.activities.NavigationHostCommCareActivity;
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord;
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord;
+import org.commcare.connect.ConnectNavHelper;
 import org.commcare.connect.MessageManager;
-import org.commcare.connect.PersonalIdManager;
+import org.commcare.connect.PersonalIdSessionManager;
 import org.commcare.personalId.PersonalIdUnlocker;
 import org.commcare.personalId.UnlockPolicy;
 import org.commcare.connect.database.ConnectMessagingDatabaseHelper;
@@ -21,12 +21,14 @@ import org.commcare.connect.database.NotificationRecordDatabaseHelper;
 import org.commcare.dalvik.R;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
+import org.commcare.navdrawer.BaseDrawerController;
 import org.commcare.views.dialogs.CustomProgressDialog;
 import org.commcare.views.dialogs.DialogController;
 
 import static org.commcare.connect.ConnectConstants.CCC_MESSAGE;
 import static org.commcare.connect.ConnectConstants.NETWORK_ACTIVITY_MESSAGING_CHANNEL_ID;
 import static org.commcare.connect.ConnectConstants.NOTIFICATION_ID;
+import static org.commcare.connect.ConnectConstants.OPENED_FROM_NOTIFICATION_OR_INVITE;
 import static org.commcare.connect.ConnectConstants.REDIRECT_ACTION;
 import static org.commcare.utils.FirebaseMessagingUtil.getNotificationActionFromIntent;
 
@@ -35,16 +37,14 @@ public class ConnectMessagingActivity extends NavigationHostCommCareActivity<Con
     private static final String KEY_PROGRESS_DIALOG_FRAGMENT = "progress_dialog_fragment";
     private static final int REQUEST_CODE_PERSONAL_ID_ACTIVITY = 1000;
 
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setTitle(R.string.connect_messaging_title);
 
-        PersonalIdManager personalIdManager = PersonalIdManager.getInstance();
-        personalIdManager.init(this);
+        PersonalIdSessionManager personalIdSessionManager = PersonalIdSessionManager.getInstance();
 
-        if (personalIdManager.isloggedIn()) {
+        if (personalIdSessionManager.isloggedIn()) {
             handleRedirectIfAny();
         } else {
             Toast.makeText(
@@ -52,15 +52,24 @@ public class ConnectMessagingActivity extends NavigationHostCommCareActivity<Con
                     R.string.personalid_not_login_from_fcm_error,
                     Toast.LENGTH_LONG
             ).show();
-            personalIdManager.launchPersonalId(this, REQUEST_CODE_PERSONAL_ID_ACTIVITY);
+            ConnectNavHelper.launchPersonalId(this, REQUEST_CODE_PERSONAL_ID_ACTIVITY);
             finish();
         }
     }
 
     @Override
-    public void onPostCreate(@Nullable Bundle savedInstanceState) {
-        super.onPostCreate(savedInstanceState);
-        NavigationUI.setupActionBarWithNavController(this, navController);
+    protected boolean shouldShowDrawer() {
+        return shouldShowDrawerAfterCheck(true);
+    }
+
+    @Override
+    protected BaseDrawerController.NavItemType getCurrentDrawerSection() {
+        return BaseDrawerController.NavItemType.MESSAGING;
+    }
+
+    @Override
+    protected boolean isSidebarSection() {
+        return true;
     }
 
     @Override
@@ -130,7 +139,6 @@ public class ConnectMessagingActivity extends NavigationHostCommCareActivity<Con
         String channelId = getIntent().getStringExtra(CHANNEL_ID);
 
         if (CCC_MESSAGE.equals(action)) {
-            PersonalIdManager.getInstance().init(this);
             FirebaseAnalyticsUtil.reportNotificationEvent(
                     AnalyticsParamValue.NOTIFICATION_EVENT_TYPE_CLICK,
                     AnalyticsParamValue.REPORT_NOTIFICATION_CLICK_NOTIFICATION_TRAY,
@@ -152,7 +160,7 @@ public class ConnectMessagingActivity extends NavigationHostCommCareActivity<Con
             showFailureMessage(getString(R.string.connect_messaging_pn_wrong_channel));
             return;
         }
-        PersonalIdUnlocker.INSTANCE.unlock(this, UnlockPolicy.SESSION_WITH_TIME_THRESHOLD, success -> {
+        PersonalIdUnlocker.INSTANCE.unlock(this, UnlockPolicy.SESSION_WITH_TIME_THRESHOLD, (success, error) -> {
             if (success) {
                 String notificationId = getIntent().getStringExtra(NOTIFICATION_ID);
                 if (!TextUtils.isEmpty(notificationId)) {
@@ -160,6 +168,9 @@ public class ConnectMessagingActivity extends NavigationHostCommCareActivity<Con
                             .updateReadStatus(this, notificationId, true);
                 }
                 handleChannelForValidity(channelId);
+            } else if (isOpenedFromNotificationOrInvite()) {
+                startActivity(DispatchActivity.buildUnlockDeclinedRestartIntent(this));
+                finish();
             } else {
                 finish();
             }
@@ -226,18 +237,31 @@ public class ConnectMessagingActivity extends NavigationHostCommCareActivity<Con
     private void showChannelListFragmentForConsent(String channelId) {
         Bundle bundle = new Bundle();
         bundle.putString(CHANNEL_ID, channelId);
-        navController.navigate(R.id.channelListFragment, bundle, getNavOptions());
+        navController.navigate(R.id.channelListFragment, bundle, buildClearBackStackNavOptions());
     }
 
     private void showConnectMessageFragment(String channelId) {
         Bundle bundle = new Bundle();
         bundle.putString(CHANNEL_ID, channelId);
-        navController.navigate(R.id.connectMessageFragment, bundle, getNavOptions());
+        NavOptions navOptions = isOpenedFromNotificationOrInvite()
+                ? buildKeepChannelListNavOptions()
+                : buildClearBackStackNavOptions();
+        navController.navigate(R.id.connectMessageFragment, bundle, navOptions);
     }
 
-    private NavOptions getNavOptions() {
+    private boolean isOpenedFromNotificationOrInvite() {
+        return getIntent().getBooleanExtra(OPENED_FROM_NOTIFICATION_OR_INVITE, false);
+    }
+
+    private NavOptions buildClearBackStackNavOptions() {
         return new NavOptions.Builder()
                 .setPopUpTo(navController.getGraph().getStartDestinationId(), true)
+                .build();
+    }
+
+    private NavOptions buildKeepChannelListNavOptions() {
+        return new NavOptions.Builder()
+                .setPopUpTo(R.id.channelListFragment, false)
                 .build();
     }
 }

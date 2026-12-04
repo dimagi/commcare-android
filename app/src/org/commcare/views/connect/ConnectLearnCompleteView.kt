@@ -9,6 +9,7 @@ import org.commcare.AppUtils
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.ConnectMoneyUtils
+import org.commcare.connect.viewmodel.AppInstallState
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ViewConnectLearnCompleteBinding
 import java.text.DateFormat
@@ -48,6 +49,14 @@ class ConnectLearnCompleteView
             binding.certificateHeader.setOnClickListener { toggleCertificate() }
         }
 
+        fun renderAppInstallState(
+            state: AppInstallState,
+            isLearning: Boolean,
+            onFailureDismissed: () -> Unit,
+        ) = binding.learnCompleteCtaBar.renderAppInstallState(state, isLearning, onFailureDismissed)
+
+        fun showSyncUpToDate(message: String) = binding.learnCompleteCtaBar.showSyncUpToDate(message)
+
         fun showClaimFailure(message: String) {
             binding.learnCompleteFailureCard.show(ConnectSuccessFailureCard.Mode.FAILURE, message)
         }
@@ -76,7 +85,7 @@ class ConnectLearnCompleteView
         private fun bindDeliveryCards(job: ConnectJobRecord) {
             binding.cardTotalVisits.valueText = job.maxPossibleVisits.toString()
             binding.cardTotalVisits.subtitleText =
-                context.getString(R.string.connect_opportunity_visits_per_day, job.maxDailyVisits)
+                if (job.hasDailyLimit()) context.getString(R.string.connect_opportunity_visits_per_day, job.maxDailyVisits) else null
 
             binding.cardDaysToComplete.valueText = job.daysRemaining.toString()
 
@@ -102,7 +111,7 @@ class ConnectLearnCompleteView
                     subtitleText = null
                 } else {
                     buttonText = context.getString(R.string.connect_opportunity_footer_download_app)
-                    subtitleText = context.getString(R.string.connect_job_info_download_delivery).trim()
+                    subtitleText = context.getString(R.string.connect_download_delivery)
                 }
                 infoMessage =
                     if (job.isFinished) context.getString(R.string.connect_learn_warning_ended) else null
@@ -116,10 +125,12 @@ class ConnectLearnCompleteView
 
             if (expand) {
                 binding.certificate.root.visibility = VISIBLE
+                binding.certificateHeaderLabel.setText(R.string.connect_learn_certificate)
                 binding.certificateChevron.rotation = EXPANDED_CHEVRON_ROTATION
                 binding.certificateContainer.updatePadding(bottom = certificateBottomPadding)
             } else {
                 binding.certificate.root.visibility = GONE
+                binding.certificateHeaderLabel.setText(R.string.connect_learn_view_certificate)
                 binding.certificateChevron.rotation = 0f
                 binding.certificateContainer.updatePadding(bottom = 0)
             }

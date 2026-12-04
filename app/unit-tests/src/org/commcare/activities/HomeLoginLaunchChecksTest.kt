@@ -6,8 +6,6 @@ import org.commcare.CommCareApplication
 import org.commcare.android.util.ActivityAssertions.assertOnly
 import org.commcare.android.util.ActivityAssertions.startedForResultIntents
 import org.commcare.android.util.ActivityAssertions.startedIntents
-import org.commcare.android.util.ReflectionUtils
-import org.commcare.connect.ConnectConstants.PERSONALID_MANAGED_LOGIN
 import org.commcare.core.network.CommCareNetworkServiceGenerator.CURRENT_DRIFT
 import org.commcare.heartbeat.UpdateToPrompt
 import org.commcare.preferences.DeveloperPreferences
@@ -25,20 +23,17 @@ import org.robolectric.android.controller.ActivityController
 
 /**
  * Characterization pins for the login-launch check sequence run from `onCreateSessionSafe`
- * (`doLoginLaunchChecksInOrder`): which step claims the launch, and the boolean it returns.
+ * (`LaunchChecksDelegate.run`): which step claims the launch, and the boolean it returns.
  *
  * That return value is the contract most likely to break silently. Step 1 (demo) halts with `false`,
  * steps 2-7 short-circuit with `true` when they claim the launch, and steps 8-9 (PIN, drift) are
- * non-claiming side effects that still return `false`. It reaches the activity as the private
- * `redirectedInOnCreate` flag, which `onResumeSessionSafe` consults to decide whether to dispatch
+ * non-claiming side effects that still return `false`. The coordinator keeps it as its
+ * `redirectedInOnCreate` flag, which the next resume consults to decide whether to dispatch
  * home on top of whatever the claiming step launched.
  *
  * Three of the six claiming steps are not pinned: steps 5 and 6 both call through `sendFormsOrSync`,
  * which assigns the real syncer before `setFormAndDataSyncer(fake)` can land, and step 2 needs an
  * app whose profile declares an update-info form xmlns.
- *
- * `buildHomeLaunchIntent` is pinned here too: it builds the intent whose extras decide whether these
- * checks run at all, and which mode step 8 sees.
  */
 class HomeLoginLaunchChecksTest : BaseHomeScreenActivityTest() {
     /**
@@ -57,7 +52,7 @@ class HomeLoginLaunchChecksTest : BaseHomeScreenActivityTest() {
 
     /**
      * Build home as if arriving from LoginActivity, so onCreateSessionSafe runs
-     * doLoginLaunchChecksInOrder. Non-demo session from form_nav_tests unless a demo user has been
+     * the coordinator's launch checks. Non-demo session from form_nav_tests unless a demo user has been
      * seated. (PERSONALID_MANAGED_LOGIN defaults to false in the base builder.)
      */
     private fun buildHomeFromLogin(
@@ -71,26 +66,6 @@ class HomeLoginLaunchChecksTest : BaseHomeScreenActivityTest() {
                 putExtra(LoginActivity.MANUAL_SWITCH_TO_PW_MODE, manuallySwitchedToPasswordMode)
             },
         )
-
-    // region the intent that triggers the checks
-
-    @Suppress("DEPRECATION") // typed getSerializableExtra needs a higher minSdk than the app's
-    @Test
-    fun `buildHomeLaunchIntent targets standard home with managed login enabled`() {
-        // The precondition for everything else here: [buildHomeFromLogin] sets START_FROM_LOGIN
-        // itself, so without this row the sequence could stop running in production, suite still
-        // green. form_nav_tests is a single-app profile, so useRootMenuHomeActivity() is false.
-        val context = CommCareApplication.instance()
-        val intent = HomeScreenBaseActivity.buildHomeLaunchIntent(context)
-
-        assertEquals(StandardHomeActivity::class.java.name, intent.component!!.className)
-        assertTrue(intent.getBooleanExtra(DispatchActivity.START_FROM_LOGIN, false))
-        assertTrue(intent.getBooleanExtra(PERSONALID_MANAGED_LOGIN, false))
-        assertEquals(LoginMode.PASSWORD, intent.getSerializableExtra(LoginActivity.LOGIN_MODE))
-        assertEquals(false, intent.getBooleanExtra(LoginActivity.MANUAL_SWITCH_TO_PW_MODE, true))
-    }
-
-    // endregion
 
     // region step 1: demo user
 
@@ -313,7 +288,7 @@ class HomeLoginLaunchChecksTest : BaseHomeScreenActivityTest() {
      * front.
      *
      * The snapshots have to be taken before [alertDialogOnResume] drives the lifecycle forward:
-     * `onResumeSessionSafe` ends in `resetNavigationFlags()`, which clears `redirectedInOnCreate`,
+     * `onResumeSessionSafe` ends by clearing the coordinator's `redirectedInOnCreate`,
      * and — for an unclaimed launch — dispatches the home screen, which can start further
      * activities. Reading after a resume would make [claimedLaunch] pass for free.
      */
@@ -322,12 +297,8 @@ class HomeLoginLaunchChecksTest : BaseHomeScreenActivityTest() {
     ) {
         val home: StandardHomeActivity = controller.get()
 
-        /**
-         * The boolean `doLoginLaunchChecksInOrder` returned, as stored on the activity. Private with
-         * no accessor; the walk up from [StandardHomeActivity] finds this field rather than the
-         * same-named one further up on `SessionAwareCommCareActivity`.
-         */
-        val claimedLaunch: Boolean = ReflectionUtils.readField(home, "redirectedInOnCreate") as Boolean
+        /** The boolean `LaunchChecksDelegate.run` returned, as the coordinator stores it for the next resume. */
+        val claimedLaunch: Boolean = home.coordinator.redirectedInOnCreate
 
         /** Every activity started for result during create, oldest first. */
         val startedForResult: List<Intent> = startedForResultIntents(home)

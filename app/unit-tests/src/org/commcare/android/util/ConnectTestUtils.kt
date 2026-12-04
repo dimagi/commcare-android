@@ -1,12 +1,10 @@
 package org.commcare.android.util
 
-import android.content.Context
-import androidx.test.core.app.ApplicationProvider
 import org.commcare.CommCareApplication
 import org.commcare.android.database.connect.models.ConnectAppRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.connect.PersonalIdManager
+import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.models.database.connect.ConnectDatabaseSchemaManager
@@ -50,6 +48,11 @@ object ConnectTestUtils {
         apps.write(appRecordFor(job, UNSEATED_APP_ID, !isLearning))
     }
 
+    /** Write [job] without linking it to any CommCare app, as a job the user hasn't started yet. */
+    fun storeJob(job: ConnectJobRecord) {
+        connectStorage(ConnectJobRecord::class.java).write(job)
+    }
+
     /**
      * A job with no warning to show: active, running, and well under both visit caps, so
      * `getCardMessageText()` returns null. Individual tests push it past one of those edges.
@@ -82,8 +85,9 @@ object ConnectTestUtils {
     fun daysFromNow(days: Int): Date = Date(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(days.toLong()))
 
     /**
-     * Write a signed-in PersonalId user, then let [PersonalIdManager.init] derive its status from
-     * that record: no Connect lookup resolves unless PersonalId reports logged in.
+     * Write a signed-in PersonalId user. The status derives from that record, so no Connect lookup
+     * resolves unless PersonalId reports logged in. The status resolves on demand, so nothing
+     * needs initialising first.
      *
      * The stored token is what keeps Connect API calls off the PersonalId token endpoint —
      * `getConnectToken()` returns an unexpired stored token without a round-trip.
@@ -92,16 +96,18 @@ object ConnectTestUtils {
      * disk, and the test Connect DB is in-memory. Reads and writes still go to that in-memory DB;
      * the empty file only makes the existence probe agree with it.
      */
-    fun signInToPersonalId(hasConnectAccess: Boolean = false) {
-        val context = ApplicationProvider.getApplicationContext<Context>()
+    fun signInToPersonalId(
+        hasConnectAccess: Boolean = false,
+        userId: String = "",
+        password: String = "",
+    ) {
         createConnectDbFile()
-        val user = ConnectUserRecord("", "", "", "Test User", "", Date(), null, false, "", hasConnectAccess)
+        val user = ConnectUserRecord("", userId, password, "Test User", "", Date(), null, false, "", hasConnectAccess)
         user.updateConnectToken("test-connect-token", daysFromNow(1))
         ConnectUserDatabaseUtil.storeUser(user)
-        PersonalIdManager.getInstance().init(context)
     }
 
-    private fun createConnectDbFile() {
+    fun createConnectDbFile() {
         CommCareApplication.instance().getDatabasePath(ConnectDatabaseSchemaManager.DB_NAME).apply {
             parentFile?.mkdirs()
             createNewFile()

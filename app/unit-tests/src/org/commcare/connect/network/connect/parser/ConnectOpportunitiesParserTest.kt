@@ -19,7 +19,9 @@ import org.json.JSONException
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -87,9 +89,49 @@ class ConnectOpportunitiesParserTest {
             put("learn_modules", JSONArray())
         }
 
+    private fun paymentUnitJson(maxDaily: Any): JSONObject =
+        JSONObject().apply {
+            put("id", 7)
+            put("payment_unit_id", "unit-uuid-7")
+            put("name", "Registration")
+            put("max_total", 20)
+            put("max_daily", maxDaily)
+            put("amount", 100)
+        }
+
+    private fun parseSingleJob(job: JSONObject): ConnectJobRecord {
+        every { ConnectJobUtils.storeJobs(any(), any(), any()) } returns 1
+        every { ConnectReleaseTogglesWorker.scheduleOneTimeFetch(any()) } just Runs
+        return parser.parse(200, jsonArrayOf(job), null).single()
+    }
+
+    private fun claimedJobJson(
+        id: Int,
+        claim: JSONObject,
+    ): JSONObject = validJobJson(id).apply { put("claim", claim) }
+
+    private fun claimJson(
+        endDate: Any,
+        dateClaimed: Any,
+    ): JSONObject =
+        JSONObject().apply {
+            put("end_date", endDate)
+            put("date_claimed", dateClaimed)
+        }
+
     private fun jsonArrayOf(vararg objects: JSONObject): ByteArrayInputStream {
         val array = JSONArray().apply { objects.forEach { put(it) } }
         return ByteArrayInputStream(array.toString().toByteArray())
+    }
+
+    private fun assertBadJobIsSkipped(badJob: JSONObject) {
+        val inputStream = jsonArrayOf(validJobJson(1), badJob)
+        every { ConnectJobUtils.storeJobs(any(), any(), any()) } returns 1
+        every { ConnectReleaseTogglesWorker.scheduleOneTimeFetch(any()) } just Runs
+        assertThrows(JSONException::class.java) {
+            parser.parse(200, inputStream, null)
+        }
+        verify(exactly = 1) { ConnectJobUtils.storeJobs(any(), match { it.size == 1 && it[0].jobId == 1 }, true) }
     }
 
     @Test
@@ -199,5 +241,97 @@ class ConnectOpportunitiesParserTest {
         }
 
         verify(exactly = 1) { FirebaseAnalyticsUtil.reportCccApiJobs(false, 0, 0) }
+    }
+
+    @Test
+    fun `parse skips job with null end_date and throws JSONException`() {
+        val nullDateJob = validJobJson(10).apply { put("end_date", JSONObject.NULL) }
+        val inputStream = jsonArrayOf(nullDateJob)
+        every { ConnectJobUtils.storeJobs(any(), any(), any()) } returns 0
+
+        assertThrows(JSONException::class.java) {
+            parser.parse(200, inputStream, null)
+        }
+        verify(exactly = 1) { ConnectJobUtils.storeJobs(any(), match { it.isEmpty() }, true) }
+    }
+
+    @Test
+    fun `parse keeps the daily limits when the job and its payment unit have them`() {
+        val job =
+            parseSingleJob(
+                validJobJson(1).apply { put("payment_units", JSONArray().put(paymentUnitJson(5))) },
+            )
+
+        assertTrue(job.hasDailyLimit())
+        assertEquals(10, job.maxDailyVisits)
+        assertTrue(job.paymentUnits.single().hasDailyLimit())
+        assertEquals(5, job.paymentUnits.single().maxDaily)
+    }
+
+    @Test
+    fun `parse treats a null job daily limit as no daily limit`() {
+        val job = parseSingleJob(validJobJson(1).apply { put("daily_max_visits_per_user", JSONObject.NULL) })
+
+        assertFalse(job.hasDailyLimit())
+    }
+
+    @Test
+    fun `parse treats a null payment unit daily limit as no daily limit`() {
+        val job =
+            parseSingleJob(
+                validJobJson(1).apply {
+                    put("payment_units", JSONArray().put(paymentUnitJson(JSONObject.NULL)))
+                },
+            )
+
+        assertFalse(job.paymentUnits.single().hasDailyLimit())
+        assertEquals(20, job.paymentUnits.single().maxTotal)
+    }
+
+    @Test
+    fun `parse treats a missing job daily limit as no daily limit`() {
+        val job = parseSingleJob(validJobJson(1).apply { remove("daily_max_visits_per_user") })
+
+        assertFalse(job.hasDailyLimit())
+    }
+
+    @Test
+    fun `parse stores valid jobs when one entry has a null end_date`() {
+        assertBadJobIsSkipped(validJobJson(10).apply { put("end_date", JSONObject.NULL) })
+    }
+
+    @Test
+    fun `parse stores valid job and skips job with malformed end_date`() {
+        assertBadJobIsSkipped(validJobJson(10).apply { put("end_date", "not-a-date") })
+    }
+
+    @Test
+    fun `parse stores valid job and skips job with null start_date`() {
+        assertBadJobIsSkipped(validJobJson(10).apply { put("start_date", JSONObject.NULL) })
+    }
+
+    @Test
+    fun `parse stores valid job and skips job with malformed start_date`() {
+        assertBadJobIsSkipped(validJobJson(10).apply { put("start_date", "not-a-date") })
+    }
+
+    @Test
+    fun `parse stores valid job and skips claimed job with null claim end_date`() {
+        assertBadJobIsSkipped(claimedJobJson(10, claimJson(JSONObject.NULL, "2025-01-15")))
+    }
+
+    @Test
+    fun `parse stores valid job and skips claimed job with malformed claim end_date`() {
+        assertBadJobIsSkipped(claimedJobJson(10, claimJson("not-a-date", "2025-01-15")))
+    }
+
+    @Test
+    fun `parse stores valid job and skips claimed job with null date_claimed`() {
+        assertBadJobIsSkipped(claimedJobJson(10, claimJson("2025-12-31", JSONObject.NULL)))
+    }
+
+    @Test
+    fun `parse stores valid job and skips claimed job with malformed date_claimed`() {
+        assertBadJobIsSkipped(claimedJobJson(10, claimJson("2025-12-31", "not-a-date")))
     }
 }

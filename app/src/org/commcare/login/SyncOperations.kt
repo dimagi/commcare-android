@@ -135,7 +135,10 @@ internal open class SyncOperations(
                     }
                 }
 
-            continuation.invokeOnCancellation { task.cancel(true) }
+            continuation.invokeOnCancellation {
+                task.cancel(true)
+                task.tryAbort()
+            }
             task.connect(HeadlessTaskConnector(receiver))
             task.executeParallel()
         }
@@ -204,5 +207,5 @@ internal class NoOpPullTaskResultReceiver : PullTaskResultReceiver {
 
     override fun handlePullTaskUpdate(vararg update: Int?) = Unit
 
-    override fun handlePullTaskError() = Unit
+    override fun handlePullTaskError(userTriggeredSync: Boolean) = Unit
 }

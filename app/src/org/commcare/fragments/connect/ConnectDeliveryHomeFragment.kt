@@ -13,21 +13,24 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
-import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayoutMediator
 import org.commcare.AppUtils
 import org.commcare.activities.CommonBaseActivity
-import org.commcare.connect.ConnectAppLaunchController
+import org.commcare.connect.ConnectOpportunitySurface
+import org.commcare.connect.ConnectSyncBannerHost
 import org.commcare.connect.database.ConnectTaskUtils
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.DataState
+import org.commcare.connect.viewmodel.AppInstallState
 import org.commcare.connect.viewmodel.ConnectDeliveryHomeViewModel
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectDeliveryHomeBinding
 import org.commcare.fragments.RefreshableFragment
 import org.commcare.fragments.RefreshableTab
+import org.commcare.fragments.extensions.hasLiveView
+import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 
 /**
@@ -36,7 +39,9 @@ import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
  */
 class ConnectDeliveryHomeFragment :
     ConnectJobFragment<FragmentConnectDeliveryHomeBinding>(),
-    RefreshableFragment {
+    RefreshableFragment,
+    ConnectSyncBannerHost,
+    ConnectOpportunitySurface {
     /**
      * This screen's tab strip sits under the toolbar, so the loading and status bars go below the tabs.
      */
@@ -45,16 +50,33 @@ class ConnectDeliveryHomeFragment :
 
     private data class TabItem(
         val titleRes: Int,
+        val analyticsKey: String,
         val fragmentFactory: () -> Fragment,
         val visible: Boolean = true,
     )
 
     private val tabs =
         listOf(
-            TabItem(R.string.connect_dashboard, { ConnectDeliveryDashboardFragment.newInstance() }),
-            TabItem(R.string.connect_payment, { ConnectDeliveryPaymentFragment.newInstance() }),
-            TabItem(R.string.connect_visits, { ConnectDeliveryVisitsFragment.newInstance() }),
-            TabItem(R.string.connect_more, { ConnectDeliveryMoreFragment.newInstance() }),
+            TabItem(
+                R.string.connect_dashboard,
+                AnalyticsParamValue.CONNECT_TAB_DASHBOARD,
+                { ConnectDeliveryDashboardFragment.newInstance() },
+            ),
+            TabItem(
+                R.string.connect_payment,
+                AnalyticsParamValue.CONNECT_TAB_PAYMENT,
+                { ConnectDeliveryPaymentFragment.newInstance() },
+            ),
+            TabItem(
+                R.string.connect_visits,
+                AnalyticsParamValue.CONNECT_TAB_VISITS,
+                { ConnectDeliveryVisitsFragment.newInstance() },
+            ),
+            TabItem(
+                R.string.connect_more,
+                AnalyticsParamValue.CONNECT_TAB_MORE,
+                { ConnectDeliveryMoreFragment.newInstance() },
+            ),
         )
 
     private val visibleTabs get() = tabs.filter { it.visible }
@@ -91,6 +113,7 @@ class ConnectDeliveryHomeFragment :
 
         setupTabViewPager()
         binding.connectDeliveryCtaBar.setOnCtaClickListener { launchApp(isLearning = false) }
+        updateCtaBarButton()
 
         observeDeliveryAndLearningProgress()
         observeConnectivity()
@@ -113,7 +136,7 @@ class ConnectDeliveryHomeFragment :
             currentTabPosition = initialTabPosition
             viewPager.setCurrentItem(initialTabPosition, false)
         }
-        updateCtaBarVisibility()
+        updateCtaBarEnabled()
 
         viewPager.registerOnPageChangeCallback(
             object : ViewPager2.OnPageChangeCallback() {
@@ -122,9 +145,8 @@ class ConnectDeliveryHomeFragment :
                         return
                     }
                     currentTabPosition = position
-                    updateCtaBarVisibility()
                     tabLayout.getTabAt(position)?.text?.let {
-                        FirebaseAnalyticsUtil.reportConnectTabChange(it.toString())
+                        FirebaseAnalyticsUtil.reportConnectTabChange(it.toString(), visibleTabs[position].analyticsKey)
                     }
                 }
             },
@@ -132,11 +154,18 @@ class ConnectDeliveryHomeFragment :
     }
 
     /**
-     * The More tab makes its highest-priority task the primary action, so the shared launch bar gets
-     * out of its way.
+     * Work that can no longer earn anything has nothing to launch for, so the bar is disabled
+     * whether or not the app is installed. A pending task only blocks the bar once the app is
+     * there to clear it in, otherwise the user is stranded with no way to download.
      */
-    private fun updateCtaBarVisibility() {
-        binding.connectDeliveryCtaBar.isVisible = currentTabPosition != moreTabPosition
+    private fun updateCtaBarEnabled() {
+        val pendingTasks = ConnectTaskUtils.getPendingTasksForJob(requireContext(), job.jobUUID)
+        binding.connectDeliveryCtaBar.isCtaEnabled =
+            if (AppUtils.isAppInstalled(job.deliveryAppInfo.appId)) {
+                job.canWorkFurther(pendingTasks)
+            } else {
+                !job.isFurtherWorkBlocked
+            }
     }
 
     private fun updateMoreTabBadge() {
@@ -178,7 +207,22 @@ class ConnectDeliveryHomeFragment :
         }
     }
 
+    private fun updateCtaBarButton() {
+        val installed = AppUtils.isAppInstalled(job.deliveryAppInfo.appId)
+        binding.connectDeliveryCtaBar.apply {
+            if (installed) {
+                subtitleText = getString(R.string.connect_delivery_continue_visits_subtitle)
+                buttonText = getString(R.string.connect_delivery_start)
+            } else {
+                subtitleText = getString(R.string.connect_download_delivery)
+                buttonText = getString(R.string.connect_opportunity_footer_download_app)
+            }
+        }
+    }
+
     private fun refreshTabs() {
+        updateCtaBarButton()
+        updateCtaBarEnabled()
         updateMoreTabBadge()
         childFragmentManager.fragments.forEach { fragment ->
             if (fragment.view != null && fragment is RefreshableTab) {
@@ -189,6 +233,32 @@ class ConnectDeliveryHomeFragment :
 
     override fun refresh(forceRefresh: Boolean) {
         viewModel.loadDeliveryProgress(job, forceRefresh)
+    }
+
+    override fun showSyncUpToDate(message: String): Boolean {
+        if (!hasLiveView()) {
+            return false
+        }
+        binding.connectDeliveryCtaBar.showSyncUpToDate(message)
+        return true
+    }
+
+    override fun onActiveJobRefreshed() {
+        reloadActiveJob()
+        updateActionBarTitle()
+        refreshTabs()
+    }
+
+    /** Delivery is synced here rather than per tab, so the status has to reach the tabs showing it. */
+    override fun informSyncStatus(
+        lastSyncStatus: CharSequence,
+        synced: Boolean,
+    ) {
+        childFragmentManager.fragments.forEach { fragment ->
+            if (fragment.view != null && fragment is ConnectDeliveryDashboardFragment) {
+                fragment.updateSyncStatus(lastSyncStatus, synced)
+            }
+        }
     }
 
     /**
@@ -252,6 +322,7 @@ class ConnectDeliveryHomeFragment :
 
     override fun onResume() {
         super.onResume()
+        FirebaseAnalyticsUtil.reportScreenView("fragment_connect_delivery_home", javaClass.name)
         updateActionBarTitle()
         refresh(false)
     }
@@ -261,27 +332,13 @@ class ConnectDeliveryHomeFragment :
             .setActionBarTitle(job.title, getString(R.string.connect_progress_delivery))
     }
 
-    /**
-     * Launches the opportunity's learn or delivery app, sending the user to the download screen when
-     * it isn't installed yet. Tabs route their own launches through here so the install check and the
-     * download hand-off live in one place.
-     */
-    fun launchApp(isLearning: Boolean) {
-        val appId = if (isLearning) job.learnAppInfo.appId else job.deliveryAppInfo.appId
-        if (AppUtils.isAppInstalled(appId)) {
-            ConnectAppLaunchController(this).launchApp(appId, isLearning, Runnable { popSelfOnceHidden() })
-            return
-        }
-
-        val downloadTitle =
-            if (isLearning) R.string.connect_downloading_learn else R.string.connect_downloading_delivery
-        val directions =
-            ConnectDeliveryHomeFragmentDirections
-                .actionConnectDeliveryHomeFragmentToConnectDownloadingFragment(
-                    getString(downloadTitle),
-                    isLearning,
-                )
-        findNavController().navigate(directions)
+    /** A delivery app still being downloaded takes over the launch bar the user started it from. */
+    override fun onAppInstallStateChanged(
+        state: AppInstallState,
+        isLearning: Boolean,
+    ) {
+        binding.connectDeliveryCtaBar.renderAppInstallState(state, isLearning, ::forgetInstallFailure)
+        updateCtaBarEnabled()
     }
 
     override fun getEndpoint(): String = ConnectRepository.SYNC_KEY_DELIVERY_PREFIX + job.jobUUID

@@ -17,7 +17,13 @@ public class AnalyticsParamValue {
     public static final String NAV_BUTTON_PRESS = "nav_button_press";
     public static final String BACK_BUTTON_PRESS = "back_button_press";
     public static final String PUSH_NOTIFICATION_TAP = "push_notification_tap";
+    public static final String EXTERNAL_LAUNCH = "external_launch";
     public static final String SWIPE = "swipe";
+
+    // Param values for navigation controls
+    public static final String APP_BAR_BACK_BUTTON_PRESS = "app_bar_back_button_press";
+    public static final String SYSTEM_NAV_BACK_BUTTON_PRESS = "system_nav_back_button_press";
+    public static final String SYSTEM_NAV_BACK_GESTURE = "system_nav_back_gesture";
 
     // Param values for options menu items
     public static final String ITEM_CONNECT_SYNC = "connect_sync";
@@ -110,6 +116,14 @@ public class AnalyticsParamValue {
     public static final String SYNC_SUBTEXT = "sync_subtext";
     public static final String REPORT_BUTTON = "report_an_issue";
     public static final String CONNECT_BUTTON = "connect_info";
+    public static final String CONNECT_SYNC_CARD = "connect_sync_card";
+    public static final String CONNECT_TASK_CARD = "connect_task_card";
+
+    // Param values for Connect delivery home tabs
+    public static final String CONNECT_TAB_DASHBOARD = "dashboard";
+    public static final String CONNECT_TAB_PAYMENT = "payment";
+    public static final String CONNECT_TAB_VISITS = "visits";
+    public static final String CONNECT_TAB_MORE = "more";
 
     // Param values for form types
     public static final String INCOMPLETE = "incomplete";
@@ -154,6 +168,10 @@ public class AnalyticsParamValue {
     public static final String UPDATE_RESET = "update_reset";
     public static final String CORRUPT_APP_STATE = "corrupt_app_state";
     public static final String RSA_KEYSTORE_KEY_RETRIEVAL = "rsa_keystore_key_retrieval";
+    public static final String SESSION_END = "session_end";
+
+    public static final String SESSION_END_REASON_LOGOUT = "logout";
+    public static final String SESSION_END_REASON_EXPIRY = "expiry";
 
     public static final String UPDATE_RESET_REASON_CORRUPT = "update_corrupt";
     public static final String UPDATE_RESET_REASON_TIMEOUT = "update_timeout";
@@ -166,6 +184,7 @@ public class AnalyticsParamValue {
 
     // Param values for connect recovery
     public static final String CCC_RECOVERY_METHOD_BACKUPCODE = "backup_code";
+    public static final String CCC_RECOVERY_METHOD_EMAIL_OTP = "email_otp";
 
     // Param values for Form Submission Event
     public static final String USER_TRIGGERED = "user_triggered";
@@ -192,6 +211,8 @@ public class AnalyticsParamValue {
             "start_configuration_integrity_check_failure";
     public static final String START_CONFIGURATION_LOCKED_ACCOUNT_FAILURE =
             "start_configuration_locked_account_failure";
+    public static final String REGISTRATION_INELIGIBLE_FAILURE = "registration_ineligible_failure";
+    public static final String REGION_BLOCKED_FAILURE = "region_blocked_failure";
     public static final String BIOMETRIC_ENROLLMENT_FAILED = "biometric_enrollment_failed";
     public static final String MIN_BIOMETRIC_HARDWARE_ABSENT = "min_biometric_hardware_absent";
     public static final String MIN_BIOMETRIC_HARDWARE_UNAVAILABLE =
@@ -229,6 +250,7 @@ public class AnalyticsParamValue {
     public static final String OTP_METHOD_PERSONAL_ID = "personal_id";
     public static final String OTP_OUTCOME_SUCCESS = "success";
     public static final String OTP_OUTCOME_FAILURE = "failure";
+    public static final String OTP_OUTCOME_FALLBACK_TO_PERSONAL_ID = "fallback_to_personalid";
     public static final String OTP_EVENT_TYPE_REQUEST = "request";
     public static final String OTP_EVENT_TYPE_VERIFY = "verify";
     public static final String OTP_METHOD_EMAIL = "email";
@@ -247,6 +269,53 @@ public class AnalyticsParamValue {
             "email_verification_failure_retry";
     public static final String USER_PROMPT_INFO_MANAGE_PROFILE_EMAIL_UPDATE =
             "manage_profile_email_update";
+    public static final String USER_PROMPT_TYPE_BACKUP_CODE = "backup_code";
+    public static final String USER_PROMPT_ACTION_SHOWN = "shown";
+    public static final String USER_PROMPT_ACTION_FORGOT = "forgot";
+    public static final String USER_PROMPT_INFO_BACKUP_CODE_REMINDER = "backup_code_reminder";
+    public static final String USER_PROMPT_INFO_SET_BACKUP_CODE_REMINDER =
+            "set_backup_code_reminder";
+    public static final String USER_PROMPT_INFO_SET_NEW_BACKUP_CODE_ABANDON =
+            "set_new_backup_code_abandon";
+
+    // Param values for account security analytics
+    public static final String ACCOUNT_SECURITY_WORKFLOW_CHANGE_BACKUP_CODE = "change_backup_code";
+    public static final String ACCOUNT_SECURITY_WORKFLOW_RECOVERY_ACCOUNT_CONFIG =
+            "recovery_account_config";
+    public static final String ACCOUNT_SECURITY_WORKFLOW_RECOVERY_EXISTING_USER =
+            "recovery_existing_user";
+    public static final String ACCOUNT_SECURITY_WORKFLOW_RECOVERY_PENDING_CODE =
+            "recovery_pending_code";
+    public static final String ACCOUNT_SECURITY_WORKFLOW_BACKUP_CODE_REMINDER =
+            "backup_code_reminder";
+    public static final String ACCOUNT_SECURITY_WORKFLOW_EMAIL_CHANGE = "email_change";
+    public static final String ACCOUNT_SECURITY_WORKFLOW_EMAIL_CHANGE_BACKUP_CODE =
+            "email_change_backup_code";
+    public static final String ACCOUNT_SECURITY_WORKFLOW_EMAIL_CHANGE_PHONE_OTP =
+            "email_change_phone_otp";
+    public static final String ACCOUNT_SECURITY_WORKFLOW_REGISTRATION = "registration";
+    public static final String ACCOUNT_SECURITY_WORKFLOW_ACCOUNT_RECOVERY = "account_recovery";
+
+    public static final String ACCOUNT_SECURITY_EVENT_CONFIRM_CODE_SHOWN = "confirm_code_shown";
+    public static final String ACCOUNT_SECURITY_EVENT_CONFIRM_CODE_ATTEMPT = "confirm_code_attempt";
+    public static final String ACCOUNT_SECURITY_EVENT_CONFIRM_CODE_MAX_ATTEMPTS =
+            "confirm_code_max_attempts";
+    public static final String ACCOUNT_SECURITY_EVENT_FORGOT_CODE_STARTED = "forgot_code_started";
+    public static final String ACCOUNT_SECURITY_EVENT_SET_NEW_CODE_SHOWN = "set_new_code_shown";
+    public static final String ACCOUNT_SECURITY_EVENT_SET_NEW_CODE_ATTEMPT = "set_new_code_attempt";
+    public static final String ACCOUNT_SECURITY_EVENT_SEND_EMAIL_OTP_SHOWN = "send_email_otp_shown";
+    public static final String ACCOUNT_SECURITY_EVENT_VERIFY_EMAIL_OTP_SHOWN =
+            "verify_email_otp_shown";
+    public static final String ACCOUNT_SECURITY_EVENT_VERIFY_EMAIL_OTP_MAX_ATTEMPTS =
+            "verify_email_otp_max_attempts";
+    public static final String ACCOUNT_SECURITY_EVENT_EMAIL_PROMPT_SHOWN = "email_prompt_shown";
+    public static final String ACCOUNT_SECURITY_EVENT_PHONE_OTP_REQUIRED = "phone_otp_required";
+    public static final String ACCOUNT_SECURITY_EVENT_PHONE_OTP_MAX_ATTEMPTS =
+            "phone_otp_max_attempts";
+    public static final String ACCOUNT_SECURITY_EVENT_SET_CODE_LAUNCHED_ON_STARTUP =
+            "set_code_launched_on_startup";
+    public static final String ACCOUNT_SECURITY_EVENT_RECOVERY_COMPLETED = "recovery_completed";
+    public static final String ACCOUNT_SECURITY_EVENT_EMAIL_CHANGED = "email_changed";
 
     // Param values for SMS invite link analytics
     public static final String OPP_INVITE_LINK = "opp_invite_link";

@@ -10,7 +10,7 @@
 ## Concision (applies to all writing)
 Commits, PR descriptions, code comments, and documentation default to concise and high-level, and never restate what is already clear from reading the code.
 - Commit and PR bodies: convey the *why* and the shape of the change, not a walkthrough of the diff.
-- Code comments: reserve for non-obvious *why*; never narrate what the code plainly does.
+- Code comments: reserve for non-obvious *why*; never narrate what the code plainly does. Class-level KDoc/JavaDoc is the exception.
 - Documentation: prefer one high-level sentence over a paragraph; touch only the lines a change affects.
 
 ## Project Documentation
@@ -23,18 +23,26 @@ Tech documentation for this repo is organized by Gradle submodule and, within th
 
 **Before making any code change, search `/docs` and any module-level `docs/` folders for documentation relevant to the area you're modifying.** Update the corresponding doc when behavior, APIs, or data flow change.
 
+**List the Confluence docs the change affects.** Those docs get updated when the app release containing the change goes out, so the PR only records which pages need it: user-facing changes must list them in the PR's **Documentation** section, or say "None". To find them, search Confluence for the features the branch changes and compare the results against the documentation links on the Jira ticket. In Claude Code, open the PR first with "Pending" under the **Documentation** header, then run the `docs-affected-by-branch` skill (`.claude/skills/`) on the branch in a subagent. It searches both the CommCare and Connect Confluence spaces. Pass the subagent the PR link and the Jira ticket key, and tell it to replace "Pending" with its findings when it is done. A subagent can't ask the user, so if you don't know the ticket, ask the user before opening the PR; pass "none" if there isn't one. Without Confluence access, ask the user which pages are affected. Never drop the section as empty.
+
 ## Common Edge Cases
 When planning or writing a spec for a new feature, consult [`docs/common-edge-cases.md`](docs/common-edge-cases.md) and address every category that applies, so recurring edge cases are designed for up front rather than discovered in review or QA.
 
 ## Code Quality Standards
-- [General code standards](https://github.com/dimagi/open-source/blob/master/docs/mobile_standards.md)
-- [Exception Handling Guidelines](https://github.com/dimagi/open-source/blob/master/docs/mobile_exception_handling.md)
+Follow the guidelines in [`docs/code-guidelines/`](docs/code-guidelines/):
+- [General code standards](docs/code-guidelines/mobile_standards.md)
+- [Exception handling](docs/code-guidelines/mobile_exception_handling.md)
+- [Storage standards](docs/code-guidelines/mobile_storage_standards.md)
+- [PR review norms](docs/code-guidelines/mobile_pr_review_norms.md)
 - Write testable code
 - Don't be verbose but be detail oriented (i.e. ensure correctness without writing unnecessary code)
 - Any new classes should be written in Kotlin
 - Old classes can remain in Java unless it affects new code architecture significantly
 - Use standard Android APIs where applicable
-- Do not add any in-code comments unless explicitly requested.
+- Give variables and functions specific names that say what they hold or do (e.g. `retryCount` not `count`, `pendingUploads` not `list`); functions should usually start with an action verb (e.g. `getDisplayName`, `fetchProfile`, `validateEmail`)
+- Before creating a new resource (layout, drawable, image, icon, color, style, etc.), search all modules for an existing one that matches or can be reused, to avoid duplicates
+- In XML layouts, strictly use existing dimension and style resources instead of hardcoded values, and use theme color roles (`?attr/...`) instead of raw `@color/` or hex colors; if no suitable resource or role exists, flag it rather than hardcoding one
+- Write user-facing English strings in British English, "-ise" form (e.g. "cancelled", "initialise", "centre", "aeroplane mode")
 
 ## Testing
 
@@ -55,7 +63,7 @@ screens, running on the JVM).
 
 ## Workflow After Code Changes
 All the changes below should be part of a separate commit after the main code changes:
-- Clean up any unused code and imports
+- Clean up any unused code, imports, and resources
 - Verify Java code with `checkstyle.xml` and make changes as applicable
 - Run ktlint per the "AI Workflow: ktlint" rules below
 - Run relevant unit tests to ensure no regressions

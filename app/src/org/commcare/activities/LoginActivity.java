@@ -17,6 +17,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.util.Pair;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.work.WorkManager;
 
@@ -29,7 +30,7 @@ import org.commcare.android.database.app.models.UserKeyRecord;
 import org.commcare.android.database.global.models.ApplicationRecord;
 import org.commcare.connect.ConnectConstants;
 import org.commcare.connect.ConnectNavHelper;
-import org.commcare.connect.PersonalIdManager;
+import org.commcare.connect.PersonalIdSessionManager;
 import org.commcare.dalvik.BuildConfig;
 import org.commcare.dalvik.R;
 import org.commcare.engine.resource.AppInstallStatus;
@@ -40,15 +41,15 @@ import org.commcare.interfaces.CommCareActivityUIController;
 import org.commcare.interfaces.RuntimePermissionRequester;
 import org.commcare.interfaces.WithUIController;
 import org.commcare.login.AuthSource;
-import org.commcare.login.LoginController;
 import org.commcare.login.LoginError;
 import org.commcare.login.LoginPhase;
 import org.commcare.login.LoginProgress;
-import org.commcare.login.LoginProgressListener;
 import org.commcare.login.LoginRequest;
 import org.commcare.login.LoginResult;
+import org.commcare.login.LoginViewModel;
 import org.commcare.models.database.user.DemoUserBuilder;
 import org.commcare.navdrawer.BaseDrawerActivity;
+import org.commcare.navdrawer.BaseDrawerController;
 import org.commcare.personalId.PersonalIdUnlocker;
 import org.commcare.personalId.UnlockPolicy;
 import org.commcare.preferences.DevSessionRestorer;
@@ -57,6 +58,7 @@ import org.commcare.recovery.measures.RecoveryMeasuresHelper;
 import org.commcare.suite.model.OfflineUserRestore;
 import org.commcare.tasks.DataPullTask;
 import org.commcare.tasks.InstallStagedUpdateTask;
+import org.commcare.util.LogTypes;
 import org.commcare.utils.ConsumerAppsUtil;
 import org.commcare.utils.Permissions;
 import org.commcare.utils.StringUtils;
@@ -74,12 +76,17 @@ import org.javarosa.core.services.locale.Localization;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Map;
+import org.commcare.connect.PersonalIdAppLinkPromptHelper;
+import org.commcare.personalId.PersonalIdAppStateEvaluator;
+import org.commcare.personalId.PersonalIdCredentialProvider;
+import org.commcare.personalId.PersonalIdDeviceCompatibility;
+import org.commcare.utils.BiometricsHelper;
 
 import static org.commcare.activities.DispatchActivity.REDIRECT_TO_CONNECT_OPPORTUNITY_INFO;
 import static org.commcare.connect.ConnectConstants.PERSONALID_MANAGED_LOGIN;
-import static org.commcare.connect.PersonalIdManager.ConnectAppMangement.Connect;
-import static org.commcare.connect.PersonalIdManager.ConnectAppMangement.PersonalId;
-import static org.commcare.connect.PersonalIdManager.ConnectAppMangement.Unmanaged;
+import static org.commcare.connect.PersonalIdSessionManager.ConnectAppManagement.Connect;
+import static org.commcare.connect.PersonalIdSessionManager.ConnectAppManagement.PersonalId;
+import static org.commcare.connect.PersonalIdSessionManager.ConnectAppManagement.Unmanaged;
 import static org.commcare.utils.KeyboardHelper.hideVirtualKeyboard;
 
 /**
@@ -127,11 +134,13 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
      * (e.g. for launch from Connect Opportunities)
      */
     private String presetAppId;
-    private PersonalIdManager personalIdManager;
-    private PersonalIdManager.ConnectAppMangement connectAppState = Unmanaged;
+    private PersonalIdSessionManager personalIdSessionManager;
+    private PersonalIdSessionManager.ConnectAppManagement connectAppState = Unmanaged;
     private Map<Integer, String> menuIdToAnalyticsParam;
 
     private LoginPhase currentLoginPhase;
+
+    private LoginViewModel loginViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -145,7 +154,8 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
         }
 
         uiController.setupUI();
-        initPersonaIdManager();
+        ensurePersonalIdSessionManager();
+        observeLoginPipeline();
         presetAppId = getIntent().getStringExtra(EXTRA_APP_ID);
         if (savedInstanceState == null) {
             // Only restore last user on the initial creation
@@ -170,10 +180,9 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
         }
     }
 
-    private void initPersonaIdManager() {
-        if (personalIdManager == null) {
-            personalIdManager = PersonalIdManager.getInstance();
-            personalIdManager.init(this);
+    private void ensurePersonalIdSessionManager() {
+        if (personalIdSessionManager == null) {
+            personalIdSessionManager = PersonalIdSessionManager.getInstance();
         }
     }
 
@@ -231,11 +240,11 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
         if (loginManagedByPersonalId()) {
             //Unlock and then auto login
             PersonalIdUnlocker.INSTANCE.unlock(
-                    this, UnlockPolicy.ALWAYS, success -> {
+                    this, UnlockPolicy.ALWAYS, (success, error) -> {
                         if (success) {
                             String username = uiController.getEnteredUsername();
                             String seatedAppId = CommCareApplication.instance().getCurrentApp().getUniqueId();
-                            String pass = personalIdManager.getStoredPasswordForApp(
+                            String pass = PersonalIdCredentialProvider.getStoredPasswordForApp(
                                     seatedAppId,
                                     username
                             );
@@ -309,12 +318,28 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
                 dataPullMode
         );
 
-        LoginController controller = new LoginController(this);
-        controller.start(this, request, createLoginProgressListener(), this::handleLoginResult);
+        loginViewModel.start(request);
     }
 
-    private LoginProgressListener createLoginProgressListener() {
-        return progress -> runOnUiThread(() -> updateLoginProgressUi(progress));
+    private void observeLoginPipeline() {
+        loginViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
+
+        loginViewModel.getProgress().observe(this, progress -> {
+            if (progress != null) {
+                updateLoginProgressUi(progress);
+            }
+        });
+
+        loginViewModel.getResult().observe(this, result -> {
+            if (result == null) {
+                return;
+            }
+
+            // Claim the result before acting on it; otherwise an activity recreated after login
+            // completes is handed the same outcome again and finishes twice.
+            loginViewModel.consumeResult();
+            handleLoginResult(result);
+        });
     }
 
     private void updateLoginProgressUi(LoginProgress progress) {
@@ -322,7 +347,7 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
         int taskId = taskIdForPhase(phase);
 
         if (phase != currentLoginPhase) {
-            dismissLoginProgressDialog();
+            dismissDialogForCurrentPhase();
             currentLoginPhase = phase;
             showProgressDialog(taskId);
         }
@@ -345,15 +370,55 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
         return TASK_KEY_EXCHANGE;
     }
 
-    private void dismissLoginProgressDialog() {
+    /**
+     * The login engine runs its tasks on a HeadlessTaskConnector, so they are never registered with
+     * the activity's task connector and the base implementation has nothing to cancel. Cancel the
+     * pipeline's job instead, which tears down the running task through its cancellation handler.
+     */
+    @Override
+    public void cancelCurrentTask() {
+        if (loginViewModel == null || !loginViewModel.cancelLogin()) {
+            super.cancelCurrentTask();
+            return;
+        }
+
+        Logger.log(LogTypes.TYPE_USER, "Login cancelled by user during "
+                + currentLoginPhase + " phase");
+        dismissLoginProgressDialog();
+    }
+
+    /**
+     * Hands one phase's dialog off to the next. Only the phase we last showed a dialog for is
+     * dismissed, so a dialog restored onto a recreated activity survives being re-reported.
+     */
+    private void dismissDialogForCurrentPhase() {
         if (currentLoginPhase != null) {
             dismissProgressDialogForTask(taskIdForPhase(currentLoginPhase));
             currentLoginPhase = null;
         }
     }
 
+    /**
+     * Ends the login's hold on the screen. Whichever login dialog is up goes, rather than only the
+     * one the phase still knows about: the phase is the stalest record of what the user is actually
+     * looking at, and no login dialog left up past here would be dismissed by anything else.
+     */
+    private void dismissLoginProgressDialog() {
+        dismissDialogForCurrentPhase();
+
+        if (isShowingLoginProgressDialog()) {
+            dismissCurrentProgressDialog();
+        }
+    }
+
+    private boolean isShowingLoginProgressDialog() {
+        CustomProgressDialog dialog = getCurrentProgressDialog();
+        return dialog != null && (dialog.getTaskId() == TASK_KEY_EXCHANGE
+                || dialog.getTaskId() == DataPullTask.DATA_PULL_TASK_ID);
+    }
+
     private AuthSource determineAuthSource() {
-        if (personalIdManager.isloggedIn() && loginManagedByPersonalId()) {
+        if (personalIdSessionManager.isloggedIn() && loginManagedByPersonalId()) {
             return AuthSource.PersonalId;
         }
 
@@ -448,7 +513,9 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
             invalidateOptionsMenu();
             usernameBeforeRotation = passwordOrPinBeforeRotation = null;
         } else if (requestCode == ConnectConstants.PERSONAL_ID_SIGN_UP_LAUNCH) {
-            personalIdManager.handleFinishedActivity(this, resultCode);
+            if (resultCode == RESULT_OK) {
+                openDrawer();
+            }
         }
 
         super.onActivityResult(requestCode, resultCode, intent);
@@ -516,13 +583,13 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
 
     private void onLoginSuccess(LoginResult.Success success) {
         if (success.getPostLoginOutcome().getNeedsPersonalIdLinkCheck()) {
-            personalIdManager.checkPersonalIdLink(
+            PersonalIdAppLinkPromptHelper.checkPersonalIdLink(
                     this,
                     success.getPersonalIdManagedLogin(),
                     success.getAppId(),
                     success.getUsername(),
                     success.getLinkPassword(),
-                    linkSuccess -> finishWithSuccess(success, linkSuccess)
+                    (linkSuccess, error) -> finishWithSuccess(success, linkSuccess)
             );
 
             return;
@@ -630,7 +697,7 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
     private void handleFailedConnectSignIn() {
         if (loginManagedByPersonalId()) {
             ApplicationRecord record = CommCareApplication.instance().getCurrentApp().getAppRecord();
-            PersonalIdManager.ConnectAppMangement appState = personalIdManager.evaluateAppState(
+            PersonalIdSessionManager.ConnectAppManagement appState = PersonalIdAppStateEvaluator.evaluateAppState(
                     record.getUniqueId(),
                     getUniformUsername()
             );
@@ -679,8 +746,8 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
         menu.findItem(MENU_ACQUIRE_PERMISSIONS).setVisible(true);
         menu.findItem(MENU_FORGOT_PIN).setVisible(uiController.getLoginMode() == LoginMode.PIN);
         menu.findItem(MENU_PERSONAL_ID_SIGN_IN).setVisible(
-                !personalIdManager.isloggedIn() && personalIdManager.checkDeviceCompability());
-        menu.findItem(MENU_PERSONAL_ID_FORGET).setVisible(personalIdManager.isloggedIn());
+                !personalIdSessionManager.isloggedIn() && PersonalIdDeviceCompatibility.isSupported());
+        menu.findItem(MENU_PERSONAL_ID_FORGET).setVisible(personalIdSessionManager.isloggedIn());
         return true;
     }
 
@@ -716,7 +783,7 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
                 registerPersonalIdUser();
                 return true;
             case MENU_PERSONAL_ID_FORGET:
-                personalIdManager.forgetUser(AnalyticsParamValue.PERSONAL_ID_FORGOT_USER_LOGIN_PAGE);
+                personalIdSessionManager.forgetUser(AnalyticsParamValue.PERSONAL_ID_FORGOT_USER_LOGIN_PAGE);
                 uiController.setPasswordOrPin("");
                 setConnectAppState(Unmanaged);
                 uiController.refreshView();
@@ -1012,7 +1079,7 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
     }
 
     private void registerPersonalIdUser() {
-        personalIdManager.launchPersonalId(this, ConnectConstants.PERSONAL_ID_SIGN_UP_LAUNCH);
+        ConnectNavHelper.launchPersonalId(this, ConnectConstants.PERSONAL_ID_SIGN_UP_LAUNCH);
     }
 
     protected void seatAppIfNeeded(String appId) {
@@ -1034,9 +1101,9 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
     }
 
     protected void evaluateConnectAppState() {
-        if (personalIdManager.isloggedIn()) {
+        if (personalIdSessionManager.isloggedIn()) {
             String seatedAppId = CommCareApplication.instance().getCurrentApp().getUniqueId();
-            PersonalIdManager.ConnectAppMangement appState = personalIdManager.evaluateAppState(
+            PersonalIdSessionManager.ConnectAppManagement appState = PersonalIdAppStateEvaluator.evaluateAppState(
                     seatedAppId,
                     uiController.getEnteredUsername()
             );
@@ -1059,7 +1126,7 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
         return connectAppState == PersonalId || connectAppState == Connect;
     }
 
-    public void setConnectAppState(PersonalIdManager.ConnectAppMangement connectAppState) {
+    public void setConnectAppState(PersonalIdSessionManager.ConnectAppManagement connectAppState) {
         this.connectAppState = connectAppState;
     }
 
@@ -1068,7 +1135,12 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
         return shouldShowDrawerAfterCheck(true);
     }
 
-    protected PersonalIdManager.ConnectAppMangement getConnectAppState() {
+    @Override
+    protected BaseDrawerController.NavItemType getCurrentDrawerSection() {
+        return BaseDrawerController.NavItemType.COMMCARE_APPS;
+    }
+
+    protected PersonalIdSessionManager.ConnectAppManagement getConnectAppState() {
         return connectAppState;
     }
 }

@@ -14,8 +14,10 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.tabs.TabLayout
 import io.mockk.every
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
+import io.mockk.verify
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.RecordedRequest
@@ -27,19 +29,23 @@ import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectTaskRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.ConnectLearnJobTestData
+import org.commcare.connect.ConnectAppUtils
+import org.commcare.connect.ConnectJobTestData
 import org.commcare.connect.MessageManager
-import org.commcare.connect.PersonalIdManager
+import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.network.ConnectMockApiServer
+import org.commcare.connect.opportunityHomeSurface
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalId.PersonalIdUnlocker
+import org.commcare.views.connect.ConnectCtaBar
 import org.commcare.views.connect.ConnectTaskCard
+import org.commcare.views.dialogs.CustomProgressDialog
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -68,7 +74,7 @@ import java.util.Date
 class ConnectDeliveryMoreFragmentTest {
     private lateinit var activity: ConnectActivity
     private lateinit var navHostFragment: NavHostFragment
-    private lateinit var savedStatus: PersonalIdManager.PersonalIdStatus
+    private lateinit var savedStatus: PersonalIdSessionManager.PersonalIdStatus
     private lateinit var job: ConnectJobRecord
     private val mockApi = ConnectMockApiServer()
 
@@ -80,8 +86,8 @@ class ConnectDeliveryMoreFragmentTest {
 
     @Before
     fun setUp() {
-        savedStatus = PersonalIdManager.getInstance().status
-        PersonalIdManager.getInstance().status = PersonalIdManager.PersonalIdStatus.LoggedIn
+        savedStatus = PersonalIdSessionManager.getInstance().status
+        PersonalIdSessionManager.getInstance().status = PersonalIdSessionManager.PersonalIdStatus.LoggedIn
         mockApi.start()
         mockApi.server.dispatcher = pathRoutingDispatcher()
         ConnectSyncPreferences.getInstance().clearAll()
@@ -90,7 +96,7 @@ class ConnectDeliveryMoreFragmentTest {
         every { MessageManager.retrieveMessages(any(), any()) } returns Unit
 
         mockkStatic(FirebaseAnalyticsUtil::class)
-        every { FirebaseAnalyticsUtil.reportConnectTabChange(any()) } returns Unit
+        every { FirebaseAnalyticsUtil.reportConnectTabChange(any(), any()) } returns Unit
         every { FirebaseAnalyticsUtil.getNavControllerPageChangeLoggingListener() } returns
             object : NavController.OnDestinationChangedListener {
                 override fun onDestinationChanged(
@@ -102,6 +108,9 @@ class ConnectDeliveryMoreFragmentTest {
 
         mockkStatic(AppUtils::class)
         every { AppUtils.isAppInstalled(any()) } returns false
+
+        mockkObject(ConnectAppUtils)
+        every { ConnectAppUtils.downloadApp(any(), any()) } returns true
 
         // Counts as unlocked this session, so opening a conversation task navigates rather than
         // raising a biometric prompt.
@@ -125,7 +134,7 @@ class ConnectDeliveryMoreFragmentTest {
 
     @After
     fun tearDown() {
-        PersonalIdManager.getInstance().status = savedStatus
+        PersonalIdSessionManager.getInstance().status = savedStatus
         PersonalIdUnlocker.resetSession()
         mockApi.shutdown()
         unmockkAll()
@@ -216,21 +225,17 @@ class ConnectDeliveryMoreFragmentTest {
     }
 
     @Test
-    fun `tapping a relearn task goes to the download screen while the delivery app is missing`() {
+    fun `tapping a relearn task downloads the delivery app without leaving the tab`() {
         val moreTab = openMoreTab(deliveryProgressJson(tasks = listOf(taskJson(mode = RELEARN_MODE))))
 
         activity.runOnUiThread { moreTab.taskCards().first().performClick() }
         ShadowLooper.idleMainLooper()
 
-        assertEquals(R.id.connect_downloading_fragment, navController.currentDestination?.id)
-        assertEquals(
-            activity.getString(R.string.connect_downloading_delivery),
-            navController.currentBackStackEntry?.arguments?.getString(DOWNLOAD_TITLE_ARG),
-        )
-        assertFalse(
-            "a relearn task downloads the delivery app, not the learn app",
-            navController.currentBackStackEntry!!.arguments!!.getBoolean(DOWNLOAD_LEARNING_ARG, true),
-        )
+        verify {
+            ConnectAppUtils.downloadApp(ConnectJobTestData.DELIVERY_APP_INSTALL_URL, any())
+        }
+        assertEquals(R.id.connect_opportunity_home_fragment, navController.currentDestination?.id)
+        assertInstallDialogShowing(moreTab, R.string.connect_downloading_delivery)
     }
 
     @Test
@@ -257,7 +262,7 @@ class ConnectDeliveryMoreFragmentTest {
         val title = moreTab.requireView().findViewById<TextView>(R.id.revisit_learning_title)
         val completedLine = moreTab.requireView().findViewById<TextView>(R.id.revisit_learning_completed)
 
-        assertEquals(ConnectLearnJobTestData.JOB_TITLE, title.text.toString())
+        assertEquals(ConnectJobTestData.JOB_TITLE, title.text.toString())
         assertEquals(
             activity.getString(
                 R.string.connect_delivery_revisit_learning_completed,
@@ -277,7 +282,7 @@ class ConnectDeliveryMoreFragmentTest {
 
         moreTab.performClick(R.id.revisit_learning_certificate_button)
         assertEquals(View.VISIBLE, certificate.visibility)
-        assertEquals(ConnectLearnJobTestData.JOB_TITLE, subject.text.toString())
+        assertEquals(ConnectJobTestData.JOB_TITLE, subject.text.toString())
 
         moreTab.performClick(R.id.revisit_learning_certificate_button)
         assertEquals(View.GONE, certificate.visibility)
@@ -294,7 +299,7 @@ class ConnectDeliveryMoreFragmentTest {
         assertEquals(
             activity.getString(
                 R.string.connect_learn_cert_score,
-                (ConnectLearnJobTestData.PASSING_SCORE + 10).toString(),
+                (ConnectJobTestData.PASSING_SCORE + 10).toString(),
             ),
             score.text.toString(),
         )
@@ -313,8 +318,8 @@ class ConnectDeliveryMoreFragmentTest {
 
     @Test
     fun `revisiting learning is offered even before the device has synced any learning`() {
-        ConnectJobUtils.storeAssessments(appContext, emptyList(), ConnectLearnJobTestData.JOB_UUID, true)
-        job = ConnectJobUtils.getCompositeJob(ConnectLearnJobTestData.JOB_UUID)!!
+        ConnectJobUtils.storeAssessments(appContext, emptyList(), ConnectJobTestData.JOB_UUID, true)
+        job = ConnectJobUtils.getCompositeJob(ConnectJobTestData.JOB_UUID)!!
 
         val moreTab = openMoreTab(deliveryProgressJson(tasks = emptyList()))
         val view = moreTab.requireView()
@@ -341,8 +346,8 @@ class ConnectDeliveryMoreFragmentTest {
 
     @Test
     fun `offline the card says the certificate waits on a connection rather than a sync`() {
-        ConnectJobUtils.storeAssessments(appContext, emptyList(), ConnectLearnJobTestData.JOB_UUID, true)
-        job = ConnectJobUtils.getCompositeJob(ConnectLearnJobTestData.JOB_UUID)!!
+        ConnectJobUtils.storeAssessments(appContext, emptyList(), ConnectJobTestData.JOB_UUID, true)
+        job = ConnectJobUtils.getCompositeJob(ConnectJobTestData.JOB_UUID)!!
 
         val moreTab = openMoreTab(deliveryProgressJson(tasks = emptyList()))
         goOffline()
@@ -369,21 +374,46 @@ class ConnectDeliveryMoreFragmentTest {
         )
     }
 
+    /**
+     * Only one app installs at a time, so a tab opened while another screen's install is running has
+     * to report that install rather than start a second one it would then wait on forever.
+     */
     @Test
-    fun `viewing learning goes to the download screen while the learn app is missing`() {
+    fun `a task tapped while an install is already running does not start a second download`() {
+        openMoreTab(deliveryProgressJson(tasks = listOf(taskJson(mode = RELEARN_MODE))))
+        startInstallFromDashboard()
+        selectTabForPosition(ConnectDeliveryHomeFragment.TAB_MORE)
+        val moreTab = getMoreTabFragment()
+
+        activity.runOnUiThread { moreTab.taskCards().first().performClick() }
+        ShadowLooper.idleMainLooper()
+
+        verify(exactly = 1) { ConnectAppUtils.downloadApp(any(), any()) }
+        assertNull(
+            "the More tab must not raise a dialog over an install it does not own",
+            moreTab.childFragmentManager.findFragmentByTag(INSTALL_DIALOG_TAG),
+        )
+    }
+
+    /** Without the app there is nothing to clear a task with, so the bar stays live to download it. */
+    @Test
+    fun `the launch bar stays enabled with a task pending while the app is missing`() {
+        openMoreTab(deliveryProgressJson(tasks = listOf(taskJson())))
+
+        assertEquals(View.VISIBLE, getDeliveryCtaBar().visibility)
+        assertTrue(getDeliveryCtaBar().isCtaEnabled)
+    }
+
+    @Test
+    fun `viewing learning downloads the learn app without leaving the tab`() {
         val moreTab = openMoreTab(deliveryProgressJson(tasks = emptyList()))
 
         moreTab.performClick(R.id.revisit_learning_view_button)
         ShadowLooper.idleMainLooper()
 
-        assertEquals(R.id.connect_downloading_fragment, navController.currentDestination?.id)
-        assertEquals(
-            activity.getString(R.string.connect_downloading_learn),
-            navController.currentBackStackEntry?.arguments?.getString(DOWNLOAD_TITLE_ARG),
-        )
-        assertTrue(
-            navController.currentBackStackEntry!!.arguments!!.getBoolean(DOWNLOAD_LEARNING_ARG, false),
-        )
+        verify { ConnectAppUtils.downloadApp(ConnectJobTestData.LEARN_APP_INSTALL_URL, any()) }
+        assertEquals(R.id.connect_opportunity_home_fragment, navController.currentDestination?.id)
+        assertInstallDialogShowing(moreTab, R.string.connect_downloading_learn)
     }
 
     @Test
@@ -423,23 +453,27 @@ class ConnectDeliveryMoreFragmentTest {
         )
     }
 
+    /** A pending task has to be cleared in the delivery app, so the launch bar stands down. */
     @Test
-    fun `the shared launch bar hides on the more tab and returns with the dashboard`() {
+    fun `an installed app with a task pending disables the launch bar on every tab`() {
+        every { AppUtils.isAppInstalled(any()) } returns true
+        openMoreTab(deliveryProgressJson(tasks = listOf(taskJson())))
+
+        assertEquals(View.VISIBLE, getDeliveryCtaBar().visibility)
+        assertFalse(getDeliveryCtaBar().isCtaEnabled)
+
+        selectTabForPosition(ConnectDeliveryHomeFragment.TAB_DASHBOARD)
+
+        assertEquals(View.VISIBLE, getDeliveryCtaBar().visibility)
+        assertFalse(getDeliveryCtaBar().isCtaEnabled)
+    }
+
+    @Test
+    fun `an installed app with nothing pending leaves the launch bar enabled`() {
+        every { AppUtils.isAppInstalled(any()) } returns true
         openMoreTab(deliveryProgressJson(tasks = emptyList()))
-        val home = homeFragment()
-        val ctaBar = home.requireView().findViewById<View>(R.id.connect_delivery_cta_bar)
 
-        assertEquals(View.GONE, ctaBar.visibility)
-
-        activity.runOnUiThread {
-            home
-                .requireView()
-                .findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.connect_delivery_home_view_pager)
-                .setCurrentItem(ConnectDeliveryHomeFragment.TAB_DASHBOARD, false)
-        }
-        ShadowLooper.idleMainLooper()
-
-        assertEquals(View.VISIBLE, ctaBar.visibility)
+        assertTrue(getDeliveryCtaBar().isCtaEnabled)
     }
 
     /**
@@ -452,7 +486,7 @@ class ConnectDeliveryMoreFragmentTest {
         activity.setActiveJob(job)
         activity.runOnUiThread {
             navController.navigate(
-                R.id.action_connect_jobs_list_fragment_to_connect_job_delivery_progress_fragment,
+                R.id.connect_opportunity_home_fragment,
                 Bundle().apply {
                     putInt(ConnectDeliveryHomeFragment.TAB_POSITION, ConnectDeliveryHomeFragment.TAB_MORE)
                 },
@@ -464,7 +498,7 @@ class ConnectDeliveryMoreFragmentTest {
         layOutHierarchy()
 
         val moreTab =
-            homeFragment()
+            getHomeFragment()
                 .childFragmentManager
                 .fragments
                 .filterIsInstance<ConnectDeliveryMoreFragment>()
@@ -481,19 +515,43 @@ class ConnectDeliveryMoreFragmentTest {
         deliveryProgressBody = progressJson
         ConnectSyncPreferences.getInstance().clearAll()
 
-        activity.runOnUiThread { homeFragment().refresh(true) }
+        activity.runOnUiThread { getHomeFragment().refresh(true) }
         ShadowLooper.idleMainLooper()
 
         awaitDeliverySync()
         layOutHierarchy()
     }
 
-    private fun homeFragment(): ConnectDeliveryHomeFragment =
-        navHostFragment.childFragmentManager.primaryNavigationFragment as ConnectDeliveryHomeFragment
+    private fun getHomeFragment(): ConnectDeliveryHomeFragment = navHostFragment.opportunityHomeSurface()
+
+    private fun getMoreTabFragment(): ConnectDeliveryMoreFragment =
+        getHomeFragment()
+            .childFragmentManager
+            .fragments
+            .filterIsInstance<ConnectDeliveryMoreFragment>()
+            .first()
+
+    private fun getDeliveryCtaBar(): ConnectCtaBar = getHomeFragment().requireView().findViewById(R.id.connect_delivery_cta_bar)
+
+    private fun selectTabForPosition(position: Int) {
+        val tabs =
+            getHomeFragment().requireView().findViewById<TabLayout>(R.id.connect_delivery_home_tabs)
+        activity.runOnUiThread { tabs.getTabAt(position)?.select() }
+        ShadowLooper.idleMainLooper()
+        layOutHierarchy()
+    }
+
+    /** Starts a delivery-app install the way a user does, from the launch bar on the Dashboard tab. */
+    private fun startInstallFromDashboard() {
+        selectTabForPosition(ConnectDeliveryHomeFragment.TAB_DASHBOARD)
+        val ctaButton = getDeliveryCtaBar().findViewById<View>(R.id.cta_button)
+        activity.runOnUiThread { ctaButton.performClick() }
+        ShadowLooper.idleMainLooper()
+    }
 
     /** The More entry in the tab strip, which carries the pending-task badge. */
     private fun moreTabHeader(): TabLayout.Tab =
-        homeFragment()
+        getHomeFragment()
             .requireView()
             .findViewById<TabLayout>(R.id.connect_delivery_home_tabs)
             .getTabAt(ConnectDeliveryHomeFragment.TAB_MORE)!!
@@ -553,7 +611,7 @@ class ConnectDeliveryMoreFragmentTest {
      * after the database write — then drains the main looper so the resulting UI update lands.
      */
     private fun awaitDeliverySync() {
-        val syncKey = ConnectRepository.SYNC_KEY_DELIVERY_PREFIX + ConnectLearnJobTestData.JOB_UUID
+        val syncKey = ConnectRepository.SYNC_KEY_DELIVERY_PREFIX + ConnectJobTestData.JOB_UUID
         val prefs = ConnectSyncPreferences.getInstance()
         val deadline = System.currentTimeMillis() + SYNC_TIMEOUT_MS
 
@@ -609,17 +667,17 @@ class ConnectDeliveryMoreFragmentTest {
      */
     private fun seedDeliveryJob(): ConnectJobRecord {
         val seeded =
-            ConnectLearnJobTestData.job().apply {
+            ConnectJobTestData.job().apply {
                 status = ConnectJobRecord.STATUS_DELIVERING
             }
         ConnectJobUtils.storeJobs(appContext, listOf(seeded), true)
         ConnectJobUtils.storeAssessments(
             appContext,
             seeded.assessments,
-            ConnectLearnJobTestData.JOB_UUID,
+            ConnectJobTestData.JOB_UUID,
             true,
         )
-        return ConnectJobUtils.getCompositeJob(ConnectLearnJobTestData.JOB_UUID)!!
+        return ConnectJobUtils.getCompositeJob(ConnectJobTestData.JOB_UUID)!!
     }
 
     /**
@@ -656,10 +714,24 @@ class ConnectDeliveryMoreFragmentTest {
         shadowOf(manager).setActiveNetworkInfo(null)
     }
 
+    /**
+     * The More tab has no action bar of its own, so an install it starts is reported in a blocking
+     * dialog naming [downloadingRes].
+     */
+    private fun assertInstallDialogShowing(
+        moreTab: ConnectDeliveryMoreFragment,
+        downloadingRes: Int,
+    ) {
+        val dialog =
+            moreTab.childFragmentManager.findFragmentByTag(INSTALL_DIALOG_TAG) as? CustomProgressDialog
+        assertNotNull("an install dialog should be showing", dialog)
+        val title = dialog!!.requireDialog().findViewById<TextView>(R.id.dialog_title_text)
+        assertEquals(activity.getString(downloadingRes), title.text.toString())
+    }
+
     private companion object {
         const val DELIVERY_PROGRESS_PATH = "/delivery_progress"
-        const val DOWNLOAD_TITLE_ARG = "title"
-        const val DOWNLOAD_LEARNING_ARG = "learning"
+        const val INSTALL_DIALOG_TAG = "connect_install_progress"
         const val LEARNER_NAME = "Test User"
         const val RELEARN_MODE = "relearn"
         const val SYNC_TIMEOUT_MS = 10_000L

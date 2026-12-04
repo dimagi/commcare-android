@@ -7,6 +7,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
 import org.commcare.android.database.connect.models.ConnectUserRecord
+import org.commcare.android.util.runTeardownSteps
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.dalvik.R
@@ -41,21 +42,7 @@ abstract class BasePersonalIdProfileTest {
     @Before
     fun setUp() {
         connectUserDatabaseUtilMock = Mockito.mockStatic(ConnectUserDatabaseUtil::class.java)
-        user =
-            ConnectUserRecord(
-                "+11234567890",
-                "test-user-id",
-                "test-password",
-                "Ada Lovelace",
-                "",
-                null,
-                null,
-                false,
-                "",
-                false,
-            ).apply {
-                email = "ada@example.com"
-            }
+        user = buildUser()
         connectUserDatabaseUtilMock
             .`when`<ConnectUserRecord> { ConnectUserDatabaseUtil.getUser() }
             .thenReturn(user)
@@ -72,17 +59,36 @@ abstract class BasePersonalIdProfileTest {
 
     @After
     fun tearDown() {
-        activityController.pause().stop().destroy()
-        connectUserDatabaseUtilMock.close()
-        firebaseAnalyticsUtilMock.close()
-        mockApiServer.shutdown()
+        runTeardownSteps(
+            { activityController.pause().stop().destroy() },
+            { connectUserDatabaseUtilMock.close() },
+            { firebaseAnalyticsUtilMock.close() },
+            { mockApiServer.shutdown() },
+        )
     }
+
+    protected open fun buildUser(): ConnectUserRecord =
+        ConnectUserRecord(
+            "+11234567890",
+            "test-user-id",
+            "test-password",
+            "Ada Lovelace",
+            "",
+            null,
+            null,
+            false,
+            "",
+            false,
+        ).apply {
+            email = "ada@example.com"
+        }
 
     private fun launchProfileActivity() {
         activityController = Robolectric.buildActivity(PersonalIdProfileActivity::class.java)
         activity =
             activityController
                 .create()
+                .postCreate(null)
                 .start()
                 .resume()
                 .get()

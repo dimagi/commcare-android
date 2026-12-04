@@ -5,6 +5,7 @@ import com.google.gson.Gson
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.commcare.connect.network.personalId.PersonalIdApiErrorBody
 import org.commcare.core.network.ModernHttpRequester
 import org.commcare.util.LogTypes
 import org.commcare.utils.GlobalErrorUtil
@@ -20,6 +21,10 @@ import java.io.InputStream
 import java.nio.charset.StandardCharsets
 
 object NetworkUtils {
+    const val LOGIN_FROM_DIFFERENT_DEVICE = "LOGIN_FROM_DIFFERENT_DEVICE"
+    private const val OPPORTUNITY_FULL = "OPPORTUNITY_FULL"
+    private const val OPPORTUNITY_ENDED = "OPPORTUNITY_ENDED"
+
     @JvmStatic
     fun getErrorBody(stream: InputStream?): String {
         try {
@@ -34,24 +39,31 @@ object NetworkUtils {
     }
 
     /**
-     * Extracts error_code and error_sub_code from a JSON error response body.
-     * If the stream is null or parsing fails, returns empty strings for both codes.
+     * Reads the client-relevant fields out of a JSON error response body. An empty, malformed, or
+     * incomplete body yields empty codes and null counts rather than an error.
      *
      * @param errorBody The JSON error response body as a string.
-     * @return Pair of error_code and error_sub_code
      */
     @JvmStatic
-    fun getErrorCodes(errorBody: String): Pair<String, String> {
-        var errorCode = ""
-        var errorSubCode = ""
-        try {
-            val json = JSONObject(errorBody)
-            errorCode = json.optString("error_code", "")
-            errorSubCode = json.optString("error_sub_code", "")
-        } catch (e: Exception) {
-            Logger.exception("Error parsing error_code", e)
+    fun parseErrorBody(errorBody: String): PersonalIdApiErrorBody {
+        val emptyErrorBody =
+            PersonalIdApiErrorBody(errorCode = "", errorSubCode = "", retryAfterSeconds = null, attemptsLeft = null)
+        if (errorBody.isEmpty()) {
+            return emptyErrorBody
         }
-        return Pair(errorCode, errorSubCode)
+
+        return try {
+            val json = JSONObject(errorBody)
+            PersonalIdApiErrorBody(
+                errorCode = json.optString("error_code", ""),
+                errorSubCode = json.optString("error_sub_code", ""),
+                retryAfterSeconds = json.optInt("retry_after_seconds", -1).takeIf { it > 0 },
+                attemptsLeft = json.optInt("attempts_left", -1).takeIf { it > 0 },
+            )
+        } catch (e: Exception) {
+            Logger.exception("Error parsing API error body", e)
+            emptyErrorBody
+        }
     }
 
     @JvmStatic
@@ -146,11 +158,14 @@ object NetworkUtils {
     }
 
     @JvmStatic
-    fun checkForLoginFromDifferentDevice(errorBody: String?): Boolean {
+    fun hasErrorCode(
+        errorBody: String?,
+        errorCode: String,
+    ): Boolean {
         if (errorBody == null) return false
         return try {
             val json = JSONObject(errorBody)
-            "LOGIN_FROM_DIFFERENT_DEVICE" == json.optStringSafe("error_code", null)
+            errorCode == json.optStringSafe("error_code", null)
         } catch (_: JSONException) {
             false
         }
@@ -175,10 +190,24 @@ object NetworkUtils {
             }
 
             400 -> {
-                if (checkForLoginFromDifferentDevice(errorBody)) {
-                    GlobalErrorUtil.triggerGlobalError(GlobalErrors.PERSONALID_LOGIN_FROM_DIFFERENT_DEVICE_ERROR)
+                when {
+                    hasErrorCode(errorBody, LOGIN_FROM_DIFFERENT_DEVICE) -> {
+                        GlobalErrorUtil.triggerGlobalError(GlobalErrors.PERSONALID_LOGIN_FROM_DIFFERENT_DEVICE_ERROR)
+                        BaseApiHandler.PersonalIdOrConnectApiErrorCodes.BAD_REQUEST_ERROR
+                    }
+
+                    hasErrorCode(errorBody, OPPORTUNITY_FULL) -> {
+                        BaseApiHandler.PersonalIdOrConnectApiErrorCodes.OPPORTUNITY_FULL_ERROR
+                    }
+
+                    hasErrorCode(errorBody, OPPORTUNITY_ENDED) -> {
+                        BaseApiHandler.PersonalIdOrConnectApiErrorCodes.OPPORTUNITY_ENDED_ERROR
+                    }
+
+                    else -> {
+                        BaseApiHandler.PersonalIdOrConnectApiErrorCodes.BAD_REQUEST_ERROR
+                    }
                 }
-                BaseApiHandler.PersonalIdOrConnectApiErrorCodes.BAD_REQUEST_ERROR
             }
 
             in 500..509 -> {

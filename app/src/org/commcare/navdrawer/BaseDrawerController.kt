@@ -3,9 +3,12 @@ package org.commcare.navdrawer
 import android.graphics.Color
 import android.view.MenuItem
 import android.view.View
+import androidx.annotation.DrawableRes
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.graphics.drawable.DrawerArrowDrawable
 import androidx.core.view.GravityCompat
+import androidx.drawerlayout.widget.DrawerLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
@@ -13,7 +16,7 @@ import org.commcare.activities.CommCareActivity
 import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.ConnectConstants
 import org.commcare.connect.ConnectNavHelper
-import org.commcare.connect.PersonalIdManager
+import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectMessagingDatabaseHelper
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.BuildConfig
@@ -35,6 +38,11 @@ class BaseDrawerController(
     private lateinit var navDrawerAdapter: NavDrawerAdapter
     private var hasRefreshed = false
     private var showingError = false
+    private val backArrow =
+        DrawerArrowDrawable(activity).apply {
+            color = Color.WHITE
+            progress = 1f
+        }
     var lastPhotoUploadFailed: Boolean = false
 
     /** Enum to represent navigation drawer menu items */
@@ -88,6 +96,8 @@ class BaseDrawerController(
         binding.drawerLayout.addDrawerListener(drawerToggle)
         (activity as? AppCompatActivity)?.apply {
             drawerToggle.drawerArrowDrawable.color = Color.WHITE
+            // The toolbar has no up icon yet, so supply the back arrow shown when the sidebar icon is off.
+            drawerToggle.setHomeAsUpIndicator(backArrow)
             drawerToggle.syncState()
         }
     }
@@ -116,12 +126,10 @@ class BaseDrawerController(
                 GlobalErrorUtil.dismissGlobalErrors()
             }
 
-            PersonalIdManager
-                .getInstance()
-                .launchPersonalId(
-                    activity,
-                    ConnectConstants.PERSONAL_ID_SIGN_UP_LAUNCH,
-                )
+            ConnectNavHelper.launchPersonalId(
+                activity,
+                ConnectConstants.PERSONAL_ID_SIGN_UP_LAUNCH,
+            )
             closeDrawer()
         }
 
@@ -145,14 +153,9 @@ class BaseDrawerController(
             ConnectNavHelper.unlockAndGoToProfile(
                 activity,
                 listener =
-                    object : ConnectActivityCompleteListener {
-                        override fun connectActivityComplete(
-                            success: Boolean,
-                            error: String?,
-                        ) {
-                            if (success) {
-                                closeDrawer()
-                            }
+                    ConnectActivityCompleteListener { success, _ ->
+                        if (success) {
+                            closeDrawer()
                         }
                     },
             )
@@ -171,7 +174,7 @@ class BaseDrawerController(
     }
 
     fun refreshDrawerContent() {
-        if (PersonalIdManager.getInstance().isloggedIn()) {
+        if (PersonalIdSessionManager.getInstance().isloggedIn()) {
             setSignedInState(true)
             binding.ivNotification.setImageResource(getNotificationIcon(activity))
 
@@ -259,7 +262,7 @@ class BaseDrawerController(
             binding.signedOutText.visibility = View.GONE
             binding.signInButton.visibility = View.GONE
             binding.errorContainer.visibility = View.VISIBLE
-            binding.errorIcon.visibility = View.VISIBLE
+            binding.signedOutAvatar.setImageResource(R.drawable.ic_personalid_avatar_error)
 
             binding.errorTitle.setText(globalError.titleId)
             binding.errorMessage.setText(globalError.messageId)
@@ -272,22 +275,46 @@ class BaseDrawerController(
             binding.signedOutText.visibility = View.VISIBLE
             binding.signInButton.visibility = View.VISIBLE
             binding.errorContainer.visibility = View.GONE
-            binding.errorIcon.visibility = View.GONE
+            binding.signedOutAvatar.setImageResource(R.drawable.ic_personalid_avatar_placeholder)
         }
     }
 
-    private fun shouldShowWorkHistory(): Boolean = PersonalIdManager.getInstance().isloggedIn()
+    private fun shouldShowWorkHistory(): Boolean = PersonalIdSessionManager.getInstance().isloggedIn()
 
-    private fun shouldShowNotifications(): Boolean = PersonalIdManager.getInstance().isloggedIn()
+    private fun shouldShowNotifications(): Boolean = PersonalIdSessionManager.getInstance().isloggedIn()
 
-    private fun shouldShowManageProfile(): Boolean = PersonalIdManager.getInstance().isloggedIn()
+    private fun shouldShowManageProfile(): Boolean = PersonalIdSessionManager.getInstance().isloggedIn()
 
     fun closeDrawer() {
         binding.drawerLayout.closeDrawer(GravityCompat.START)
     }
 
     fun openDrawer() {
+        refreshDrawerContent()
+        hasRefreshed = true
         binding.drawerLayout.openDrawer(GravityCompat.START)
+    }
+
+    // Screens nested inside a section show back and can't swipe the sidebar open.
+    fun setTopLevel(
+        isTopLevel: Boolean,
+        isLocked: Boolean = false,
+    ) {
+        drawerToggle.isDrawerIndicatorEnabled = isTopLevel
+        val lockMode =
+            if (isTopLevel && !isLocked) DrawerLayout.LOCK_MODE_UNLOCKED else DrawerLayout.LOCK_MODE_LOCKED_CLOSED
+        binding.drawerLayout.setDrawerLockMode(lockMode)
+    }
+
+    /** Sets the icon shown in place of the sidebar icon; null restores the back arrow. */
+    fun setUpIndicator(
+        @DrawableRes iconRes: Int?,
+    ) {
+        if (iconRes == null) {
+            drawerToggle.setHomeAsUpIndicator(backArrow)
+        } else {
+            drawerToggle.setHomeAsUpIndicator(iconRes)
+        }
     }
 
     fun isShowingError(): Boolean = showingError

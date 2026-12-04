@@ -3,8 +3,6 @@ package org.commcare.connect.database;
 import static org.commcare.connect.ConnectConstants.OPPORTUNITY_STATUS_LEARN;
 import static org.commcare.connect.ConnectConstants.CCC_GENERIC_OPPORTUNITY;
 import static org.commcare.connect.ConnectConstants.CCC_DEST_PAYMENTS;
-import static org.commcare.connect.ConnectConstants.CCC_DEST_DELIVERY_PROGRESS;
-import static org.commcare.connect.ConnectConstants.CCC_DEST_LEARN_PROGRESS;
 import static org.commcare.connect.ConnectConstants.CCC_DEST_OPPORTUNITY_SUMMARY_PAGE;
 
 import android.content.Context;
@@ -21,7 +19,7 @@ import org.commcare.android.database.connect.models.ConnectJobPaymentRecord;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecord;
 import org.commcare.android.database.connect.models.ConnectPaymentUnitRecord;
-import org.commcare.connect.PersonalIdManager;
+import org.commcare.connect.PersonalIdSessionManager;
 import org.commcare.models.database.SqlStorage;
 import org.commcare.preferences.ConnectJobPreferences;
 import org.javarosa.xform.util.CalendarUtils;
@@ -35,6 +33,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.Vector;
+import java.util.function.Consumer;
 
 public class ConnectJobUtils {
 
@@ -92,6 +91,12 @@ public class ConnectJobUtils {
         populateJobs(jobs);
 
         return new ArrayList<>(jobs);
+    }
+
+    /** Every stored job, without the related records that {@link #getCompositeJobs} attaches. */
+    public static List<ConnectJobRecord> getJobs() {
+        return new ArrayList<>(ConnectDatabaseHelper.getConnectStorage(ConnectJobRecord.class)
+                .getRecordsForValues(new String[]{}, new Object[]{}));
     }
 
     public static int storeJobs(
@@ -428,6 +433,30 @@ public class ConnectJobUtils {
         }
     }
 
+    /**
+     * Applies an update to the stored job and saves it inside one transaction, so no other write to the job can
+     * land between the read and the write. Does nothing when the job is not stored.
+     */
+    public static void updateStoredJob(String jobUUID, Consumer<ConnectJobRecord> update) {
+        SqlStorage<ConnectJobRecord> jobStorage = ConnectDatabaseHelper.getConnectStorage(ConnectJobRecord.class);
+        ConnectDatabaseHelper.connectDatabase.beginTransaction();
+        try {
+            Vector<ConnectJobRecord> existing = jobStorage.getRecordsForValues(
+                    new String[]{ConnectJobRecord.META_JOB_UUID},
+                    new Object[]{jobUUID}
+            );
+            if (!existing.isEmpty()) {
+                ConnectJobRecord stored = existing.firstElement();
+                update.accept(stored);
+                stored.setLastUpdate(new Date());
+                jobStorage.write(stored);
+            }
+            ConnectDatabaseHelper.connectDatabase.setTransactionSuccessful();
+        } finally {
+            ConnectDatabaseHelper.connectDatabase.endTransaction();
+        }
+    }
+
     public static void updateJobLearnProgress(Context context, ConnectJobRecord job) {
         SqlStorage<ConnectJobRecord> jobStorage = ConnectDatabaseHelper.getConnectStorage(
                 ConnectJobRecord.class
@@ -500,7 +529,7 @@ public class ConnectJobUtils {
     }
 
     public static ConnectAppRecord getAppRecord(String appId) {
-        if (PersonalIdManager.getInstance().isloggedIn()) {
+        if (PersonalIdSessionManager.getInstance().isloggedIn()) {
             Vector<ConnectAppRecord> records = ConnectDatabaseHelper.getConnectStorage(
                     ConnectAppRecord.class
             ).getRecordsForValues(
@@ -556,9 +585,12 @@ public class ConnectJobUtils {
         return !expiry.before(today) && !expiry.after(upperBound);
     }
 
+    public static ConnectAppRecord getSeatedAppRecord() {
+        return getAppRecord(CommCareApplication.instance().getCurrentApp().getUniqueId());
+    }
+
     public static ConnectJobRecord getJobForSeatedApp(Context context) {
-        String appId = CommCareApplication.instance().getCurrentApp().getUniqueId();
-        ConnectAppRecord appRecord = getAppRecord(appId);
+        ConnectAppRecord appRecord = getSeatedAppRecord();
         if (appRecord == null) {
             return null;
         }
@@ -578,6 +610,10 @@ public class ConnectJobUtils {
         return !record.getIsLearning() || job.getStatus() != ConnectJobRecord.STATUS_DELIVERING;
     }
 
+    /**
+     * Resolves a link that names only an opportunity: a payment when delivering with a payment id,
+     * otherwise the opportunity page; an unrecognised status keeps {@code currentAction}.
+     */
     public static String resolveGenericOpportunityDestination(
             String currentAction,
             ConnectJobRecord job,
@@ -590,10 +626,9 @@ public class ConnectJobUtils {
         if (status == ConnectJobRecord.STATUS_DELIVERING) {
             return (paymentUuid != null && !paymentUuid.isEmpty())
                     ? CCC_DEST_PAYMENTS
-                    : CCC_DEST_DELIVERY_PROGRESS;
-        } else if (status == ConnectJobRecord.STATUS_LEARNING) {
-            return CCC_DEST_LEARN_PROGRESS;
-        } else if (status == ConnectJobRecord.STATUS_AVAILABLE
+                    : CCC_DEST_OPPORTUNITY_SUMMARY_PAGE;
+        } else if (status == ConnectJobRecord.STATUS_LEARNING
+                || status == ConnectJobRecord.STATUS_AVAILABLE
                 || status == ConnectJobRecord.STATUS_AVAILABLE_NEW) {
             return CCC_DEST_OPPORTUNITY_SUMMARY_PAGE;
         } else {

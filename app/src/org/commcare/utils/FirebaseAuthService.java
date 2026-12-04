@@ -13,30 +13,46 @@ import com.google.firebase.auth.PhoneAuthCredential;
 import com.google.firebase.auth.PhoneAuthOptions;
 import com.google.firebase.auth.PhoneAuthProvider;
 
+import java.util.Collections;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
 
 import org.commcare.android.database.connect.models.PersonalIdSessionData;
 import org.commcare.connect.network.personalId.PersonalIdApiHandler;
+import org.commcare.core.network.AuthInfo;
 import org.javarosa.core.services.Logger;
 
 public class FirebaseAuthService implements OtpAuthService {
 
+    private static final String ERROR_SESSION_EXPIRED = "ERROR_SESSION_EXPIRED";
+    private static final String ERROR_OPERATION_NOT_ALLOWED = "ERROR_OPERATION_NOT_ALLOWED";
+    private static final String REGION = "region";
+    private static final String REGION_BLOCK_UNDETECTED_MESSAGE =
+            "Firebase ERROR_OPERATION_NOT_ALLOWED without a region in its message";
+    @VisibleForTesting
+    static final String ERROR_NO_VERIFICATION_ID = "NO_VERIFICATION_ID";
+    @VisibleForTesting
+    static final int MAX_ERROR_CODE_LENGTH = 100;
+    private static final Pattern BRACKETED_CODE = Pattern.compile("\\[\\s*([^\\[\\]]*?)\\s*]");
+
     private final FirebaseAuth firebaseAuth;
     private final OtpVerificationCallback callback;
     private final Activity activity;
-    private final PersonalIdSessionData personalIdSessionData;
+    private final AuthInfo authInfo;
     private PhoneAuthOptions.Builder optionsBuilder;
     private String verificationId;
 
-    public FirebaseAuthService(@NonNull Activity activity, @NonNull PersonalIdSessionData sessionData,
+    public FirebaseAuthService(@NonNull Activity activity, @NonNull AuthInfo authInfo,
             @NonNull OtpVerificationCallback callback) {
         this.callback = callback;
         this.firebaseAuth = FirebaseAuth.getInstance();
         this.activity = activity;
-        this.personalIdSessionData = sessionData;
+        this.authInfo = authInfo;
 
         PhoneAuthProvider.OnVerificationStateChangedCallbacks verificationCallbacks =
                 new PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
@@ -73,7 +89,8 @@ public class FirebaseAuthService implements OtpAuthService {
     @Override
     public void verifyOtp(@NonNull String code) {
         if (verificationId == null) {
-            callback.onFailure(OtpErrorType.GENERIC_ERROR, "Please request OTP again.");
+            callback.onFailure(OtpErrorType.GENERIC_ERROR, "Please request OTP again.",
+                    ERROR_NO_VERIFICATION_ID);
             return;
         }
 
@@ -95,7 +112,7 @@ public class FirebaseAuthService implements OtpAuthService {
                 callback.onPersonalIdApiFailure(failureCode, t);
             }
 
-        }.validateFirebaseIdToken(activity, code, personalIdSessionData);
+        }.validateFirebaseIdToken(activity, code, authInfo);
     }
 
     private void firebaseAuthenticator(PhoneAuthCredential credential) {
@@ -128,15 +145,77 @@ public class FirebaseAuthService implements OtpAuthService {
     @VisibleForTesting
     static OtpErrorType errorTypeFrom(Exception e) {
         if (e instanceof FirebaseAuthInvalidCredentialsException) {
-            return OtpErrorType.INVALID_CREDENTIAL;
+            String errorCode = ((FirebaseAuthInvalidCredentialsException) e).getErrorCode();
+            return ERROR_SESSION_EXPIRED.equals(errorCode)
+                    ? OtpErrorType.SESSION_EXPIRED
+                    : OtpErrorType.INVALID_CREDENTIAL;
         } else if (e instanceof FirebaseTooManyRequestsException) {
             return OtpErrorType.TOO_MANY_REQUESTS;
         } else if (e instanceof FirebaseAuthMissingActivityForRecaptchaException) {
             return OtpErrorType.MISSING_ACTIVITY;
+        } else if (isRegionBlocked(e)) {
+            return OtpErrorType.REGION_BLOCKED;
         } else if (e instanceof FirebaseAuthException) {
             return OtpErrorType.VERIFICATION_FAILED;
         }
         return OtpErrorType.GENERIC_ERROR;
+    }
+
+    /**
+     * Firebase rejects numbers in countries on the project's SMS region deny list with
+     * ERROR_OPERATION_NOT_ALLOWED. The same code means phone sign-in is disabled, where the PersonalID
+     * fallback should still happen; only a region block names the region in the bracketed reason.
+     */
+    private static boolean isRegionBlocked(Exception e) {
+        if (!(e instanceof FirebaseAuthException)
+                || !ERROR_OPERATION_NOT_ALLOWED.equals(((FirebaseAuthException) e).getErrorCode())) {
+            return false;
+        }
+        String message = e.getMessage();
+        boolean regionBlocked = message != null && message.toLowerCase(Locale.ROOT).contains(REGION);
+        if (!regionBlocked) {
+            Logger.exception(REGION_BLOCK_UNDETECTED_MESSAGE,
+                    new RegionBlockDetectionException(REGION_BLOCK_UNDETECTED_MESSAGE, e),
+                    Collections.singletonMap(CrashUtil.SEVERITY_KEY, CrashUtil.SEVERITY_CRITICAL));
+        }
+        return regionBlocked;
+    }
+
+    /**
+     * The Firebase error code behind a failure, for analytics, cut to GA4's 100-character limit:
+     * a {@link FirebaseAuthException}'s own code; for an unclassified failure, the backend code
+     * Firebase puts in brackets at the end of its message; otherwise the exception's class name.
+     */
+    @VisibleForTesting
+    static String errorCodeFrom(Exception e) {
+        if (e == null) {
+            return null;
+        }
+        String code;
+        if (e instanceof FirebaseAuthException) {
+            code = ((FirebaseAuthException) e).getErrorCode();
+        } else {
+            code = errorTypeFrom(e) == OtpErrorType.GENERIC_ERROR ? bracketedCodeFrom(e.getMessage()) : null;
+            if (code == null) {
+                code = e.getClass().getSimpleName();
+            }
+            if (code.isEmpty()) {
+                code = e.getClass().getName();
+            }
+        }
+        return code.length() > MAX_ERROR_CODE_LENGTH ? code.substring(0, MAX_ERROR_CODE_LENGTH) : code;
+    }
+
+    private static String bracketedCodeFrom(String message) {
+        if (message == null) {
+            return null;
+        }
+        String code = null;
+        Matcher matcher = BRACKETED_CODE.matcher(message);
+        while (matcher.find()) {
+            code = matcher.group(1);
+        }
+        return code == null || code.isEmpty() ? null : code;
     }
 
     private void handleFirebaseException(Exception e) {
@@ -144,7 +223,7 @@ public class FirebaseAuthService implements OtpAuthService {
         String message = errorType == OtpErrorType.GENERIC_ERROR
                 ? (e != null ? e.getMessage() : "OTP verification failed")
                 : null;
-        callback.onFailure(errorType, message);
+        callback.onFailure(errorType, message, errorCodeFrom(e));
         if (e != null) {
             Logger.exception("Firebase OTP verification error", e);
         }

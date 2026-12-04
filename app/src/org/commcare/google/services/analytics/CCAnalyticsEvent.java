@@ -22,6 +22,7 @@ public class CCAnalyticsEvent {
     static final String OPEN_ARCHIVED_FORM = "open_archived_form";
     static final String SELECT_OPTIONS_MENU_ITEM = "select_options_menu_item";
     static final String OPTIONS_MENU_OPENED = "options_menu_opened";
+    static final String NAV_CONTROL_USED = "nav_control_used";
     static final String SYNC_ATTEMPT = "sync_attempt";
     static final String VIEW_ARCHIVED_FORMS_LIST = "view_archived_forms_list";
     static final String VIEW_QUESTION_MEDIA = "view_question_media";
@@ -45,8 +46,6 @@ public class CCAnalyticsEvent {
     static final String CCC_API_CLAIM_JOB = "ccc_api_claim_job";
     static final String CCC_API_DELIVERY_PROGRESS = "ccc_api_delivery_progress";
     static final String CCC_API_PAYMENT_CONFIRMATION = "ccc_api_payment_confirmation";
-    static final String CCC_PAYMENT_CONFIRMATION_DISPLAY = "ccc_payment_confirmation_display";
-    static final String CCC_PAYMENT_CONFIRMATION_INTERACT = "ccc_payment_confirmation_interact";
     static final String CCC_NOTIFICATION_TYPE = "ccc_notification_type";
     static final String CCC_BIOMETRIC_INVALIDATED = "ccc_biometric_invalidated";
     static final String CCC_MESSAGING = "ccc_messaging";
@@ -60,4 +59,6 @@ public class CCAnalyticsEvent {
     static final String PERSONAL_ID_RELEASE_TOGGLES = "personal_id_release_toggles";
     static final String USER_PROMPT = "user_prompt";
     static final String EXTERNAL_APP_LAUNCH = "external_app_launch";
+    static final String PERSONAL_ID_ACCOUNT_SECURITY_ACTION =
+            "personalid_account_security_action";
 }

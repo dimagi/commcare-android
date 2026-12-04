@@ -8,12 +8,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /**
- * Characterization pins for what [StandardHomeActivity] contributes as a *host*: the nav/sync/
- * progress-bar capabilities and title it answers for its base activity, plus which buttons its grid
- * renders.
- *
- * Every row is a point where the two `HomeScreenBaseActivity` hosts disagree — [RootMenuHomeActivity]
- * answers differently or has no button grid at all — which is why the host is in the class name.
+ * Characterization pins for what [StandardHomeActivity] contributes as a *host*: the nav capability
+ * and title it answers for its base activity, plus which buttons its grid renders.
  *
  * This host's Connect behaviour is pinned in [HomeConnectJobProgressTest] and [HomeConnectTileTest].
  */
@@ -23,16 +19,6 @@ class StandardHomePresentationTest : BaseHomeScreenActivityTest() {
     @Test
     fun `top nav is disabled`() {
         assertFalse(buildHome().isTopNavEnabled())
-    }
-
-    @Test
-    fun `sync item is not shown in action bar`() {
-        assertFalse(buildHome().shouldShowSyncItemInActionBar())
-    }
-
-    @Test
-    fun `does not use submission progress bar`() {
-        assertFalse(buildHome().usesSubmissionProgressBar())
     }
 
     @Test

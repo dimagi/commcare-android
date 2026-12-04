@@ -1,5 +1,6 @@
 package org.commcare.activities;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -13,15 +14,21 @@ import org.commcare.CommCareApplication;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.android.database.global.models.ApplicationRecord;
 import org.commcare.android.database.user.models.SessionStateDescriptor;
-import org.commcare.connect.database.ConnectJobUtils;
 import org.commcare.connect.ConnectNavHelper;
+import org.commcare.connect.PersonalIdSessionManager;
+import org.commcare.connect.database.ConnectJobUtils;
 import org.commcare.connect.utils.DeepLinkHelper;
 import org.commcare.dalvik.R;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
-import org.commcare.preferences.DeveloperPreferences;
+import org.commcare.personalId.PersonalIdUserPreferences;
+import org.commcare.pn.helper.NotificationTaskStack;
 import org.commcare.recovery.measures.ExecuteRecoveryMeasuresActivity;
 import org.commcare.recovery.measures.RecoveryMeasuresHelper;
+import org.commcare.services.CommCareSessionService;
+import org.commcare.startup.LandingScreen;
+import org.commcare.startup.LandingScreenResolver;
+import org.commcare.startup.LandingStateProvider;
 import org.commcare.utils.AndroidShortcuts;
 import org.commcare.utils.CommCareLifecycleUtils;
 import org.commcare.utils.FirebaseMessagingUtil;
@@ -73,6 +80,14 @@ public class DispatchActivity extends AppCompatActivity {
      */
     public static final int MISSING_MEDIA_ACTIVITY = 4;
 
+    public static final int PERSONAL_ID_PENDING_BACKUP_CODE = 5;
+
+    /**
+     * Set by a startup Connect landing that relaunches routing after the user cancels or fails the
+     * PersonalID unlock.
+     */
+    public static final String EXTRA_PERSONAL_ID_UNLOCK_DECLINED = "personal_id_unlock_declined";
+
     private boolean startFromLogin;
     private LoginMode lastLoginMode;
     private boolean userManuallyEnteredPasswordMode;
@@ -86,8 +101,13 @@ public class DispatchActivity extends AppCompatActivity {
     private static final String KEY_APP_FILES_CHECK_OCCURRED = "check-for-changed-app-files-occurred";
     private static final String KEY_WAITING_FOR_ACTIVITY_RESULT = "waiting-for-login-activity-result";
     private static final String KEY_USER_TRIGGERED_LOGOUT = "user-triggered-logout";
-
+    private static final String KEY_AWAITING_ACTIVITY_RESULT = "awaiting-activity-result";
+    private static final String KEY_PERSONAL_ID_UNLOCK_DECLINED = "personal-id-unlock-declined";
+    private static final String KEY_LEFT_LOGIN_WITHOUT_SIGN_IN = "left-login-without-sign-in";
     private boolean waitingForActivityResultFromLogin;
+    private boolean awaitingActivityResult;
+    private boolean personalIdUnlockDeclined;
+    private boolean leftLoginWithoutSignIn;
 
     boolean alreadyCheckedForAppFilesChange;
     static final String REBUILD_SESSION = "rebuild_session";
@@ -100,8 +120,13 @@ public class DispatchActivity extends AppCompatActivity {
         if (finishIfNotRoot()) {
             return;
         }
-
+        if (savedInstanceState == null && restartAsTaskRootIfStacked()) {
+            return;
+        }
         if (savedInstanceState != null) {
+            awaitingActivityResult = savedInstanceState.getBoolean(KEY_AWAITING_ACTIVITY_RESULT);
+            personalIdUnlockDeclined = savedInstanceState.getBoolean(KEY_PERSONAL_ID_UNLOCK_DECLINED);
+            leftLoginWithoutSignIn = savedInstanceState.getBoolean(KEY_LEFT_LOGIN_WITHOUT_SIGN_IN);
             shortcutExtraWasConsumed = savedInstanceState.getBoolean(EXTRA_CONSUMED_KEY);
             alreadyCheckedForAppFilesChange = savedInstanceState.getBoolean(
                     KEY_APP_FILES_CHECK_OCCURRED
@@ -111,10 +136,40 @@ public class DispatchActivity extends AppCompatActivity {
             );
             userTriggeredLogout = savedInstanceState.getBoolean(KEY_USER_TRIGGERED_LOGOUT);
         } else {
-            userTriggeredLogout = getIntent().getBooleanExtra(
-                    LoginActivity.USER_TRIGGERED_LOGOUT,
-                    false
-            );
+            readRoutingExtras(getIntent());
+        }
+    }
+
+    /** Builds the intent that restarts routing as the only screen in the task. */
+    public static Intent buildRestartIntent(Context context) {
+        return new Intent(context, DispatchActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+    }
+
+    /** Builds the intent that restarts routing as the only screen in the task after a declined unlock. */
+    public static Intent buildUnlockDeclinedRestartIntent(Context context) {
+        return buildRestartIntent(context).putExtra(EXTRA_PERSONAL_ID_UNLOCK_DECLINED, true);
+    }
+
+    private void readRoutingExtras(Intent intent) {
+        userTriggeredLogout = intent.getBooleanExtra(LoginActivity.USER_TRIGGERED_LOGOUT, false);
+        if (intent.getBooleanExtra(EXECUTE_RECOVERY_MEASURES, false)) {
+            needToExecuteRecoveryMeasures = true;
+        }
+        if (intent.getBooleanExtra(EXTRA_PERSONAL_ID_UNLOCK_DECLINED, false)) {
+            handlePersonalIdUnlockDeclined();
+        }
+    }
+
+    private void handlePersonalIdUnlockDeclined() {
+        if (CommCareSessionService.sessionAliveLock.isLocked()) {
+            // A sync holds the session, and App Home needs the unlock the user just declined, so exit the app
+            shouldFinish = true;
+        } else {
+            personalIdUnlockDeclined = true;
+            if (CommCareApplication.hasLoggedInUser()) {
+                CommCareApplication.instance().closeUserSession();
+            }
         }
     }
 
@@ -142,14 +197,56 @@ public class DispatchActivity extends AppCompatActivity {
         return false;
     }
 
+    /**
+     * Restarts with the same intent as the only screen in the task when this instance was opened above other
+     * screens and no caller is waiting for its result. A form in progress in a live session is asked to save
+     * or discard first and then starts the restart.
+     *
+     * @return if the restart was started and this instance finished
+     */
+    private boolean restartAsTaskRootIfStacked() {
+        if (isTaskRoot() || getCallingActivity() != null) {
+            return false;
+        }
+
+        Intent restartIntent = new Intent(getIntent())
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
+        if (FormEntryActivity.isFormEntryInProgress() && CommCareApplication.hasLoggedInUser()) {
+            Intent formEntryIntent = new Intent(this, FormEntryActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    .putExtra(FormEntryActivity.EXTRA_PENDING_NAV_INTENT, restartIntent)
+                    .putExtra(FormEntryActivity.EXTRA_PENDING_NAV_SOURCE, AnalyticsParamValue.EXTERNAL_LAUNCH);
+
+            startActivity(formEntryIntent);
+        } else {
+            startActivity(restartIntent);
+        }
+
+        finish();
+
+        return true;
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         if (shouldFinish) {
             finish();
-        } else {
+        } else if (!awaitingActivityResult) {
             dispatch();
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        personalIdUnlockDeclined = false;
+        leftLoginWithoutSignIn = false;
+        awaitingActivityResult = false;
+        shortcutExtraWasConsumed = false;
+        readRoutingExtras(intent);
     }
 
     @Override
@@ -159,6 +256,9 @@ public class DispatchActivity extends AppCompatActivity {
         outState.putBoolean(KEY_APP_FILES_CHECK_OCCURRED, alreadyCheckedForAppFilesChange);
         outState.putBoolean(KEY_WAITING_FOR_ACTIVITY_RESULT, waitingForActivityResultFromLogin);
         outState.putBoolean(KEY_USER_TRIGGERED_LOGOUT, userTriggeredLogout);
+        outState.putBoolean(KEY_AWAITING_ACTIVITY_RESULT, awaitingActivityResult);
+        outState.putBoolean(KEY_PERSONAL_ID_UNLOCK_DECLINED, personalIdUnlockDeclined);
+        outState.putBoolean(KEY_LEFT_LOGIN_WITHOUT_SIGN_IN, leftLoginWithoutSignIn);
     }
 
     private void checkForChangedCCZ() {
@@ -168,6 +268,14 @@ public class DispatchActivity extends AppCompatActivity {
     }
 
     private void dispatch() {
+        // Throws if the Connect DB is unreadable, so the user is prompted to recover before
+        // anything else reads it. This is the app's entry point, so it runs once per launch.
+        PersonalIdSessionManager.getInstance().reportUnreadableDatabase();
+
+        if (PersonalIdUserPreferences.isPendingBackupCode() && PersonalIdSessionManager.getInstance().isloggedIn()) {
+            ConnectNavHelper.goToProfileForPendingBackupCode(this);
+            return;
+        }
         if (isDbInBadState()) {
             // appropriate error dialog has been triggered, don't continue w/ dispatch
             return;
@@ -183,14 +291,14 @@ public class DispatchActivity extends AppCompatActivity {
                     getNotificationActionFromIntent(pnIntent),
                     pnIntent.getStringExtra(NOTIFICATION_ID)
             );
-            startActivity(pnIntent);
+            startNotificationTaskStack(pnIntent);
             return;
         }
 
         Intent connectOppInviteIntent = DeepLinkHelper.INSTANCE
                 .retrieveConnectOppInviteIntentIfPresent(this, getIntent());
         if (connectOppInviteIntent != null) {
-            startActivity(connectOppInviteIntent);
+            startNotificationTaskStack(connectOppInviteIntent);
             return;
         }
 
@@ -200,8 +308,7 @@ public class DispatchActivity extends AppCompatActivity {
                 // Recurse in order to make the correct decision based on the new state
                 dispatch();
             } else {
-                Intent i = new Intent(getApplicationContext(), CommCareSetupActivity.class);
-                this.startActivityForResult(i, INIT_APP);
+                openLandingScreen();
             }
         } else {
             if (needToExecuteRecoveryMeasures) {
@@ -222,6 +329,7 @@ public class DispatchActivity extends AppCompatActivity {
 
             ApplicationRecord currentRecord = currentApp.getAppRecord();
             try {
+                boolean hasActiveSession = CommCareApplication.hasLoggedInUser();
                 if (currentApp.getAppResourceState() == CommCareApplication.STATE_CORRUPTED) {
                     // The seated app is damaged or corrupted
                     handleDamagedApp();
@@ -233,24 +341,21 @@ public class DispatchActivity extends AppCompatActivity {
                         // Recurse in order to make the correct decision based on the new state
                         dispatch();
                     }
-                } else if (!CommCareApplication.instance().getSession().isActive()) {
+                } else if (isIntentDrivenLaunch()) {
+                    handleIntentDrivenLaunch();
+                } else if ((userTriggeredLogout || leftLoginWithoutSignIn)
+                        && !hasActiveSession) {
                     launchLoginScreen();
-                } else if (needAnotherAppLogin()) {
-                    CommCareApplication.instance().closeUserSession();
-                    launchLoginScreen();
-                } else if (isExternalLaunch()) {
-                    // CommCare was launched from an external app, with a session descriptor
-                    handleExternalLaunch();
-                } else if (this.getIntent().hasExtra(AndroidShortcuts.EXTRA_KEY_SHORTCUT) &&
-                        !shortcutExtraWasConsumed) {
-                    // CommCare was launched from a shortcut
-                    handleShortcutLaunch();
                 } else if (redirectToConnectOpportunityInfo) {
                     redirectToConnectOpportunityInfo = false;
                     ConnectJobRecord job = ConnectJobUtils.getJobForSeatedApp(this);
-                    ConnectNavHelper.INSTANCE.goToActiveInfoForJob(this, job, true);
-                } else {
+                    Intent opportunityHomeIntent =
+                            ConnectNavHelper.buildOpportunityHomeTaskRootIntent(this, job.getJobUUID());
+                    startAsTaskRoot(opportunityHomeIntent);
+                } else if (startFromLogin && hasActiveSession) {
                     launchHomeScreen();
+                } else {
+                    openLandingScreen();
                 }
             } catch (SessionUnavailableException sue) {
                 launchLoginScreen();
@@ -272,6 +377,69 @@ public class DispatchActivity extends AppCompatActivity {
     private boolean isExternalLaunch() {
         return this.getIntent().hasExtra(SESSION_REQUEST) ||
                 this.getIntent().hasExtra(SESSION_ENDPOINT_ID);
+    }
+
+    private boolean isShortcutLaunch() {
+        return getIntent().hasExtra(AndroidShortcuts.EXTRA_KEY_SHORTCUT) && !shortcutExtraWasConsumed;
+    }
+
+    private boolean isIntentDrivenLaunch() {
+        return isExternalLaunch() || isShortcutLaunch() || getSessionEndpointAppId() != null;
+    }
+
+    private void handleIntentDrivenLaunch() {
+        if (!CommCareApplication.instance().getSession().isActive()) {
+            launchLoginScreen();
+        } else if (needAnotherAppLogin()) {
+            CommCareApplication.instance().closeUserSession();
+            launchLoginScreen();
+        } else if (isExternalLaunch()) {
+            handleExternalLaunch();
+        } else if (isShortcutLaunch()) {
+            handleShortcutLaunch();
+        } else {
+            launchHomeScreen();
+        }
+    }
+
+    private void openLandingScreen() {
+        LandingScreen landingScreen = LandingScreenResolver.resolve(
+                LandingStateProvider.getLandingState(personalIdUnlockDeclined)
+        );
+        if (landingScreen == LandingScreen.CommCareAppHome.INSTANCE) {
+            launchHomeScreen();
+        } else if (landingScreen == LandingScreen.CommCareLogin.INSTANCE) {
+            launchLoginScreen();
+        } else if (landingScreen == LandingScreen.CommCareSetup.INSTANCE) {
+            launchSetupScreen();
+        } else if (landingScreen instanceof LandingScreen.OpportunityHome opportunityHome) {
+            openConnectLandingScreen(opportunityHome.getOpportunityUuid());
+        } else {
+            openConnectLandingScreen(null);
+        }
+    }
+
+    private void openConnectLandingScreen(@Nullable String opportunityUuid) {
+        Intent connectLandingIntent = ConnectNavHelper.buildStartupLandingIntent(this, opportunityUuid);
+        startAsTaskRoot(connectLandingIntent);
+    }
+
+    /** Opens {@code intent} as the only screen in the task. */
+    private void startAsTaskRoot(Intent intent) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    /** Opens a notification's or deep link's {@code target} in the task {@link NotificationTaskStack} builds. */
+    private void startNotificationTaskStack(Intent target) {
+        startActivities(NotificationTaskStack.build(this, target));
+        finish();
+    }
+
+    private void launchSetupScreen() {
+        Intent intent = new Intent(getApplicationContext(), CommCareSetupActivity.class);
+        startActivityForResult(intent, INIT_APP);
     }
 
     private boolean isDbInBadState() {
@@ -373,7 +541,7 @@ public class DispatchActivity extends AppCompatActivity {
     }
 
     private void launchHomeScreen() {
-        Intent intent = HomeScreenBaseActivity.buildHomeIntent(
+        Intent intent = StandardHomeActivity.buildHomeIntent(
                 this,
                 lastLoginMode,
                 startFromLogin,
@@ -382,12 +550,7 @@ public class DispatchActivity extends AppCompatActivity {
         );
         startFromLogin = false;
         clearSessionEndpointIntentExtras();
-        startActivityForResult(intent, HOME_SCREEN);
-    }
-
-    public static boolean useRootMenuHomeActivity() {
-        return DeveloperPreferences.useRootModuleMenuAsHomeScreen() ||
-                CommCareApplication.instance().isConsumerApp();
+        startAsTaskRoot(intent);
     }
 
     private void clearSessionEndpointIntentExtras() {
@@ -440,6 +603,7 @@ public class DispatchActivity extends AppCompatActivity {
     }
 
     private void handleExternalLaunch() {
+        awaitingActivityResult = true;
         //First off, make sure the incoming session is clear
         CommCareApplication.instance().getSession().proceedWithSavedSessionIfNeeded(() -> {
                     Intent i = null;
@@ -510,7 +674,17 @@ public class DispatchActivity extends AppCompatActivity {
     }
 
     @Override
+    public void startActivityForResult(Intent intent, int requestCode, @Nullable Bundle options) {
+        // startActivity() passes -1 and never returns a result, so it must not block routing on resume
+        if (requestCode >= 0) {
+            awaitingActivityResult = true;
+        }
+        super.startActivityForResult(intent, requestCode, options);
+    }
+
+    @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent intent) {
+        awaitingActivityResult = false;
         if (intent != null) {
             needToExecuteRecoveryMeasures = intent.getBooleanExtra(
                     EXECUTE_RECOVERY_MEASURES,
@@ -552,6 +726,9 @@ public class DispatchActivity extends AppCompatActivity {
                             false
                     );
                     startFromLogin = true;
+                    leftLoginWithoutSignIn = false;
+                } else {
+                    leftLoginWithoutSignIn = true;
                 }
                 return;
             case HOME_SCREEN:
@@ -564,6 +741,8 @@ public class DispatchActivity extends AppCompatActivity {
                 return;
             case RECOVERY_MEASURES:
                 RecoveryMeasuresHelper.handleExecutionActivityResult(this, intent);
+                return;
+            case PERSONAL_ID_PENDING_BACKUP_CODE:
                 return;
         }
         super.onActivityResult(requestCode, resultCode, intent);

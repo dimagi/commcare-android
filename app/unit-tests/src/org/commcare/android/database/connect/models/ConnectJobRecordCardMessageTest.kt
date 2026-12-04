@@ -57,6 +57,7 @@ class ConnectJobRecordCardMessageTest {
     ) = ConnectJobRecord().apply {
         setIsActive(true)
         setIsUserSuspended(false)
+        projectStartDate = daysFromNow(-1)
         projectEndDate = daysFromNow(30)
         setMaxVisits(maxVisits)
         setMaxDailyVisits(maxDailyVisits)
@@ -71,7 +72,7 @@ class ConnectJobRecordCardMessageTest {
     private fun paymentUnit(
         id: Int,
         maxTotal: Int,
-        maxDaily: Int,
+        maxDaily: Int?,
     ): ConnectPaymentUnitRecord =
         ConnectPaymentUnitRecord.fromJson(
             JSONObject(
@@ -124,7 +125,7 @@ class ConnectJobRecordCardMessageTest {
 
         assertEquals(
             context.getString(R.string.connect_progress_warning_max_reached_single),
-            job.getCardMessageText(context),
+            job.getCardMessageText(context, true),
         )
     }
 
@@ -135,7 +136,7 @@ class ConnectJobRecordCardMessageTest {
 
         assertEquals(
             context.getString(R.string.connect_progress_warning_daily_max_reached_single),
-            job.getCardMessageText(context),
+            job.getCardMessageText(context, true),
         )
     }
 
@@ -151,7 +152,55 @@ class ConnectJobRecordCardMessageTest {
 
         assertEquals(
             context.getString(R.string.connect_progress_warning_max_reached_multi, "Unit 1"),
-            job.getCardMessageText(context),
+            job.getCardMessageText(context, true),
+        )
+    }
+
+    @Test
+    fun `a job without a daily limit never reports the daily maximum`() {
+        val job = multiPaymentJob(maxDailyVisits = ConnectJobRecord.NO_DAILY_LIMIT)
+        job.deliveries = List(5) { delivery(it, 1, Date()) }
+
+        assertNull(job.getCardMessageText(context, true))
+    }
+
+    @Test
+    fun `a payment unit without a daily limit is never named in the daily maximum warning`() {
+        val job = multiPaymentJob()
+        job.paymentUnits =
+            listOf(
+                paymentUnit(id = 1, maxTotal = 50, maxDaily = null),
+                paymentUnit(id = 2, maxTotal = 50, maxDaily = 1),
+            )
+        job.deliveries =
+            listOf(
+                delivery(1, 1, Date()),
+                delivery(2, 1, Date()),
+                delivery(3, 2, Date()),
+            )
+
+        assertEquals(
+            context.getString(R.string.connect_progress_warning_daily_max_reached_multi, "Unit 2"),
+            job.getCardMessageText(context, true),
+        )
+    }
+
+    @Test
+    fun `without delivery warnings a job at its visit cap reports nothing`() {
+        val job = multiPaymentJob(maxVisits = 1)
+        job.deliveries = listOf(delivery(1, 1, daysFromNow(-1)))
+
+        assertNull(job.getCardMessageText(context, false))
+    }
+
+    @Test
+    fun `without delivery warnings an ended job still reports it`() {
+        val job = multiPaymentJob()
+        job.projectEndDate = daysFromNow(-1)
+
+        assertEquals(
+            context.getString(R.string.connect_progress_warning_ended),
+            job.getCardMessageText(context, false),
         )
     }
 
@@ -160,6 +209,6 @@ class ConnectJobRecordCardMessageTest {
         val job = multiPaymentJob()
         job.deliveries = listOf(delivery(1, 1, Date()))
 
-        assertNull(job.getCardMessageText(context))
+        assertNull(job.getCardMessageText(context, true))
     }
 }

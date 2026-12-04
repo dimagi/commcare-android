@@ -16,7 +16,7 @@ import org.commcare.CommCareApplication;
 import org.commcare.DiskUtils;
 import org.commcare.android.database.connect.models.ConnectReleaseToggleRecord;
 import org.commcare.android.logging.ReportingUtils;
-import org.commcare.connect.PersonalIdManager;
+import org.commcare.connect.PersonalIdSessionManager;
 import org.commcare.fragments.personalId.PersonalIdWorkflow;
 import org.commcare.dalvik.BuildConfig;
 import org.commcare.preferences.MainConfigurablePreferences;
@@ -35,6 +35,7 @@ import static com.google.firebase.analytics.FirebaseAnalytics.Param.METHOD;
 import static com.google.firebase.analytics.FirebaseAnalytics.Param.VALUE;
 import static org.commcare.google.services.analytics.AnalyticsParamValue.CORRUPT_APP_STATE;
 import static org.commcare.google.services.analytics.AnalyticsParamValue.RSA_KEYSTORE_KEY_RETRIEVAL;
+import static org.commcare.google.services.analytics.AnalyticsParamValue.SESSION_END;
 import static org.commcare.google.services.analytics.AnalyticsParamValue.STAGE_UPDATE_FAILURE;
 import static org.commcare.google.services.analytics.AnalyticsParamValue.UPDATE_RESET;
 import static org.commcare.google.services.analytics.AnalyticsParamValue.VIDEO_USAGE_FULL;
@@ -129,7 +130,7 @@ public class FirebaseAnalyticsUtil {
 
         analyticsInstance.setUserProperty(
                 CCAnalyticsParam.CCC_ENABLED,
-                String.valueOf(PersonalIdManager.getInstance().isloggedIn())
+                String.valueOf(PersonalIdSessionManager.getInstance().isloggedIn())
         );
 
         String personalId = ReportingUtils.getPersonalID();
@@ -180,6 +181,14 @@ public class FirebaseAnalyticsUtil {
                 CCAnalyticsEvent.OPTIONS_MENU_OPENED,
                 FirebaseAnalytics.Param.ITEM_NAME,
                 screenName
+        );
+    }
+
+    public static void reportNavControlUsed(String control, String screenName) {
+        reportEvent(
+                CCAnalyticsEvent.NAV_CONTROL_USED,
+                new String[]{CCAnalyticsParam.CONTROL, FirebaseAnalytics.Param.ITEM_NAME},
+                new String[]{control, screenName}
         );
     }
 
@@ -506,6 +515,21 @@ public class FirebaseAnalyticsUtil {
         );
     }
 
+    /**
+     * Reports a user session closing, with the forms still waiting to be sent and how long the
+     * oldest of them has waited.
+     */
+    public static void reportSessionEnd(String reason, int unsentForms, long oldestUnsentAgeMinutes) {
+        Bundle b = new Bundle();
+        b.putString(FirebaseAnalytics.Param.ITEM_ID, SESSION_END);
+        b.putString(CCAnalyticsParam.REASON, reason);
+        b.putLong(FirebaseAnalytics.Param.VALUE, unsentForms);
+        if (unsentForms > 0) {
+            b.putLong(CCAnalyticsParam.TIME_IN_MINUTES, oldestUnsentAgeMinutes);
+        }
+        reportEvent(CCAnalyticsEvent.COMMON_COMMCARE_EVENT, b);
+    }
+
     public static void reportFormQuarantined(String quarantineReasonType) {
         reportEvent(
                 CCAnalyticsEvent.FORM_QUARANTINE_EVENT,
@@ -654,18 +678,6 @@ public class FirebaseAnalyticsUtil {
         reportEvent(CCAnalyticsEvent.CCC_API_PAYMENT_CONFIRMATION, b);
     }
 
-    public static void reportCccPaymentConfirmationDisplayed() {
-        Bundle b = new Bundle();
-        reportEvent(CCAnalyticsEvent.CCC_PAYMENT_CONFIRMATION_DISPLAY, b);
-    }
-
-    public static void reportCccPaymentConfirmationInteraction(boolean positive) {
-        Bundle b = new Bundle();
-        b.putLong(CCAnalyticsParam.PARAM_API_SUCCESS, positive ? 1 : 0);
-        reportEvent(CCAnalyticsEvent.CCC_PAYMENT_CONFIRMATION_INTERACT, b);
-    }
-
-
     public static void reportPersonalIdAccountForgotten(String reason) {
         Bundle b = new Bundle();
         b.putString(CCAnalyticsParam.REASON, reason);
@@ -694,6 +706,31 @@ public class FirebaseAnalyticsUtil {
         }
         params.putString(CCAnalyticsParam.PERSONAL_ID_WORKFLOW, workflow.getAnalyticsValue());
         reportEvent(CCAnalyticsEvent.PERSONAL_ID_CONTINUE_CLICKED, params);
+    }
+
+    /**
+     * Reports a step in a PersonalID backup-code or email journey. {@code workflow} says which
+     * journey (see {@link org.commcare.utils.AccountSecurityAnalyticsMapper}), {@code eventType}
+     * which step; the remaining params are omitted when null.
+     */
+    public static void reportPersonalIdAccountSecurityAction(String workflow,
+            String eventType,
+            @Nullable String outcome,
+            @Nullable String reason,
+            @Nullable Integer failedAttempts) {
+        Bundle params = new Bundle();
+        params.putString(CCAnalyticsParam.OTP_WORKFLOW, workflow);
+        params.putString(CCAnalyticsParam.OTP_EVENT_TYPE, eventType);
+        if (outcome != null) {
+            params.putString(CCAnalyticsParam.OTP_OUTCOME, outcome);
+        }
+        if (reason != null) {
+            params.putString(CCAnalyticsParam.REASON, reason);
+        }
+        if (failedAttempts != null) {
+            params.putLong(CCAnalyticsParam.OTP_FAILED_ATTEMPTS, failedAttempts);
+        }
+        reportEvent(CCAnalyticsEvent.PERSONAL_ID_ACCOUNT_SECURITY_ACTION, params);
     }
 
     public static void reportUserPromptEvent(String type, String action, String info) {
@@ -725,21 +762,28 @@ public class FirebaseAnalyticsUtil {
                         ((FragmentNavigator.Destination)destination).getClassName();
             }
 
-            Bundle bundle = new Bundle();
-            bundle.putString(
-                    FirebaseAnalytics.Param.SCREEN_NAME,
-                    navDestination.getLabel().toString()
+            CharSequence label = navDestination.getLabel();
+            reportScreenView(
+                    label != null ? label.toString() : currentFragmentClassName,
+                    currentFragmentClassName
             );
-            bundle.putString(FirebaseAnalytics.Param.SCREEN_CLASS, currentFragmentClassName);
-            reportEvent(FirebaseAnalytics.Event.SCREEN_VIEW, bundle);
         };
     }
 
-    public static void reportConnectTabChange(String tabName) {
+    /** Reports a screen view, including for a screen hosted inside another destination. */
+    public static void reportScreenView(String screenName, String screenClass) {
+        Bundle bundle = new Bundle();
+        bundle.putString(FirebaseAnalytics.Param.SCREEN_NAME, screenName);
+        bundle.putString(FirebaseAnalytics.Param.SCREEN_CLASS, screenClass);
+        reportEvent(FirebaseAnalytics.Event.SCREEN_VIEW, bundle);
+    }
+
+    /** Reports a tab change with its shown label and a key that stays the same in every language. */
+    public static void reportConnectTabChange(String tabName, String tabKey) {
         reportEvent(
                 CCAnalyticsEvent.CCC_TAB_CHANGE,
-                new String[]{CCAnalyticsParam.PARAM_CCC_TAB_CHANGE_NAME},
-                new String[]{tabName}
+                new String[]{CCAnalyticsParam.PARAM_CCC_TAB_CHANGE_NAME, CCAnalyticsParam.PARAM_CCC_TAB_KEY},
+                new String[]{tabName, tabKey}
         );
     }
 
@@ -778,7 +822,8 @@ public class FirebaseAnalyticsUtil {
      * @param op             the OTP operation in flight; resolved to the event type. Logged under
      *                       {@link CCAnalyticsParam#OTP_EVENT_TYPE}.
      * @param outcome        one of {@link AnalyticsParamValue#OTP_OUTCOME_SUCCESS} /
-     *                       {@link AnalyticsParamValue#OTP_OUTCOME_FAILURE}.
+     *                       {@link AnalyticsParamValue#OTP_OUTCOME_FAILURE} /
+     *                       {@link AnalyticsParamValue#OTP_OUTCOME_FALLBACK_TO_PERSONAL_ID}.
      * @param method         one of {@link AnalyticsParamValue#OTP_METHOD_FIREBASE} /
      *                       {@link AnalyticsParamValue#OTP_METHOD_PERSONAL_ID} /
      *                       {@link AnalyticsParamValue#OTP_METHOD_EMAIL}.
@@ -799,6 +844,22 @@ public class FirebaseAnalyticsUtil {
                                       int requestCount,
                                       int failedAttempts,
                                       String workflow) {
+        reportOtpEvent(op, outcome, method, reason, null, requestCount, failedAttempts, workflow);
+    }
+
+    /**
+     * As {@link #reportOtpEvent(OtpAnalyticsMapper.OtpOp, String, String, String, int, int, String)},
+     * plus the provider's own error code for a failure, logged under
+     * {@link CCAnalyticsParam#OTP_ERROR_CODE} and omitted when null.
+     */
+    public static void reportOtpEvent(OtpAnalyticsMapper.OtpOp op,
+                                      String outcome,
+                                      String method,
+                                      @Nullable String reason,
+                                      @Nullable String errorCode,
+                                      int requestCount,
+                                      int failedAttempts,
+                                      String workflow) {
         String eventType = OtpAnalyticsMapper.getEventType(op);
         if (eventType == null) {
             return;
@@ -809,6 +870,9 @@ public class FirebaseAnalyticsUtil {
         bundle.putString(CCAnalyticsParam.OTP_METHOD, method);
         if (reason != null) {
             bundle.putString(CCAnalyticsParam.REASON, reason);
+        }
+        if (errorCode != null) {
+            bundle.putString(CCAnalyticsParam.OTP_ERROR_CODE, errorCode);
         }
         bundle.putLong(FirebaseAnalytics.Param.VALUE, requestCount);
         bundle.putLong(CCAnalyticsParam.OTP_FAILED_ATTEMPTS, failedAttempts);
