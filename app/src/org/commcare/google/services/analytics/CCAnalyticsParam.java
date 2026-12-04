@@ -71,4 +71,11 @@ public class CCAnalyticsParam {
     static final String USER_PROMPT_TYPE = "event_type";
     static final String USER_PROMPT_ACTION = "action";
     static final String USER_PROMPT_INFO = "info";
+
+    // Param keys for message card device support
+    static final String WEBVIEW_MULTI_PROFILE = "webview_multi_profile";
+    static final String MESSAGE_CARDS_SUPPORTED = "message_cards_supported";
+    static final String WEBVIEW_PROVIDER = "webview_provider";
+    static final String WEBVIEW_MAJOR_VERSION = "webview_major_version";
+    static final String ANDROID_SDK = "android_sdk";
 }
