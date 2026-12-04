@@ -1,14 +1,21 @@
 package org.commcare.utils
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.commcare.android.database.connect.models.PushNotificationRecord
 import org.commcare.android.database.connect.models.PushNotificationRecord.Companion.META_REQUIRE_APP_SYNC
 import org.commcare.android.database.connect.models.PushNotificationRecord.Companion.META_SESSION_ENDPOINT_ID
@@ -44,17 +51,33 @@ import org.commcare.utils.coroutines.DispatcherProvider
 import org.javarosa.core.services.Logger
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
 
 object PushNotificationApiHelper {
     const val MESSAGING_CHANNEL_KEYS_SYNC = "MESSAGING_CHANNEL_KEYS_SYNC"
     const val SYNC_BACKOFF_DELAY_IN_MINS: Long = 3
 
+    @Volatile
+    private var scope = CoroutineScope(SupervisorJob())
+
+    /**
+     * Cancels the retrievals still in flight and waits up to [timeoutMillis] for them to stop,
+     * so none of them outlives the unit test that started it.
+     */
+    @VisibleForTesting
+    fun cancelPendingRetrievals(timeoutMillis: Long) {
+        val pending = scope
+        scope = CoroutineScope(SupervisorJob())
+        pending.cancel()
+        runBlocking {
+            withTimeoutOrNull(timeoutMillis) { pending.coroutineContext.job.join() }
+        }
+    }
+
     fun retrieveLatestPushNotificationsWithCallback(
         context: Context,
         listener: ConnectActivityCompleteListener,
     ) {
-        CoroutineScope(DispatcherProvider.io()).launch {
+        scope.launch(DispatcherProvider.io()) {
             retrieveLatestPushNotifications(context)
                 .onSuccess {
                     withContext(DispatcherProvider.main()) {
@@ -77,7 +100,7 @@ object PushNotificationApiHelper {
 
     private suspend fun callPushNotificationApi(context: Context): Result<List<PushNotificationRecord>> {
         val user = ConnectUserDatabaseUtil.getUser()
-        return suspendCoroutine { continuation ->
+        return suspendCancellableCoroutine { continuation ->
 
             object : PersonalIdApiHandler<NotificationParseResult>() {
                 override fun onSuccess(parseResult: NotificationParseResult) {
@@ -87,7 +110,7 @@ object PushNotificationApiHelper {
                     }
 
                     scheduleMessagingChannelsKeySync(context)
-                    CoroutineScope(DispatcherProvider.io()).launch {
+                    scope.launch(DispatcherProvider.io()) {
                         val (savedNotifications, savedNotificationIds) =
                             try {
                                 processParsedDataIntoDB(context, parseResult)
@@ -185,7 +208,7 @@ object PushNotificationApiHelper {
             return true
         }
         val user = ConnectUserDatabaseUtil.getUser()
-        return suspendCoroutine { continuation ->
+        return suspendCancellableCoroutine { continuation ->
             object : PersonalIdApiHandler<Boolean>() {
                 override fun onSuccess(result: Boolean) {
                     NotificationRecordDatabaseHelper.updateColumnForNotifications(
