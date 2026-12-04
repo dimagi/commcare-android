@@ -76,31 +76,30 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/connect_space_md"
+            android:layout_marginHorizontal="@dimen/connect_space_lg"
             android:layout_marginTop="@dimen/connect_space_xl"
-            android:orientation="horizontal"
-            android:weightSum="2">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/personalid_email_skip_button"
-                style="@style/CustomSecondaryCtaButtonStyle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/personalid_email_skip" />
+            android:layout_marginBottom="@dimen/connect_space_lg"
+            android:orientation="vertical">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/personalid_email_continue_button"
                 style="@style/ConnectPrimaryButtonStyle"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="@dimen/spacer_small"
-                android:layout_weight="1"
+                android:layout_marginBottom="@dimen/connect_space_sm"
                 android:drawableEnd="@drawable/connect_right_arrow"
                 android:enabled="false"
                 android:gravity="center"
                 android:text="@string/personalid_continue_label" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/personalid_email_skip_button"
+                style="@style/CustomSecondaryCtaButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="0dp"
+                android:gravity="center"
+                android:text="@string/personalid_email_skip" />
 
         </LinearLayout>
 
