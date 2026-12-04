@@ -162,7 +162,7 @@ class ConnectCtaBar
                 }
 
                 // Verification and seating carry on after the download, so the bar stays busy through them.
-                AppInstallState.Installed, AppInstallState.Verifying -> {
+                AppInstallState.Installed, AppInstallState.Verifying, AppInstallState.Verified -> {
                     showInstallProgress(FULL_PROGRESS, context.getString(R.string.connect_app_finishing_install))
                 }
 
