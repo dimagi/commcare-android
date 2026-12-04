@@ -28,7 +28,6 @@ import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.network.ConnectMockApiServer
 import org.commcare.connect.opportunityHomeSurface
-import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
@@ -217,15 +216,13 @@ abstract class BaseConnectDeliveryTabTest {
         }
 
     /**
-     * Waits for the delivery-progress response to be applied — the sync timestamp is written right
-     * after the database write — then drains the main looper so the resulting UI update lands.
+     * Waits until the delivery home publishes the refreshed job to the activity, which replaces the
+     * seeded [job] instance only once the synced result has been delivered to the UI.
      */
     private fun awaitDeliverySync() {
-        val syncKey = ConnectRepository.SYNC_KEY_DELIVERY_PREFIX + ConnectJobTestData.JOB_UUID
-        val prefs = ConnectSyncPreferences.getInstance()
         val deadline = System.currentTimeMillis() + SYNC_TIMEOUT_MS
 
-        while (prefs.getLastSyncTime(syncKey) == null) {
+        while (activity.activeJob === job) {
             if (System.currentTimeMillis() > deadline) {
                 throw AssertionError("Delivery progress was never synced within ${SYNC_TIMEOUT_MS}ms")
             }
