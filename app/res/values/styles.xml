@@ -446,7 +446,7 @@
         <item name="android:textAllCaps">false</item>
         <item name="android:insetTop">@dimen/connect_pill_touch_inset</item>
         <item name="android:insetBottom">@dimen/connect_pill_touch_inset</item>
-        <item name="android:minWidth">0dp</item>
+        <item name="android:minWidth">@dimen/connect_touch_target_min</item>
         <item name="android:minHeight">@dimen/connect_touch_target_min</item>
         <item name="android:padding">@dimen/connect_space_xs</item>
         <item name="android:paddingStart">@dimen/connect_space_md</item>
