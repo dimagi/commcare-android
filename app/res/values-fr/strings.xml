@@ -391,6 +391,7 @@ License.
     <string name="personalid_signup">Inscrivez-vous à PersonalId</string>
     <string name="connect_refresh_opportunities">Actualiser les Opportunités</string>
     <string name="connect_app_install_unknown_error">L\'installation de l\'application a échoué en raison d\'une erreur inconnue</string>
+    <string name="connect_app_media_missing">Certains fichiers multimédias de cette application sont manquants. Veuillez réessayer.</string>
     <string name="connect_app_installed">Application installée</string>
     <string name="app_with_id_not_found">L\'application CommCare requise n\'est pas installée sur l\'appareil</string>
     <string name="user_suspended">L\'utilisateur est suspendu. Veuillez contacter l\'administrateur.</string>
