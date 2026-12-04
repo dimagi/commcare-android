@@ -407,6 +407,7 @@
     <string name="personalid_signup">Inscreva-se no PersonalId</string>
     <string name="connect_refresh_opportunities">Atualizar Oportunidades</string>
     <string name="connect_app_install_unknown_error">Falha na instalação do aplicativo devido a um erro desconhecido</string>
+    <string name="connect_app_media_missing">Faltam alguns arquivos de mídia deste aplicativo. Tente novamente.</string>
     <string name="connect_app_installed">Aplicação instalada</string>
     <string name="app_with_id_not_found">O aplicativo CommCare necessário não está instalado no dispositivo</string>
     <string name="user_suspended">O usuário está suspenso. Entre em contato com admin.</string>
@@ -844,6 +845,11 @@
     <string name="connect_messaging_attachment_tap_to_retry">Toque para tentar novamente</string>
     <string name="connect_messaging_attachment_expired">Não está mais disponível</string>
     <string name="connect_messaging_attachment_open_failed">Nenhum aplicativo neste telefone pode abrir este arquivo</string>
+    <string name="connect_messaging_attachment_cannot_open">Não é possível abrir este arquivo</string>
+    <string name="connect_messaging_card_open">Abrir</string>
+    <string name="connect_messaging_card_unsupported_device">Este conteúdo não pode ser exibido neste dispositivo</string>
+    <string name="connect_messaging_card_missing_entry">Este conteúdo não pode ser exibido</string>
+    <string name="connect_messaging_card_stopped">Este conteúdo parou de funcionar</string>
     <string name="connect_messaging_audio_play">Reproduzir áudio</string>
     <string name="connect_messaging_audio_pause">Pausar áudio</string>
     <string name="connect_messaging_audio_play_failed">Não foi possível reproduzir este áudio</string>

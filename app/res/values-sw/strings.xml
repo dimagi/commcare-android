@@ -393,6 +393,7 @@
     <string name="personalid_signup">Jisajili kwa PersonalId</string>
     <string name="connect_refresh_opportunities">Onyesha Fursa</string>
     <string name="connect_app_install_unknown_error">Usakinishaji wa programu haukufaulu kwa sababu ya hitilafu isiyojulikana</string>
+    <string name="connect_app_media_missing">Baadhi ya faili za midia za programu hii hazipo. Tafadhali jaribu tena.</string>
     <string name="connect_app_installed">Programu imesakinishwa</string>
     <string name="app_with_id_not_found">Programu ya CommCare Inayohitajika haijasakinishwa kwenye kifaa</string>
     <string name="user_suspended">Mtumiaji Amesimamishwa. Tafadhali wasiliana na msimamizi.</string>
@@ -842,6 +843,11 @@
     <string name="connect_messaging_attachment_tap_to_retry">Gusa ili ujaribu tena</string>
     <string name="connect_messaging_attachment_expired">Haipatikani tena</string>
     <string name="connect_messaging_attachment_open_failed">Hakuna programu kwenye simu hii inayoweza kufungua faili hili</string>
+    <string name="connect_messaging_attachment_cannot_open">Faili hili haliwezi kufunguliwa</string>
+    <string name="connect_messaging_card_open">Fungua</string>
+    <string name="connect_messaging_card_unsupported_device">Maudhui haya hayawezi kuonyeshwa kwenye kifaa hiki</string>
+    <string name="connect_messaging_card_missing_entry">Maudhui haya hayawezi kuonyeshwa</string>
+    <string name="connect_messaging_card_stopped">Maudhui haya yameacha kufanya kazi</string>
     <string name="connect_messaging_audio_play">Cheza sauti</string>
     <string name="connect_messaging_audio_pause">Sitisha sauti</string>
     <string name="connect_messaging_audio_play_failed">Sauti hii haikuweza kuchezwa</string>
