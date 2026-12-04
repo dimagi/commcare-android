@@ -101,14 +101,14 @@ class ConnectDeliveryVisitsFragmentTest : BaseConnectDeliveryTabTest() {
      * destination is that page rather than a delivery home the generated action could start from.
      */
     @Test
-    fun `tapping View Details opens that payment unit's visits and lists only its own deliveries`() {
+    fun `tapping a card opens that payment unit's visits and lists only its own deliveries`() {
         val cards =
             launchPaymentUnitCards(
                 buildApprovedDeliveriesJson(unit = 1, count = 2) +
                     buildApprovedDeliveriesJson(unit = 2, count = 3, startId = 50),
             )
 
-        tapViewDetails(cards.findCardWithTitle("Unit 2"))
+        tapCard(cards.findCardWithTitle("Unit 2"))
 
         assertEquals(
             R.id.connect_delivery_visits_detail_fragment,
@@ -123,18 +123,6 @@ class ConnectDeliveryVisitsFragmentTest : BaseConnectDeliveryTabTest() {
             listOf("Entity 50", "Entity 51", "Entity 52"),
             getVisitNamesOnDetailScreen(),
         )
-    }
-
-    @Test
-    fun `tapping a card outside View Details stays on the visits tab`() {
-        val unitOneCard = launchPaymentUnitCards(buildApprovedDeliveriesJson(unit = 1, count = 2)).findCardWithTitle("Unit 1")
-        val destinationBeforeTap = navController.currentDestination?.id
-
-        activity.runOnUiThread { unitOneCard.performClick() }
-        ShadowLooper.idleMainLooper()
-        measureAndLayOutHierarchy()
-
-        assertEquals(destinationBeforeTap, navController.currentDestination?.id)
     }
 
     @Test
@@ -176,14 +164,14 @@ class ConnectDeliveryVisitsFragmentTest : BaseConnectDeliveryTabTest() {
         index: Int,
         deliveries: List<String>,
     ) {
-        tapViewDetails(launchPaymentUnitCards(deliveries)[index])
+        tapCard(launchPaymentUnitCards(deliveries)[index])
     }
 
     private fun launchPaymentUnitCards(deliveries: List<String>): List<View> =
         getPaymentUnitCards(launchVisitsTab(buildDeliveryProgressJson(deliveries = deliveries)))
 
-    private fun tapViewDetails(card: View) {
-        activity.runOnUiThread { card.findViewById<View>(R.id.btnViewDetails).performClick() }
+    private fun tapCard(card: View) {
+        activity.runOnUiThread { card.performClick() }
         ShadowLooper.idleMainLooper()
         measureAndLayOutHierarchy()
     }

@@ -42,7 +42,7 @@ class ConnectDeliveryPaymentUnitAdapter(
             tvDeliveryTitle.text = details.deliveryName
             tvDeliveryCount.text = formatDeliveryCount(root.context, details)
             tvDeliveryCount.setTextColor(MaterialColors.getColor(root, countColorAttr))
-            btnViewDetails.setOnClickListener { onPaymentUnitClicked(details) }
+            root.setOnClickListener { onPaymentUnitClicked(details) }
         }
     }
 
