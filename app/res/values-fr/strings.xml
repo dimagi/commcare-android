@@ -284,6 +284,7 @@ License.
     <string name="personalid_email_otp_failed_skip">Continuer sans e-mail</string>
     <string name="personalid_otp_limit_exceeded">Vous avez utilisé toutes les tentatives pour ce code, il n\'est donc plus valide. Demandez un nouveau code pour continuer.</string>
     <string name="personalid_otp_session_expired">Ce code n\'est plus valide. Demandez un nouveau code pour continuer.</string>
+    <string name="personalid_otp_region_blocked">La vérification par téléphone n\'est pas disponible pour ce pays pour le moment.</string>
     <string name="personalid_rate_limited_retry_after">Trop de tentatives. Veuillez réessayer dans %1$s.</string>
     <string name="personalid_otp_resend_wait">Vous n\'avez pas reçu votre code ? Renvoyer dans %1$s</string>
     <string name="personalid_otp_request_new_code_wait">Attendez %1$s pour demander un nouveau code</string>
@@ -758,6 +759,20 @@ License.
     <string name="connect_sync_failed">Échec de synchronisation, dernière synchronisation : %s</string>
     <string name="connect_sync_card_press_to_sync">Cliquez ici pour synchroniser</string>
     <string name="connect_sync_card_forms_pending">Formulaires en attente : %d</string>
+    <string name="connect_sync_dialog_waiting_title">En attente…</string>
+    <string name="connect_sync_dialog_in_progress_title">Synchronisation en cours</string>
+    <string name="connect_sync_dialog_forms_progress">%1$d sur %2$d formulaires synchronisés</string>
+    <plurals name="connect_sync_dialog_complete_message">
+        <item quantity="one">%d formulaire mis à jour et envoyé au serveur.</item>
+        <item quantity="other">%d formulaires mis à jour et envoyés au serveur.</item>
+    </plurals>
+    <string name="connect_sync_dialog_complete_title">Synchronisation terminée</string>
+    <string name="connect_sync_dialog_failed_title">Échec de synchronisation !</string>
+    <string name="connect_sync_dialog_failed_message">Nous ne pouvons pas synchroniser vos données avec le serveur pour le moment. Veuillez réessayer lorsque vous serez de nouveau en ligne.</string>
+    <string name="connect_sync_dialog_details">Détails</string>
+    <string name="connect_sync_dialog_dismiss">Ignorer</string>
+    <string name="connect_sync_dialog_cancel">Annuler</string>
+    <string name="connect_sync_up_to_date">Tout est à jour.</string>
     <string name="connect_offline">Hors ligne</string>
     <string name="connect_back_online">De retour en ligne</string>
     <string name="connect_never">Jamais</string>
@@ -822,6 +837,11 @@ License.
     <string name="connect_messaging_attachment_tap_to_retry">Appuyez pour réessayer</string>
     <string name="connect_messaging_attachment_expired">N\'est plus disponible</string>
     <string name="connect_messaging_attachment_open_failed">Aucune application sur ce téléphone ne peut ouvrir ce fichier</string>
+    <string name="connect_messaging_attachment_cannot_open">Ce fichier ne peut pas être ouvert</string>
+    <string name="connect_messaging_card_open">Ouvrir</string>
+    <string name="connect_messaging_card_unsupported_device">Ce contenu ne peut pas être affiché sur cet appareil</string>
+    <string name="connect_messaging_card_missing_entry">Ce contenu ne peut pas être affiché</string>
+    <string name="connect_messaging_card_stopped">Ce contenu a cessé de fonctionner</string>
     <string name="connect_messaging_audio_play">Lire l\'audio</string>
     <string name="connect_messaging_audio_pause">Mettre l\'audio en pause</string>
     <string name="connect_messaging_audio_play_failed">Impossible de lire cet audio</string>

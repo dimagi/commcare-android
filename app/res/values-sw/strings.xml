@@ -285,6 +285,7 @@
     <string name="personalid_email_otp_failed_skip">Endelea bila barua pepe</string>
     <string name="personalid_otp_limit_exceeded">Umetumia majaribio yote ya msimbo huu, kwa hivyo hauna tena uhalali. Omba msimbo mpya ili kuendelea.</string>
     <string name="personalid_otp_session_expired">Msimbo huu hauna tena uhalali. Omba msimbo mpya ili kuendelea.</string>
+    <string name="personalid_otp_region_blocked">Uthibitishaji wa simu haupatikani kwa nchi hii kwa sasa.</string>
     <string name="personalid_rate_limited_retry_after">Majaribio mengi mno. Tafadhali jaribu tena baada ya %1$s.</string>
     <string name="personalid_otp_resend_wait">Hukupokea msimbo wako? Tuma tena baada ya %1$s</string>
     <string name="personalid_otp_request_new_code_wait">Subiri %1$s ili kuomba msimbo mpya</string>
@@ -763,6 +764,20 @@
     <string name="connect_sync_failed">Usawazishaji Umeshindwa, ilisawazishwa mwisho: %s</string>
     <string name="connect_sync_card_press_to_sync">Bofya hapa kusawazisha</string>
     <string name="connect_sync_card_forms_pending">Fomu zinazosubiri: %d</string>
+    <string name="connect_sync_dialog_waiting_title">Inasubiri…</string>
+    <string name="connect_sync_dialog_in_progress_title">Usawazishaji unaendelea</string>
+    <string name="connect_sync_dialog_forms_progress">Fomu %1$d kati ya %2$d zimesawazishwa</string>
+    <plurals name="connect_sync_dialog_complete_message">
+        <item quantity="one">Fomu %d imesasishwa na kutumwa kwa seva.</item>
+        <item quantity="other">Fomu %d zimesasishwa na kutumwa kwa seva.</item>
+    </plurals>
+    <string name="connect_sync_dialog_complete_title">Usawazishaji Umekamilika</string>
+    <string name="connect_sync_dialog_failed_title">Usawazishaji Umeshindwa!</string>
+    <string name="connect_sync_dialog_failed_message">Hatuwezi kusawazisha data yako na seva kwa sasa. Tafadhali jaribu tena ukiwa mtandaoni.</string>
+    <string name="connect_sync_dialog_details">Maelezo</string>
+    <string name="connect_sync_dialog_dismiss">Ondoa</string>
+    <string name="connect_sync_dialog_cancel">Ghairi</string>
+    <string name="connect_sync_up_to_date">Kila kitu kimesasishwa.</string>
     <string name="connect_offline">Nje ya mtandao</string>
     <string name="connect_back_online">Umerudi mtandaoni</string>
     <string name="connect_never">Kamwe</string>
@@ -827,6 +842,11 @@
     <string name="connect_messaging_attachment_tap_to_retry">Gusa ili ujaribu tena</string>
     <string name="connect_messaging_attachment_expired">Haipatikani tena</string>
     <string name="connect_messaging_attachment_open_failed">Hakuna programu kwenye simu hii inayoweza kufungua faili hili</string>
+    <string name="connect_messaging_attachment_cannot_open">Faili hili haliwezi kufunguliwa</string>
+    <string name="connect_messaging_card_open">Fungua</string>
+    <string name="connect_messaging_card_unsupported_device">Maudhui haya hayawezi kuonyeshwa kwenye kifaa hiki</string>
+    <string name="connect_messaging_card_missing_entry">Maudhui haya hayawezi kuonyeshwa</string>
+    <string name="connect_messaging_card_stopped">Maudhui haya yameacha kufanya kazi</string>
     <string name="connect_messaging_audio_play">Cheza sauti</string>
     <string name="connect_messaging_audio_pause">Sitisha sauti</string>
     <string name="connect_messaging_audio_play_failed">Sauti hii haikuweza kuchezwa</string>

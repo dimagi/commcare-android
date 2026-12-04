@@ -257,7 +257,8 @@ public class CommCareAudioWidget extends AudioWidget {
         Logger.log(LogTypes.TYPE_MEDIA_EVENT, "Saving recording: " + audioFile);
         if (new File(audioFile).exists()) {
             setBinaryData(audioFile);
-            togglePlayButton(true);
+            // setBinaryData leaves no answer when it rejects the recording, so there's nothing to play
+            togglePlayButton(mBinaryName != null);
         } else {
             clearAnswer();
         }

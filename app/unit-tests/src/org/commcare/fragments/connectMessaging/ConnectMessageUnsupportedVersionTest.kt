@@ -21,6 +21,7 @@ import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.connect.network.personalId.parser.NotificationTestUtil
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ItemChatLeftRichViewBinding
+import org.commcare.dalvik.databinding.ItemChatLeftViewBinding
 import org.commcare.dalvik.databinding.ViewConnectMessageAttachmentPendingBinding
 import org.json.JSONObject
 import org.junit.After
@@ -87,6 +88,30 @@ class ConnectMessageUnsupportedVersionTest {
     }
 
     @Test
+    fun `message in a format this app does not know shows the update placeholder and banner`() {
+        storeMessage(version = 2, format = "card-quiz")
+
+        openChat()
+
+        assertEquals(View.VISIBLE, activity.findViewById<TextView>(R.id.tvUpdateBanner).visibility)
+        val row = ItemChatLeftRichViewBinding.bind(chatRow(0))
+        assertEquals(View.GONE, row.tvChatMessage.visibility)
+        val tile = ViewConnectMessageAttachmentPendingBinding.bind(row.llAttachments.getChildAt(0))
+        assertEquals(context.getString(R.string.connect_messaging_update_app_notice), tile.tvLabel.text.toString())
+    }
+
+    @Test
+    fun `message in an unknown media format is shown rather than gated`() {
+        storeMessage(version = 2, format = "media-carousel")
+
+        openChat()
+
+        assertEquals(View.GONE, activity.findViewById<TextView>(R.id.tvUpdateBanner).visibility)
+        val row = ItemChatLeftViewBinding.bind(chatRow(0))
+        assertEquals("Placeholder from the server", row.tvChatMessage.text.toString())
+    }
+
+    @Test
     fun `channel with only supported messages shows no update banner`() {
         storeMessage(version = 2)
 
@@ -95,7 +120,10 @@ class ConnectMessageUnsupportedVersionTest {
         assertEquals(View.GONE, activity.findViewById<TextView>(R.id.tvUpdateBanner).visibility)
     }
 
-    private fun storeMessage(version: Int) {
+    private fun storeMessage(
+        version: Int,
+        format: String? = null,
+    ) {
         val json =
             JSONObject(
                 NotificationTestUtil.createRichMessagingNotification(
@@ -104,6 +132,7 @@ class ConnectMessageUnsupportedVersionTest {
                     CHANNEL_ID,
                     content = "Placeholder from the server",
                     version = version,
+                    format = format,
                 ),
             )
         ConnectMessagingDatabaseHelper.storeMessagingMessages(

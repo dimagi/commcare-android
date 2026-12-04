@@ -416,6 +416,7 @@
     <string name="personalid_email_otp_failed_skip">Proceed without email</string>
     <string name="personalid_otp_limit_exceeded">You have used all the attempts for this code, so it is no longer valid. Request a new code to continue.</string>
     <string name="personalid_otp_session_expired">This code is no longer valid. Request a new code to continue.</string>
+    <string name="personalid_otp_region_blocked">Phone verification isn\'t available for this country right now.</string>
     <string name="personalid_rate_limited_retry_after">Too many attempts. Please try again in %1$s.</string>
     <string name="personalid_otp_resend_wait">Didn\'t receive your code? Resend in %1$s</string>
     <string name="personalid_otp_request_new_code_wait">Wait %1$s to request a new code</string>
@@ -512,6 +513,11 @@
     <string name="connect_messaging_attachment_expired">No longer available</string>
     <string name="connect_messaging_preview_pending_download">[Media message to download]</string>
     <string name="connect_messaging_attachment_open_failed">No app on this phone can open this file</string>
+    <string name="connect_messaging_attachment_cannot_open">This file can\'t be opened</string>
+    <string name="connect_messaging_card_open">Open</string>
+    <string name="connect_messaging_card_unsupported_device">This content can\'t be shown on this device</string>
+    <string name="connect_messaging_card_missing_entry">This content can\'t be shown</string>
+    <string name="connect_messaging_card_stopped">This content stopped working</string>
     <string name="connect_messaging_audio_play">Play audio</string>
     <string name="connect_messaging_audio_pause">Pause audio</string>
     <string name="connect_messaging_audio_play_failed">This audio could not be played</string>
@@ -531,6 +537,21 @@
     <string name="connect_sync_failed">Sync Failed, last synced: %s</string>
     <string name="connect_sync_card_press_to_sync">Press here to sync</string>
     <string name="connect_sync_card_forms_pending">Forms pending: %d</string>
+    <string name="connect_sync_dialog_waiting_title">Waiting…</string>
+    <string name="connect_sync_dialog_in_progress_title">Sync in Progress</string>
+    <string name="connect_sync_dialog_forms_progress">%1$d of %2$d forms synced</string>
+    <string name="connect_sync_dialog_percent" translatable="false">%d%%</string>
+    <plurals name="connect_sync_dialog_complete_message">
+        <item quantity="one">%d form updated and sent to server.</item>
+        <item quantity="other">%d forms updated and sent to server.</item>
+    </plurals>
+    <string name="connect_sync_dialog_complete_title">Sync Complete</string>
+    <string name="connect_sync_dialog_failed_title">Sync Failed!</string>
+    <string name="connect_sync_dialog_failed_message">We cannot sync your data to the server right now. Please try again when you are back online.</string>
+    <string name="connect_sync_dialog_details">Details</string>
+    <string name="connect_sync_dialog_dismiss">Dismiss</string>
+    <string name="connect_sync_dialog_cancel">Cancel</string>
+    <string name="connect_sync_up_to_date">Everything up to date.</string>
     <string name="connect_app_launch_dialog_title">Launching App</string>
     <string name="connect_app_launch_dialog_seating_message">Loading your app…</string>
     <string name="connect_app_launch_dialog_signing_in_message">Logging in…</string>

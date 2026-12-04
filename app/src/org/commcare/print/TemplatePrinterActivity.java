@@ -14,7 +14,6 @@ import android.print.PrintJobInfo;
 import android.print.PrintManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.webkit.WebViewClient;
 
 import org.commcare.CommCareApplication;
 import org.commcare.activities.CommonBaseActivity;
@@ -27,6 +26,7 @@ import org.commcare.util.LogTypes;
 import org.commcare.utils.CompoundIntentList;
 import org.commcare.utils.FileUtil;
 import org.commcare.utils.TemplatePrinterUtils;
+import org.commcare.views.RendererSafeWebViewClient;
 import org.javarosa.core.reference.InvalidReferenceException;
 import org.javarosa.core.reference.ReferenceManager;
 import org.javarosa.core.services.Logger;
@@ -236,7 +236,7 @@ public class TemplatePrinterActivity extends CommonBaseActivity implements Popul
         WebView webView = new WebView(this);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
-        webView.setWebViewClient(new WebViewClient() {
+        webView.setWebViewClient(new RendererSafeWebViewClient() {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
@@ -246,6 +246,11 @@ public class TemplatePrinterActivity extends CommonBaseActivity implements Popul
             @Override
             public void onPageFinished(WebView view, String url) {
                 createWebPrintJob(view);
+            }
+
+            @Override
+            protected void onRendererGone(WebView view) {
+                showErrorDialog(Localization.get("print.error"));
             }
 
         });
