@@ -117,7 +117,13 @@ abstract class BaseConnectFragment<B : ViewBinding> :
         ConnectAppLaunchController(
             this,
             object : ConnectAppLaunchListener {
-                override fun onLaunchSucceeded() = holdLaunchUntilHidden()
+                override fun onLaunchSucceeded(menuOpened: Boolean) {
+                    if (menuOpened) {
+                        holdLaunchUntilHidden()
+                    } else {
+                        clearOwnedLaunch()
+                    }
+                }
 
                 override fun onLaunchFailed(failure: AppLaunchFailure) =
                     onAppLaunchFailed(failure, appLaunchController::retryLaunch, ::clearOwnedLaunch)
@@ -503,7 +509,7 @@ abstract class BaseConnectFragment<B : ViewBinding> :
     private fun onAppInstallState(state: AppInstallState) {
         // Re-applied on every state so a screen recreated mid-install locks itself down again, and
         // any screen re-enables the action bar once the install that disabled it is over.
-        setBackButtonAndActionBarState(!installViewModel.isInstalling)
+        setNavButtonAndActionBarState(!installViewModel.isInstalling)
 
         ownedAppInstallTarget?.let { target ->
             onAppInstallStateChanged(state, target.isLearning)
@@ -678,8 +684,8 @@ abstract class BaseConnectFragment<B : ViewBinding> :
         installDialog = null
     }
 
-    private fun setBackButtonAndActionBarState(enabled: Boolean) {
-        (activity as? ConnectActivity)?.setBackButtonAndActionBarState(enabled)
+    private fun setNavButtonAndActionBarState(enabled: Boolean) {
+        (activity as? ConnectActivity)?.setNavButtonAndActionBarState(enabled)
     }
 
     @StringRes

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
+import android.view.View
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
@@ -14,12 +15,16 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
+import io.mockk.verify
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import org.commcare.AppUtils
 import org.commcare.CommCareTestApplication
+import org.commcare.activities.DispatchActivity
 import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
+import org.commcare.android.util.ActivityAssertions
+import org.commcare.android.util.ConnectTestUtils
 import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.ConnectConstants
 import org.commcare.connect.MessageManager
@@ -33,6 +38,7 @@ import org.commcare.personalId.PersonalIdUnlocker
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,15 +53,17 @@ class ConnectUnlockFragmentTest {
     private val uuid = "opp-uuid-1234"
     private val app = ApplicationProvider.getApplicationContext<CommCareTestApplication>()
     private lateinit var savedStatus: PersonalIdSessionManager.PersonalIdStatus
+    private val repository = mockk<ConnectRepository>(relaxed = true)
 
     @Before
     fun setUp() {
         val manager = PersonalIdSessionManager.getInstance()
         savedStatus = manager.status
         manager.status = PersonalIdSessionManager.PersonalIdStatus.LoggedIn
+        ConnectTestUtils.signInToPersonalId(hasConnectAccess = true)
 
         mockkStatic(FirebaseAnalyticsUtil::class)
-        every { FirebaseAnalyticsUtil.reportConnectTabChange(any()) } returns Unit
+        every { FirebaseAnalyticsUtil.reportConnectTabChange(any(), any()) } returns Unit
         every { FirebaseAnalyticsUtil.reportExternalAppLaunchEvent(any(), any(), any()) } returns Unit
         every { FirebaseAnalyticsUtil.getNavControllerPageChangeLoggingListener() } returns
             object : NavController.OnDestinationChangedListener {
@@ -81,7 +89,6 @@ class ConnectUnlockFragmentTest {
             thirdArg<ConnectActivityCompleteListener>().connectActivityComplete(true, null)
         }
 
-        val repository = mockk<ConnectRepository>(relaxed = true)
         every { repository.retrieveOpportunitiesForJava(any()) } answers {
             firstArg<ConnectActivityCompleteListener>().connectActivityComplete(true, null)
         }
@@ -135,6 +142,169 @@ class ConnectUnlockFragmentTest {
         assertEquals(R.id.connect_jobs_list_fragment, navController.currentDestination?.id)
         assertNull(navController.previousBackStackEntry)
     }
+
+    @Test
+    fun `a startup launch opens the opportunity's home without refreshing opportunities`() {
+        val activity = launchFromStartupRouting(uuid)
+
+        val navController = navControllerOf(activity)
+        assertEquals(R.id.connect_opportunity_home_fragment, navController.currentDestination?.id)
+        assertNull(navController.previousBackStackEntry)
+        verify(exactly = 0) { repository.retrieveOpportunitiesForJava(any()) }
+    }
+
+    @Test
+    fun `a startup launch on an opportunity's intro opens it on top of the opportunities list`() {
+        val introJob = mockk<ConnectJobRecord>(relaxed = true)
+        every { introJob.status } returns ConnectJobRecord.STATUS_AVAILABLE_NEW
+        every { ConnectJobUtils.getCompositeJob(eq(uuid)) } returns introJob
+
+        val activity = launchFromStartupRouting(uuid)
+
+        val navController = navControllerOf(activity)
+        assertEquals(R.id.connect_opportunity_home_fragment, navController.currentDestination?.id)
+        assertEquals(R.id.connect_jobs_list_fragment, navController.previousBackStackEntry?.destination?.id)
+    }
+
+    @Test
+    fun `a startup launch without an opportunity opens the opportunities list`() {
+        val activity = launchFromStartupRouting(null)
+
+        assertEquals(R.id.connect_jobs_list_fragment, navControllerOf(activity).currentDestination?.id)
+    }
+
+    @Test
+    fun `a declined unlock on a startup launch restarts routing as the only screen in the task`() {
+        declineUnlock()
+
+        val activity = launchFromStartupRouting(uuid)
+
+        val dispatch = ActivityAssertions.assertStarted(activity, DispatchActivity::class.java)
+        assertTrue(dispatch.getBooleanExtra(DispatchActivity.EXTRA_PERSONAL_ID_UNLOCK_DECLINED, false))
+        val taskRootFlags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        assertEquals(taskRootFlags, dispatch.flags and taskRootFlags)
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun `a declined unlock on a launch from outside the app restarts routing as the only screen in the task`() {
+        declineUnlock()
+        val intent =
+            Intent(app, ConnectActivity::class.java).apply {
+                putExtra(ConnectConstants.REDIRECT_ACTION, ConnectConstants.CCC_DEST_PAYMENTS)
+                putExtra(ConnectConstants.OPPORTUNITY_UUID, uuid)
+                putExtra(ConnectConstants.OPENED_FROM_NOTIFICATION_OR_INVITE, true)
+            }
+
+        val activity = Robolectric.buildActivity(ConnectActivity::class.java, intent).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val dispatch = ActivityAssertions.assertStarted(activity, DispatchActivity::class.java)
+        assertTrue(dispatch.getBooleanExtra(DispatchActivity.EXTRA_PERSONAL_ID_UNLOCK_DECLINED, false))
+        val taskRootFlags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        assertEquals(taskRootFlags, dispatch.flags and taskRootFlags)
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun `an Opportunity Home whose opportunity no longer exists opens the opportunities list`() {
+        every { ConnectJobUtils.getCompositeJob(eq("removed-uuid")) } returns null
+        val intent =
+            Intent(app, ConnectActivity::class.java)
+                .putExtra(ConnectConstants.GO_TO_JOB_STATUS, true)
+                .putExtra(ConnectConstants.OPPORTUNITY_UUID, "removed-uuid")
+
+        val activity = Robolectric.buildActivity(ConnectActivity::class.java, intent).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(R.id.connect_jobs_list_fragment, navControllerOf(activity).currentDestination?.id)
+    }
+
+    @Test
+    fun `a declined unlock on any other launch just closes Connect`() {
+        declineUnlock()
+        val intent =
+            Intent(app, ConnectActivity::class.java).apply {
+                putExtra(ConnectConstants.REDIRECT_ACTION, ConnectConstants.CCC_DEST_PAYMENTS)
+                putExtra(ConnectConstants.OPPORTUNITY_UUID, uuid)
+            }
+
+        val activity = Robolectric.buildActivity(ConnectActivity::class.java, intent).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        ActivityAssertions.assertStartedNothing(activity)
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun `a startup unlock shows the Connect logo behind the prompt`() {
+        holdUnlockPrompt()
+
+        val activity = launchFromStartupRouting(uuid)
+
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.startup_logo).visibility)
+    }
+
+    @Test
+    fun `an unlock for a notification or invite link shows the Connect logo behind the prompt`() {
+        holdUnlockPrompt()
+        val intent =
+            Intent(app, ConnectActivity::class.java).apply {
+                putExtra(ConnectConstants.REDIRECT_ACTION, ConnectConstants.CCC_DEST_PAYMENTS)
+                putExtra(ConnectConstants.OPPORTUNITY_UUID, uuid)
+                putExtra(ConnectConstants.OPENED_FROM_NOTIFICATION_OR_INVITE, true)
+            }
+
+        val activity = Robolectric.buildActivity(ConnectActivity::class.java, intent).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.startup_logo).visibility)
+    }
+
+    @Test
+    fun `an unlock opened from inside the app hides the Connect logo`() {
+        holdUnlockPrompt()
+        val intent =
+            Intent(app, ConnectActivity::class.java).apply {
+                putExtra(ConnectConstants.REDIRECT_ACTION, ConnectConstants.CCC_DEST_PAYMENTS)
+                putExtra(ConnectConstants.OPPORTUNITY_UUID, uuid)
+            }
+
+        val activity = Robolectric.buildActivity(ConnectActivity::class.java, intent).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.startup_logo).visibility)
+    }
+
+    private fun holdUnlockPrompt() {
+        every { PersonalIdUnlocker.unlock(any(), any(), any()) } returns Unit
+    }
+
+    private fun declineUnlock() {
+        every { PersonalIdUnlocker.unlock(any(), any(), any()) } answers {
+            thirdArg<ConnectActivityCompleteListener>().connectActivityComplete(false, null)
+        }
+    }
+
+    private fun launchFromStartupRouting(opportunityUuid: String?): ConnectActivity {
+        val intent =
+            Intent(app, ConnectActivity::class.java).apply {
+                putExtra(ConnectConstants.FROM_STARTUP_ROUTING, true)
+                if (opportunityUuid != null) {
+                    putExtra(ConnectConstants.REDIRECT_ACTION, ConnectConstants.CCC_GENERIC_OPPORTUNITY)
+                    putExtra(ConnectConstants.OPPORTUNITY_UUID, opportunityUuid)
+                } else {
+                    putExtra(ConnectConstants.REDIRECT_ACTION, ConnectConstants.CCC_DEST_OPPORTUNITY_LIST)
+                }
+            }
+        val activity = Robolectric.buildActivity(ConnectActivity::class.java, intent).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        return activity
+    }
+
+    private fun navControllerOf(activity: ConnectActivity): NavController =
+        (activity.supportFragmentManager.findFragmentById(R.id.nav_host_fragment_connect) as NavHostFragment)
+            .navController
 
     private fun assertUnlockOpensConnectOpportunityHome(
         redirectAction: String,

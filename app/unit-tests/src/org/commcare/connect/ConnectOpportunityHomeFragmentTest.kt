@@ -1,9 +1,18 @@
 package org.commcare.connect
 
+import android.app.Activity
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
+import android.view.View
+import android.widget.TextView
+import androidx.appcompat.graphics.drawable.DrawerArrowDrawable
+import androidx.appcompat.widget.Toolbar
+import androidx.core.view.GravityCompat
+import androidx.drawerlayout.widget.DrawerLayout
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.button.MaterialButton
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockkConstructor
 import io.mockk.mockkObject
@@ -11,40 +20,57 @@ import io.mockk.mockkStatic
 import io.mockk.verify
 import io.mockk.verifyOrder
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import org.commcare.AppUtils
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
+import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.DataState
+import org.commcare.connect.repository.RefreshPolicy
 import org.commcare.connect.viewmodel.AppInstallState
 import org.commcare.connect.viewmodel.AppInstallTarget
 import org.commcare.connect.viewmodel.ConnectAppInstallViewModel
 import org.commcare.dalvik.R
+import org.commcare.engine.resource.AppInstallStatus
 import org.commcare.fragments.connect.BaseConnectJobIntroTest
+import org.commcare.fragments.connect.ConnectDeliveryDashboardFragment
 import org.commcare.fragments.connect.ConnectDeliveryHomeFragment
 import org.commcare.fragments.connect.ConnectJobIntroFragment
 import org.commcare.fragments.connect.ConnectLearningProgressFragment
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.views.connect.SemiCircleProgressBar
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
+import java.text.DateFormat
+import java.util.Date
+import java.util.concurrent.TimeUnit
 
 @Config(application = CommCareTestApplication::class, sdk = [Build.VERSION_CODES.Q])
 @RunWith(AndroidJUnit4::class)
 class ConnectOpportunityHomeFragmentTest : BaseConnectJobIntroTest() {
-    private val repository get() = ConnectRepository.getInstance()
+    private lateinit var repository: ConnectRepository
 
     @Before
     override fun setUp() {
         super.setUp()
+        repository = ConnectRepository.getInstance()
         every { repository.getLearningProgress(any(), any(), any()) } returns emptyFlow()
         every { repository.getDeliveryProgress(any(), any(), any()) } returns emptyFlow()
+        every { repository.shouldRefreshOpportunities(any()) } returns true
     }
 
     private fun openPage(args: Bundle? = null): ConnectOpportunityHomeFragment {
@@ -261,10 +287,7 @@ class ConnectOpportunityHomeFragmentTest : BaseConnectJobIntroTest() {
     fun `a lock during an installed app's launch keeps the intro until the launch is over`() {
         val intro = startLaunchOfInstalledLearnApp()
 
-        activity.runOnUiThread { activityController.pause().stop() }
-        ShadowLooper.idleMainLooper()
-        activity.runOnUiThread { activityController.start().resume() }
-        ShadowLooper.idleMainLooper()
+        leaveAndReturnToScreen()
 
         assertSame(intro, navHostFragment.opportunityHomeSurface<ConnectJobIntroFragment>())
         assertEquals(AppInstallState.Launching, installViewModel().installState.value)
@@ -292,22 +315,78 @@ class ConnectOpportunityHomeFragmentTest : BaseConnectJobIntroTest() {
 
     @Test
     fun `a finished download keeps the intro through the hand-off to verification`() {
-        seedConnectUser()
-        mockkObject(ConnectAppUtils)
-        every { ConnectAppUtils.downloadApp(any(), any()) } returns true
-        every { repository.startLearning(any()) } returns flowOf(DataState.Success(Unit))
-        job.status = ConnectJobRecord.STATUS_AVAILABLE
-        openPage()
-        val intro = navHostFragment.opportunityHomeSurface<ConnectJobIntroFragment>()
-        val cta = intro.requireView().findViewById<MaterialButton>(R.id.cta_button)
-        activity.runOnUiThread { cta.performClick() }
-        ShadowLooper.idleMainLooper()
+        val introFragment = startLearnAppDownloadFromIntro()
 
         activity.runOnUiThread { installViewModel().reportSuccess(true) }
         ShadowLooper.idleMainLooper()
 
-        assertSame(intro, navHostFragment.opportunityHomeSurface<ConnectJobIntroFragment>())
+        assertSame(introFragment, navHostFragment.opportunityHomeSurface<ConnectJobIntroFragment>())
         assertEquals(AppInstallState.Verifying, installViewModel().installState.value)
+    }
+
+    @Test
+    fun `an intro kept on screen by a failed install keeps its close icon`() {
+        val introFragment = startLearnAppDownloadFromIntro()
+
+        failAppInstall()
+
+        assertEquals(ConnectJobRecord.STATUS_LEARNING, job.status)
+        assertSame(introFragment, navHostFragment.opportunityHomeSurface<ConnectJobIntroFragment>())
+        assertEquals(R.drawable.ic_connect_close, shadowOf(getNavigationIcon()).createdFromResId)
+        assertEquals(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, getDrawerLockMode())
+    }
+
+    @Test
+    fun `the sidebar is locked while an install runs and unlocked once it fails`() {
+        mockkStatic(AppUtils::class)
+        every { AppUtils.isAppInstalled(any()) } returns false
+        mockkObject(ConnectAppUtils)
+        every { ConnectAppUtils.downloadApp(any(), any()) } returns true
+        job.status = ConnectJobRecord.STATUS_LEARNING
+        openPageAtTaskBottom()
+        val learningProgressFragment = navHostFragment.opportunityHomeSurface<ConnectLearningProgressFragment>()
+        val downloadLearnAppButton =
+            learningProgressFragment
+                .requireView()
+                .findViewById<View>(R.id.learnProgressView)
+                .findViewById<MaterialButton>(R.id.cta_button)
+
+        activity.runOnUiThread { downloadLearnAppButton.performClick() }
+        ShadowLooper.idleMainLooper()
+        assertEquals(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, getDrawerLockMode())
+        assertEquals(0f, (getNavigationIcon() as DrawerArrowDrawable).progress)
+
+        failAppInstall()
+        assertEquals(DrawerLayout.LOCK_MODE_UNLOCKED, getDrawerLockMode())
+        assertEquals(0f, (getNavigationIcon() as DrawerArrowDrawable).progress)
+    }
+
+    @Test
+    fun `a successful install unlocks the sidebar once the page moves on to learn`() {
+        mockkConstructor(ConnectAppLauncher::class)
+        every { anyConstructed<ConnectAppLauncher>().start(any(), any(), any(), any(), any(), any()) } answers {
+            arg<ConnectAppLauncher.OutcomeCallback>(5).onOutcome(LaunchOutcome.Launched(alreadyLoggedIn = false))
+            Job()
+        }
+        mockkObject(activity.coordinator)
+        every { activity.coordinator.enterLaunchedApp(any()) } returns false
+        startLearnAppDownloadFromIntro()
+
+        activity.runOnUiThread { installViewModel().reportSuccess(true) }
+        ShadowLooper.idleMainLooper()
+        assertEquals(AppInstallState.Verifying, installViewModel().installState.value)
+        assertEquals(R.drawable.ic_connect_close, shadowOf(getNavigationIcon()).createdFromResId)
+        assertEquals(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, getDrawerLockMode())
+
+        val verificationIntent = shadowOf(activity).nextStartedActivity
+        activity.runOnUiThread { shadowOf(activity).receiveResult(verificationIntent, Activity.RESULT_OK, null) }
+        ShadowLooper.idleMainLooper()
+        leaveAndReturnToScreen()
+
+        navHostFragment.opportunityHomeSurface<ConnectLearningProgressFragment>()
+        assertEquals(AppInstallState.Idle, installViewModel().installState.value)
+        assertEquals(0f, (getNavigationIcon() as DrawerArrowDrawable).progress)
+        assertEquals(DrawerLayout.LOCK_MODE_UNLOCKED, getDrawerLockMode())
     }
 
     @Test
@@ -320,9 +399,58 @@ class ConnectOpportunityHomeFragmentTest : BaseConnectJobIntroTest() {
         navHostFragment.opportunityHomeSurface<ConnectLearningProgressFragment>()
     }
 
+    @Test
+    fun `opening a learning opportunity records it as the last accessed opportunity`() {
+        job.status = ConnectJobRecord.STATUS_LEARNING
+
+        openPage()
+
+        assertEquals(job.jobUUID, PersonalIdUserPreferences.getLastAccessedOpportunityUuid())
+    }
+
+    @Test
+    fun `a phase change out of the intro records the opportunity as last accessed`() {
+        job.status = ConnectJobRecord.STATUS_AVAILABLE
+        val page = openPage()
+
+        job.status = ConnectJobRecord.STATUS_LEARNING
+        activity.runOnUiThread { page.onPhaseChanged() }
+        ShadowLooper.idleMainLooper()
+
+        assertEquals(job.jobUUID, PersonalIdUserPreferences.getLastAccessedOpportunityUuid())
+    }
+
+    @Test
+    fun `opening an opportunity on its intro does not record it as last accessed`() {
+        job.status = ConnectJobRecord.STATUS_AVAILABLE
+
+        openPage()
+
+        assertNull(PersonalIdUserPreferences.getLastAccessedOpportunityUuid())
+    }
+
+    @Test
+    fun `opening an ended opportunity marks it seen ended`() {
+        job.status = ConnectJobRecord.STATUS_DELIVERING
+        job.setIsActive(false)
+
+        openPage()
+
+        assertTrue(PersonalIdUserPreferences.wasEndedOpportunitySeen(job.jobUUID))
+    }
+
+    @Test
+    fun `opening a running opportunity clears an earlier seen ended mark`() {
+        job.status = ConnectJobRecord.STATUS_DELIVERING
+        PersonalIdUserPreferences.markEndedOpportunitySeen(job.jobUUID)
+
+        openPage()
+
+        assertFalse(PersonalIdUserPreferences.wasEndedOpportunitySeen(job.jobUUID))
+    }
+
     /** The learn app is already on the device, and its launch never reports an outcome, so it stays in flight. */
     private fun startLaunchOfInstalledLearnApp(): ConnectJobIntroFragment {
-        seedConnectUser()
         mockkStatic(AppUtils::class)
         every { AppUtils.isAppInstalled(any()) } returns true
         mockkConstructor(ConnectAppLauncher::class)
@@ -341,5 +469,201 @@ class ConnectOpportunityHomeFragmentTest : BaseConnectJobIntroTest() {
         return intro
     }
 
+    @Test
+    fun `opening the page refreshes opportunities under the session and time policy`() {
+        job.status = ConnectJobRecord.STATUS_LEARNING
+        clearOpportunityListCalls()
+
+        openPage()
+
+        verify(exactly = 1) {
+            repository.getOpportunities(false, RefreshPolicy.SESSION_AND_TIME_BASED())
+        }
+    }
+
+    @Test
+    fun `a fresh cache skips the refresh`() {
+        job.status = ConnectJobRecord.STATUS_LEARNING
+        every { repository.shouldRefreshOpportunities(any()) } returns false
+        clearOpportunityListCalls()
+
+        openPage()
+
+        verify(exactly = 0) { repository.getOpportunities(any(), any()) }
+        navHostFragment.opportunityHomeSurface<ConnectLearningProgressFragment>()
+    }
+
+    @Test
+    fun `a status change from the server swaps the surface`() {
+        job.status = ConnectJobRecord.STATUS_AVAILABLE
+        val refreshed = refreshedJob(ConnectJobRecord.STATUS_LEARNING)
+        val opportunities = MutableSharedFlow<DataState<List<ConnectJobRecord>>>(replay = 1)
+        every { repository.getOpportunities(any(), any()) } returns opportunities
+        val page = openPage()
+        navHostFragment.opportunityHomeSurface<ConnectJobIntroFragment>()
+
+        opportunities.tryEmit(DataState.Success(listOf(refreshed)))
+        ShadowLooper.idleMainLooper()
+
+        assertSame(refreshed, activity.activeJob)
+        navHostFragment.opportunityHomeSurface<ConnectLearningProgressFragment>()
+        assertEquals(1, page.childFragmentManager.fragments.size)
+    }
+
+    @Test
+    fun `an extended opportunity redraws the surface it keeps`() {
+        job.status = ConnectJobRecord.STATUS_AVAILABLE
+        val refreshed = refreshedJob(ConnectJobRecord.STATUS_AVAILABLE)
+        refreshed.projectEndDate = Date(job.projectEndDate.time + TimeUnit.DAYS.toMillis(30))
+        val opportunities = MutableSharedFlow<DataState<List<ConnectJobRecord>>>(replay = 1)
+        every { repository.getOpportunities(any(), any()) } returns opportunities
+        openPage()
+        val intro = navHostFragment.opportunityHomeSurface<ConnectJobIntroFragment>()
+
+        opportunities.tryEmit(DataState.Success(listOf(refreshed)))
+        ShadowLooper.idleMainLooper()
+
+        assertSame(intro, navHostFragment.opportunityHomeSurface<ConnectJobIntroFragment>())
+        val expiry = intro.requireView().findViewById<TextView>(R.id.tv_expiry_value)
+        assertEquals(ConnectDateUtils.formatDate(refreshed.projectEndDate, DateFormat.SHORT), expiry.text.toString())
+    }
+
+    @Test
+    fun `an opportunity that ends during the refresh shows as ended on the delivery screen`() {
+        job.status = ConnectJobRecord.STATUS_DELIVERING
+        val refreshed = refreshedJob(ConnectJobRecord.STATUS_DELIVERING)
+        refreshed.setIsActive(false)
+        val opportunities = MutableSharedFlow<DataState<List<ConnectJobRecord>>>(replay = 1)
+        every { repository.getOpportunities(any(), any()) } returns opportunities
+        openPage()
+        val delivery = navHostFragment.opportunityHomeSurface<ConnectDeliveryHomeFragment>()
+        val endedMessage = activity.getString(R.string.connect_progress_warning_ended)
+        assertNotEquals(endedMessage, deliveryDashboard(delivery).progressCardMessage())
+
+        opportunities.tryEmit(DataState.Success(listOf(refreshed)))
+        ShadowLooper.idleMainLooper()
+
+        assertSame(delivery, navHostFragment.opportunityHomeSurface<ConnectDeliveryHomeFragment>())
+        assertEquals(endedMessage, deliveryDashboard(delivery).progressCardMessage())
+        assertTrue(PersonalIdUserPreferences.wasEndedOpportunitySeen(job.jobUUID))
+    }
+
+    @Test
+    fun `an extension while on the delivery screen shows the new end date and visit limit`() {
+        job.status = ConnectJobRecord.STATUS_DELIVERING
+        val refreshed = refreshedJob(ConnectJobRecord.STATUS_DELIVERING)
+        refreshed.projectEndDate = Date(job.projectEndDate.time + TimeUnit.DAYS.toMillis(30))
+        refreshed.maxVisits = job.maxVisits + 50
+        val opportunities = MutableSharedFlow<DataState<List<ConnectJobRecord>>>(replay = 1)
+        every { repository.getOpportunities(any(), any()) } returns opportunities
+        openPage()
+        val delivery = navHostFragment.opportunityHomeSurface<ConnectDeliveryHomeFragment>()
+
+        opportunities.tryEmit(DataState.Success(listOf(refreshed)))
+        ShadowLooper.idleMainLooper()
+
+        assertSame(delivery, navHostFragment.opportunityHomeSurface<ConnectDeliveryHomeFragment>())
+        val dashboard = deliveryDashboard(delivery).requireView()
+        val expiry = dashboard.findViewById<TextView>(R.id.delivery_expiry_value)
+        assertEquals(ConnectDateUtils.formatDate(refreshed.projectEndDate, DateFormat.SHORT), expiry.text.toString())
+        assertEquals(
+            refreshed.maxVisits,
+            dashboard.findViewById<SemiCircleProgressBar>(R.id.progress_card_semi_circle).max,
+        )
+    }
+
+    @Test
+    fun `a failed refresh keeps the cached surface`() {
+        job.status = ConnectJobRecord.STATUS_AVAILABLE
+        every { repository.getOpportunities(any(), any()) } returns
+            flowOf(DataState.Loading, DataState.Error(throwable = RuntimeException("offline")))
+
+        openPage()
+
+        assertSame(job, activity.activeJob)
+        navHostFragment.opportunityHomeSurface<ConnectJobIntroFragment>()
+    }
+
+    @Test
+    fun `resuming during a refresh does not start another`() {
+        job.status = ConnectJobRecord.STATUS_LEARNING
+        every { repository.getOpportunities(any(), any()) } returns MutableSharedFlow()
+        clearOpportunityListCalls()
+        openPage()
+
+        activityController.pause().resume()
+        ShadowLooper.idleMainLooper()
+
+        verify(exactly = 1) { repository.getOpportunities(any(), any()) }
+    }
+
+    /** The dashboard is a ViewPager2 page, so it exists only once the pager has been laid out. */
+    private fun deliveryDashboard(delivery: ConnectDeliveryHomeFragment): ConnectDeliveryDashboardFragment {
+        val root = activity.window.decorView
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY),
+        )
+        root.layout(0, 0, 1080, 2400)
+        ShadowLooper.idleMainLooper()
+        return delivery.childFragmentManager.fragments
+            .filterIsInstance<ConnectDeliveryDashboardFragment>()
+            .single()
+    }
+
+    private fun ConnectDeliveryDashboardFragment.progressCardMessage(): String? =
+        requireView()
+            .takeIf { it.findViewById<View>(R.id.progress_card_info_message).visibility == View.VISIBLE }
+            ?.findViewById<TextView>(R.id.progress_card_info_text)
+            ?.text
+            ?.toString()
+
+    /** The Opportunity List the activity boots on fetches opportunities too. */
+    private fun clearOpportunityListCalls() = clearMocks(repository, answers = false)
+
+    /** The page reads the refreshed job back from storage, so storage hands back this copy. */
+    private fun refreshedJob(status: Int): ConnectJobRecord =
+        buildJob().also { refreshed ->
+            refreshed.status = status
+            mockkStatic(ConnectJobUtils::class)
+            every { ConnectJobUtils.getCompositeJob(job.jobUUID) } returns refreshed
+        }
+
+    /** The learn app isn't on the device yet, so tapping Start learning starts its download, which stays in flight. */
+    private fun startLearnAppDownloadFromIntro(): ConnectJobIntroFragment {
+        mockkObject(ConnectAppUtils)
+        every { ConnectAppUtils.downloadApp(any(), any()) } returns true
+        every { repository.startLearning(any()) } returns flowOf(DataState.Success(Unit))
+        job.status = ConnectJobRecord.STATUS_AVAILABLE
+        openPageAtTaskBottom()
+
+        val introFragment = navHostFragment.opportunityHomeSurface<ConnectJobIntroFragment>()
+        val startLearningButton = introFragment.requireView().findViewById<MaterialButton>(R.id.cta_button)
+        activity.runOnUiThread { startLearningButton.performClick() }
+        ShadowLooper.idleMainLooper()
+        return introFragment
+    }
+
+    private fun leaveAndReturnToScreen() {
+        activity.runOnUiThread { activityController.pause().stop() }
+        ShadowLooper.idleMainLooper()
+        activity.runOnUiThread { activityController.start().resume() }
+        ShadowLooper.idleMainLooper()
+    }
+
     private fun installViewModel(): ConnectAppInstallViewModel = ConnectAppInstallViewModel.of(activity)
+
+    private fun openPageAtTaskBottom() {
+        activity.runOnUiThread { activity.openOpportunityHomeAtTaskBottom() }
+        ShadowLooper.idleMainLooper()
+    }
+
+    private fun failAppInstall() {
+        activity.runOnUiThread { installViewModel().failUnknown(AppInstallStatus.UnknownFailure) }
+        ShadowLooper.idleMainLooper()
+    }
+
+    private fun getNavigationIcon(): Drawable? = activity.findViewById<Toolbar>(R.id.toolbar).navigationIcon
+
+    private fun getDrawerLockMode(): Int = activity.findViewById<DrawerLayout>(R.id.drawer_layout).getDrawerLockMode(GravityCompat.START)
 }

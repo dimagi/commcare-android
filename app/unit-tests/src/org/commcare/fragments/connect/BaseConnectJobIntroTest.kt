@@ -71,6 +71,8 @@ abstract class BaseConnectJobIntroTest {
             }
         every { FirebaseAnalyticsUtil.reportCccApiStartLearning(any()) } returns Unit
 
+        seedConnectUser()
+
         activityController =
             Robolectric
                 .buildActivity(ConnectActivity::class.java)
@@ -139,7 +141,7 @@ abstract class BaseConnectJobIntroTest {
         ShadowLooper.idleMainLooper()
     }
 
-    private fun buildJob(): ConnectJobRecord =
+    protected fun buildJob(): ConnectJobRecord =
         ConnectJobRecord.fromJson(
             JSONObject().apply {
                 put("id", 1)

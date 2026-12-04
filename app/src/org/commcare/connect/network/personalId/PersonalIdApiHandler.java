@@ -33,6 +33,7 @@ import org.commcare.connect.network.personalId.parser.RetrieveWorkHistoryRespons
 import org.commcare.connect.network.personalId.parser.StartConfigurationResponseParser;
 import org.commcare.core.network.AuthInfo;
 import org.commcare.interfaces.base.BaseConnectView;
+import org.commcare.personalId.profile.demographic.DemographicProfile;
 import org.commcare.util.LogTypes;
 import org.javarosa.core.io.StreamsUtil;
 import org.javarosa.core.services.Logger;
@@ -202,6 +203,9 @@ public abstract class PersonalIdApiHandler<T> extends BaseApiHandler<T> {
             case "EMAIL_ALREADY_IN_USE":
                 onFailure(PersonalIdOrConnectApiErrorCodes.EMAIL_ALREADY_IN_USE_ERROR, null);
                 return true;
+            case "REGISTRATION_INELIGIBLE":
+                onFailure(PersonalIdOrConnectApiErrorCodes.REGISTRATION_INELIGIBLE_ERROR, null);
+                return true;
             case "ACTIVE_USER_EXISTS":
                 onFailure(
                         PersonalIdOrConnectApiErrorCodes.ACTIVE_USER_EXISTS_ERROR,
@@ -333,7 +337,8 @@ public abstract class PersonalIdApiHandler<T> extends BaseApiHandler<T> {
             String password,
             String displayName,
             String secondaryPhone,
-            String photoAsBase64
+            String photoAsBase64,
+            @Nullable DemographicProfile demographics
     ) {
         ApiPersonalId.updateUserProfile(
                 context,
@@ -342,6 +347,7 @@ public abstract class PersonalIdApiHandler<T> extends BaseApiHandler<T> {
                 displayName,
                 secondaryPhone,
                 photoAsBase64,
+                demographics,
                 createCallback(new NoParsingResponseParser<>(), null)
         );
     }

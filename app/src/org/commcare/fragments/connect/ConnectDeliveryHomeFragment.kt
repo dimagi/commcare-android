@@ -18,6 +18,8 @@ import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayoutMediator
 import org.commcare.AppUtils
 import org.commcare.activities.CommonBaseActivity
+import org.commcare.connect.ConnectOpportunitySurface
+import org.commcare.connect.ConnectSyncBannerHost
 import org.commcare.connect.database.ConnectTaskUtils
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.DataState
@@ -27,6 +29,8 @@ import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectDeliveryHomeBinding
 import org.commcare.fragments.RefreshableFragment
 import org.commcare.fragments.RefreshableTab
+import org.commcare.fragments.extensions.hasLiveView
+import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 
 /**
@@ -35,7 +39,9 @@ import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
  */
 class ConnectDeliveryHomeFragment :
     ConnectJobFragment<FragmentConnectDeliveryHomeBinding>(),
-    RefreshableFragment {
+    RefreshableFragment,
+    ConnectSyncBannerHost,
+    ConnectOpportunitySurface {
     /**
      * This screen's tab strip sits under the toolbar, so the loading and status bars go below the tabs.
      */
@@ -44,16 +50,33 @@ class ConnectDeliveryHomeFragment :
 
     private data class TabItem(
         val titleRes: Int,
+        val analyticsKey: String,
         val fragmentFactory: () -> Fragment,
         val visible: Boolean = true,
     )
 
     private val tabs =
         listOf(
-            TabItem(R.string.connect_dashboard, { ConnectDeliveryDashboardFragment.newInstance() }),
-            TabItem(R.string.connect_payment, { ConnectDeliveryPaymentFragment.newInstance() }),
-            TabItem(R.string.connect_visits, { ConnectDeliveryVisitsFragment.newInstance() }),
-            TabItem(R.string.connect_more, { ConnectDeliveryMoreFragment.newInstance() }),
+            TabItem(
+                R.string.connect_dashboard,
+                AnalyticsParamValue.CONNECT_TAB_DASHBOARD,
+                { ConnectDeliveryDashboardFragment.newInstance() },
+            ),
+            TabItem(
+                R.string.connect_payment,
+                AnalyticsParamValue.CONNECT_TAB_PAYMENT,
+                { ConnectDeliveryPaymentFragment.newInstance() },
+            ),
+            TabItem(
+                R.string.connect_visits,
+                AnalyticsParamValue.CONNECT_TAB_VISITS,
+                { ConnectDeliveryVisitsFragment.newInstance() },
+            ),
+            TabItem(
+                R.string.connect_more,
+                AnalyticsParamValue.CONNECT_TAB_MORE,
+                { ConnectDeliveryMoreFragment.newInstance() },
+            ),
         )
 
     private val visibleTabs get() = tabs.filter { it.visible }
@@ -123,7 +146,7 @@ class ConnectDeliveryHomeFragment :
                     }
                     currentTabPosition = position
                     tabLayout.getTabAt(position)?.text?.let {
-                        FirebaseAnalyticsUtil.reportConnectTabChange(it.toString())
+                        FirebaseAnalyticsUtil.reportConnectTabChange(it.toString(), visibleTabs[position].analyticsKey)
                     }
                 }
             },
@@ -210,6 +233,20 @@ class ConnectDeliveryHomeFragment :
 
     override fun refresh(forceRefresh: Boolean) {
         viewModel.loadDeliveryProgress(job, forceRefresh)
+    }
+
+    override fun showSyncUpToDate(message: String): Boolean {
+        if (!hasLiveView()) {
+            return false
+        }
+        binding.connectDeliveryCtaBar.showSyncUpToDate(message)
+        return true
+    }
+
+    override fun onActiveJobRefreshed() {
+        reloadActiveJob()
+        updateActionBarTitle()
+        refreshTabs()
     }
 
     /** Delivery is synced here rather than per tab, so the status has to reach the tabs showing it. */

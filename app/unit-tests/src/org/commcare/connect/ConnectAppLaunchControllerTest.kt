@@ -7,6 +7,7 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
 import io.mockk.verifyOrder
+import org.commcare.activities.connect.ConnectActivity
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.login.LoginError
 import org.commcare.util.LogTypes
@@ -25,6 +26,7 @@ class ConnectAppLaunchControllerTest {
     private val launcher = mockk<ConnectAppLauncher>(relaxed = true)
     private val listener = mockk<ConnectAppLaunchListener>(relaxed = true)
     private val outcomeCallbacks = mutableListOf<ConnectAppLauncher.OutcomeCallback>()
+    private val connectActivity = mockk<ConnectActivity>(relaxed = true)
 
     private val controller = ConnectAppLaunchController(fragment, listener, launcher)
 
@@ -98,6 +100,47 @@ class ConnectAppLaunchControllerTest {
             listener.onLaunchFailed(retryableFailure(attemptsExhausted = true))
             listener.onLaunchFailed(retryableFailure(attemptsExhausted = false))
         }
+    }
+
+    @Test
+    fun `a new sign-in opens the app in connect`() {
+        stubConnectActivity(menuOpens = true)
+
+        controller.launchApp(APP_ID, isLearning = true)
+        outcomeCallbacks.last().onOutcome(LaunchOutcome.Launched(alreadyLoggedIn = false))
+
+        verifyOrder {
+            connectActivity.onAppLaunched(false)
+            listener.onLaunchSucceeded(true)
+        }
+        verify(exactly = 0) { connectActivity.startActivity(any()) }
+        verify(exactly = 0) { connectActivity.finish() }
+    }
+
+    @Test
+    fun `an app already signed in opens in connect`() {
+        stubConnectActivity(menuOpens = true)
+
+        controller.launchApp(APP_ID, isLearning = false)
+        outcomeCallbacks.last().onOutcome(LaunchOutcome.Launched(alreadyLoggedIn = true))
+
+        verify(exactly = 1) { connectActivity.onAppLaunched(true) }
+        verify(exactly = 0) { connectActivity.finish() }
+    }
+
+    @Test
+    fun `the listener hears when a launch check kept the menu closed`() {
+        stubConnectActivity(menuOpens = false)
+
+        controller.launchApp(APP_ID, isLearning = true)
+        outcomeCallbacks.last().onOutcome(LaunchOutcome.Launched(alreadyLoggedIn = false))
+
+        verify(exactly = 1) { listener.onLaunchSucceeded(false) }
+    }
+
+    private fun stubConnectActivity(menuOpens: Boolean) {
+        every { fragment.requireActivity() } returns connectActivity
+        every { connectActivity.onAppLaunched(any()) } returns menuOpens
     }
 
     private fun failLatestLaunch() {
