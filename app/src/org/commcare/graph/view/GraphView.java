@@ -8,11 +8,14 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.LinearLayout;
 
+import androidx.annotation.Nullable;
+
 import org.commcare.dalvik.BuildConfig;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
 import org.commcare.core.graph.model.GraphData;
 import org.commcare.core.graph.util.GraphUtil;
 import org.commcare.util.LogTypes;
+import org.commcare.views.RendererSafeWebViewClient;
 import org.javarosa.core.services.Logger;
 
 /**
@@ -49,11 +52,27 @@ public class GraphView {
      * any changes to graph's configuration, title, etc.
      */
     public WebView getView(String html) {
+        return getView(html, null);
+    }
+
+    /**
+     * As getView(String), and runs onRendererGone if the WebView renderer dies, by which time this
+     * graph's WebView has been removed and destroyed. An owner that keeps the view must drop it then.
+     */
+    public WebView getView(String html, @Nullable Runnable onRendererGone) {
         if (BuildConfig.DEBUG) {
             WebView.setWebContentsDebuggingEnabled(true);
         }
 
         WebView webView = new GraphWebView(mContext);
+        webView.setWebViewClient(new RendererSafeWebViewClient() {
+            @Override
+            protected void onRendererGone(WebView view) {
+                if (onRendererGone != null) {
+                    onRendererGone.run();
+                }
+            }
+        });
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);

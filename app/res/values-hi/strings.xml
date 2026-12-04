@@ -391,6 +391,7 @@ License.
     <string name="personalid_signup">PersonalId के लिए साइन अप करें</string>
     <string name="connect_refresh_opportunities">अवसर रीफ्रेश करें</string>
     <string name="connect_app_install_unknown_error">अज्ञात त्रुटि के कारण एप्लिकेशन इंस्टॉल करने में विफल रहा</string>
+    <string name="connect_app_media_missing">इस एप्लिकेशन की कुछ मीडिया फ़ाइलें मौजूद नहीं हैं। कृपया फिर से प्रयास करें।</string>
     <string name="connect_app_installed">एप्लिकेशन इंस्टॉल किया गया</string>
     <string name="app_with_id_not_found">आवश्यक CommCare एप्लिकेशन डिवाइस पर इंस्टॉल नहीं है</string>
     <string name="user_suspended">उपयोगकर्ता निलंबित है। कृपया व्यवस्थापक से संपर्क करें।</string>
@@ -756,6 +757,20 @@ License.
     <string name="connect_sync_failed">सिंक विफल, अंतिम सिंक: %s</string>
     <string name="connect_sync_card_press_to_sync">सिंक करने के लिए यहां क्लिक करें</string>
     <string name="connect_sync_card_forms_pending">लंबित फ़ॉर्म: %d</string>
+    <string name="connect_sync_dialog_waiting_title">प्रतीक्षा कर रहे हैं…</string>
+    <string name="connect_sync_dialog_in_progress_title">सिंक जारी है</string>
+    <string name="connect_sync_dialog_forms_progress">%2$d में से %1$d फ़ॉर्म सिंक हुए</string>
+    <plurals name="connect_sync_dialog_complete_message">
+        <item quantity="one">%d फ़ॉर्म अपडेट होकर सर्वर पर भेजा गया।</item>
+        <item quantity="other">%d फ़ॉर्म अपडेट होकर सर्वर पर भेजे गए।</item>
+    </plurals>
+    <string name="connect_sync_dialog_complete_title">सिंक पूरा हुआ</string>
+    <string name="connect_sync_dialog_failed_title">सिंक विफल!</string>
+    <string name="connect_sync_dialog_failed_message">हम अभी आपका डेटा सर्वर से सिंक नहीं कर पा रहे हैं। कृपया ऑनलाइन होने पर फिर से प्रयास करें।</string>
+    <string name="connect_sync_dialog_details">विवरण</string>
+    <string name="connect_sync_dialog_dismiss">खारिज करें</string>
+    <string name="connect_sync_dialog_cancel">रद्द करें</string>
+    <string name="connect_sync_up_to_date">सब कुछ अपडेट है।</string>
     <string name="connect_offline">ऑफ़लाइन</string>
     <string name="connect_back_online">वापस ऑनलाइन</string>
     <string name="connect_never">कभी नहीं</string>
@@ -820,6 +835,11 @@ License.
     <string name="connect_messaging_attachment_tap_to_retry">फिर से कोशिश करने के लिए टैप करें</string>
     <string name="connect_messaging_attachment_expired">अब उपलब्ध नहीं है</string>
     <string name="connect_messaging_attachment_open_failed">इस फ़ोन पर कोई भी ऐप यह फ़ाइल नहीं खोल सकता</string>
+    <string name="connect_messaging_attachment_cannot_open">यह फ़ाइल नहीं खोली जा सकती</string>
+    <string name="connect_messaging_card_open">खोलें</string>
+    <string name="connect_messaging_card_unsupported_device">यह सामग्री इस डिवाइस पर नहीं दिखाई जा सकती</string>
+    <string name="connect_messaging_card_missing_entry">यह सामग्री नहीं दिखाई जा सकती</string>
+    <string name="connect_messaging_card_stopped">इस सामग्री ने काम करना बंद कर दिया</string>
     <string name="connect_messaging_audio_play">ऑडियो चलाएं</string>
     <string name="connect_messaging_audio_pause">ऑडियो रोकें</string>
     <string name="connect_messaging_audio_play_failed">यह ऑडियो नहीं चलाया जा सका</string>

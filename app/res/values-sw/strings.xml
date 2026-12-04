@@ -393,6 +393,7 @@
     <string name="personalid_signup">Jisajili kwa PersonalId</string>
     <string name="connect_refresh_opportunities">Onyesha Fursa</string>
     <string name="connect_app_install_unknown_error">Usakinishaji wa programu haukufaulu kwa sababu ya hitilafu isiyojulikana</string>
+    <string name="connect_app_media_missing">Baadhi ya faili za midia za programu hii hazipo. Tafadhali jaribu tena.</string>
     <string name="connect_app_installed">Programu imesakinishwa</string>
     <string name="app_with_id_not_found">Programu ya CommCare Inayohitajika haijasakinishwa kwenye kifaa</string>
     <string name="user_suspended">Mtumiaji Amesimamishwa. Tafadhali wasiliana na msimamizi.</string>
@@ -764,6 +765,20 @@
     <string name="connect_sync_failed">Usawazishaji Umeshindwa, ilisawazishwa mwisho: %s</string>
     <string name="connect_sync_card_press_to_sync">Bofya hapa kusawazisha</string>
     <string name="connect_sync_card_forms_pending">Fomu zinazosubiri: %d</string>
+    <string name="connect_sync_dialog_waiting_title">Inasubiri…</string>
+    <string name="connect_sync_dialog_in_progress_title">Usawazishaji unaendelea</string>
+    <string name="connect_sync_dialog_forms_progress">Fomu %1$d kati ya %2$d zimesawazishwa</string>
+    <plurals name="connect_sync_dialog_complete_message">
+        <item quantity="one">Fomu %d imesasishwa na kutumwa kwa seva.</item>
+        <item quantity="other">Fomu %d zimesasishwa na kutumwa kwa seva.</item>
+    </plurals>
+    <string name="connect_sync_dialog_complete_title">Usawazishaji Umekamilika</string>
+    <string name="connect_sync_dialog_failed_title">Usawazishaji Umeshindwa!</string>
+    <string name="connect_sync_dialog_failed_message">Hatuwezi kusawazisha data yako na seva kwa sasa. Tafadhali jaribu tena ukiwa mtandaoni.</string>
+    <string name="connect_sync_dialog_details">Maelezo</string>
+    <string name="connect_sync_dialog_dismiss">Ondoa</string>
+    <string name="connect_sync_dialog_cancel">Ghairi</string>
+    <string name="connect_sync_up_to_date">Kila kitu kimesasishwa.</string>
     <string name="connect_offline">Nje ya mtandao</string>
     <string name="connect_back_online">Umerudi mtandaoni</string>
     <string name="connect_never">Kamwe</string>
@@ -828,6 +843,11 @@
     <string name="connect_messaging_attachment_tap_to_retry">Gusa ili ujaribu tena</string>
     <string name="connect_messaging_attachment_expired">Haipatikani tena</string>
     <string name="connect_messaging_attachment_open_failed">Hakuna programu kwenye simu hii inayoweza kufungua faili hili</string>
+    <string name="connect_messaging_attachment_cannot_open">Faili hili haliwezi kufunguliwa</string>
+    <string name="connect_messaging_card_open">Fungua</string>
+    <string name="connect_messaging_card_unsupported_device">Maudhui haya hayawezi kuonyeshwa kwenye kifaa hiki</string>
+    <string name="connect_messaging_card_missing_entry">Maudhui haya hayawezi kuonyeshwa</string>
+    <string name="connect_messaging_card_stopped">Maudhui haya yameacha kufanya kazi</string>
     <string name="connect_messaging_audio_play">Cheza sauti</string>
     <string name="connect_messaging_audio_pause">Sitisha sauti</string>
     <string name="connect_messaging_audio_play_failed">Sauti hii haikuweza kuchezwa</string>
