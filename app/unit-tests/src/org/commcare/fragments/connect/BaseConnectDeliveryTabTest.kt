@@ -28,6 +28,7 @@ import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.network.ConnectMockApiServer
 import org.commcare.connect.opportunityHomeSurface
+import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
@@ -216,13 +217,13 @@ abstract class BaseConnectDeliveryTabTest {
         }
 
     /**
-     * Waits until the delivery home publishes the refreshed job to the activity, which replaces the
-     * seeded [job] instance only once the synced result has been delivered to the UI.
+     * Waits until the delivery-progress response is stored and the job on the activity carries it.
+     * Either the delivery sync or the opportunities refresh can be the one that publishes that job.
      */
     private fun awaitDeliverySync() {
         val deadline = System.currentTimeMillis() + SYNC_TIMEOUT_MS
 
-        while (activity.activeJob === job) {
+        while (!isDeliverySyncApplied()) {
             if (System.currentTimeMillis() > deadline) {
                 throw AssertionError("Delivery progress was never synced within ${SYNC_TIMEOUT_MS}ms")
             }
@@ -230,6 +231,18 @@ abstract class BaseConnectDeliveryTabTest {
             Thread.sleep(POLL_INTERVAL_MS)
         }
         ShadowLooper.idleMainLooper()
+    }
+
+    private fun isDeliverySyncApplied(): Boolean {
+        val syncKey = ConnectRepository.SYNC_KEY_DELIVERY_PREFIX + ConnectJobTestData.JOB_UUID
+        if (ConnectSyncPreferences.getInstance().getLastSyncTime(syncKey) == null) {
+            return false
+        }
+        val storedJob = ConnectJobUtils.getCompositeJob(ConnectJobTestData.JOB_UUID) ?: return false
+        val shownJob = activity.activeJob ?: return false
+        return shownJob.deliveries.size == storedJob.deliveries.size &&
+            shownJob.payments.size == storedJob.payments.size &&
+            shownJob.paymentAccrued == storedJob.paymentAccrued
     }
 
     private companion object {
