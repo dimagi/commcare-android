@@ -10,6 +10,7 @@ import androidx.work.WorkManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -100,17 +101,21 @@ object PushNotificationApiHelper {
 
     private suspend fun callPushNotificationApi(context: Context): Result<List<PushNotificationRecord>> {
         val user = ConnectUserDatabaseUtil.getUser()
+        val retrievalScope = scope
         return suspendCancellableCoroutine { continuation ->
 
             object : PersonalIdApiHandler<NotificationParseResult>() {
                 override fun onSuccess(parseResult: NotificationParseResult) {
+                    if (!retrievalScope.isActive) {
+                        return
+                    }
                     if (!PersonalIdSessionManager.getInstance().isloggedIn()) {
                         continuation.resume(Result.success(emptyList()))
                         return
                     }
 
                     scheduleMessagingChannelsKeySync(context)
-                    scope.launch(DispatcherProvider.io()) {
+                    retrievalScope.launch(DispatcherProvider.io()) {
                         val (savedNotifications, savedNotificationIds) =
                             try {
                                 processParsedDataIntoDB(context, parseResult)
@@ -208,26 +213,30 @@ object PushNotificationApiHelper {
             return true
         }
         val user = ConnectUserDatabaseUtil.getUser()
-        return suspendCancellableCoroutine { continuation ->
-            object : PersonalIdApiHandler<Boolean>() {
-                override fun onSuccess(result: Boolean) {
-                    NotificationRecordDatabaseHelper.updateColumnForNotifications(
-                        context,
-                        savedNotificationIds,
-                    ) { record ->
-                        record.acknowledged = true
+        val acknowledged =
+            suspendCancellableCoroutine { continuation ->
+                object : PersonalIdApiHandler<Boolean>() {
+                    override fun onSuccess(result: Boolean) {
+                        continuation.resume(true)
                     }
-                    continuation.resumeWith(Result.success(true))
-                }
 
-                override fun onFailure(
-                    failureCode: PersonalIdOrConnectApiErrorCodes,
-                    t: Throwable?,
-                ) {
-                    continuation.resumeWith(Result.success(false))
-                }
-            }.updateNotifications(context, user.userId, user.password, savedNotificationIds)
+                    override fun onFailure(
+                        failureCode: PersonalIdOrConnectApiErrorCodes,
+                        t: Throwable?,
+                    ) {
+                        continuation.resume(false)
+                    }
+                }.updateNotifications(context, user.userId, user.password, savedNotificationIds)
+            }
+        if (acknowledged) {
+            NotificationRecordDatabaseHelper.updateColumnForNotifications(
+                context,
+                savedNotificationIds,
+            ) { record ->
+                record.acknowledged = true
+            }
         }
+        return acknowledged
     }
 
     fun convertPNRecordsToPayload(pnsRecords: List<PushNotificationRecord>?): ArrayList<Map<String, String>> {
