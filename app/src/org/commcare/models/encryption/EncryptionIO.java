@@ -36,23 +36,52 @@ import javax.crypto.spec.SecretKeySpec;
  */
 public class EncryptionIO {
 
+    // Not in FormUploadUtil's supported extensions, so a leftover temp file is never uploaded
+    private static final String TEMP_FILE_EXTENSION = ".tmp";
+    private static final int AES_BLOCK_SIZE = 16;
+
     public static void encryptFile(String sourceFilePath, String destPath, SecretKeySpec symmetricKey) throws IOException {
         Trace trace = CCPerfMonitoring.INSTANCE.startTracing(CCPerfMonitoring.TRACE_FILE_ENCRYPTION_TIME);
 
-        OutputStream os;
-        FileInputStream is;
-        os = createFileOutputStream(destPath, symmetricKey);
-        is = new FileInputStream(sourceFilePath);
-        int fileSize = is.available();
-        StreamsUtil.writeFromInputToOutputNew(is, os);
+        // Write to a temp file and rename it into place, so an interrupted or failed write can't
+        // leave a damaged file at destPath that later fails to decrypt ("pad block corrupted")
+        File tempFile = new File(destPath + TEMP_FILE_EXTENSION);
+        long sourceLength = new File(sourceFilePath).length();
+        try {
+            // close() writes the buffered tail and the final padded block, so its failures must surface
+            try (InputStream is = new FileInputStream(sourceFilePath);
+                 OutputStream os = createFileOutputStream(tempFile.getPath(), symmetricKey)) {
+                StreamsUtil.writeFromInputToOutputUnmanaged(is, os);
+            }
+            verifyEncryptedLength(sourceLength, tempFile);
+            if (!tempFile.renameTo(new File(destPath))) {
+                throw new IOException("Failed to move encrypted file into place at " + destPath);
+            }
+        } finally {
+            // No-op once the rename has succeeded
+            tempFile.delete();
+        }
 
         CCPerfMonitoring.INSTANCE.stopFileEncryptionTracing(
                 trace,
-                fileSize,
+                sourceLength,
                 FilenameUtils.getExtension(sourceFilePath),
                 false,
                 false
         );
+    }
+
+    /**
+     * The default "AES" cipher is AES/ECB/PKCS5Padding, which always pads the plaintext up to
+     * the next whole block, adding a full block when it is already block-aligned.
+     */
+    static void verifyEncryptedLength(long sourceLength, File encryptedFile) throws IOException {
+        long expected = (sourceLength / AES_BLOCK_SIZE + 1) * AES_BLOCK_SIZE;
+        long actual = encryptedFile.length();
+        if (actual != expected) {
+            throw new IOException("Encrypted file " + encryptedFile.getName() + " is " + actual
+                    + " bytes, expected " + expected + " for a source of " + sourceLength + " bytes");
+        }
     }
 
     public static OutputStream createFileOutputStreamWithKeystore(
