@@ -13,6 +13,11 @@ data class DemographicProfile(
     val chwExperience: String? = null,
     val techProficiency: String? = null,
 ) : Serializable {
+    val filledFieldCount: Int
+        get() =
+            listOf(gender, dateOfBirth, languages, education, chwExperience, techProficiency)
+                .count { !it.isNullOrBlank() }
+
     fun toRequestParams(): Map<String, String> =
         mapOf(
             KEY_GENDER to gender.orEmpty(),

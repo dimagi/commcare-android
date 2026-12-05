@@ -1,6 +1,7 @@
 package org.commcare.personalId.profile.demographic
 
 import org.commcare.connect.database.ConnectUserDatabaseUtil
+import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalId.PersonalIdUserPreferences
 import kotlin.time.Duration.Companion.hours
 
@@ -49,9 +50,15 @@ class DemographicPromptState(
             else -> BannerStage.PLAIN
         }
 
-    fun recordDecline() = recordResponse()
+    fun recordDecline() {
+        FirebaseAnalyticsUtil.reportDemographicPromptDeclined(stage().name)
+        recordResponse()
+    }
 
-    fun recordCompleteTapped() = recordResponse()
+    fun recordCompleteTapped() {
+        FirebaseAnalyticsUtil.reportDemographicPromptCompleteTapped(stage().name)
+        recordResponse()
+    }
 
     private fun recordResponse() {
         PersonalIdUserPreferences.setDemographicPromptCount(promptCount + 1)

@@ -6,6 +6,7 @@ import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.ConnectNavHelper
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.dalvik.R
+import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 
 /**
  * Shows the [DemographicPromptDialog] when [DemographicPromptState] says it is due, and acts on its
@@ -25,9 +26,10 @@ object DemographicBannerBinder {
         if (!state.shouldShow(completion)) {
             return false
         }
+        val stage = state.stage()
         DemographicPromptDialog.show(
             activity,
-            state.stage(),
+            stage,
             completion,
             onDecline = {
                 state.recordDecline()
@@ -42,6 +44,7 @@ object DemographicBannerBinder {
                 )
             },
         )
+        FirebaseAnalyticsUtil.reportDemographicPromptShown(stage.name)
         return true
     }
 }
