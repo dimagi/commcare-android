@@ -153,7 +153,7 @@ class DemographicPromptStateTest {
         PersonalIdUserPreferences.setDemographicPromptCount(promptCount)
         Mockito.mockStatic(FirebaseAnalyticsUtil::class.java).use { analytics ->
             record()
-            analytics.verify { expectedReport(expectedStage.name) }
+            analytics.verify { expectedReport(expectedStage.analyticsValue) }
         }
         assertEquals(promptCount + 1, state.promptCount)
     }

@@ -44,7 +44,7 @@ object DemographicBannerBinder {
                 )
             },
         )
-        FirebaseAnalyticsUtil.reportDemographicPromptShown(stage.name)
+        FirebaseAnalyticsUtil.reportDemographicPromptShown(stage.analyticsValue)
         return true
     }
 }

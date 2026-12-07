@@ -9,6 +9,9 @@ enum class BannerStage {
     PLAIN,
     WARNING,
     FINAL,
+    ;
+
+    val analyticsValue: String get() = name.lowercase()
 }
 
 class ProfileCompletion(
@@ -51,12 +54,12 @@ class DemographicPromptState(
         }
 
     fun recordDecline() {
-        FirebaseAnalyticsUtil.reportDemographicPromptDeclined(stage().name)
+        FirebaseAnalyticsUtil.reportDemographicPromptDeclined(stage().analyticsValue)
         recordResponse()
     }
 
     fun recordCompleteTapped() {
-        FirebaseAnalyticsUtil.reportDemographicPromptCompleteTapped(stage().name)
+        FirebaseAnalyticsUtil.reportDemographicPromptCompleteTapped(stage().analyticsValue)
         recordResponse()
     }
 
