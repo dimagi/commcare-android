@@ -1,5 +1,6 @@
 package org.commcare.google.services.analytics;
 
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.text.TextUtils;
@@ -731,6 +732,21 @@ public class FirebaseAnalyticsUtil {
             params.putLong(CCAnalyticsParam.OTP_FAILED_ATTEMPTS, failedAttempts);
         }
         reportEvent(CCAnalyticsEvent.PERSONAL_ID_ACCOUNT_SECURITY_ACTION, params);
+    }
+
+    /**
+     * Whether this device's WebView supports profiles and can show message cards, reported once per
+     * device (see ConnectMessageCardSupportReport).
+     */
+    public static void reportMessageCardDeviceSupport(boolean multiProfile, boolean cardsSupported,
+                                                      String webViewProvider, String webViewMajorVersion) {
+        Bundle params = new Bundle();
+        params.putString(CCAnalyticsParam.WEBVIEW_MULTI_PROFILE, String.valueOf(multiProfile));
+        params.putString(CCAnalyticsParam.MESSAGE_CARDS_SUPPORTED, String.valueOf(cardsSupported));
+        params.putString(CCAnalyticsParam.WEBVIEW_PROVIDER, webViewProvider);
+        params.putString(CCAnalyticsParam.WEBVIEW_MAJOR_VERSION, webViewMajorVersion);
+        params.putString(CCAnalyticsParam.ANDROID_SDK, String.valueOf(Build.VERSION.SDK_INT));
+        reportEvent(CCAnalyticsEvent.MESSAGE_CARD_DEVICE_SUPPORT, params);
     }
 
     public static void reportUserPromptEvent(String type, String action, String info) {

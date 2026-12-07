@@ -1,0 +1,1 @@
+Storage test: shows what earlier cards left in this card's storage, then leaves its own mark. Send it twice, then log out and send it again.

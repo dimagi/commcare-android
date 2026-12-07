@@ -30,13 +30,22 @@ public abstract class VerificationTask<Reciever>
 
     @Override
     protected SizeBoundUniqueVector<MissingMediaException> doTaskBackground(Void... params) {
+        return findMissingMedia(this, this);
+    }
+
+    /**
+     * Verifies the seated app's media off the main thread. Answers null when nothing non-lazy is missing.
+     */
+    public static SizeBoundUniqueVector<MissingMediaException> findMissingMedia(TableStateListener listener,
+                                                                                InstallCancelled cancelled) {
         AndroidCommCarePlatform platform = CommCareApplication.instance().getCommCarePlatform();
 
         // This is replicated in the application in a few places.
         ResourceTable global = platform.getGlobalResourceTable();
         Vector<MissingMediaException> problems = new Vector<>();
 
-        setTableListeners(global);
+        global.setStateListener(listener);
+        global.setInstallCancellationChecker(cancelled);
         global.verifyInstallation(problems, platform);
         unsetTableListeners(global);
 
@@ -54,11 +63,6 @@ public abstract class VerificationTask<Reciever>
             return validProblems;
         }
         return null;
-    }
-
-    private void setTableListeners(ResourceTable table) {
-        table.setStateListener(this);
-        table.setInstallCancellationChecker(this);
     }
 
     private static void unsetTableListeners(ResourceTable table) {
