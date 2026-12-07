@@ -52,20 +52,20 @@
                 android:orientation="vertical">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/save_photo_button"
-                    style="@style/ConnectPrimaryButtonStyle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:enabled="false"
-                    android:text="@string/personalid_photo_capture_save_photo_button" />
-
-                <com.google.android.material.button.MaterialButton
                     android:id="@+id/take_photo_button"
                     style="@style/ConnectPrimaryButtonStyle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/connect_space_sm"
                     android:text="@string/personalid_photo_capture_take_photo_button" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/save_photo_button"
+                    style="@style/ConnectPrimaryButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/connect_space_sm"
+                    android:enabled="false"
+                    android:text="@string/personalid_photo_capture_save_photo_button" />
 
             </LinearLayout>
             <TextView

@@ -879,7 +879,6 @@
     <string name="connect_payment_dialog_yes">Yes</string>
     <string name="connect_payment_revert">Revert</string>
 
-    <string name="connect_deactivate_account">Deactivate Account</string>
 
     <string name="connect_job_tile_daily_limit_description">Daily Limit reached. No Payment for submitting forms</string>
     <string name="connect_job_tile_daily_visits">Daily Visits</string>

@@ -100,7 +100,7 @@
                 style="@style/Widget.Connect.HelperText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="80dp"
+                android:layout_marginStart="@dimen/personalid_code_helper_inset"
                 android:layout_marginTop="@dimen/connect_space_xs"
                 android:layout_marginEnd="@dimen/connect_space_lg"
                 tools:text="Resend OTP in 60s" />
@@ -127,18 +127,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/connect_space_sm"
-                    android:padding="@dimen/connect_space_md"
                     android:text="@string/connect_verify_phone_resend_code"
-                    android:visibility="gone" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/connect_deactivate_button"
-                    style="@style/NegativeButtonStyle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/connect_space_sm"
-                    android:gravity="center"
-                    android:text="@string/connect_deactivate_account"
                     android:visibility="gone" />
 
             </LinearLayout>

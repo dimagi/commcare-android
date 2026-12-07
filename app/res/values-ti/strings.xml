@@ -505,7 +505,6 @@
     <string name="connect_payment_dialog_no">አይፋል</string>
     <string name="connect_payment_dialog_yes">እወ</string>
     <string name="connect_payment_revert">ንድሕሪት ምምላስ</string>
-    <string name="connect_deactivate_account">ኣካውንት ምቁራፅ (ደው ምባል)</string>
     <string name="connect_job_tile_daily_limit_description">መዓልታዊ ገደብ በጺሑ። ቅጥዕታት ንምቕራብ ክፍሊት የለን</string>
     <string name="connect_in_progress">ኣብ መስርሕ</string>
     <string name="connect_new_opportunities">ሓደስቲ ዕድላት</string>

@@ -500,7 +500,6 @@ License.
     <string name="connect_payment_dialog_no">Non</string>
     <string name="connect_payment_dialog_yes">Oui</string>
     <string name="connect_payment_revert">Revenir</string>
-    <string name="connect_deactivate_account">Désactiver le compte</string>
     <string name="connect_job_tile_daily_limit_description">Limite quotidienne atteinte. Aucun paiement pour l\'envoi des formulaires.</string>
     <string name="connect_in_progress">En cours</string>
     <string name="connect_new_opportunities">Nouvelles opportunités</string>
