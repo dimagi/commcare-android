@@ -9,23 +9,21 @@
         android:id="@+id/tvNoWorkHistoryAvailable"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:background="@color/personal_id_work_history_earned"
-        android:gravity="start"
-        android:lineSpacingExtra="10dp"
-        android:padding="20dp"
         android:visibility="gone"
+        android:gravity="center"
+        android:textColor="@color/sonic_silver"
         android:text="@string/personalid_work_history_no_records_available"
-        android:textColor="@color/connect_yellow_dot"
-        android:textSize="14sp"
+        android:textSize="18sp"
+        android:layout_marginHorizontal="10dp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvEarnedWorkHistory"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:layout_marginTop="10dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -34,6 +32,6 @@
         tools:itemCount="3"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         android:orientation="vertical"
-        tools:listitem="@layout/item_earned_credential" />
+        tools:listitem="@layout/item_earned_work_history" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

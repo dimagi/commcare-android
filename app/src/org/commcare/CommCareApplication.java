@@ -19,20 +19,36 @@ import android.os.Looper;
 import android.os.StrictMode;
 import android.text.format.DateUtils;
 import android.util.Log;
+
+import androidx.annotation.NonNull;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleEventObserver;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.ProcessLifecycleOwner;
+import androidx.preference.PreferenceManager;
+import androidx.work.BackoffPolicy;
+import androidx.work.Constraints;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.NetworkType;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
+
 import com.google.common.collect.Multimap;
 import com.google.firebase.analytics.FirebaseAnalytics;
 import com.google.firebase.perf.FirebasePerformance;
 
 import org.commcare.activities.LoginActivity;
+import org.commcare.personalId.PersonalIdUnlocker;
 import org.commcare.android.database.app.models.UserKeyRecord;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
-import org.commcare.android.database.connect.models.ConnectUserRecord;
 import org.commcare.android.database.global.models.ApplicationRecord;
+import org.commcare.android.database.user.models.FormRecord;
 import org.commcare.android.javarosa.AndroidLogEntry;
 import org.commcare.android.logging.ForceCloseLogEntry;
 import org.commcare.android.logging.ForceCloseLogger;
 import org.commcare.android.logging.ReportingUtils;
-import org.commcare.connect.database.ConnectUserDatabaseUtil;
 import org.commcare.core.graph.util.GraphUtil;
 import org.commcare.core.interfaces.HttpResponseProcessor;
 import org.commcare.core.network.AuthInfo;
@@ -46,6 +62,9 @@ import org.commcare.dalvik.R;
 import org.commcare.engine.references.ArchiveFileRoot;
 import org.commcare.engine.references.AssetFileRoot;
 import org.commcare.engine.references.JavaHttpRoot;
+import org.commcare.fragments.connectMessaging.ConnectMessageCardSandbox;
+import org.commcare.fragments.connectMessaging.ConnectMessageCardSupportReport;
+import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
 import org.commcare.heartbeat.HeartbeatRequester;
 import org.commcare.logging.AndroidLogger;
@@ -60,14 +79,17 @@ import org.commcare.models.AndroidClassHasher;
 import org.commcare.models.AndroidSessionWrapper;
 import org.commcare.models.database.AndroidDbHelper;
 import org.commcare.models.database.AndroidPrototypeFactorySetup;
-import org.commcare.models.database.IDatabase;
 import org.commcare.models.database.EncryptedDatabaseAdapter;
 import org.commcare.models.database.HybridFileBackedSqlHelpers;
 import org.commcare.models.database.HybridFileBackedSqlStorage;
+import org.commcare.models.database.IDatabase;
 import org.commcare.models.database.MigrationException;
 import org.commcare.models.database.SqlStorage;
 import org.commcare.models.database.app.DatabaseAppOpenHelper;
+import org.commcare.models.database.connect.DatabaseConnectOpenHelper;
 import org.commcare.models.database.global.DatabaseGlobalOpenHelper;
+import org.commcare.models.database.user.UserSandboxUtils;
+import org.commcare.connect.database.ConnectDatabaseUtils;
 import org.commcare.models.database.user.DatabaseUserOpenHelper;
 import org.commcare.models.database.user.models.CommCareEntityStorageCache;
 import org.commcare.models.legacy.LegacyInstallUtils;
@@ -78,10 +100,12 @@ import org.commcare.network.DataPullRequester;
 import org.commcare.network.DataPullResponseFactory;
 import org.commcare.network.HttpUtils;
 import org.commcare.network.OkHttpBuilderCustomConfig;
+import org.commcare.pn.workermanager.NotificationsSyncWorkerManager;
 import org.commcare.preferences.DevSessionRestorer;
 import org.commcare.preferences.DeveloperPreferences;
 import org.commcare.preferences.HiddenPreferences;
 import org.commcare.preferences.LocalePreferences;
+import org.commcare.preferences.MainConfigurablePreferences;
 import org.commcare.services.CommCareSessionService;
 import org.commcare.sync.FormSubmissionHelper;
 import org.commcare.sync.FormSubmissionWorker;
@@ -108,9 +132,11 @@ import org.commcare.utils.GlobalConstants;
 import org.commcare.utils.MarkupUtil;
 import org.commcare.utils.MultipleAppsUtil;
 import org.commcare.utils.PendingCalcs;
+import org.commcare.connect.repository.ConnectSyncPreferences;
 import org.commcare.utils.SessionRegistrationHelper;
 import org.commcare.utils.SessionStateUninitException;
 import org.commcare.utils.SessionUnavailableException;
+import org.commcare.utils.UnsentFormsSummary;
 import org.commcare.views.widgets.CleanRawMedia;
 import org.javarosa.core.model.User;
 import org.javarosa.core.model.condition.RequestAbandonedException;
@@ -132,20 +158,6 @@ import java.util.concurrent.TimeUnit;
 import javax.annotation.Nullable;
 import javax.crypto.SecretKey;
 
-import androidx.annotation.NonNull;
-import androidx.lifecycle.Lifecycle;
-import androidx.lifecycle.LifecycleEventObserver;
-import androidx.lifecycle.LifecycleOwner;
-import androidx.lifecycle.ProcessLifecycleOwner;
-import androidx.preference.PreferenceManager;
-import androidx.work.BackoffPolicy;
-import androidx.work.Constraints;
-import androidx.work.ExistingPeriodicWorkPolicy;
-import androidx.work.ExistingWorkPolicy;
-import androidx.work.NetworkType;
-import androidx.work.OneTimeWorkRequest;
-import androidx.work.PeriodicWorkRequest;
-import androidx.work.WorkManager;
 import io.noties.markwon.Markwon;
 import io.noties.markwon.ext.strikethrough.StrikethroughPlugin;
 import io.noties.markwon.ext.tables.TablePlugin;
@@ -217,10 +229,10 @@ public class CommCareApplication extends Application implements LifecycleEventOb
     @Override
     public void onCreate() {
         super.onCreate();
-
         turnOnStrictMode();
-
         CommCareApplication.app = this;
+
+        ConnectSyncPreferences.Companion.getInstance().markSessionStart();
         CrashUtil.init();
         DataChangeLogger.init(this);
         if (!BuildConfig.DEBUG) {
@@ -241,7 +253,8 @@ public class CommCareApplication extends Application implements LifecycleEventOb
         // improperly, so the second https request in a short time period will flop)
         System.setProperty("http.keepAlive", "false");
 
-        Thread.setDefaultUncaughtExceptionHandler(new CommCareExceptionHandler(Thread.getDefaultUncaughtExceptionHandler(), this));
+        Thread.setDefaultUncaughtExceptionHandler(
+                new CommCareExceptionHandler(Thread.getDefaultUncaughtExceptionHandler(), this));
 
         loadSqliteLibs();
         setRoots();
@@ -274,6 +287,19 @@ public class CommCareApplication extends Application implements LifecycleEventOb
         setRxJavaGlobalHandler();
 
         ProcessLifecycleOwner.get().getLifecycle().addObserver(this);
+        NotificationsSyncWorkerManager.schedulePeriodicPushNotificationRetrievalChecked(
+                CommCareApplication.instance());
+
+        // Message cards' WebView storage that a logout could not delete, because WebView only lets a
+        // profile be deleted before the process loads it. A preferences read unless a logout left a
+        // sentinel; never throws.
+        ConnectMessageCardSandbox.deleteStaleProfilesIfPending(this);
+        reportMessageCardSupport();
+    }
+
+    // Overridden in tests: Robolectric has no WebView to probe
+    protected void reportMessageCardSupport() {
+        ConnectMessageCardSupportReport.reportOnce(this);
     }
 
     protected void loadSqliteLibs() {
@@ -282,11 +308,8 @@ public class CommCareApplication extends Application implements LifecycleEventOb
 
     protected void turnOnStrictMode() {
         if (BuildConfig.DEBUG) {
-            StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder()
-                    .detectLeakedSqlLiteObjects()
-                    .detectLeakedClosableObjects()
-                    .penaltyLog()
-                    .build());
+            StrictMode.setVmPolicy(
+                    new StrictMode.VmPolicy.Builder().detectLeakedSqlLiteObjects().detectLeakedClosableObjects().penaltyLog().build());
         }
     }
 
@@ -322,8 +345,8 @@ public class CommCareApplication extends Application implements LifecycleEventOb
 
     // Whether user is running CommCare for the first time after installation
     public static boolean isFirstRunAfterInstall() {
-        SharedPreferences preferences =
-                PreferenceManager.getDefaultSharedPreferences(CommCareApplication.instance());
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(
+                CommCareApplication.instance());
         if (preferences.getBoolean(HiddenPreferences.FIRST_COMMCARE_RUN, true)) {
             SharedPreferences.Editor editor = preferences.edit();
             editor.putBoolean(HiddenPreferences.FIRST_COMMCARE_RUN, false);
@@ -337,8 +360,8 @@ public class CommCareApplication extends Application implements LifecycleEventOb
     // Whether user is running CommCare for the first time after a CommCare update
     public static boolean isFirstRunAfterUpdate() {
         String prefKey = ReportingUtils.getCommCareVersionString() + "-first-run";
-        SharedPreferences preferences =
-                PreferenceManager.getDefaultSharedPreferences(CommCareApplication.instance());
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(
+                CommCareApplication.instance());
         if (preferences.getBoolean(prefKey, true)) {
             SharedPreferences.Editor editor = preferences.edit();
             editor.putBoolean(prefKey, false);
@@ -357,11 +380,12 @@ public class CommCareApplication extends Application implements LifecycleEventOb
         // md5 hasher. Major speed improvements.
         AndroidClassHasher.registerAndroidClassHashStrategy();
 
-        ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        ActivityManager am = (ActivityManager)getSystemService(ACTIVITY_SERVICE);
         int memoryClass = am.getMemoryClass();
 
         PerformanceTuningUtil.updateMaxPrefetchCaseBlock(
-                PerformanceTuningUtil.guessLargestSupportedBulkCaseFetchSizeFromHeap((long) memoryClass * 1024 * 1024));
+                PerformanceTuningUtil.guessLargestSupportedBulkCaseFetchSizeFromHeap(
+                        (long)memoryClass * 1024 * 1024));
     }
 
     public void startUserSession(byte[] symmetricKey, UserKeyRecord record, boolean restoreSession) {
@@ -381,7 +405,13 @@ public class CommCareApplication extends Application implements LifecycleEventOb
      * manual user log-outs.
      */
     public void closeUserSession() {
+        closeUserSession(AnalyticsParamValue.SESSION_END_REASON_LOGOUT);
+    }
+
+    private void closeUserSession(String reason) {
         synchronized (serviceLock) {
+            reportSessionEnd(reason);
+
             // Cancel any running tasks before closing down the user database.
             ManagedAsyncTask.cancelTasks();
 
@@ -393,6 +423,24 @@ public class CommCareApplication extends Application implements LifecycleEventOb
             setupLoggerStorage(false);
 
             CrashUtil.registerUserData();
+        }
+    }
+
+    private void reportSessionEnd(String reason) {
+        if (currentApp == null || !isSessionActive() || !MainConfigurablePreferences.isAnalyticsEnabled()) {
+            return;
+        }
+        try {
+            UnsentFormsSummary unsentForms = UnsentFormsSummary.readForApp(
+                    getUserStorage(FormRecord.class), currentApp.getAppRecord().getApplicationId());
+            long now = System.currentTimeMillis();
+            Long oldestModified = unsentForms.getOldestModifiedMillis();
+            long oldestAgeMinutes = oldestModified == null
+                    ? 0 : TimeUnit.MILLISECONDS.toMinutes(now - oldestModified);
+            FirebaseAnalyticsUtil.reportSessionEnd(
+                    reason, unsentForms.getUnsentFormCount(), oldestAgeMinutes);
+        } catch (Exception e) {
+            Logger.exception("Error reporting the session end to analytics", e);
         }
     }
 
@@ -411,9 +459,12 @@ public class CommCareApplication extends Application implements LifecycleEventOb
      */
     public void expireUserSession() {
         synchronized (serviceLock) {
-            closeUserSession();
+            closeUserSession(AnalyticsParamValue.SESSION_END_REASON_EXPIRY);
             SessionRegistrationHelper.registerSessionExpiration();
-            sendBroadcast(new Intent(SessionRegistrationHelper.USER_SESSION_EXPIRED));
+            sendBroadcast(
+                    new Intent(SessionRegistrationHelper.USER_SESSION_EXPIRED)
+                            .setPackage(this.getPackageName())
+            );
         }
     }
 
@@ -422,8 +473,8 @@ public class CommCareApplication extends Application implements LifecycleEventOb
         try {
             CommCareApplication.instance().getSession().closeServiceResources();
         } catch (SessionUnavailableException e) {
-            Log.w(TAG, "User's session services have unexpectedly already " +
-                    "been closed down. Proceeding to close the session.");
+            Log.w(TAG, "User's session services have unexpectedly already "
+                    + "been closed down. Proceeding to close the session.");
         }
 
         unbindUserSessionService();
@@ -500,7 +551,8 @@ public class CommCareApplication extends Application implements LifecycleEventOb
         /*
          * https://source.android.com/devices/tech/config/device-identifiers
          * https://issuetracker.google.com/issues/129583175#comment10
-         * Starting from Android 10, apps cannot access non-resettable device ids unless they have special career permission.
+         * Starting from Android 10, apps cannot access non-resettable device ids unless they have special
+         * career permission.
          * If we still try to access it, SecurityException is thrown.
          */
         return DeviceIdentifier.getDeviceIdentifier(this);
@@ -508,10 +560,7 @@ public class CommCareApplication extends Application implements LifecycleEventOb
 
     public void initializeDefaultLocalizerData() {
         Localization.init(true);
-        Localization.registerLanguageReference("default",
-                "jr://asset/locales/android_translatable_strings.txt");
-        Localization.registerLanguageReference("default",
-                "jr://asset/locales/android_startup_strings.txt");
+        Localization.registerLanguageReference("default", "jr://asset/locales/android_translatable_strings.txt");
         Localization.setDefaultLocale("default");
 
         // For now. Possibly handle this better in the future
@@ -530,8 +579,8 @@ public class CommCareApplication extends Application implements LifecycleEventOb
         ReferenceManager.instance().addReferenceFactory(http);
         ReferenceManager.instance().addReferenceFactory(afr);
         ReferenceManager.instance().addReferenceFactory(arfr);
-        ReferenceManager.instance().addRootTranslator(new RootTranslator("jr://media/",
-                GlobalConstants.MEDIA_REF));
+        ReferenceManager.instance().addRootTranslator(
+                new RootTranslator("jr://media/", GlobalConstants.MEDIA_REF));
     }
 
     /**
@@ -582,6 +631,7 @@ public class CommCareApplication extends Application implements LifecycleEventOb
         // This is part of the CommCare app initialization because it needs to be applied during
         // app initialization, update and when switching the seated app
         customiseOkHttp();
+        CrashUtil.registerAppData();
     }
 
     /**
@@ -596,8 +646,7 @@ public class CommCareApplication extends Application implements LifecycleEventOb
      */
     public void unseat(ApplicationRecord record) {
         // cancel all Workmanager tasks for the unseated record
-        WorkManager.getInstance(CommCareApplication.instance())
-                .cancelAllWorkByTag(record.getUniqueId());
+        WorkManager.getInstance(CommCareApplication.instance()).cancelAllWorkByTag(record.getUniqueId());
         MissingMediaDownloadHelper.cancelAllDownloads();
         if (isSeated(record)) {
             this.currentApp.teardownSandbox();
@@ -665,9 +714,10 @@ public class CommCareApplication extends Application implements LifecycleEventOb
         return new SqlStorage<>(storage, c, buildUserDbHandle());
     }
 
-    public <T extends Persistable> HybridFileBackedSqlStorage<T> getFileBackedUserStorage(String storage, Class<T> c) {
-        return new HybridFileBackedSqlStorage<>(storage, c, buildUserDbHandle(),
-                getUserKeyRecordId(), CommCareApplication.instance().getCurrentApp());
+    public <T extends Persistable> HybridFileBackedSqlStorage<T> getFileBackedUserStorage(String storage,
+            Class<T> c) {
+        return new HybridFileBackedSqlStorage<>(storage, c, buildUserDbHandle(), getUserKeyRecordId(),
+                CommCareApplication.instance().getCurrentApp());
     }
 
     public String getUserKeyRecordId() {
@@ -687,7 +737,8 @@ public class CommCareApplication extends Application implements LifecycleEventOb
         };
     }
 
-    public <T extends Persistable> SqlStorage<T> getRawStorage(String storage, Class<T> c, final IDatabase handle) {
+    public <T extends Persistable> SqlStorage<T> getRawStorage(String storage, Class<T> c,
+            final IDatabase handle) {
         return new SqlStorage<>(storage, c, new AndroidDbHelper(this.getApplicationContext()) {
             @Override
             public IDatabase getHandle() {
@@ -744,7 +795,7 @@ public class CommCareApplication extends Application implements LifecycleEventOb
     }
 
     private void bindUserSessionService(final byte[] key, final UserKeyRecord record,
-                                        final boolean restoreSession) {
+            final boolean restoreSession) {
         mConnection = new ServiceConnection() {
             @Override
             public void onServiceConnected(ComponentName className, IBinder service) {
@@ -757,7 +808,7 @@ public class CommCareApplication extends Application implements LifecycleEventOb
                 synchronized (serviceLock) {
                     mCurrentServiceBindTimeout = MAX_BIND_TIMEOUT;
 
-                    mBoundService = ((CommCareSessionService.LocalBinder) service).getService();
+                    mBoundService = ((CommCareSessionService.LocalBinder)service).getService();
                     mBoundService.showLoggedInNotification(null);
 
                     // Don't let anyone touch this until it's logged in
@@ -785,9 +836,11 @@ public class CommCareApplication extends Application implements LifecycleEventOb
                     if (user != null) {
                         mBoundService.startSession(user, record);
                         if (restoreSession) {
-                            CommCareApplication.this.sessionWrapper = DevSessionRestorer.restoreSessionFromPrefs(getCommCarePlatform());
+                            CommCareApplication.this.sessionWrapper = DevSessionRestorer.restoreSessionFromPrefs(
+                                    getCommCarePlatform());
                         } else {
-                            CommCareApplication.this.sessionWrapper = new AndroidSessionWrapper(CommCareApplication.this.getCommCarePlatform());
+                            CommCareApplication.this.sessionWrapper = new AndroidSessionWrapper(
+                                    CommCareApplication.this.getCommCarePlatform());
                         }
 
                         if (!HiddenPreferences.shouldDisableBackgroundWork()) {
@@ -811,7 +864,8 @@ public class CommCareApplication extends Application implements LifecycleEventOb
                             PurgeStaleArchivedFormsTask.launchPurgeTask();
                         }
 
-                        if (CommCareEntityStorageCache.getEntityCacheWipedPref(user.getUniqueId()) < ReportingUtils.getAppVersion()) {
+                        if (CommCareEntityStorageCache.getEntityCacheWipedPref(user.getUniqueId())
+                                < ReportingUtils.getAppVersion()) {
                             CommCareEntityStorageCache.wipeCacheForCurrentApp();
                         }
 
@@ -852,65 +906,46 @@ public class CommCareApplication extends Application implements LifecycleEventOb
 
     private void cleanRawMedia() {
         OneTimeWorkRequest cleanRawMediaRequest = new OneTimeWorkRequest.Builder(CleanRawMedia.class).build();
-        WorkManager.getInstance(CommCareApplication.instance())
-                .enqueueUniqueWork(CLEAN_RAW_MEDIA_REQUEST, ExistingWorkPolicy.KEEP, cleanRawMediaRequest);
+        WorkManager.getInstance(CommCareApplication.instance()).enqueueUniqueWork(CLEAN_RAW_MEDIA_REQUEST,
+                ExistingWorkPolicy.KEEP, cleanRawMediaRequest);
     }
 
     private void purgeLogs() {
         if (shouldRunLogDeletion()) {
             OneTimeWorkRequest deleteLogsRequest = new OneTimeWorkRequest.Builder(DeleteLogs.class).build();
-            WorkManager.getInstance(CommCareApplication.instance())
-                    .enqueueUniqueWork(DELETE_LOGS_REQUEST, ExistingWorkPolicy.KEEP, deleteLogsRequest);
+            WorkManager.getInstance(CommCareApplication.instance()).enqueueUniqueWork(DELETE_LOGS_REQUEST,
+                    ExistingWorkPolicy.KEEP, deleteLogsRequest);
         }
     }
 
     private void scheduleFormSubmissions() {
-        Constraints constraints = new Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .setRequiresBatteryNotLow(true)
-                .build();
+        Constraints constraints = new Constraints.Builder().setRequiredNetworkType(
+                NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build();
 
-        PeriodicWorkRequest formSubmissionRequest =
-                new PeriodicWorkRequest.Builder(FormSubmissionWorker.class, PERIODICITY_FOR_FORM_SUBMISSION_IN_HOURS, TimeUnit.HOURS)
-                        .addTag(getCurrentAppId())
-                        .setConstraints(constraints)
-                        .setBackoffCriteria(
-                                BackoffPolicy.EXPONENTIAL,
-                                BACKOFF_DELAY_FOR_FORM_SUBMISSION_RETRY,
-                                TimeUnit.MILLISECONDS)
-                        .build();
+        PeriodicWorkRequest formSubmissionRequest = new PeriodicWorkRequest.Builder(FormSubmissionWorker.class,
+                PERIODICITY_FOR_FORM_SUBMISSION_IN_HOURS, TimeUnit.HOURS).addTag(getCurrentAppId()).setConstraints(
+                constraints).setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_DELAY_FOR_FORM_SUBMISSION_RETRY,
+                TimeUnit.MILLISECONDS).build();
 
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
                 FormSubmissionHelper.getFormSubmissionRequestName(getCurrentAppId()),
-                ExistingPeriodicWorkPolicy.KEEP,
-                formSubmissionRequest
-        );
+                ExistingPeriodicWorkPolicy.KEEP, formSubmissionRequest);
     }
 
     // Hand off an app update task to the Android WorkManager
     private void scheduleAppUpdate() {
         if (UpdateHelper.shouldAutoUpdate()) {
-            Constraints constraints = new Constraints.Builder()
-                    .setRequiredNetworkType(NetworkType.CONNECTED)
-                    .setRequiresBatteryNotLow(true)
-                    .build();
+            Constraints constraints = new Constraints.Builder().setRequiredNetworkType(
+                    NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build();
 
 
-            PeriodicWorkRequest updateRequest =
-                    new PeriodicWorkRequest.Builder(UpdateWorker.class, UpdateHelper.getAutoUpdatePeriodicity(), TimeUnit.HOURS)
-                            .addTag(getCurrentAppId())
-                            .setConstraints(constraints)
-                            .setBackoffCriteria(
-                                    BackoffPolicy.EXPONENTIAL,
-                                    BACKOFF_DELAY_FOR_UPDATE_RETRY,
-                                    TimeUnit.MILLISECONDS)
-                            .build();
+            PeriodicWorkRequest updateRequest = new PeriodicWorkRequest.Builder(UpdateWorker.class,
+                    UpdateHelper.getAutoUpdatePeriodicity(), TimeUnit.HOURS).addTag(
+                    getCurrentAppId()).setConstraints(constraints).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,
+                    BACKOFF_DELAY_FOR_UPDATE_RETRY, TimeUnit.MILLISECONDS).build();
 
-            WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-                    UpdateHelper.getUpdateRequestName(),
-                    ExistingPeriodicWorkPolicy.KEEP,
-                    updateRequest
-            );
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork(UpdateHelper.getUpdateRequestName(),
+                    ExistingPeriodicWorkPolicy.KEEP, updateRequest);
         }
     }
 
@@ -949,7 +984,8 @@ public class CommCareApplication extends Application implements LifecycleEventOb
      */
     public static boolean isInDemoMode(boolean defaultValue) {
         try {
-            return User.TYPE_DEMO.equals(CommCareApplication.instance().getSession().getLoggedInUser().getUserType());
+            return User.TYPE_DEMO.equals(
+                    CommCareApplication.instance().getSession().getLoggedInUser().getUserType());
         } catch (SessionUnavailableException sue) {
             return defaultValue;
         }
@@ -980,8 +1016,8 @@ public class CommCareApplication extends Application implements LifecycleEventOb
             }
             if (System.currentTimeMillis() - started > mCurrentServiceBindTimeout) {
                 // Something bad happened
-                Log.e(TAG, "WARNING: Timed out while binding to session service, " +
-                        "this may cause serious problems.");
+                Log.e(TAG, "WARNING: Timed out while binding to session service, "
+                        + "this may cause serious problems.");
                 unbindUserSessionService();
                 throw new SessionUnavailableException("Timeout binding to session service");
             }
@@ -1004,6 +1040,15 @@ public class CommCareApplication extends Application implements LifecycleEventOb
         }
     }
 
+    /** Whether a user is logged in, not just whether the session service is bound. */
+    public static boolean hasLoggedInUser() {
+        try {
+            return CommCareApplication.instance().getSession().isActive();
+        } catch (SessionUnavailableException e) {
+            return false;
+        }
+    }
+
     public UserKeyRecord getRecordForCurrentUser() {
         return getSession().getUserKeyRecord();
     }
@@ -1017,8 +1062,7 @@ public class CommCareApplication extends Application implements LifecycleEventOb
     }
 
     public boolean isPostUpdateSyncNeeded() {
-        return getCurrentApp().getAppPreferences()
-                .getBoolean(HiddenPreferences.POST_UPDATE_SYNC_NEEDED, false);
+        return getCurrentApp().getAppPreferences().getBoolean(HiddenPreferences.POST_UPDATE_SYNC_NEEDED, false);
     }
 
     public boolean isStorageAvailable() {
@@ -1040,11 +1084,13 @@ public class CommCareApplication extends Application implements LifecycleEventOb
     }
 
     public String getAndroidFsRoot() {
-        return Environment.getExternalStorageDirectory().toString() + "/Android/data/" + getPackageName() + "/files/";
+        return Environment.getExternalStorageDirectory().toString() + "/Android/data/" + getPackageName()
+                + "/files/";
     }
 
     public String getAndroidFsTemp() {
-        return Environment.getExternalStorageDirectory().toString() + "/Android/data/" + getPackageName() + "/temp/";
+        return Environment.getExternalStorageDirectory().toString() + "/Android/data/" + getPackageName()
+                + "/temp/";
     }
 
     public String getAndroidFsExternalTemp() {
@@ -1110,15 +1156,15 @@ public class CommCareApplication extends Application implements LifecycleEventOb
         boolean loggingEnabled = HiddenPreferences.isLoggingEnabled();
         if (userStorageAvailable) {
             if (loggingEnabled) {
-                Logger.registerLogger(new AndroidLogger(app.getUserStorage(AndroidLogEntry.STORAGE_KEY,
-                        AndroidLogEntry.class)));
+                Logger.registerLogger(
+                        new AndroidLogger(app.getUserStorage(AndroidLogEntry.STORAGE_KEY, AndroidLogEntry.class)));
             } else {
                 Logger.detachLogger();
             }
-            ForceCloseLogger.registerStorage(app.getUserStorage(ForceCloseLogEntry.STORAGE_KEY,
-                    ForceCloseLogEntry.class));
-            XPathErrorLogger.registerStorage(app.getUserStorage(XPathErrorEntry.STORAGE_KEY,
-                    XPathErrorEntry.class));
+            ForceCloseLogger.registerStorage(
+                    app.getUserStorage(ForceCloseLogEntry.STORAGE_KEY, ForceCloseLogEntry.class));
+            XPathErrorLogger.registerStorage(
+                    app.getUserStorage(XPathErrorEntry.STORAGE_KEY, XPathErrorEntry.class));
         } else {
             if (loggingEnabled) {
                 Logger.registerLogger(new AndroidLogger(
@@ -1149,11 +1195,9 @@ public class CommCareApplication extends Application implements LifecycleEventOb
 
     public static Markwon getMarkwonInstance() {
         if (markwon == null) {
-            markwon = Markwon.builder(CommCareApplication.instance())
-                    .usePlugin(TablePlugin.create(CommCareApplication.instance()))
-                    .usePlugin(StrikethroughPlugin.create())
-                    .usePlugin(MarkupUtil.getLinkResolverPlugin())
-                    .build();
+            markwon = Markwon.builder(CommCareApplication.instance()).usePlugin(
+                    TablePlugin.create(CommCareApplication.instance())).usePlugin(
+                    StrikethroughPlugin.create()).usePlugin(MarkupUtil.getLinkResolverPlugin()).build();
         }
         return markwon;
     }
@@ -1189,37 +1233,26 @@ public class CommCareApplication extends Application implements LifecycleEventOb
 
 
     public ModernHttpRequester createGetRequester(Context context, String url, Multimap<String, String> params,
-                                                  HashMap headers, AuthInfo authInfo,
-                                                  @Nullable HttpResponseProcessor responseProcessor) {
-        return buildHttpRequester(context, url, params, headers, null, null,
-                HTTPMethod.GET, authInfo, responseProcessor, true);
+            HashMap headers, AuthInfo authInfo, @Nullable HttpResponseProcessor responseProcessor) {
+        return buildHttpRequester(context, url, params, headers, null, null, HTTPMethod.GET, authInfo,
+                responseProcessor, true);
     }
 
-    public ModernHttpRequester buildHttpRequester(Context context, String url,
-                                                  Multimap<String, String> params,
-                                                  HashMap headers, RequestBody requestBody,
-                                                  List<MultipartBody.Part> parts,
-                                                  HTTPMethod method,
-                                                  AuthInfo authInfo,
-                                                  @Nullable HttpResponseProcessor responseProcessor, boolean retry) {
+    public ModernHttpRequester buildHttpRequester(Context context, String url, Multimap<String, String> params,
+            HashMap headers, RequestBody requestBody, List<MultipartBody.Part> parts, HTTPMethod method,
+            AuthInfo authInfo, @Nullable HttpResponseProcessor responseProcessor, boolean retry) {
 
         CommCareNetworkService networkService;
         if (authInfo instanceof AuthInfo.NoAuth) {
             networkService = CommCareNetworkServiceGenerator.createNoAuthCommCareNetworkService(params);
         } else {
             networkService = CommCareNetworkServiceGenerator.createCommCareNetworkService(
-                    HttpUtils.getCredential(authInfo),
-                    DeveloperPreferences.isEnforceSecureEndpointEnabled(), retry, params);
+                    HttpUtils.getCredential(authInfo), DeveloperPreferences.isEnforceSecureEndpointEnabled(),
+                    retry, params);
         }
 
-        return new ModernHttpRequester(new AndroidCacheDirSetup(context),
-                url,
-                headers,
-                requestBody,
-                parts,
-                networkService,
-                method,
-                responseProcessor);
+        return new ModernHttpRequester(new AndroidCacheDirSetup(context), url, headers, requestBody, parts,
+                networkService, method, responseProcessor);
     }
 
     public AsyncRestoreHelper getAsyncRestoreHelper(DataPullTask task) {
@@ -1248,17 +1281,30 @@ public class CommCareApplication extends Application implements LifecycleEventOb
                 return;
             }
 
-            Thread.currentThread().getUncaughtExceptionHandler().uncaughtException(Thread.currentThread(), throwable);
+            Thread.currentThread().getUncaughtExceptionHandler().uncaughtException(Thread.currentThread(),
+                    throwable);
         });
     }
 
     @Override
     public void onStateChanged(@NonNull LifecycleOwner source, @NonNull Lifecycle.Event event) {
         switch (event) {
+            case ON_STOP:
+                PersonalIdUnlocker.INSTANCE.resetSession();
+                break;
             case ON_DESTROY:
                 Logger.log(LogTypes.TYPE_MAINTENANCE, "CommCare has been closed");
                 break;
         }
+    }
+
+    public IDatabase getConnectDbOpenHelper() {
+        byte[] passphrase = ConnectDatabaseUtils.getConnectDbPassphrase();
+        if (passphrase == null || passphrase.length == 0) {
+            throw new IllegalStateException("Attempting to access Connect DB without a passphrase");
+        }
+        return new EncryptedDatabaseAdapter(new DatabaseConnectOpenHelper(
+                this, UserSandboxUtils.getSqlCipherEncodedKey(passphrase)));
     }
 
     public IDatabase getGlobalDbOpenHelper() {

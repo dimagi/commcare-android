@@ -4,34 +4,25 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph_connect_messaging"
     app:startDestination="@+id/channelListFragment">
-    <dialog
-        android:id="@+id/connect_messaging_channel_consent"
-        android:name="org.commcare.fragments.connectMessaging.ConnectMessageChannelConsentBottomSheet"
-        android:label="fragment_connect_messaging_consent_fragment"
-        tools:layout="@layout/fragment_channel_consent_bottom_sheet">
-        <argument
-            android:name="channelId"
-            app:argType="string" />
-        <argument
-            android:name="name"
-            app:argType="string" />
-        <action
-            android:id="@+id/action_channelConsent_to_connectMessageFragment"
-            app:destination="@id/connectMessageFragment" />
-    </dialog>
 
     <fragment
         android:id="@+id/channelListFragment"
         android:name="org.commcare.fragments.connectMessaging.ConnectMessageChannelListFragment"
-        android:label="@string/connect_messaging_title"
+        android:label="@string/connect_messaging_channel_list_title"
         tools:layout="@layout/fragment_channel_list" >
-        <action
-            android:id="@+id/action_channelListFragment_to_channelConsentBottomSheet"
-            app:destination="@id/connect_messaging_channel_consent" />
         <action
             android:id="@+id/action_channelListFragment_to_connectMessageFragment"
             app:destination="@id/connectMessageFragment" />
+        <action
+            android:id="@+id/action_channelListFragment_to_connectMessagingSettingsFragment"
+            app:destination="@id/connectMessagingSettingsFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/connectMessagingSettingsFragment"
+        android:name="org.commcare.fragments.connectMessaging.ConnectMessagingSettingsFragment"
+        android:label="@string/connect_messaging_settings_title"
+        tools:layout="@layout/fragment_connect_messaging_settings" />
 
     <fragment
         android:id="@+id/connectMessageFragment"
@@ -40,6 +31,32 @@
         tools:layout="@layout/fragment_connect_message">
         <argument
             android:name="channel_id"
+            app:argType="string"
+            app:nullable="false"/>
+        <action
+            android:id="@+id/action_connectMessageFragment_to_connectMessageImageViewerFragment"
+            app:destination="@id/connectMessageImageViewerFragment" />
+        <action
+            android:id="@+id/action_connectMessageFragment_to_connectMessageCardViewerFragment"
+            app:destination="@id/connectMessageCardViewerFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/connectMessageImageViewerFragment"
+        android:name="org.commcare.fragments.connectMessaging.ConnectMessageImageViewerFragment"
+        tools:layout="@layout/fragment_connect_message_image_viewer">
+        <argument
+            android:name="attachment_id"
+            app:argType="string"
+            app:nullable="false"/>
+    </fragment>
+
+    <fragment
+        android:id="@+id/connectMessageCardViewerFragment"
+        android:name="org.commcare.fragments.connectMessaging.ConnectMessageCardViewerFragment"
+        tools:layout="@layout/fragment_connect_message_card_viewer">
+        <argument
+            android:name="message_id"
             app:argType="string"
             app:nullable="false"/>
     </fragment>

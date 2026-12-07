@@ -1,5 +1,6 @@
 package org.commcare.utils;
 
+import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -43,13 +44,23 @@ public class SessionRegistrationHelper {
      * methods of activities that are session sensitive.
      */
     public static boolean handleSessionExpiration(AppCompatActivity activity) {
+        if (consumePendingExpiration()) {
+            redirectToLogin(activity);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Clear a session expiration registered while no activity was listening.
+     *
+     * @return true if one was pending
+     */
+    public static boolean consumePendingExpiration() {
         synchronized (registrationLock) {
-            if (unredirectedSessionExpiration) {
-                unredirectedSessionExpiration = false;
-                redirectToLogin(activity);
-                return true;
-            }
-            return false;
+            boolean wasExpirationPending = unredirectedSessionExpiration;
+            unredirectedSessionExpiration = false;
+            return wasExpirationPending;
         }
     }
 
@@ -98,7 +109,10 @@ public class SessionRegistrationHelper {
      */
     public static void redirectToLogin(Context context) {
         Intent i = new Intent(context.getApplicationContext(), DispatchActivity.class);
-        i.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        if (!(context instanceof Activity)) {
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
         context.startActivity(i);
     }
 }

@@ -1,7 +1,7 @@
 package org.commcare.android.database.connect.models;
 
 import org.commcare.android.storage.framework.Persisted;
-import org.commcare.connect.network.SsoToken;
+import org.commcare.connect.network.personalId.SsoToken;
 import org.commcare.models.framework.Persisting;
 import org.commcare.modern.database.Table;
 import org.commcare.modern.models.MetaField;
@@ -174,6 +174,10 @@ public class ConnectLinkedAppRecord extends Persisted {
 
     public void setLastAccessed(Date date) {
         lastAccessed = date;
+    }
+
+    public String getAppId() {
+        return appId;
     }
 
     public static ConnectLinkedAppRecord fromV9(ConnectLinkedAppRecordV9 oldRecord) {

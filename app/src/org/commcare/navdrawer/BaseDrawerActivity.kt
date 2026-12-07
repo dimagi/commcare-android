@@ -1,87 +1,121 @@
 package org.commcare.navdrawer
 
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
+import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.annotation.DrawableRes
+import androidx.drawerlayout.widget.DrawerLayout
 import org.commcare.activities.CommCareActivity
 import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.ConnectNavHelper.unlockAndGoToConnectJobsList
-import org.commcare.connect.ConnectNavHelper.unlockAndGoToCredentials
 import org.commcare.connect.ConnectNavHelper.unlockAndGoToMessaging
+import org.commcare.connect.ConnectNavHelper.unlockAndGoToWorkHistory
+import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.dalvik.R
 import org.commcare.navdrawer.BaseDrawerController.NavItemType
-import org.commcare.utils.FirebaseMessagingUtil
-import android.os.Bundle
+import org.commcare.navdrawer.NavDrawerHelper.drawerShownBefore
+import org.commcare.navdrawer.NavDrawerHelper.setDrawerShown
+import org.commcare.personalId.PersonalIdDeviceCompatibility
+import org.commcare.personalId.photo.PersonalIdPhotoUpdater
+import org.commcare.pn.helper.NotificationBroadcastHelper
+import org.commcare.utils.AppLogoutHelper
+import org.commcare.utils.BiometricsHelper
+import org.javarosa.core.services.Logger
 
 abstract class BaseDrawerActivity<T> : CommCareActivity<T>() {
-
     private var drawerController: BaseDrawerController? = null
+    private val photoUpdater =
+        PersonalIdPhotoUpdater(
+            this,
+            this,
+            onSuccess = { photoBase64 -> drawerController!!.onPhotoUpdateSuccess(photoBase64) },
+            onFailure = { _, _ -> drawerController!!.onPhotoUpdateFailure() },
+        )
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    override fun onContentChanged() {
+        super.onContentChanged()
         checkForDrawerSetUp()
     }
+
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        if (drawerController != null) {
+            NotificationBroadcastHelper.registerForNotifications(this, this) {
+                refreshDrawer()
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
-        LocalBroadcastManager.getInstance(this).registerReceiver(
-            messagingUpdateReceiver,
-            IntentFilter(FirebaseMessagingUtil.MESSAGING_UPDATE_BROADCAST)
-        )
     }
 
     override fun onPause() {
         super.onPause()
-        LocalBroadcastManager.getInstance(this).unregisterReceiver(messagingUpdateReceiver)
     }
 
     fun refreshDrawer() {
         drawerController?.refreshDrawerContent()
     }
 
-    private val messagingUpdateReceiver: BroadcastReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            drawerController?.refreshDrawerContent()
-        }
-    }
+    protected open fun shouldShowDrawer(): Boolean = false
 
-    protected open fun shouldShowDrawer(): Boolean {
-        return false
-    }
+    protected open val currentDrawerSection: NavItemType? = null
 
-    protected open fun shouldHighlightSeatedApp(): Boolean {
-        return false
-    }
+    protected open val isSidebarSection: Boolean = false
 
-    fun checkForDrawerSetUp(){
+    private fun checkForDrawerSetUp() {
         if (shouldShowDrawer()) {
             setupDrawerController()
+        } else {
+            // Without a sidebar, keep the drawer in the layout from being swiped open from the left edge.
+            findViewById<DrawerLayout?>(R.id.drawer_layout)?.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
         }
     }
 
     private fun setupDrawerController() {
         val rootView = findViewById<View>(android.R.id.content)
         val drawerRefs = DrawerViewRefs(rootView)
-        drawerController = BaseDrawerController(
-            this,
-            drawerRefs,
-            shouldHighlightSeatedApp()
-        ) { navItemType: NavItemType, recordId: String? ->
-            handleDrawerItemClick(navItemType, recordId)
-        }
+        drawerController =
+            BaseDrawerController(
+                this,
+                drawerRefs,
+                photoUpdater,
+            ) { navItemType: NavItemType ->
+                handleDrawerItemClick(navItemType)
+            }
         drawerController!!.setupDrawer()
     }
 
-    protected open fun handleDrawerItemClick(itemType: NavItemType, recordId: String?) {
+    protected open fun handleDrawerItemClick(itemType: NavItemType) {
+        if (itemType == currentDrawerSection) {
+            closeDrawer()
+            return
+        }
+
         when (itemType) {
-            NavItemType.OPPORTUNITIES -> { navigateToConnectMenu() }
-            NavItemType.COMMCARE_APPS -> { /* No nav, expands/collapses menu */}
+            NavItemType.OPPORTUNITIES -> {
+                navigateToConnectMenu()
+            }
+
+            NavItemType.COMMCARE_APPS -> {
+                closeDrawer()
+                AppLogoutHelper.promptToReturnToLogin(
+                    this,
+                    R.string.nav_drawer_switch_app_from_section_dialog_title,
+                    R.string.nav_drawer_switch_app_from_section_dialog_message,
+                )
+            }
+
             NavItemType.PAYMENTS -> {}
-            NavItemType.MESSAGING -> { navigateToMessaging() }
-            NavItemType.WORK_HISTORY -> {}
-            NavItemType.CREDENTIAL -> { navigateToCredential() }
+
+            NavItemType.MESSAGING -> {
+                navigateToMessaging()
+            }
+
+            NavItemType.WORK_HISTORY -> {
+                navigateToWorkHistory()
+            }
         }
     }
 
@@ -94,37 +128,80 @@ abstract class BaseDrawerActivity<T> : CommCareActivity<T>() {
     }
 
     protected fun navigateToConnectMenu() {
-        unlockAndGoToConnectJobsList(this, object : ConnectActivityCompleteListener {
-            override fun connectActivityComplete(success: Boolean) {
-                if (success) {
-                    closeDrawer()
-                }
-            }
-        })
+        unlockAndGoToConnectJobsList(this, listener = getDrawerNavigationListener())
     }
 
     protected fun navigateToMessaging() {
-        unlockAndGoToMessaging(this, object : ConnectActivityCompleteListener {
-            override fun connectActivityComplete(success: Boolean) {
-                if (success) {
-                    closeDrawer()
-                }
-            }
-        })
+        unlockAndGoToMessaging(this, listener = getDrawerNavigationListener())
     }
 
-    protected  fun navigateToCredential() {
-        unlockAndGoToCredentials(this, object : ConnectActivityCompleteListener {
-            override fun connectActivityComplete(success: Boolean) {
-                if (success) {
-                    closeDrawer()
+    protected fun navigateToWorkHistory() {
+        unlockAndGoToWorkHistory(this, listener = getDrawerNavigationListener())
+    }
+
+    private fun getDrawerNavigationListener() =
+        ConnectActivityCompleteListener { success, _ ->
+            if (success) {
+                closeDrawer()
+                // A section is replaced by the one just opened rather than stacked beneath it.
+                if (isSidebarSection) {
+                    finish()
                 }
             }
-        })
-    }
+        }
 
     protected fun closeDrawer() {
+        if (drawerController == null) {
+            Logger.exception(
+                "There was an error closing the app's sidebar.",
+                NullPointerException("The BaseDrawerController is null!"),
+            )
+        }
+
         drawerController?.closeDrawer()
     }
-}
 
+    fun openDrawer() {
+        if (drawerController == null) {
+            Logger.exception(
+                "There was an error opening the app's sidebar.",
+                NullPointerException("The BaseDrawerController is null!"),
+            )
+        }
+
+        drawerController?.openDrawer()
+    }
+
+    protected fun shouldShowDrawerAfterCheck(requirePersonalIDLogin: Boolean): Boolean {
+        if (drawerShownBefore()) {
+            return true
+        }
+
+        val personalIdSessionManager = PersonalIdSessionManager.getInstance()
+        val showDrawer =
+            (!requirePersonalIDLogin || personalIdSessionManager.isloggedIn()) &&
+                PersonalIdDeviceCompatibility.isSupported()
+
+        if (showDrawer) {
+            setDrawerShown()
+        }
+
+        return showDrawer
+    }
+
+    protected fun setDrawerTopLevel(
+        isTopLevel: Boolean,
+        isLocked: Boolean = false,
+    ) {
+        drawerController?.setTopLevel(isTopLevel, isLocked)
+    }
+
+    /** Sets the top-left nav icon shown in place of the back arrow; null restores the default. */
+    fun setUpIndicator(
+        @DrawableRes iconRes: Int?,
+    ) {
+        drawerController?.setUpIndicator(iconRes) ?: supportActionBar?.setHomeAsUpIndicator(iconRes ?: 0)
+    }
+
+    fun isShowingGlobalError(): Boolean = drawerController?.isShowingError() ?: false
+}

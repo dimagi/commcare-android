@@ -11,12 +11,11 @@ import org.apache.tools.ant.filters.ReplaceTokens
 // these directories MUST be named like this, or it won't work
 
 apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
 apply from: 'jacoco.gradle'
 apply plugin: 'com.google.firebase.firebase-perf'
-apply plugin: "androidx.navigation.safeargs"
+apply plugin: 'androidx.navigation.safeargs'
 
 repositories {
     // for local aar inclusion
@@ -27,37 +26,41 @@ repositories {
     maven {url 'https://repository.liferay.com/nexus/content/repositories/public/'}
 }
 
-configurations {
-    // prevents libs from including commons-logging, which Android already does
-    all*.exclude group: 'commons-logging', module: 'commons-logging'
+// prevents libs from including commons-logging, which Android already does
+configurations.configureEach {
+    exclude group: 'commons-logging', module: 'commons-logging'
 }
 
 dependencies {
     implementation 'androidx.exifinterface:exifinterface:1.3.6'
-    implementation 'com.google.android.play:integrity:1.4.0'
+    implementation 'com.google.android.play:integrity:1.6.0'
     testImplementation 'junit:junit:4.13.2'
-    testImplementation('org.robolectric:robolectric:4.8.2') {
+    testImplementation('org.robolectric:robolectric:4.16.1') {
         exclude(group: 'org.bouncycastle', module: 'bcprov-jdk15on')
     }
     testImplementation 'androidx.test:core:1.6.1'
     testImplementation 'androidx.test:runner:1.6.2'
     testImplementation 'androidx.test.ext:junit:1.2.1'
-    testImplementation 'androidx.work:work-testing:2.7.1'
-    testImplementation 'androidx.test.espresso:espresso-core:3.6.1'
-    testImplementation 'androidx.test.espresso:espresso-intents:3.6.1'
-    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3'
+    testImplementation "androidx.work:work-testing:$work_version"
+    testImplementation "androidx.test.espresso:espresso-core:$espresso_version"
+    testImplementation "androidx.test.espresso:espresso-intents:$espresso_version"
+    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test'
     testImplementation 'io.mockk:mockk:1.12.7'
-    testImplementation 'org.json:json:20250517'
+    testImplementation 'org.json:json:20260814'
     testImplementation 'org.mockito:mockito-core:5.5.0'
+    testImplementation 'org.mockito.kotlin:mockito-kotlin:6.4.0'
+    testImplementation "com.squareup.okhttp3:mockwebserver:$okhttp_version"
+    testImplementation "androidx.navigation:navigation-testing:$nav_version"
     testImplementation project(path: ':commcare-core', configuration: 'testsAsJar')
+    testImplementation 'io.github.takahirom.roborazzi:roborazzi:1.75.0'
 
     androidTestImplementation 'androidx.test:runner:1.6.2'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+    androidTestImplementation "androidx.test.espresso:espresso-core:$espresso_version"
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test.ext:truth:1.6.0'
     androidTestImplementation 'androidx.test:rules:1.6.1'
-    androidTestImplementation 'androidx.test.espresso:espresso-intents:3.6.1'
-    androidTestImplementation ('androidx.test.espresso:espresso-contrib:3.6.1') {
+    androidTestImplementation "androidx.test.espresso:espresso-intents:$espresso_version"
+    androidTestImplementation ("androidx.test.espresso:espresso-contrib:$espresso_version") {
         exclude(group: 'com.google.protobuf', module: 'protobuf-lite')
     }
 
@@ -68,6 +71,7 @@ dependencies {
     // release build type expects commcare jars to be in app/libs
     implementation(project(':commcare-core')) {
         exclude module: 'xpp3'
+        exclude group: 'org.json', module: 'json'
     }
 
     implementation project(':commcare-support-library')
@@ -75,63 +79,72 @@ dependencies {
     // this syntax doesn't work for compiling .aar files, so those have to be loaded manually
     implementation fileTree(include: '*.jar', exclude: 'regexp-me.jar', dir: 'libs')
     implementation(name: 'htmlspanner-custom', ext: 'aar')
-    implementation 'com.github.dimagi:zebra-print-android:v1.3'
+    implementation('com.github.dimagi:zebra-print-android:v1.3') {
+        // Only the Zebra SDK's Link-OS file upload uses httpmime, and CommCare never calls it
+        exclude group: 'org.apache.httpcomponents'
+    }
     implementation 'com.simprints:libsimprints:2024.2.2'
-    implementation 'androidx.appcompat:appcompat:1.2.0'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'androidx.recyclerview:recyclerview:1.1.0'
-    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
-    implementation 'androidx.legacy:legacy-preference-v14:1.0.0'
+    implementation "androidx.legacy:legacy-support-v4:$legacy_support_version"
+    implementation "androidx.legacy:legacy-preference-v14:$legacy_support_version"
     implementation 'androidx.gridlayout:gridlayout:1.0.0'
+    // Sandboxed WebViews for card-html messages
+    implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'org.bouncycastle:bcprov-jdk15to18:1.72'
-    implementation 'com.google.android.gms:play-services-maps:19.0.0'
+    implementation 'com.google.android.gms:play-services-maps:20.0.0'
     implementation 'com.google.android.gms:play-services-location:21.3.0'
     implementation 'joda-time:joda-time:2.9.4'
     implementation 'net.zetetic:sqlcipher-android:4.9.0@aar'
     implementation 'androidx.sqlite:sqlite:2.2.0'
     implementation 'com.google.android.gms:play-services-auth-api-phone:18.1.0'
-    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
-    implementation 'com.squareup.okhttp3:logging-interceptor:4.11.0'
-    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+    implementation "com.squareup.retrofit2:retrofit:$retrofit_version"
+    implementation "com.squareup.okhttp3:logging-interceptor:$okhttp_version"
+    implementation "com.squareup.retrofit2:converter-gson:$retrofit_version"
     implementation 'com.google.android.gms:play-services-identity:18.1.0'
     implementation 'com.google.android.gms:play-services-base:18.5.0'
 
     implementation('org.apache.james:apache-mime4j:0.7.2') {
         exclude module: 'commons-io'
     }
-    implementation('org.apache.httpcomponents:httpmime:4.5.6')
     implementation 'net.sourceforge.htmlcleaner:htmlcleaner:2.26'
     implementation 'org.jsoup:jsoup:1.21.1'
     implementation 'com.scottyab:rootbeer-lib:0.1.1'
     implementation 'com.carrotsearch:hppc:0.9.1'
     implementation 'io.reactivex.rxjava2:rxandroid:2.1.1'
-    implementation 'com.jakewharton.rxbinding2:rxbinding:2.0.0'
+    implementation 'com.jakewharton.rxbinding2:rxbinding:2.2.0'
     implementation 'com.journeyapps:zxing-android-embedded:3.6.0'
-    implementation 'com.google.firebase:firebase-analytics:20.1.2'
-    implementation 'com.google.firebase:firebase-messaging:24.0.0'
-    implementation 'com.google.firebase:firebase-perf:21.0.1'
-    implementation 'com.google.firebase:firebase-crashlytics:18.3.7'
+    implementation platform('com.google.firebase:firebase-bom:34.19.0')
+    implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-messaging'
+    implementation 'com.google.firebase:firebase-perf'
+    implementation 'com.google.firebase:firebase-crashlytics'
     
-    implementation 'androidx.legacy:legacy-support-core-ui:1.0.0'
-    implementation('com.github.bumptech.glide:glide:4.9.0') {
+    implementation "androidx.legacy:legacy-support-core-ui:$legacy_support_version"
+    implementation('com.github.bumptech.glide:glide:5.0.7') {
         exclude group: 'com.android.support'
     }
+    implementation 'com.davemorrissey.labs:subsampling-scale-image-view-androidx:3.10.0'
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
+    implementation platform("org.jetbrains.kotlinx:kotlinx-coroutines-bom:$coroutines_version")
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version"
+    implementation "androidx.lifecycle:lifecycle-runtime-ktx:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-process:$lifecycle_version"
+    implementation "androidx.lifecycle:lifecycle-viewmodel-savedstate:$lifecycle_version"
 
     // Markdown
     implementation "io.noties.markwon:core:$markwon_version"
     implementation "io.noties.markwon:ext-tables:$markwon_version"
     implementation "io.noties.markwon:ext-strikethrough:$markwon_version"
     
-    implementation 'androidx.work:work-runtime:2.10.3'
-    implementation 'androidx.work:work-runtime-ktx:2.10.3'
+    implementation "androidx.work:work-runtime:$work_version"
+    implementation "androidx.work:work-runtime-ktx:$work_version"
     implementation 'com.google.android.play:app-update:2.1.0'
     implementation 'android.arch.lifecycle:common-java8:1.1.1'
 
 
-    implementation('com.squareup.okhttp3:okhttp-tls:4.11.0') {
+    implementation("com.squareup.okhttp3:okhttp-tls:$okhttp_version") {
         exclude(group: 'org.bouncycastle', module: 'bcprov-jdk15on')
     }
 
@@ -158,47 +171,60 @@ dependencies {
     implementation "androidx.camera:camera-camera2:$cameraX_version"
     implementation "androidx.camera:camera-lifecycle:$cameraX_version"
     implementation 'com.google.android.gms:play-services-mlkit-face-detection:17.1.0'
-    implementation "com.google.firebase:firebase-auth:22.3.0"
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'org.gavaghan:geodesy:1.1.3'
+}
+def localProperties = new Properties()
+
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+def loadProp = { String key, def defaultValue = '' ->
+    localProperties.containsKey(key) ? localProperties.getProperty(key) : (project.properties[key] ?: defaultValue)
 }
 
 ext {
-    // Obtained from ~/.gradle/gradle.properties on build server (mobile agent), or your local
-    // Obtained from ~/.gradle/gradle.properties on build server (mobile agent), or your local
-    // ~/.gradle/gradle.properties file, or loads default empty strings if neither is present
-    MAPBOX_SDK_API_KEY = project.properties['MAPBOX_SDK_API_KEY'] ?: ''
-    ANALYTICS_TRACKING_ID_DEV = project.properties['ANALYTICS_TRACKING_ID_DEV'] ?: ''
-    ANALYTICS_TRACKING_ID_LIVE = project.properties['ANALYTICS_TRACKING_ID_LIVE'] ?: ''
-    GOOGLE_PLAY_MAPS_API_KEY = project.properties['GOOGLE_PLAY_MAPS_API_KEY'] ?: ''
-    RELEASE_STORE_FILE = project.properties['RELEASE_STORE_FILE'] ?: '.'
-    RELEASE_STORE_PASSWORD = project.properties['RELEASE_STORE_PASSWORD'] ?: ''
-    RELEASE_KEY_ALIAS = project.properties['RELEASE_KEY_ALIAS'] ?: ''
-    RELEASE_KEY_PASSWORD = project.properties['RELEASE_KEY_PASSWORD'] ?: ''
-    TRUSTED_SOURCE_PUBLIC_KEY = project.properties['TRUSTED_SOURCE_PUBLIC_KEY'] ?:
+    // Obtained from local.properties (project root) -> gradle.properties (global and project-level) -> default value
+    // On build server, it's supposed to load from the gradle.properties since local.properties is not supposed
+    // to be checked in with secrets
+    MAPBOX_SDK_API_KEY = loadProp('MAPBOX_SDK_API_KEY', '')
+    ANALYTICS_TRACKING_ID_DEV = loadProp('ANALYTICS_TRACKING_ID_DEV', '')
+    ANALYTICS_TRACKING_ID_LIVE = loadProp('ANALYTICS_TRACKING_ID_LIVE', '')
+    GOOGLE_PLAY_MAPS_API_KEY = loadProp('GOOGLE_PLAY_MAPS_API_KEY', '')
+    RELEASE_STORE_FILE = loadProp('RELEASE_STORE_FILE', '.')
+    RELEASE_STORE_PASSWORD = loadProp('RELEASE_STORE_PASSWORD', '')
+    RELEASE_KEY_ALIAS = loadProp('RELEASE_KEY_ALIAS', '')
+    RELEASE_KEY_PASSWORD = loadProp('RELEASE_KEY_PASSWORD', '')
+    // Only for CI runs without access to secrets; real release builds must fail without the keystore
+    ALLOW_DEBUG_SIGNED_RELEASE = loadProp('ALLOW_DEBUG_SIGNED_RELEASE', 'false').toString().toBoolean()
+    TRUSTED_SOURCE_PUBLIC_KEY = loadProp('TRUSTED_SOURCE_PUBLIC_KEY',
             'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDHiuy2ULV4pobkuQN2TEjmR1tn' +
                     'HJ+F335hm/lVdaFQzvBmeq64MUMbumheVLDJaSUiAVzqSHDKJWH01ZQRowqBYjwo' +
                     'ycVSQSeO2glc6XZZ+CJudAPXe8iFWLQp3kBBnBmVcBXCOQFO7aLgQMv4nqKZsLW0' +
-                    'HaAJkjpnc165Os+aYwIDAQAB'
-    GOOGLE_SERVICES_API_KEY = project.properties['GOOGLE_SERVICES_API_KEY'] ?: ''
-    GOOGLE_CLOUD_PROJECT_NUMBER = project.properties['GOOGLE_CLOUD_PROJECT_NUMBER'] ?: -1L
+                    'HaAJkjpnc165Os+aYwIDAQAB')
+    GOOGLE_SERVICES_API_KEY = loadProp('GOOGLE_SERVICES_API_KEY', '')
+    GOOGLE_CLOUD_PROJECT_NUMBER = loadProp('GOOGLE_CLOUD_PROJECT_NUMBER', -1L)
     QA_BETA_APP_ID = ''
     STANDALONE_APP_ID = ''
     LTS_APP_ID = ''
     COMMCARE_APP_ID = ''
-    HQ_API_USERNAME = project.properties['HQ_API_USERNAME'] ?: ''
-    HQ_API_PASSWORD = project.properties['HQ_API_PASSWORD'] ?: ''
-    TEST_BUILD_TYPE = project.properties['TEST_BUILD_TYPE'] ?: 'debug'
-    FIREBASE_DATABASE_URL = project.properties['FIREBASE_DATABASE_URL'] ?: ''
+    HQ_API_USERNAME = loadProp('HQ_API_USERNAME', '')
+    HQ_API_PASSWORD = loadProp('HQ_API_PASSWORD', '')
+    TEST_BUILD_TYPE = loadProp('TEST_BUILD_TYPE', 'debug')
+    FIREBASE_DATABASE_URL = loadProp('FIREBASE_DATABASE_URL', '')
 }
 
 afterEvaluate {
-    // Hack to get assets to show up in robolectric tests; try to eventually remove this
-    preCommcareDebugUnitTestBuild.dependsOn mergeCommcareDebugAssets
-    processStandaloneDebugGoogleServices.dependsOn injectPropertiesIntoFirebaseConfigFile
-    processStandaloneReleaseGoogleServices.dependsOn injectPropertiesIntoFirebaseConfigFile
-    processLtsDebugGoogleServices.dependsOn injectPropertiesIntoFirebaseConfigFile
-    processLtsReleaseGoogleServices.dependsOn injectPropertiesIntoFirebaseConfigFile
-    processCommcareDebugGoogleServices.dependsOn injectPropertiesIntoFirebaseConfigFile
-    processCommcareReleaseGoogleServices.dependsOn injectPropertiesIntoFirebaseConfigFile
+    tasks.findByName("preCommcareDebugUnitTestBuild")?.dependsOn("mergeCommcareDebugAssets")
+    tasks.findByName("processStandaloneDebugGoogleServices")?.dependsOn("injectPropertiesIntoFirebaseConfigFile")
+    tasks.findByName("processStandaloneReleaseGoogleServices")?.dependsOn("injectPropertiesIntoFirebaseConfigFile")
+    tasks.findByName("processLtsDebugGoogleServices")?.dependsOn("injectPropertiesIntoFirebaseConfigFile")
+    tasks.findByName("processLtsReleaseGoogleServices")?.dependsOn("injectPropertiesIntoFirebaseConfigFile")
+    tasks.findByName("processCommcareDebugGoogleServices")?.dependsOn("injectPropertiesIntoFirebaseConfigFile")
+    tasks.findByName("processCommcareReleaseGoogleServices")?.dependsOn("injectPropertiesIntoFirebaseConfigFile")
+    tasks.findByName("processCommcareQaAutomationGoogleServices")?.dependsOn("injectPropertiesIntoFirebaseConfigFile")
+    tasks.findByName("processCccStagingQaAutomationGoogleServices")?.dependsOn("injectPropertiesIntoFirebaseConfigFile")
 }
 
 /**
@@ -243,35 +269,29 @@ static def getDate() {
 
 android {
     namespace 'org.commcare.dalvik'
-    compileSdk 36
-
-    lintOptions {
-        abortOnError false
-        disable 'MissingTranslation'
-        disable 'ResourceType'
+    compileSdk 37
+    packagingOptions {
+        resources {
+            excludes += ['META-INF/LICENSE', 'META-INF/LICENSE.txt', 'META-INF/DEPENDENCIES', 'META-INF/NOTICE', 'META-INF/NOTICE.txt']
+        }
     }
+
 
     // Espresso requires us to disable animations on device.
     testOptions {
         animationsDisabled = true
     }
 
-    packagingOptions {
-        exclude 'META-INF/LICENSE'
-        exclude 'META-INF/LICENSE.txt'
-        exclude 'META-INF/DEPENDENCIES'
-        exclude 'META-INF/NOTICE'
-        exclude 'META-INF/NOTICE.txt'
-    }
 
     buildFeatures {
         buildConfig true
         dataBinding true
+        resValues true
     }
 
     defaultConfig {
         minSdkVersion 23
-        targetSdkVersion 35
+        targetSdk 36
 
         applicationId 'org.commcare.dalvik'
         testNamespace 'org.commcare.dalvik.test'
@@ -304,9 +324,10 @@ android {
         buildConfigField 'String', 'ANALYTICS_TRACKING_ID_LIVE', "\"${project.ext.ANALYTICS_TRACKING_ID_LIVE}\""
         buildConfigField 'String', 'ANALYTICS_TRACKING_ID_DEV', "\"${project.ext.ANALYTICS_TRACKING_ID_DEV}\""
         buildConfigField 'String', 'MAPBOX_SDK_API_KEY', "\"${project.ext.MAPBOX_SDK_API_KEY}\""
-        buildConfigField "String", "FIREBASE_DATABASE_URL", "\"${project.ext.FIREBASE_DATABASE_URL}\""
+        buildConfigField 'String', 'FIREBASE_DATABASE_URL', "\"${project.ext.FIREBASE_DATABASE_URL}\""
         buildConfigField 'String', 'CCC_HOST', "\"connect.dimagi.com\""
         buildConfigField 'long', 'GOOGLE_CLOUD_PROJECT_NUMBER', "${project.ext.GOOGLE_CLOUD_PROJECT_NUMBER}"
+        buildConfigField 'boolean', 'IS_QA_AUTOMATION', 'false'
         testInstrumentationRunner 'org.commcare.CommCareJUnitRunner'
     }
 
@@ -315,24 +336,12 @@ android {
         dataBinding true
     }
 
-    applicationVariants.all { variant ->
-        if (variant.buildType.name == 'release') {
-            variant.outputs.each { output ->
-                output.versionCodeOverride = computeVersionCode()
-            }
-        }
-    }
-
     compileOptions {
         // Flag to enable support for API desugaring
         coreLibraryDesugaringEnabled true
 
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
     signingConfigs {
@@ -351,6 +360,7 @@ android {
             jniLibs.srcDirs = ['libs']
             manifest.srcFile 'AndroidManifest.xml'
             java.srcDirs = sourceLocations
+            kotlin.srcDirs = sourceLocations
             resources.srcDirs = ['src']
             aidl.srcDirs = ['src']
             renderscript.srcDirs = ['src']
@@ -377,12 +387,15 @@ android {
 
         test {
             java.srcDirs = ['unit-tests/src/']
+            kotlin.srcDirs = ['unit-tests/src/']
             resources.srcDirs = ['unit-tests/resources/']
+            manifest.srcFile 'unit-tests/AndroidManifest.xml'
         }
 
         androidTest {
             setRoot('instrumentation-tests/')
             java.srcDirs = ['instrumentation-tests/src/']
+            kotlin.srcDirs = ['instrumentation-tests/src/']
             resources.srcDirs = ['instrumentation-tests/resources']
         }
 
@@ -394,6 +407,7 @@ android {
         // by a similar customization.
         debug.setRoot('build-types/debug')
         release.setRoot('build-types/release')
+        qaAutomation.setRoot('build-types/qaAutomation')
     }
 
     // Our flavours doesn't differ on a particular dimension yet, so just specify a dummy
@@ -468,7 +482,8 @@ android {
             buildConfigField 'String', 'CC_AUTHORITY', "\"${applicationId}\""
             buildConfigField 'String', 'ODK_AUTHORITY', "\"${odkProviderStr}\""
             buildConfigField 'String', 'BUILD_DIR', fixEscaping("\"${buildDir}\"")
-            buildConfigField 'String', 'PROJECT_DIR', fixEscaping("\"${projectDir}\"")
+            buildConfigField 'String', 'CORE_BUILD_DIR',
+                    fixEscaping("\"${project(':commcare-core').layout.buildDirectory.get().asFile}\"")
 
             // disable crashlytics
             buildConfigField 'boolean', 'USE_CRASHLYTICS', 'false'
@@ -481,35 +496,130 @@ android {
 
         release {
             minifyEnabled true
-            signingConfig signingConfigs.release
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard.cfg'
+            def releaseStoreFile = file(project.ext.RELEASE_STORE_FILE)
+            if ((releaseStoreFile.isFile() && releaseStoreFile.length() > 0) || !project.ext.ALLOW_DEBUG_SIGNED_RELEASE) {
+                signingConfig signingConfigs.release
+            } else {
+                logger.warn("Release keystore not found at ${project.ext.RELEASE_STORE_FILE}, signing release builds with the debug key")
+                signingConfig signingConfigs.debug
+            }
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard.cfg'
             testProguardFiles 'test-proguard.cfg'
 
             // enable crashlytics
             buildConfigField 'boolean', 'USE_CRASHLYTICS', 'true'
             ext.enableCrashlytics = true
         }
+
+        qaAutomation {
+            initWith release
+            matchingFallbacks = ['release']
+            buildConfigField 'boolean', 'IS_QA_AUTOMATION', 'true'
+        }
     }
 
     // Ignore un-minified graphing files
-    aaptOptions {
-        ignoreAssetsPattern '!*.max.js:!*.max.css'
-    }
+
+    // AGP hands Robolectric the app's resources through paths relative to the project
+    // directory, which can't exist when localBuildRoot (see the root build.gradle) puts
+    // the build directory on another drive. In that layout, leave the resources out so
+    // the project still syncs, and stop unit test runs with an explanation instead.
+    def unitTestBuildDir = project.layout.buildDirectory.get().asFile
+    def buildDirOnOtherDrive = unitTestBuildDir.toPath().root != project.projectDir.toPath().root
+    def unitTestsUnavailable = "Unit tests can't run in this checkout: its build directory " +
+            "(${unitTestBuildDir}) is on a different drive from the project (${project.projectDir}), " +
+            "so Robolectric can't load the app's resources. Run them where both share a drive."
 
     testOptions {
         unitTests.all {
+            if (buildDirOnOtherDrive) {
+                doFirst { throw new GradleException(unitTestsUnavailable) }
+            }
+
             // Needed for robolectric tests to work with kxml for some bizarre reason
             jvmArgs '-noverify'
+            maxHeapSize = "2g"
+            maxParallelForks = Runtime.runtime.availableProcessors() >= 4 ? 2 : 1
+            forkEvery = 100
             systemProperty 'robolectric.logging.enable', true
             systemProperty 'robolectric.logging', 'stdout'
+
+            def testTmpDir = project.findProperty('test.tmpdir')
+            if (testTmpDir) {
+                def tmpDir = file(testTmpDir)
+                doFirst { tmpDir.mkdirs() }
+                systemProperty 'java.io.tmpdir', tmpDir.absolutePath
+            }
+
+            def l10nLocale = project.findProperty('l10n.locale')
+            if (l10nLocale) {
+                systemProperty 'l10n.locale', l10nLocale
+                def l10nSizes = project.findProperty('l10n.sizes')
+                if (l10nSizes) {
+                    systemProperty 'l10n.sizes', l10nSizes
+                }
+                systemProperty 'l10n.outDir', project.findProperty('l10n.outDir') ?:
+                        project.layout.buildDirectory.dir('outputs/l10n-screenshots').get().asFile.absolutePath
+                systemProperty 'roborazzi.test.record', 'true'
+                outputs.upToDateWhen { false }
+            } else {
+                exclude 'org/commcare/l10n/*ScreenshotTest*'
+            }
         }
         unitTests {
-            includeAndroidResources = true
+            includeAndroidResources = !buildDirOnOtherDrive
         }
     }
 
     // Needed to run espresso tests on release build.
     testBuildType project.ext.TEST_BUILD_TYPE
+    androidResources {
+        ignoreAssetsPattern '!*.max.js:!*.max.css'
+    }
+    lint {
+        abortOnError false
+        disable 'MissingTranslation', 'ResourceType'
+    }
+}
+
+androidComponents {
+    beforeVariants(selector().withBuildType('qaAutomation')) { variantBuilder ->
+        def flavorName = variantBuilder.productFlavors.isEmpty() ? '' : variantBuilder.productFlavors[0].second
+        if (flavorName != 'commcare' && flavorName != 'cccStaging') {
+            variantBuilder.enable = false
+        }
+    }
+    onVariants(selector().all()) { variant ->
+        // The manifest names its permission groups ${permissionGroupRoot}.permission-group.*.
+        // The production package shipped with the fixed root "commcare", so it keeps it to
+        // leave its existing permissions untouched. Every other package uses its own ID, so
+        // differently signed builds can be installed side by side without their groups clashing.
+        // The commcare flavor ships under defaultConfig's ID unchanged.
+        def productionApplicationId = android.defaultConfig.applicationId
+        def permissionGroupRoot = variant.applicationId.map { appId ->
+            appId == productionApplicationId ? 'commcare' : appId
+        }
+        variant.manifestPlaceholders.put('permissionGroupRoot', permissionGroupRoot)
+        // Test builds merge the app manifest again with their own placeholders.
+        (variant.hostTests.values() + variant.deviceTests.values()).each { test ->
+            test.manifestPlaceholders.put('permissionGroupRoot', permissionGroupRoot)
+        }
+
+        if (variant.buildType in ['release', 'qaAutomation']) {
+            variant.outputs.each { output ->
+                output.versionCode.set(computeVersionCode())
+            }
+        }
+    }
+}
+
+// AGP runs L8 separately for the app and its test APK, and each pass shortens j$.* names on its own.
+// The names clash (e.g. j$.util.concurrent.t), and on Android 14+ the test APK's copy shadows the app's,
+// so ThreadLocalRandom fails to verify. Keep the test APK's desugared-library names unchanged.
+tasks.withType(com.android.build.gradle.internal.tasks.L8DexDesugarLibTask).configureEach { task ->
+    if (task.name.endsWith('AndroidTest')) {
+        task.keepRulesConfigurations.addAll('-dontobfuscate', '-keep class j$.** { *; }')
+    }
 }
 
 /**
@@ -583,12 +693,12 @@ tasks.configureEach { task ->
     }
     if ((task.name == 'processStandaloneDebugResources' ||
             task.name == 'processStandaloneReleaseResources')
-            && "true" == isConsumerApp && "true" == runDownloadScripts) {
+            && 'true' == isConsumerApp && 'true' == runDownloadScripts) {
         task.dependsOn downloadRestoreFile
     }
     if (isInstrumentationTestTask(task)) {
-        android.defaultConfig.buildConfigField "String", "HQ_API_USERNAME", "\"${project.ext.HQ_API_USERNAME}\""
-        android.defaultConfig.buildConfigField "String", "HQ_API_PASSWORD", "\"${project.ext.HQ_API_PASSWORD}\""
+        android.defaultConfig.buildConfigField 'String', 'HQ_API_USERNAME', "\"${project.ext.HQ_API_USERNAME}\""
+        android.defaultConfig.buildConfigField 'String', 'HQ_API_PASSWORD', "\"${project.ext.HQ_API_PASSWORD}\""
     }
 }
 
@@ -665,12 +775,64 @@ def getConsumerAppPassword(isConsumerApp) {
     }
 }
 
-downloadLicenses {
-    includeProjectDependencies = true
-    dependencyConfiguration = 'compile'
-}
 
 static def isInstrumentationTestTask(task){
     def instrumentationTestTaskNamePattern = /^(assemble|connected).*AndroidTest/
     return task.name ==~ instrumentationTestTaskNamePattern
+}
+
+// Run ktlint on a specific file: ./gradlew ktlintFile -PfilePath=path/to/File.kt
+// Auto-formats violations, then verifies the file is clean
+tasks.register('ktlintFile') {
+    description = 'Run ktlint format and check on a specific Kotlin file'
+    group = 'verification'
+
+    def filePathProp = providers.gradleProperty('filePath')
+
+    def rootPath = rootDir.absolutePath
+
+    doLast {
+        if (!filePathProp.isPresent()) {
+            throw new GradleException("Missing required property 'filePath'. Usage: ./gradlew ktlintFile -PfilePath=path/to/File.kt")
+        }
+        def filePath = filePathProp.get()
+        def file = new File(filePath)
+        if (!file.isAbsolute()) {
+            file = new File(rootPath, filePath)
+        }
+        if (!file.exists()) {
+            throw new GradleException("File not found: ${file.absolutePath}")
+        }
+        if (!file.name.endsWith('.kt')) {
+            throw new GradleException("Not a Kotlin file: ${file.name}. Only *.kt files are supported.")
+        }
+
+        // Step 1: Auto-format
+        def formatProcess = new ProcessBuilder(['ktlint', '--format', file.absolutePath])
+            .directory(new File(rootPath))
+            .redirectErrorStream(true)
+            .start()
+        def formatOutput = formatProcess.inputStream.text
+        def formatExitCode = formatProcess.waitFor()
+        if (formatOutput) {
+            println formatOutput
+        }
+        if (formatExitCode != 0) {
+            throw new GradleException("ktlint --format failed (exit code ${formatExitCode}). Is ktlint installed?\n${formatOutput}")
+        }
+
+        // Step 2: Verify no remaining violations
+        def checkProcess = new ProcessBuilder(['ktlint', file.absolutePath])
+            .directory(new File(rootPath))
+            .redirectErrorStream(true)
+            .start()
+        def checkOutput = checkProcess.inputStream.text
+        def checkExitCode = checkProcess.waitFor()
+        if (checkOutput) {
+            println checkOutput
+        }
+        if (checkExitCode != 0) {
+            throw new GradleException("ktlint found violations that could not be auto-fixed. Please resolve manually.")
+        }
+    }
 }

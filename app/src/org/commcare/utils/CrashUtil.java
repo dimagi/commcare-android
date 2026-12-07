@@ -3,7 +3,10 @@ package org.commcare.utils;
 import org.commcare.android.logging.ReportingUtils;
 import org.commcare.dalvik.BuildConfig;
 
+import com.google.firebase.crashlytics.CustomKeysAndValues;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
+
+import java.util.Map;
 
 /**
  * Contains constants and methods used in Crashlytics reporting.
@@ -16,12 +19,24 @@ public class CrashUtil {
     private static final String APP_NAME = "app_name";
     private static final String DOMAIN = "domain";
     private static final String DEVICE_ID = "device_id";
+    public static final String SEVERITY_KEY = "severity";
+    public static final String SEVERITY_CRITICAL = "critical";
 
     private static boolean crashlyticsEnabled = BuildConfig.USE_CRASHLYTICS;
 
     public static void reportException(Throwable e) {
         if (crashlyticsEnabled) {
             FirebaseCrashlytics.getInstance().recordException(e);
+        }
+    }
+
+    public static void reportException(Throwable e, Map<String, String> keys) {
+        if (crashlyticsEnabled) {
+            CustomKeysAndValues.Builder builder = new CustomKeysAndValues.Builder();
+            for (Map.Entry<String, String> key : keys.entrySet()) {
+                builder.putString(key.getKey(), key.getValue());
+            }
+            FirebaseCrashlytics.getInstance().recordException(e, builder.build());
         }
     }
 

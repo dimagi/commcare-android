@@ -1,6 +1,12 @@
 package org.commcare.fragments.connectMessaging;
 
+import androidx.annotation.Nullable;
+
+import org.commcare.android.database.connect.models.ConnectMessagingAttachmentState;
+
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 
 public class ConnectMessageChatData {
     private String messageId;
@@ -10,15 +16,70 @@ public class ConnectMessageChatData {
     private Date timestamp;
     private int countUnread;
     private boolean isMessageRead;
+    private final List<ConnectMessageAttachmentItem> attachments;
+    private final boolean needsAppUpdate;
+    @Nullable
+    private final ConnectMessagingAttachmentState pendingDownloadState;
+    @Nullable
+    private final String format;
 
     // Constructor with parameters
     public ConnectMessageChatData(String messageId, int type, String message, String userName, Date timestamp, boolean isMessageRead) {
+        this(messageId, type, message, userName, timestamp, isMessageRead, Collections.emptyList(), false, null);
+    }
+
+    public ConnectMessageChatData(String messageId, int type, String message, String userName, Date timestamp,
+                                  boolean isMessageRead, List<ConnectMessageAttachmentItem> attachments,
+                                  boolean needsAppUpdate,
+                                  @Nullable ConnectMessagingAttachmentState pendingDownloadState) {
+        this(messageId, type, message, userName, timestamp, isMessageRead, attachments, needsAppUpdate,
+                pendingDownloadState, null);
+    }
+
+    public ConnectMessageChatData(String messageId, int type, String message, String userName, Date timestamp,
+                                  boolean isMessageRead, List<ConnectMessageAttachmentItem> attachments,
+                                  boolean needsAppUpdate,
+                                  @Nullable ConnectMessagingAttachmentState pendingDownloadState,
+                                  @Nullable String format) {
+        this.format = format;
         this.messageId = messageId;
         this.type = type;
         this.message = message;
         this.userName = userName;
         this.timestamp = timestamp;
         this.isMessageRead = isMessageRead;
+        this.attachments = attachments;
+        this.needsAppUpdate = needsAppUpdate;
+        this.pendingDownloadState = pendingDownloadState;
+    }
+
+    public List<ConnectMessageAttachmentItem> getAttachments() {
+        return attachments;
+    }
+
+    public boolean needsAppUpdate() {
+        return needsAppUpdate;
+    }
+
+    @Nullable
+    public ConnectMessagingAttachmentState getPendingDownloadState() {
+        return pendingDownloadState;
+    }
+
+    /** How the sender asked for the message to be shown, e.g. "card-html"; null for plain messages. */
+    @Nullable
+    public String getFormat() {
+        return format;
+    }
+
+    public boolean isAwaitingDownload() {
+        return pendingDownloadState != null;
+    }
+
+    public boolean hasRichContent() {
+        // A card with no files still needs the rich row, to show its "can't be shown" notice
+        return !attachments.isEmpty() || needsAppUpdate || isAwaitingDownload()
+                || ConnectMessageCardSupport.isCard(format);
     }
 
     // Getters and setters

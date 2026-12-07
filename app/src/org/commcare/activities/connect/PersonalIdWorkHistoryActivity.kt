@@ -8,60 +8,82 @@ import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.tabs.TabLayoutMediator
 import org.commcare.activities.connect.viewmodel.PersonalIdWorkHistoryViewModel
 import org.commcare.adapters.WorkHistoryViewPagerAdapter
-import org.commcare.activities.CommonBaseActivity
-import org.commcare.connect.network.connectId.PersonalIdApiErrorHandler
+import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ActivityPersonalIdWorkHistoryBinding
+import org.commcare.navdrawer.BaseDrawerActivity
+import org.commcare.navdrawer.BaseDrawerController.NavItemType
+import org.commcare.views.dialogs.CustomProgressDialog
 
-
-class PersonalIdWorkHistoryActivity : CommonBaseActivity() {
+class PersonalIdWorkHistoryActivity : BaseDrawerActivity<PersonalIdWorkHistoryActivity>() {
     private val binding: ActivityPersonalIdWorkHistoryBinding by lazy {
         ActivityPersonalIdWorkHistoryBinding.inflate(layoutInflater)
     }
+
+    override val currentDrawerSection = NavItemType.WORK_HISTORY
+    override val isSidebarSection = true
 
     private lateinit var workHistoryViewPagerAdapter: WorkHistoryViewPagerAdapter
     private lateinit var personalIdWorkHistoryViewModel: PersonalIdWorkHistoryViewModel
     private var userName: String? = null
     private var profilePic: String? = null
     private val titles = listOf(R.string.personalid_work_history_earned, R.string.personalid_work_history_pending)
-    private val icons = listOf(R.drawable.ic_personalid_work_history_earned, R.drawable.ic_personalid_work_history_pending)
+    private val icons =
+        listOf(R.drawable.ic_personalid_work_history_earned, R.drawable.ic_personalid_work_history_pending)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
-        personalIdWorkHistoryViewModel = ViewModelProvider(
-            this, ViewModelProvider.AndroidViewModelFactory.getInstance(application)
-        )[PersonalIdWorkHistoryViewModel::class.java]
+        personalIdWorkHistoryViewModel =
+            ViewModelProvider(
+                this,
+                ViewModelProvider.AndroidViewModelFactory.getInstance(application),
+            )[PersonalIdWorkHistoryViewModel::class.java]
         userName = personalIdWorkHistoryViewModel.userName
         profilePic = personalIdWorkHistoryViewModel.profilePhoto
-        workHistoryViewPagerAdapter = WorkHistoryViewPagerAdapter(this,userName!!,profilePic ?: "")
+        workHistoryViewPagerAdapter =
+            WorkHistoryViewPagerAdapter(
+                this,
+                userName!!,
+                profilePic ?: "",
+            )
         observeWorkHistoryApiCall()
         fetchWorkHistoryFromNetwork()
         setUpUi()
     }
 
+    override fun shouldShowDrawer(): Boolean = shouldShowDrawerAfterCheck(true)
+
+    override fun shouldShowBreadcrumbBar(): Boolean = false
+
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        supportActionBar!!.title = getString(R.string.personalid_work_history_title)
+    }
+
     private fun setUpUi() {
-        supportActionBar!!.apply {
-            title = getString(R.string.personalid_work_history_title)
-            setDisplayShowHomeEnabled(true)
-            setDisplayHomeAsUpEnabled(true)
-        }
         binding.vpWorkHistory.adapter = workHistoryViewPagerAdapter
-        TabLayoutMediator(binding.tabWorkHistory, binding.vpWorkHistory) { tab, position ->
-            tab.text = getString(titles[position])
-            tab.setIcon(icons[position])
-        }.attach()
+
+        // Hide TabLayout when there's only one page
+        if (WorkHistoryViewPagerAdapter.totalPages == 1) {
+            binding.tabWorkHistory.visibility = android.view.View.GONE
+        } else {
+            TabLayoutMediator(binding.tabWorkHistory, binding.vpWorkHistory) { tab, position ->
+                tab.text = getString(titles[position])
+                tab.setIcon(icons[position])
+            }.attach()
+        }
     }
 
     private fun observeWorkHistoryApiCall() {
         personalIdWorkHistoryViewModel.apiError.observe(this) { (code, throwable) ->
-            val errorMessage = PersonalIdApiErrorHandler.handle(this, code, throwable)
+            val errorMessage = PersonalIdOrConnectApiErrorHandler.handle(this, code, throwable)
             Toast.makeText(this, errorMessage, Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun fetchWorkHistoryFromNetwork() {
-        personalIdWorkHistoryViewModel.retrieveAndProcessWorkHistory()
+        personalIdWorkHistoryViewModel.retrieveAndProcessWorkHistory(this)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -69,21 +91,18 @@ class PersonalIdWorkHistoryActivity : CommonBaseActivity() {
         return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
-            android.R.id.home -> {
-                if (!isFinishing) {
-                    finish()
-                }
-                true
-            }
-
+    override fun onOptionsItemSelected(item: MenuItem): Boolean =
+        when (item.itemId) {
             R.id.cloud_sync -> {
                 fetchWorkHistoryFromNetwork()
                 true
             }
 
-            else -> super.onOptionsItemSelected(item)
+            else -> {
+                super.onOptionsItemSelected(item)
+            }
         }
-    }
+
+    override fun generateProgressDialog(taskId: Int): CustomProgressDialog =
+        CustomProgressDialog.newInstance(null, getString(R.string.please_wait), taskId)
 }

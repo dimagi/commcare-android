@@ -3,15 +3,17 @@ package org.commcare.android.logging;
 import org.commcare.AppUtils;
 import org.commcare.CommCareApp;
 import org.commcare.CommCareApplication;
-import org.commcare.connect.PersonalIdManager;
+import org.commcare.connect.PersonalIdSessionManager;
 import org.commcare.dalvik.BuildConfig;
 import org.commcare.preferences.HiddenPreferences;
 import org.commcare.preferences.ServerUrls;
 import org.commcare.session.CommCareSession;
 import org.commcare.suite.model.Profile;
 import org.commcare.utils.SessionStateUninitException;
+import org.javarosa.core.services.Logger;
 
 import java.net.URL;
+import org.commcare.connect.database.ConnectUserDatabaseUtil;
 
 /**
  * Created by amstone326 on 2/11/16.
@@ -144,17 +146,29 @@ public class ReportingUtils {
             if (user.isEmpty()) {
                 return getPersonalID();
             }
-        } catch (Exception ignored) {
-        }
+            return user;
+        } catch (Exception ignored) {}
         return null;
     }
 
     public static String getPersonalID() {
         try {
-            if (PersonalIdManager.getInstance().isloggedIn()) {
-                return PersonalIdManager.getInstance().getUser(CommCareApplication.instance()).getUserId();
+            if (PersonalIdSessionManager.getInstance().isloggedIn()) {
+                return ConnectUserDatabaseUtil.getUser().getUserId();
             }
         } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    public static Boolean getIsPersonalIDDemoUser() {
+        try {
+            PersonalIdSessionManager manager = PersonalIdSessionManager.getInstance();
+            if (manager.isloggedIn()) {
+                return ConnectUserDatabaseUtil.getUser().getIsDemo();
+            }
+        } catch (Exception e) {
+            Logger.exception("Error checking if PersonalID user is a demo user", e);
         }
         return null;
     }

@@ -50,6 +50,10 @@ public class BiometricsHelper {
      * @param biometricManager The BiometricManager instance.
      * @return The fingerprint configuration status.
      */
+    public static BiometricManager getBiometricManager(FragmentActivity parent) {
+        return BiometricManager.from(parent);
+    }
+
     public static ConfigurationStatus checkFingerprintStatus(Context context, BiometricManager biometricManager) {
         return checkStatus(context, biometricManager, BIOMETRIC_STRONG);
     }
@@ -171,6 +175,9 @@ public class BiometricsHelper {
             case BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE -> {
                 return ConfigurationStatus.NoHardware;
             }
+            case BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> {
+                return ConfigurationStatus.NotAvailable;
+            }
             case BiometricManager.BIOMETRIC_STATUS_UNKNOWN,
                  BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED,
                  BiometricManager.BIOMETRIC_ERROR_UNSUPPORTED-> {
@@ -254,5 +261,24 @@ public class BiometricsHelper {
         return activity.getString(R.string.personalid_configuration_process_biometric_needs_update_message);
     }
 
+    public static String getBiometricError(int errorCode, Context context) {
+        return switch (errorCode) {
+            case BiometricPrompt.ERROR_NEGATIVE_BUTTON, BiometricPrompt.ERROR_CANCELED ->
+                    context.getString(R.string.personalid_biometric_error_cancelled);
+            case BiometricPrompt.ERROR_LOCKOUT ->
+                    context.getString(R.string.personalid_biometric_error_lockout);
+            case BiometricPrompt.ERROR_LOCKOUT_PERMANENT ->
+                    context.getString(R.string.personalid_biometric_error_lockout_permanent);
+            case BiometricPrompt.ERROR_TIMEOUT ->
+                    context.getString(R.string.personalid_biometric_error_timeout);
+            default -> context.getString(R.string.personalid_biometric_error_cannot_configure);
+        };
+    }
+
     //// end: min security requirements
+
+    public static boolean isAnyBiometricConfigured(Context context, BiometricManager biometricManager) {
+        return BiometricsHelper.isFingerprintConfigured(context, biometricManager)
+                || BiometricsHelper.isPinConfigured(context, biometricManager);
+    }
 }
