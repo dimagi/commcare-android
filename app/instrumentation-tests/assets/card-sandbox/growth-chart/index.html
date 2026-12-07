@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Growth chart</title>
+<style>
+  :root { color-scheme: light; font: 15px/1.4 system-ui, -apple-system, Roboto, sans-serif; color: #1f2933; }
+  body { margin: 0; }
+  .card { background: #fff; border-radius: 10px; padding: 12px 12px 10px; }
+  h1 { font-size: 1.05rem; margin: 0; }
+  .sub { color: #52606d; font-size: 0.85rem; margin: 2px 0 8px; }
+  svg { display: block; width: 100%; height: auto; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .band { fill: #dcf3e6; }
+  .median { fill: none; stroke: #3f9c6d; stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .grid { stroke: #e4e7eb; stroke-width: 1; }
+  .axis { fill: #52606d; font-size: 10px; }
+  .line { fill: none; stroke: #c2410c; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .point { fill: #fff; stroke: #c2410c; stroke-width: 2; }
+  .point.selected { fill: #c2410c; }
+  .guide { stroke: #c2410c; stroke-width: 1; stroke-dasharray: 2 2; }
+  .reading { margin: 8px 0 0; padding: 8px 10px; background: #fff7ed; border-radius: 8px; font-size: 0.9rem; min-height: 2.8em; }
+  .reading strong { font-size: 1.05rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; font-size: 0.75rem; color: #52606d; }
+  .swatch { display: inline-block; width: 14px; margin-right: 4px; vertical-align: middle; }
+  .swatch.child { border-top: 2.5px solid #c2410c; }
+  .swatch.median { border-top: 1.5px dashed #3f9c6d; }
+  .swatch.band { height: 8px; background: #dcf3e6; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="title">Growth chart</h1>
+  <p class="sub" id="subtitle">Weight for age</p>
+  <svg id="chart" role="img" aria-label="Weight for age chart"></svg>
+  <p class="reading" id="reading" aria-live="polite">Loading…</p>
+  <div class="legend">
+    <span><span class="swatch child"></span>Weight</span>
+    <span><span class="swatch median"></span>Median</span>
+    <span><span class="swatch band"></span>−2 SD to +2 SD</span>
+  </div>
+</div>
+<script>
+"use strict";
+(() => {
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const WIDTH = 320, HEIGHT = 210;
+  const PAD = { top: 18, right: 10, bottom: 26, left: 30 };
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const svg = document.getElementById("chart");
+  const reading = document.getElementById("reading");
+
+  fetch("data.json")
+    .then((response) => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
+    .then(draw)
+    .catch((error) => { reading.textContent = "Couldn't load data.json: " + error.message; });
+
+  function node(name, attributes, parent) {
+    const element = document.createElementNS(SVG_NS, name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    parent.appendChild(element);
+    return element;
+  }
+
+  function formatDate(iso) {
+    const [year, month, day] = iso.split("-").map(Number);
+    return day + " " + MONTHS[month - 1] + " " + year;
+  }
+
+  function draw(data) {
+    const reference = data.reference;
+    const points = data.measurements;
+    const maxMonth = reference[reference.length - 1].month;
+    const minKg = 2, maxKg = 12;
+    const x = (month) => PAD.left + (month / maxMonth) * (WIDTH - PAD.left - PAD.right);
+    const y = (kg) => HEIGHT - PAD.bottom - ((kg - minKg) / (maxKg - minKg)) * (HEIGHT - PAD.top - PAD.bottom);
+    const path = (rows, key) => rows.map((row, i) => (i ? "L" : "M") + x(row.month).toFixed(1) + " " + y(row[key]).toFixed(1)).join(" ");
+
+    document.getElementById("title").textContent = data.child.name + "'s growth chart";
+    document.getElementById("subtitle").textContent = "Weight for age, " + data.child.sex + ", birth to " + maxMonth + " months";
+    svg.setAttribute("viewBox", "0 0 " + WIDTH + " " + HEIGHT);
+
+    for (let kg = minKg; kg <= maxKg; kg += 2) {
+      node("line", { class: "grid", x1: PAD.left, x2: WIDTH - PAD.right, y1: y(kg), y2: y(kg) }, svg);
+      node("text", { class: "axis", x: PAD.left - 5, y: y(kg) + 3, "text-anchor": "end" }, svg).textContent = kg;
+    }
+    for (let month = 0; month <= maxMonth; month += 3) {
+      node("text", { class: "axis", x: x(month), y: HEIGHT - PAD.bottom + 13, "text-anchor": "middle" }, svg).textContent = month;
+    }
+    node("text", { class: "axis", x: WIDTH - PAD.right, y: HEIGHT - 2, "text-anchor": "end" }, svg).textContent = "age (months)";
+    node("text", { class: "axis", x: PAD.left - 5, y: PAD.top - 8, "text-anchor": "end" }, svg).textContent = data.unit;
+
+    const upper = reference.map((row) => x(row.month).toFixed(1) + "," + y(row.plus2).toFixed(1));
+    const lower = reference.slice().reverse().map((row) => x(row.month).toFixed(1) + "," + y(row.minus2).toFixed(1));
+    node("polygon", { class: "band", points: upper.concat(lower).join(" ") }, svg);
+    node("path", { class: "median", d: path(reference, "median") }, svg);
+
+    const guide = node("line", { class: "guide", y1: PAD.top, y2: HEIGHT - PAD.bottom, visibility: "hidden" }, svg);
+    node("path", { class: "line", d: path(points, "kg") }, svg);
+    const dots = points.map((point) => node("circle", { class: "point", cx: x(point.month), cy: y(point.kg), r: 4.5 }, svg));
+
+    function select(index) {
+      const point = points[index];
+      const ref = reference.find((row) => row.month === point.month);
+      dots.forEach((dot, i) => dot.classList.toggle("selected", i === index));
+      guide.setAttribute("x1", x(point.month));
+      guide.setAttribute("x2", x(point.month));
+      guide.setAttribute("visibility", "visible");
+
+      let zone = "";
+      if (ref) {
+        if (point.kg < ref.minus2) zone = "Below −2 SD: refer for assessment.";
+        else if (point.kg > ref.plus2) zone = "Above +2 SD.";
+        else if (Math.abs(point.kg - ref.median) < 0.05) zone = "On the median.";
+        else zone = point.kg < ref.median ? "Between −2 SD and the median." : "Between the median and +2 SD.";
+      }
+      reading.textContent = "";
+      const strong = document.createElement("strong");
+      strong.textContent = point.kg.toFixed(1) + " " + data.unit;
+      reading.append(strong, " at " + point.month + " month" + (point.month === 1 ? "" : "s") + " · " + formatDate(point.date));
+      reading.append(document.createElement("br"), zone);
+    }
+
+    svg.addEventListener("click", (event) => {
+      const matrix = svg.getScreenCTM();
+      if (!matrix) return;
+      const at = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+      let nearest = 0;
+      points.forEach((point, i) => {
+        if (Math.abs(x(point.month) - at.x) < Math.abs(x(points[nearest].month) - at.x)) nearest = i;
+      });
+      select(nearest);
+    });
+
+    const latest = points[points.length - 1];
+    svg.setAttribute("aria-label", data.child.name + "'s weight for age. Latest: " + latest.kg + " " + data.unit + " at " + latest.month + " months.");
+    reading.textContent = "Tap the chart to see a reading.";
+  }
+})();
+</script>
+</body>
+</html>

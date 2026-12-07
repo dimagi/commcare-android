@@ -532,6 +532,11 @@
     <string name="connect_messaging_attachment_tap_to_retry">Trykk for å prøve igjen</string>
     <string name="connect_messaging_attachment_expired">Ikke lenger tilgjengelig</string>
     <string name="connect_messaging_attachment_open_failed">Ingen app på denne telefonen kan åpne denne filen</string>
+    <string name="connect_messaging_attachment_cannot_open">Denne filen kan ikke åpnes</string>
+    <string name="connect_messaging_card_open">Åpne</string>
+    <string name="connect_messaging_card_unsupported_device">Dette innholdet kan ikke vises på denne enheten</string>
+    <string name="connect_messaging_card_missing_entry">Dette innholdet kan ikke vises</string>
+    <string name="connect_messaging_card_stopped">Dette innholdet sluttet å virke</string>
     <string name="connect_messaging_audio_play">Spill av lyd</string>
     <string name="connect_messaging_audio_pause">Sett lyden på pause</string>
     <string name="connect_messaging_audio_play_failed">Lyden kunne ikke spilles av</string>
@@ -545,4 +550,5 @@
     <string name="connect_messaging_settings_large_on_wifi_only">Store vedlegg (over 1 MB) bare på Wi-Fi</string>
     <string name="connect_messaging_settings_manual_only">Bare manuell nedlasting</string>
     <string name="connect_messaging_preview_pending_download">[Mediemelding som må lastes ned]</string>
+    <string name="connect_app_media_missing">Noen av mediefilene til denne appen mangler. Prøv igjen.</string>
 </resources>

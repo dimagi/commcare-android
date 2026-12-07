@@ -16,6 +16,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Connect learn and delivery apps now open straight from the opportunity screen, without the app's home screen. The opportunity screen's menu offers the app's Report an Issue, Update App, Change Language, Settings and Advanced, and its Sync also syncs the app.
 - Syncing from a Connect opportunity screen now shows the sync's progress, including how many forms have been sent, and ends with Sync Complete, Sync Failed (with Details) or an "Everything up to date" banner.
 - In practice mode, the home screen's ⋮ menu now has Clear User Data, which resets the practice data and returns to the login screen.
+- When a Connect learn or delivery app finishes downloading, it now opens straight from the opportunity screen, without a separate "Verifying Multimedia" screen in between.
 
 #### Internal Release Notes
 
@@ -68,6 +69,8 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Log in in practice mode, fill in a form or register a case, then open the home screen's ⋮ menu and tap Clear User Data. Confirm the warning dialog appears (mentioning unsent forms if there are any), and that confirming lands on the login screen without closing the app. Log in in practice mode again and confirm the earlier practice data is gone.
   - Log in as a regular user and confirm the ⋮ menu has no Clear User Data item.
   - Regression check: as a regular user, Advanced → Clear User Data still clears the data and returns to the login screen.
+- From an opportunity, download its learn or delivery app; confirm that once the download finishes, the opportunity screen keeps showing progress until the app opens, with no "Verifying Multimedia" screen in between.
+- Regression check on media validation: in a CommCare app, Advanced → Validate Media still opens the media check screen and reports the result.
 
 ## CommCare 2.65
 
