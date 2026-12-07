@@ -358,8 +358,6 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
     <string name="connect_results_summary_pending">Ana jira</string>
     <string name="connect_results_summary_rejected">An ƙi</string>
     <string name="connect_results_summary_approved">An amince</string>
-    <string name="connect_results_summary_remaining">Sauran</string>
-    <string name="connect_results_summary_remaining_days">%d a cikin kwanaki %d</string>
     <string name="back">Baya</string>
     <string name="connect_job_info_delivery_hours">Lokacin Isarwa</string>
     <string name="connect_job_info_view_more">Duba Ƙari</string>

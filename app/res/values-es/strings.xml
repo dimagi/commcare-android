@@ -524,8 +524,6 @@
     <string name="connect_results_summary_pending">Pendiente</string>
     <string name="connect_results_summary_rejected">Rechazado</string>
     <string name="connect_results_summary_approved">Aprobado</string>
-    <string name="connect_results_summary_remaining">Restante</string>
-    <string name="connect_results_summary_remaining_days">%d en %d días</string>
     <string name="back">Atrás</string>
     <string name="connect_job_info_delivery_hours">Horas de entrega</string>
     <string name="connect_job_info_view_more">Ver más</string>

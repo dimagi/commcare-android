@@ -519,8 +519,6 @@ License.
     <string name="connect_results_summary_pending">En attente</string>
     <string name="connect_results_summary_rejected">Rejeté</string>
     <string name="connect_results_summary_approved">Approuvé</string>
-    <string name="connect_results_summary_remaining">Restant</string>
-    <string name="connect_results_summary_remaining_days">%d en %d jours</string>
     <string name="back">Dos</string>
     <string name="connect_job_info_delivery_hours">Heures de livraison</string>
     <string name="connect_job_info_view_more">Voir plus</string>
