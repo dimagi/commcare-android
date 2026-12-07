@@ -701,7 +701,6 @@ License.
     <string name="install_get_started_message">शुरू करने के लिए अपना पहला ऐप इंस्टॉल करें।</string>
     <string name="install_via_qr_code">QR कोड से इंस्टॉल करें</string>
     <string name="install_via_app_code">ऐप कोड से इंस्टॉल करें</string>
-    <string name="install_from_local">स्थानीय नेटवर्क से इंस्टॉल करें</string>
     <string name="install_keep_trying">यदि कनेक्शन बाधित हो तो प्रयास करते रहें</string>
     <string name="install_manual">कृपया URL दर्ज करें</string>
     <string name="install_ready_top">लगभग हो गया!</string>
@@ -717,7 +716,6 @@ License.
     <string name="install_code_hint">यहाँ कोड दर्ज करें</string>
     <string name="install_perms_rationale_message">CommCare को फॉर्म सबमिशन संग्रहीत करने के लिए कम से कम बाहरी संग्रहण पढ़ने और लिखने की अनुमतियों की आवश्यकता है।</string>
     <string name="install_perms_denied_message">महत्वपूर्ण अनुमतियाँ %1$s बार अस्वीकृत हुईं।\n\n यदि यहाँ अनुमतियाँ माँगने में विफल हो, तो कृपया Android की सेटिंग्स के अंतर्गत अनुमतियाँ सक्षम करें।</string>
-    <string name="install_choose_local_app">उपलब्ध ऐप्स</string>
     <string name="install_wrong_code">आपने जो ऐप कोड दर्ज किया है वह गलत है। कृपया बारकोड स्कैन करने या सही कोड दर्ज करने का प्रयास करें।</string>
     <string name="install_invalid_launch">अमान्य CommCare लॉन्च। बाहरी एप्लिकेशन को CommCare लॉन्च करने के लिए VIEW क्रिया का उपयोग करना चाहिए।</string>
     <string name="menu_archive">ऑफ़लाइन इंस्टॉल</string>
