@@ -1,0 +1,1 @@
+Tall card: about three screens tall. Inline it should stop at the cap with an Open control.

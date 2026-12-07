@@ -513,6 +513,11 @@
     <string name="connect_messaging_attachment_expired">No longer available</string>
     <string name="connect_messaging_preview_pending_download">[Media message to download]</string>
     <string name="connect_messaging_attachment_open_failed">No app on this phone can open this file</string>
+    <string name="connect_messaging_attachment_cannot_open">This file can\'t be opened</string>
+    <string name="connect_messaging_card_open">Open</string>
+    <string name="connect_messaging_card_unsupported_device">This content can\'t be shown on this device</string>
+    <string name="connect_messaging_card_missing_entry">This content can\'t be shown</string>
+    <string name="connect_messaging_card_stopped">This content stopped working</string>
     <string name="connect_messaging_audio_play">Play audio</string>
     <string name="connect_messaging_audio_pause">Pause audio</string>
     <string name="connect_messaging_audio_play_failed">This audio could not be played</string>
@@ -624,12 +629,6 @@
     <string name="connect_results_summary_rejected">Rejected</string>
     <string name="connect_results_summary_approved">Approved</string>
     <string name="connect_results_summary_earned">Earned</string>
-    <string name="connect_results_summary_remaining">Remaining</string>
-    <string name="connect_results_summary_remaining_days">%d in %d days</string>
-    <string name="connect_results_summary_remaining_tomorrow">%d by tomorrow</string>
-    <string name="connect_results_summary_remaining_today">%d by today</string>
-    <string name="connect_results_summary_visits_done">All Visits Done</string>
-    <string name="connect_results_summary_days_over">Days Over</string>
 
     <string name="connect_results_summary_transferred">Transferred</string>
     <string name="personalid_login_with">Login with PersonalId</string>
@@ -644,6 +643,7 @@
     <string name="connect_refresh_opportunities">Refresh Opportunities</string>
 
     <string name="connect_app_install_unknown_error">App install failed due to an unknown error</string>
+    <string name="connect_app_media_missing">Some of this app\'s media files are missing. Please try again.</string>
     <string name="connect_app_installed">App installed</string>
 
     <string name="app_with_id_not_found">Required CommCare App is not installed on device</string>
@@ -842,6 +842,7 @@
     <string name="connect_delivery_tasks_empty">No pending tasks available at the moment. We\'ll notify you when a new task is available.</string>
     <string name="connect_delivery_visits_empty">No visits yet. Your completed visits will appear here.</string>
     <string name="connect_delivery_visits_filter_empty">No visits match this filter.</string>
+    <string name="connect_delivery_count_of_max" translatable="false">%1$d/%2$d</string>
     <string name="connect_delivery_revisit_learning_title">Revisit Learning</string>
     <string name="connect_delivery_revisit_learning_completed">Completed %1$s</string>
     <string name="connect_delivery_revisit_learning_unsynced">Certificate available after your next sync</string>

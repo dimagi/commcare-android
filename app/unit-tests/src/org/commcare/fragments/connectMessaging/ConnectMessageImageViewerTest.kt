@@ -10,6 +10,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
 import org.commcare.activities.connect.ConnectMessagingActivity
@@ -18,6 +22,7 @@ import org.commcare.android.database.connect.models.ConnectMessagingAttachmentSt
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord
 import org.commcare.android.util.ConnectTestUtils.signInToPersonalId
+import org.commcare.android.util.runTeardownSteps
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectMessagingAttachmentDatabaseHelper
@@ -27,6 +32,7 @@ import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.connect.network.personalId.parser.NotificationTestUtil
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ItemChatLeftRichViewBinding
+import org.commcare.utils.coroutines.DispatcherProvider
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -53,6 +59,8 @@ class ConnectMessageImageViewerTest {
 
     @Before
     fun setUp() {
+        mockkObject(DispatcherProvider)
+        every { DispatcherProvider.io() } returns UnconfinedTestDispatcher()
         mockApi.start()
         repeat(SYNC_RESPONSES) {
             mockApi.server.enqueue(MockResponse().setBody("""{"notifications": [], "channels": []}"""))
@@ -74,11 +82,14 @@ class ConnectMessageImageViewerTest {
 
     @After
     fun tearDown() {
-        activityController?.pause()?.stop()?.destroy()
-        mockApi.shutdown()
-        ConnectMessagingAttachmentFileStore.deleteAll(context)
-        ConnectDatabaseHelper.teardown()
-        PersonalIdSessionManager.getInstance().status = savedPersonalIdStatus
+        runTeardownSteps(
+            { activityController?.pause()?.stop()?.destroy() },
+            { mockApi.shutdown() },
+            { ConnectMessagingAttachmentFileStore.deleteAll(context) },
+            { ConnectDatabaseHelper.teardown() },
+            { PersonalIdSessionManager.getInstance().status = savedPersonalIdStatus },
+            { unmockkObject(DispatcherProvider) },
+        )
     }
 
     @Test

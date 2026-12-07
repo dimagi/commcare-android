@@ -564,6 +564,11 @@
     <string name="connect_messaging_attachment_tap_to_retry">Palieskite, kad bandytumėte dar kartą</string>
     <string name="connect_messaging_attachment_expired">Nebepasiekiama</string>
     <string name="connect_messaging_attachment_open_failed">Jokia šio telefono programa negali atidaryti šio failo</string>
+    <string name="connect_messaging_attachment_cannot_open">Šio failo negalima atidaryti</string>
+    <string name="connect_messaging_card_open">Atidaryti</string>
+    <string name="connect_messaging_card_unsupported_device">Šio turinio negalima parodyti šiame įrenginyje</string>
+    <string name="connect_messaging_card_missing_entry">Šio turinio negalima parodyti</string>
+    <string name="connect_messaging_card_stopped">Šis turinys nustojo veikti</string>
     <string name="connect_messaging_audio_play">Leisti garso įrašą</string>
     <string name="connect_messaging_audio_pause">Pristabdyti garso įrašą</string>
     <string name="connect_messaging_audio_play_failed">Nepavyko paleisti šio garso įrašo</string>
@@ -577,4 +582,5 @@
     <string name="connect_messaging_settings_large_on_wifi_only">Didelius priedus (daugiau nei 1 MB) tik per „Wi-Fi“</string>
     <string name="connect_messaging_settings_manual_only">Tik rankinis atsisiuntimas</string>
     <string name="connect_messaging_preview_pending_download">[Atsisiųstina medijos žinutė]</string>
+    <string name="connect_app_media_missing">Trūksta kai kurių šios programos medijos failų. Bandykite dar kartą.</string>
 </resources>
