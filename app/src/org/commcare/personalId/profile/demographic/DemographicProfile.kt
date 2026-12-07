@@ -13,6 +13,7 @@ data class DemographicProfile(
     val chwExperience: String? = null,
     val techProficiency: String? = null,
 ) : Serializable {
+    /** Filled fields out of these 6. */
     val filledFieldCount: Int
         get() =
             listOf(gender, dateOfBirth, languages, education, chwExperience, techProficiency)
