@@ -272,6 +272,13 @@ public class AdvancedActionsPreferences extends CommCarePreferenceFragment {
     }
 
     public static void clearUserData(final AppCompatActivity activity) {
+        clearUserData(activity, activity::finish);
+    }
+
+    /**
+     * @param onCleared runs after the data is wiped and the session closed, to leave the current screen
+     */
+    public static void clearUserData(final AppCompatActivity activity, final Runnable onCleared) {
         int numUnsentAndIncompleteForms = StorageUtils.getNumUnsentAndIncompleteForms();
         StandardAlertDialog d =
                 new StandardAlertDialog(
@@ -280,7 +287,7 @@ public class AdvancedActionsPreferences extends CommCarePreferenceFragment {
         DialogInterface.OnClickListener listener = (dialog, which) -> {
             if (which == AlertDialog.BUTTON_POSITIVE) {
                 AppUtils.clearUserData();
-                activity.finish();
+                onCleared.run();
             }
             dialog.dismiss();
         };

@@ -498,7 +498,7 @@ public class StandardHomeActivity extends SessionAwareCommCareActivity<SyncDeleg
             actions.updateCommCare();
             return true;
         } else if (itemId == R.id.action_clear_user_data) {
-            AdvancedActionsPreferences.clearUserData(this);
+            AdvancedActionsPreferences.clearUserData(this, () -> deliverResultAndFinish(new Intent()));
             return true;
         }
 
