@@ -500,7 +500,6 @@ License.
     <string name="connect_payment_dialog_no">नहीं</string>
     <string name="connect_payment_dialog_yes">हाँ</string>
     <string name="connect_payment_revert">वापस करें</string>
-    <string name="connect_deactivate_account">खाता निष्क्रिय करें</string>
     <string name="connect_job_tile_daily_limit_description">दैनिक सीमा पूरी हो गई। फॉर्म जमा करने पर कोई भुगतान नहीं।</string>
     <string name="connect_in_progress">प्रगति में</string>
     <string name="connect_new_opportunities">नए अवसर</string>

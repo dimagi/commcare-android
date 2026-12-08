@@ -503,7 +503,6 @@
     <string name="connect_payment_dialog_no">No</string>
     <string name="connect_payment_dialog_yes">Sí</string>
     <string name="connect_payment_revert">Revertir</string>
-    <string name="connect_deactivate_account">Desactivar cuenta</string>
     <string name="connect_in_progress">En progreso</string>
     <string name="connect_new_opportunities">Nuevas oportunidades</string>
     <string name="connect_completed_expired_label">Oportunidades completadas / vencidas</string>
