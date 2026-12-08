@@ -17,6 +17,7 @@ import org.commcare.utils.HashUtils
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -199,6 +200,26 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
         val continueButton = fragment.view!!.findViewById<Button>(R.id.personalid_phone_continue_button)
         assertTrue(
             "Button should be re-enabled for retry on network error",
+            continueButton!!.isEnabled,
+        )
+    }
+
+    @Test
+    fun testStartConfiguration_networkErrorAfterLocationLost_keepsContinueDisabled() {
+        setupFragmentForRequest()
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(500)
+                .setBody("Internal Server Error"),
+        )
+
+        clickContinueButton()
+        fragment.onLocationServiceChange(false)
+        drainHttp()
+
+        val continueButton = fragment.view!!.findViewById<Button>(R.id.personalid_phone_continue_button)
+        assertFalse(
+            "Button should stay disabled without a location",
             continueButton!!.isEnabled,
         )
     }

@@ -476,7 +476,7 @@ class PersonalIdPhoneFragment :
     ) {
         showError(PersonalIdOrConnectApiErrorHandler.handle(requireActivity(), failureCode, t))
         if (failureCode.shouldAllowRetry()) {
-            enableContinueButton(true)
+            updateContinueButtonState()
         }
     }
 
