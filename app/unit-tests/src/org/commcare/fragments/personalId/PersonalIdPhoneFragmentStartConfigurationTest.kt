@@ -348,6 +348,21 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
     }
 
     @Test
+    fun testStartConfiguration_integrityErrorWithoutSubcode_showsConfigurationFailure() {
+        setupFragmentForRequest()
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(400)
+                .setBody("""{"error_code": "INTEGRITY_ERROR"}"""),
+        )
+
+        clickContinueButton()
+        drainHttp()
+
+        assertConfigurationFailureMessageShown()
+    }
+
+    @Test
     fun testKeyboardEnter_withAllRequirements_startsConfiguration() {
         setupFragmentForRequest()
         mockWebServer.enqueue(createSuccessResponse())
