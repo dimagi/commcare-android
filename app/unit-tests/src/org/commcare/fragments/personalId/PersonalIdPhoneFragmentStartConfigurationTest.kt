@@ -1,9 +1,11 @@
 package org.commcare.fragments.personalId
 
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
@@ -16,6 +18,7 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeFalse
 import org.junit.Before
@@ -23,6 +26,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
+import java.util.concurrent.TimeUnit
 
 /**
  * Tests for start_configuration HTTP request using MockWebServer.
@@ -292,7 +296,98 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
         )
     }
 
+    @Test
+    fun testStartConfiguration_errorClearedOnRetry() {
+        setupFragmentForRequest()
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(500)
+                .setBody("Internal Server Error"),
+        )
+        clickContinueButton()
+        drainHttp()
+
+        val errorView = fragment.view!!.findViewById<TextView>(R.id.personalid_phone_error)
+        assertEquals("Error should be visible after first request", View.VISIBLE, errorView.visibility)
+
+        mockWebServer.enqueue(createSuccessResponse())
+        clickContinueButton()
+
+        assertEquals("Error should be cleared on retry", View.GONE, errorView.visibility)
+        assertEquals("Error text should be empty on retry", "", errorView.text.toString())
+    }
+
+    @Test
+    fun testStartConfiguration_successWithoutToken_showsConfigurationFailure() {
+        setupFragmentForRequest()
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody("""{"failure_code": "UNSUPPORTED_COUNTRY"}"""),
+        )
+
+        clickContinueButton()
+        drainHttp()
+
+        assertConfigurationFailureMessageShown()
+    }
+
+    @Test
+    fun testStartConfiguration_integrityErrorWithSubcode_showsConfigurationFailure() {
+        setupFragmentForRequest()
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(400)
+                .setBody("""{"error_code": "INTEGRITY_ERROR", "error_sub_code": "DEVICE_INTEGRITY_ERROR"}"""),
+        )
+
+        clickContinueButton()
+        drainHttp()
+
+        assertConfigurationFailureMessageShown()
+    }
+
+    @Test
+    fun testKeyboardEnter_withAllRequirements_startsConfiguration() {
+        setupFragmentForRequest()
+        mockWebServer.enqueue(createSuccessResponse())
+
+        pressEnterOnPhoneInput()
+
+        val request = mockWebServer.takeRequest(5, TimeUnit.SECONDS)
+        assertNotNull("Enter should send the start_configuration request", request)
+        assertEquals("/users/start_configuration", request!!.path)
+    }
+
+    @Test
+    fun testKeyboardEnter_withoutRequirements_sendsNothing() {
+        pressEnterOnPhoneInput()
+
+        assertNull(
+            "Enter should not send a request when requirements are unmet",
+            mockWebServer.takeRequest(500, TimeUnit.MILLISECONDS),
+        )
+    }
+
     // ========== Helper Methods ==========
+
+    private fun pressEnterOnPhoneInput() {
+        val phoneInput = fragment.view!!.findViewById<EditText>(R.id.connect_primary_phone_input)
+        phoneInput.onEditorAction(EditorInfo.IME_ACTION_DONE)
+        ShadowLooper.idleMainLooper()
+    }
+
+    private fun assertConfigurationFailureMessageShown() {
+        assertEquals(
+            "Should navigate to message display screen",
+            R.id.personalid_message_display,
+            navController.currentDestination!!.id,
+        )
+        assertEquals(
+            activity.getString(R.string.personalid_configuration_process_failed_subtitle),
+            navController.currentBackStackEntry!!.arguments!!.getString("message"),
+        )
+    }
 
     private fun destroyFragmentView() {
         activity.runOnUiThread {

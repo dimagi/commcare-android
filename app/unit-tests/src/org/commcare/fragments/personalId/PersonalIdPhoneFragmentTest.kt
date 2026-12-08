@@ -4,6 +4,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.dalvik.R
@@ -147,6 +148,53 @@ class PersonalIdPhoneFragmentTest : BasePersonalIdPhoneFragmentTest() {
 
         // Assert - Button should now be disabled again
         assertFalse("Button should be disabled when location service is off", continueButton.isEnabled)
+    }
+
+    @Test
+    fun testLocationServiceDisabled_showsNoLocationFoundTooltip() {
+        activity.runOnUiThread {
+            fragment.onLocationResult(mockLocation)
+            fragment.onLocationServiceChange(false)
+        }
+        ShadowLooper.idleMainLooper()
+
+        val tooltipGroup = fragment.view?.findViewById<View>(R.id.group_tooltip)
+        assertEquals("Tooltip group should be visible", View.VISIBLE, tooltipGroup!!.visibility)
+        val locationText = fragment.view?.findViewById<TextView>(R.id.tv_location)
+        assertEquals(
+            activity.getString(R.string.personalid_no_location_found),
+            locationText!!.text.toString(),
+        )
+    }
+
+    // ========== Tooltip Info Tests ==========
+
+    @Test
+    fun testLocationInfoButton_togglesTooltipInfoVisibility() {
+        val infoButton = fragment.view?.findViewById<View>(R.id.iv_location_info)
+        val tooltipInfoGroup = fragment.view?.findViewById<View>(R.id.group_tooltip_info)
+        assertEquals("Tooltip info should be hidden initially", View.GONE, tooltipInfoGroup!!.visibility)
+
+        infoButton!!.performClick()
+        ShadowLooper.idleMainLooper()
+        assertEquals("Tooltip info should show after click", View.VISIBLE, tooltipInfoGroup.visibility)
+
+        infoButton.performClick()
+        ShadowLooper.idleMainLooper()
+        assertEquals("Tooltip info should hide after second click", View.GONE, tooltipInfoGroup.visibility)
+    }
+
+    @Test
+    fun testTapOutside_hidesTooltipInfo() {
+        val infoButton = fragment.view?.findViewById<View>(R.id.iv_location_info)
+        val tooltipInfoGroup = fragment.view?.findViewById<View>(R.id.group_tooltip_info)
+        val firstLayout = fragment.view?.findViewById<View>(R.id.firstLayout)
+
+        infoButton!!.performClick()
+        firstLayout!!.performClick()
+        ShadowLooper.idleMainLooper()
+
+        assertEquals("Tooltip info should hide on outside tap", View.GONE, tooltipInfoGroup!!.visibility)
     }
 
     // ========== Complete Flow with all inputs ==========
