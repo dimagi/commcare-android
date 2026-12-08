@@ -58,6 +58,7 @@ class PersonalIdProfileEditFragment : BasePersonalIdProfileFragment() {
                     FirebaseAnalyticsUtil.reportPersonalIdProfileAction(
                         AnalyticsParamValue.MANAGE_PROFILE_ACTION_PHOTO_UPDATED,
                         AnalyticsParamValue.MANAGE_PROFILE_OUTCOME_SUCCESS,
+                        null,
                     )
                 },
                 onFailure = { _, _ ->
@@ -65,6 +66,7 @@ class PersonalIdProfileEditFragment : BasePersonalIdProfileFragment() {
                     FirebaseAnalyticsUtil.reportPersonalIdProfileAction(
                         AnalyticsParamValue.MANAGE_PROFILE_ACTION_PHOTO_UPDATED,
                         AnalyticsParamValue.MANAGE_PROFILE_OUTCOME_FAILURE,
+                        null,
                     )
                 },
             )
@@ -141,6 +143,7 @@ class PersonalIdProfileEditFragment : BasePersonalIdProfileFragment() {
         ) {
             FirebaseAnalyticsUtil.reportPersonalIdProfileAction(
                 AnalyticsParamValue.MANAGE_PROFILE_ACTION_CHANGES_DISCARDED,
+                null,
                 null,
             )
             findNavController().popBackStack()
@@ -387,6 +390,20 @@ class PersonalIdProfileEditFragment : BasePersonalIdProfileFragment() {
             FirebaseAnalyticsUtil.reportPersonalIdProfileAction(
                 AnalyticsParamValue.MANAGE_PROFILE_ACTION_NAME_UPDATED,
                 outcome,
+                null,
+            )
+        }
+        if (viewModel.isDemographicsModified()) {
+            val filledFieldCount =
+                if (outcome == AnalyticsParamValue.MANAGE_PROFILE_OUTCOME_SUCCESS) {
+                    viewModel.currentDemographics.filledFieldCount
+                } else {
+                    null
+                }
+            FirebaseAnalyticsUtil.reportPersonalIdProfileAction(
+                AnalyticsParamValue.MANAGE_PROFILE_ACTION_DEMOGRAPHICS_UPDATED,
+                outcome,
+                filledFieldCount,
             )
         }
     }
