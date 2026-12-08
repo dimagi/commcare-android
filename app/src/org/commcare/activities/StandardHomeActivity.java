@@ -29,7 +29,6 @@ import org.commcare.home.SyncDelegate;
 import org.commcare.interfaces.CommCareActivityUIController;
 import org.commcare.interfaces.WithUIController;
 import org.commcare.navdrawer.BaseDrawerController;
-import org.commcare.preferences.AdvancedActionsPreferences;
 import org.commcare.suite.model.Endpoint;
 import org.commcare.tasks.DataPullTask;
 import org.commcare.utils.AppLogoutHelper;
@@ -446,7 +445,7 @@ public class StandardHomeActivity extends SessionAwareCommCareActivity<SyncDeleg
         menu.findItem(R.id.action_about).setVisible(actions.canShowAbout());
         menu.findItem(R.id.action_update_commcare).setVisible(actions.canUpdateCommCare());
         menu.findItem(R.id.action_set_pin).setVisible(actions.canSetPin());
-        menu.findItem(R.id.action_clear_user_data).setVisible(isDemoUser());
+        menu.findItem(R.id.action_clear_user_data).setVisible(actions.canClearUserData());
         setPinMenuTitle(menu);
         return true;
     }
@@ -498,7 +497,7 @@ public class StandardHomeActivity extends SessionAwareCommCareActivity<SyncDeleg
             actions.updateCommCare();
             return true;
         } else if (itemId == R.id.action_clear_user_data) {
-            AdvancedActionsPreferences.clearUserData(this, () -> deliverResultAndFinish(new Intent()));
+            actions.clearUserData();
             return true;
         }
 
