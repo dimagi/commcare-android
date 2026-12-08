@@ -418,14 +418,17 @@ class PersonalIdPhoneFragment :
         tokenResponse: StandardIntegrityToken?,
         subError: String?,
     ) {
-        val subErrorCode = PersonalIdApiSubErrorCodes.entries.firstOrNull { it.name == subError }
-        if (subErrorCode == PersonalIdApiSubErrorCodes.UNLICENSED_APP_ERROR && tokenResponse != null) {
-            showIntegrityCheckDialog(tokenResponse, IntegrityDialogTypeCode.GET_LICENSED, subErrorCode.name)
-        } else {
-            onConfigurationFailure(
-                subError.toString(),
-                getString(R.string.personalid_configuration_process_failed_subtitle),
-            )
+        when (PersonalIdApiSubErrorCodes.valueOf(subError!!)) {
+            PersonalIdApiSubErrorCodes.UNLICENSED_APP_ERROR -> {
+                showIntegrityCheckDialog(tokenResponse!!, IntegrityDialogTypeCode.GET_LICENSED, subError)
+            }
+
+            else -> {
+                onConfigurationFailure(
+                    subError,
+                    getString(R.string.personalid_configuration_process_failed_subtitle),
+                )
+            }
         }
     }
 
