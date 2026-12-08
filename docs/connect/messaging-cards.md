@@ -119,7 +119,11 @@ adb shell am instrument -w -e package org.commcare.androidTests.cards org.commca
 ```
 
 `connectedCommcareDebugAndroidTest` works too, but uninstalls the app afterwards, which loses its
-login. `CardStorageDeviceTest` logs the phone's cards out, as PersonalID logout would.
+login. `CardStorageDeviceTest` logs the phone's cards out, as PersonalID logout would. The two paths
+run differently: `am instrument` runs the whole package in one process, while the Gradle task goes
+through the Android Test Orchestrator, which starts a fresh process for every test, so
+`CardEscapeDeviceTest` runs its probe (up to 90 s) once per test rather than once per class. Add
+`-Porchestrator=false` to the Gradle task to run it in one process.
 
 **Checking one card** before it is sent, or one suspected of trying to get out: `CardPackageCheck`
 runs a package through the same sandbox and reports every file it asked for, what the CSP blocked,

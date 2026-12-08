@@ -281,7 +281,9 @@ android {
     // Espresso requires us to disable animations on device.
     testOptions {
         animationsDisabled = true
-        execution 'ANDROIDX_TEST_ORCHESTRATOR'
+        if (project.findProperty('orchestrator') != 'false') {
+            execution 'ANDROIDX_TEST_ORCHESTRATOR'
+        }
     }
 
 
