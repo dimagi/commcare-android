@@ -686,7 +686,6 @@
     <string name="install_get_started_message">ንምጅማር ቀዳማይ ኣፕኩም ኣእትዉ።</string>
     <string name="install_via_qr_code">ብ QR ኮድ ኣእትዉ</string>
     <string name="install_via_app_code">ብ ኮድ ኣፕ ኣእትዉ</string>
-    <string name="install_from_local">ካብ ከባቢያዊ መርበብ ኣእትዉ</string>
     <string name="install_keep_trying">ርክብ እንተ ተቛሪጹ ክትፍትኑ ቀጽሉ</string>
     <string name="install_manual">በጃኹም URL ኣእትዉ</string>
     <string name="install_ready_top">ቀሪቡ!</string>
@@ -702,7 +701,6 @@
     <string name="install_code_hint">ኮድ ኣብዚ ኣእትዉ</string>
     <string name="install_perms_rationale_message">CommCare ናይ ቅጥዒ ምቕራብ ንምዕቃብ ብውሕዱ ናይ ግዳማዊ ማከዘን ምንባብን ምፅሓፍን ፍቓዳት የድልዮ።</string>
     <string name="install_perms_denied_message">ኣገደስቲ ፍቓዳት %1$s ግዜ ተኸልኪሎም።\n\n ኣብዚ ፍቓዳት ምሕታት እንተ ፈሺሉ፡ በጃኹም ኣብ ናይ Android ቅንብር ፍቓዳት ኣብርሁ።</string>
-    <string name="install_choose_local_app">ዘለዉ ኣፕሊኬሽናት</string>
     <string name="install_wrong_code">ዝኣተኹሞ ናይ ኣፕሊኬሽን ኮድ ግጉይ እዩ። በጃኹም ባርኮድ ክትሰክኑ ወይ ቅኑዕ ኮድ ከተእትዉ ፈትኑ።</string>
     <string name="install_invalid_launch">ዘይቅቡል ናይ CommCare ምጅማር። ግዳማዊ ኣፕሊኬሽናት CommCare ንምጅማር ናይ VIEW ተግባር ክጥቀሙ ኣለዎም።</string>
     <string name="menu_archive">ብዘይ ኢንተርነት ምትካል</string>

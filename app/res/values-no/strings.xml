@@ -414,7 +414,6 @@
     <string name="install_code_hint">Skriv inn koden her</string>
     <string name="install_perms_rationale_message">CommCare krever minst lese- og skrivetillatelser for ekstern lagring for å lagre skjemainnsendinger.</string>
     <string name="install_perms_denied_message">Viktige tillatelser nektet %1$s ganger.\n\n Hvis det å be om tillatelser her mislykkes, må du aktivere tillatelser under Androids innstillinger.</string>
-    <string name="install_choose_local_app">Tilgjengelige apper</string>
     <string name="install_wrong_code">Appkoden du har skrevet inn er feil. Prøv å skanne strekkode eller skriv inn riktig kode.</string>
     <string name="install_invalid_launch">Ugyldig CommCare-oppstart. Eksterne applikasjoner skal bruke en VIEW-handling for å starte CommCare.</string>
     <string name="menu_archive">Frakoblet installasjon</string>
@@ -521,7 +520,6 @@
     <string name="install_get_started_message">Installer din første app for å begynne.</string>
     <string name="install_via_qr_code">Installer via QR-kode</string>
     <string name="install_via_app_code">Installer via appkode</string>
-    <string name="install_from_local">Installer fra lokalt nettverk</string>
     <string name="personalid_backup_code_locked">Sikkerhetskoden din er låst. Bekreft e-postadressen din for å angi en ny.</string>
     <string name="recording_notification_save_action">Lagre</string>
     <string name="recording_notification_pause_action">Pause</string>
