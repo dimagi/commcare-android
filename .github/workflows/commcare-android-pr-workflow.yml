@@ -3,6 +3,7 @@ name: commcare-android PR CI
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  # Only here to refresh the Gradle cache: a scheduled run is on master, the one branch that writes it.
   schedule:
     - cron: '17 4 * * 1'
   workflow_dispatch:
