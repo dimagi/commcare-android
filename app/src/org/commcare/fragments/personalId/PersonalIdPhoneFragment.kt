@@ -331,7 +331,7 @@ class PersonalIdPhoneFragment :
                     val failureCode = currentSessionData.sessionFailureCode
                     Logger.log(LogTypes.TYPE_MAINTENANCE, "Start Config API failed with $failureCode")
                     onConfigurationFailure(
-                        failureCode.toString(),
+                        failureCode ?: "UNKNOWN_ERROR",
                         getString(R.string.personalid_configuration_process_failed_subtitle),
                     )
                 }
