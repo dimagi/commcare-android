@@ -56,7 +56,7 @@ jobs:
         if: ${{ github.event_name == 'pull_request' }}
         env:
           # Pinned so a change to mobile-deploy can't silently run inside this build
-          MOBILE_DEPLOY_SHA: 87fb26f7e5585d0e321117f7815132f47d624295
+          MOBILE_DEPLOY_SHA: 56a4bb49715b18c1df2e33f3217f3944a19113ca
         run: |
           curl -fsSL "https://raw.githubusercontent.com/dimagi/mobile-deploy/$MOBILE_DEPLOY_SHA/requirements.txt" -o requirements.txt
           curl -fsSL "https://raw.githubusercontent.com/dimagi/mobile-deploy/$MOBILE_DEPLOY_SHA/checkout_cross_request_repo.py" -o checkout_cross_request_repo.py
