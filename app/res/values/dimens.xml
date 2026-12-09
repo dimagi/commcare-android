@@ -145,6 +145,7 @@
     <dimen name="connect_message_pending_tile_width">240dp</dimen>
     <dimen name="connect_message_pending_tile_min_height">128dp</dimen>
     <dimen name="connect_message_pending_button_size">56dp</dimen>
+    <dimen name="connect_message_card_fade_height">40dp</dimen>
     <dimen name="connect_message_progress_size">48dp</dimen>
     <dimen name="connect_message_progress_thickness">4dp</dimen>
 
@@ -196,10 +197,13 @@
     <dimen name="connect_space_lg">16dp</dimen>
     <dimen name="connect_space_xl">24dp</dimen>
     <dimen name="connect_space_2xl">40dp</dimen>
+    <dimen name="personalid_code_helper_inset">80dp</dimen>
     <dimen name="connect_chip_icon_size">20dp</dimen>
     <!-- Keeps a borderless text button wide enough to stay an easy tap target. -->
     <dimen name="connect_text_button_min_width">64dp</dimen>
+    <dimen name="connect_tile_min_width">125dp</dimen>
     <dimen name="connect_touch_target_min">48dp</dimen>
+    <dimen name="connect_pill_touch_inset">10dp</dimen>
     <!-- Half of the gap between grid cards; the full 16dp gap is two of these. -->
     <dimen name="connect_grid_gutter_half">8dp</dimen>
     <!-- Circles holding a 20dp glyph; the padding is what sizes the glyph down to 20dp. -->
@@ -214,6 +218,7 @@
     <dimen name="connect_radius_lg">16dp</dimen>
     <dimen name="connect_radius_pill">24dp</dimen>
     <!-- Elevation -->
+    <dimen name="connect_card_elevation_none">0dp</dimen>
     <dimen name="connect_card_elevation_low">2dp</dimen>
     <dimen name="connect_card_elevation_medium">5dp</dimen>
     <dimen name="connect_card_elevation_high">10dp</dimen>

@@ -1,6 +1,5 @@
 package org.commcare.fragments.base
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
@@ -15,7 +14,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -23,7 +21,6 @@ import androidx.lifecycle.LiveData
 import androidx.viewbinding.ViewBinding
 import org.commcare.AppUtils
 import org.commcare.activities.CommCareActivity
-import org.commcare.activities.CommCareVerificationActivity
 import org.commcare.activities.DispatchActivity
 import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
@@ -117,28 +114,19 @@ abstract class BaseConnectFragment<B : ViewBinding> :
         ConnectAppLaunchController(
             this,
             object : ConnectAppLaunchListener {
-                override fun onLaunchSucceeded() = holdLaunchUntilHidden()
+                override fun onLaunchSucceeded(menuOpened: Boolean) {
+                    if (menuOpened) {
+                        holdLaunchUntilHidden()
+                    } else {
+                        clearOwnedLaunch()
+                    }
+                }
 
                 override fun onLaunchFailed(failure: AppLaunchFailure) =
                     onAppLaunchFailed(failure, appLaunchController::retryLaunch, ::clearOwnedLaunch)
             },
         )
     }
-
-    private val verificationLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                ownedAppInstallTarget?.let {
-                    // Dispatched before the launch so a dialog-based screen closes its download
-                    // dialog rather than flashing it behind the launch dialog.
-                    installViewModel.markLaunching()
-                    launchInstalledApp(it)
-                }
-            } else {
-                // A canceled verification is a back-press, not a failure; the restored CTA is the retry.
-                installViewModel.clear()
-            }
-        }
 
     /**
      * Implement this method in child fragments to inflate their specific binding.
@@ -443,23 +431,24 @@ abstract class BaseConnectFragment<B : ViewBinding> :
         val app = if (isLearning) job.learnAppInfo else job.deliveryAppInfo
         val target = AppInstallTarget(app.appId, isLearning, installOwnerKey)
 
-        if (AppUtils.isAppInstalled(app.appId)) {
-            if (installViewModel.launch(target)) {
-                launchInstalledApp(target)
-            } else {
-                Logger.exception(
-                    "Ignored a Connect app launch for ${app.appId}",
-                    Exception("An install is already running"),
-                )
+        val installed = AppUtils.isAppInstalled(app.appId)
+        val recheck = installed && installViewModel.needsMediaVerification(app.appId)
+        val started =
+            when {
+                !installed -> installViewModel.install(target, app.installUrl)
+                recheck -> installViewModel.recheckMedia(target)
+                else -> installViewModel.launch(target)
             }
-            return
-        }
-        if (!installViewModel.install(target, app.installUrl)) {
-            // Another screen's install is already running; it stays the one being reported.
+        if (!started) {
+            // Another screen's install or launch is already running; it stays the one being reported.
             Logger.exception(
                 "Ignored a Connect app launch for ${app.appId}",
-                Exception("An install is already running"),
+                Exception("An app install or launch is already running"),
             )
+            return
+        }
+        if (installed && !recheck) {
+            launchInstalledApp(target)
         }
     }
 
@@ -477,7 +466,7 @@ abstract class BaseConnectFragment<B : ViewBinding> :
                 showInstallDialog(isLearning, state.percent, state.status)
             }
 
-            AppInstallState.Installed, AppInstallState.Verifying -> {
+            AppInstallState.Installed, AppInstallState.Verifying, AppInstallState.Verified -> {
                 showInstallDialog(
                     isLearning,
                     INSTALL_PROGRESS_MAX,
@@ -510,7 +499,15 @@ abstract class BaseConnectFragment<B : ViewBinding> :
 
             when (state) {
                 AppInstallState.Installed -> {
-                    startAppVerification()
+                    Toast.makeText(requireContext(), R.string.connect_app_installed, Toast.LENGTH_SHORT).show()
+                    installViewModel.checkInstalledMedia()
+                }
+
+                AppInstallState.Verified -> {
+                    // Dispatched before the launch so a dialog-based screen closes its download
+                    // dialog rather than flashing it behind the launch dialog.
+                    installViewModel.markLaunching()
+                    launchInstalledApp(target)
                 }
 
                 is AppInstallState.Failed -> {
@@ -524,16 +521,6 @@ abstract class BaseConnectFragment<B : ViewBinding> :
             return
         }
         onAppInstallStateChanged(AppInstallState.Idle, false)
-    }
-
-    /** An installed app still needs its media verified before it can be seated and launched. */
-    private fun startAppVerification() {
-        installViewModel.markVerifying()
-        Toast.makeText(requireContext(), R.string.connect_app_installed, Toast.LENGTH_SHORT).show()
-        verificationLauncher.launch(
-            Intent(requireContext(), CommCareVerificationActivity::class.java)
-                .putExtra(CommCareVerificationActivity.KEY_LAUNCH_FROM_CONNECT, true),
-        )
     }
 
     /**

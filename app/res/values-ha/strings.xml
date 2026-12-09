@@ -92,7 +92,7 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
     <string name="connect_app_install_setting_up">Ana saita manhaja…</string>
     <string name="connect_app_finishing_install">Ana kammala shigarwa…</string>
     <string name="connect_app_launching">An gama sauke, ana buɗe manhaja…</string>
-    <string name="connect_button_logged_in">Je zuwa menu na Haɗawa</string>
+    <string name="connect_button_logged_in">Je zuwa menu na Connect</string>
     <string name="connect_registration_title">Fara da PersonalID</string>
     <string name="connect_consent_message_1">Na karanta kuma na yarda da <a href="https://www.dimagi.com/terms/latest/privacy/">Manufar Sirri</a>, <a href="https://www.dimagi.com/terms/latest/tos/">Sharuɗɗan Sabis</a>, <a href="https://www.dimagi.com/terms/latest/ba/">Yarjejeniyar Kasuwanci</a> da <a href="https://www.dimagi.com/terms/latest/aup/">Manufar Amfani da Aka Amince</a> na Dimagi.</string>
     <string name="connect_otp_sent">An aika lambar sirri mai lambobi 6 zuwa lambar wayarku.</string>
@@ -123,6 +123,7 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
     <string name="personalid_email_otp_failed_skip">Ci gaba ba tare da imel ba</string>
     <string name="personalid_otp_limit_exceeded">Ka yi amfani da dukkan yunƙurin wannan lambar, don haka ba ta da inganci. Nemi sabuwar lamba don ci gaba.</string>
     <string name="personalid_otp_session_expired">Wannan lambar ba ta da inganci yanzu. Nemi sabuwar lamba don ci gaba.</string>
+    <string name="personalid_otp_region_blocked">Ba a samun tabbatar da lambar waya a wannan ƙasa a yanzu.</string>
     <string name="personalid_rate_limited_retry_after">Yunƙuri da yawa. Don Allah sake gwadawa cikin %1$s.</string>
     <string name="personalid_otp_resend_wait">Ba ka karɓi lambarka ba? Sake aikawa cikin %1$s</string>
     <string name="personalid_otp_request_new_code_wait">Jira %1$s don neman sabuwar lamba</string>
@@ -229,6 +230,7 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
     <string name="personalid_signup">Yi rijista don PersonalID</string>
     <string name="connect_refresh_opportunities">Damar Sabuntawa</string>
     <string name="connect_app_install_unknown_error">Shigar da manhajar ya gaza saboda kuskuren da ba a sani ba</string>
+    <string name="connect_app_media_missing">Wasu fayilolin kafofin watsa labarai na wannan manhajar sun ɓace. Da fatan za a sake gwadawa.</string>
     <string name="connect_app_installed">An shigar da manhaja</string>
     <string name="app_with_id_not_found">Ba a shigar da Manhajar CommCare da ake buƙata a kan na\'urar ba</string>
     <string name="user_suspended">An dakatar da mai amfani. Da fatan za a tuntuɓi admin.</string>
@@ -259,6 +261,35 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
     <string name="personalid_profile_field_name">Suna</string>
     <string name="personalid_profile_field_phone">Lambar Waya</string>
     <string name="personalid_profile_field_email">Adireshin Imel</string>
+    <string name="personalid_profile_section_work_experience">Kwarewar aiki</string>
+    <string name="personalid_profile_field_gender">Jinsi</string>
+    <string name="personalid_profile_field_languages">Harsunan da ake magana</string>
+    <string name="personalid_profile_field_date_of_birth">Ranar haihuwa</string>
+    <string name="personalid_profile_field_education">Ilimi</string>
+    <string name="personalid_profile_field_chw_experience">Kwarewa a matsayin CHW</string>
+    <string name="personalid_profile_field_tech_proficiency">Kwarewa a fasaha</string>
+    <string name="personalid_profile_select_hint">Zaɓi</string>
+    <string name="personalid_profile_languages_select">Zaɓi harsuna</string>
+    <string name="personalid_profile_languages_search">Nemi harsuna</string>
+    <string name="personalid_profile_languages_done">An gama</string>
+    <string name="personalid_profile_languages_remove">Cire %s</string>
+    <string name="personalid_demographic_gender_female">Mace</string>
+    <string name="personalid_demographic_gender_male">Namiji</string>
+    <string name="personalid_demographic_gender_prefer_not_to_say">Na fi so kada in faɗa</string>
+    <string name="personalid_demographic_education_none">Babu ilimin boko</string>
+    <string name="personalid_demographic_education_high_school">Makarantar sakandare</string>
+    <string name="personalid_demographic_education_college_diploma">Difloma ta kwaleji</string>
+    <string name="personalid_demographic_education_bachelors">Digiri na farko</string>
+    <string name="personalid_demographic_education_masters">Digiri na biyu ko sama da haka</string>
+    <string name="personalid_demographic_chw_experience_none">Babu kwarewa</string>
+    <string name="personalid_demographic_chw_experience_1_2">Shekaru 1–2</string>
+    <string name="personalid_demographic_chw_experience_3_5">Shekaru 3–5</string>
+    <string name="personalid_demographic_chw_experience_6_plus">Shekaru 6+</string>
+    <string name="personalid_demographic_tech_proficiency_none">Babu kwarewa a fasaha</string>
+    <string name="personalid_demographic_tech_proficiency_beginner">Mai farawa</string>
+    <string name="personalid_demographic_tech_proficiency_comfortable">Ina jin daɗin amfani da fasaha</string>
+    <string name="personalid_demographic_tech_proficiency_advanced">Gwanin mai amfani</string>
+    <string name="personalid_demographic_tech_proficiency_expert">Kwararre</string>
     <string name="personalid_profile_forget_account">Manta Asusun PersonalID</string>
     <string name="personalid_profile_edit_error_email_invalid">Shigar da ingantaccen adireshin imel.</string>
     <string name="personalid_profile_edit_error_email_required">Ana buƙatar imel.</string>
@@ -308,7 +339,6 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
     <string name="connect_payment_dialog_no">A\'a</string>
     <string name="connect_payment_dialog_yes">Ee</string>
     <string name="connect_payment_revert">Komawa</string>
-    <string name="connect_deactivate_account">Kashe Asusu</string>
     <string name="connect_job_tile_daily_limit_description">An cimma Iyakar Kullum. Babu Biyan Kuɗi don ƙaddamar da fom ɗin</string>
     <string name="connect_in_progress">Ana kai</string>
     <string name="connect_new_opportunities">Sabbin Damammaki</string>
@@ -327,8 +357,6 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
     <string name="connect_results_summary_pending">Ana jira</string>
     <string name="connect_results_summary_rejected">An ƙi</string>
     <string name="connect_results_summary_approved">An amince</string>
-    <string name="connect_results_summary_remaining">Sauran</string>
-    <string name="connect_results_summary_remaining_days">%d a cikin kwanaki %d</string>
     <string name="back">Baya</string>
     <string name="connect_job_info_delivery_hours">Lokacin Isarwa</string>
     <string name="connect_job_info_view_more">Duba Ƙari</string>
@@ -508,7 +536,6 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
     <string name="install_get_started_message">Shigar da manhajarka ta farko don farawa.</string>
     <string name="install_via_qr_code">Shigar ta lambar QR</string>
     <string name="install_via_app_code">Shigar ta lambar manhaja</string>
-    <string name="install_from_local">Shigar daga cibiyar sadarwa ta gida</string>
     <string name="install_keep_trying">Ci gaba da kokari idan haɗin ya katse</string>
     <string name="install_manual">Da fatan za a shigar da URL</string>
     <string name="install_ready_top">Kusan an gama!</string>
@@ -524,7 +551,6 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
     <string name="install_code_hint">Shigar da lambar a nan</string>
     <string name="install_perms_rationale_message">CommCare yana buƙatar aƙalla izinin karantawa da rubutawa a ma\'aji na waje don adana ƙaddamarwar fom.</string>
     <string name="install_perms_denied_message">An ƙi izini masu mahimmanci sau %1$s.\n\n Idan neman izini a nan ya gaza, da fatan za a kunna izini a ƙarƙashin saitunan Android.</string>
-    <string name="install_choose_local_app">Manhajojin da Ake Da Su</string>
     <string name="install_wrong_code">Lambar manhajar da ka shigar ba ta da kyau. Da fatan za a gwada leƙa code-bar ko shigar da lamba mai kyau.</string>
     <string name="install_invalid_launch">Ƙaddamar CommCare mara inganci. Manhajojin waje yakamata su yi amfani da aikin VIEW don ƙaddamar da CommCare.</string>
     <string name="menu_archive">Shigarwa Ba Tare Da Haɗi Ba</string>
@@ -723,6 +749,21 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
     <string name="connect_sync_successful">Aiki na ƙarshe: Yanzu haka</string>
     <string name="connect_sync_failed">Daidaitawa ta kasa, aiki na ƙarshe: %s</string>
     <string name="connect_sync_card_press_to_sync">Danna nan don daidaitawa</string>
+    <string name="connect_sync_card_forms_pending">Fom da ke jiran aikawa: %d</string>
+    <string name="connect_sync_dialog_waiting_title">Ana jira…</string>
+    <string name="connect_sync_dialog_in_progress_title">Ana daidaitawa</string>
+    <string name="connect_sync_dialog_forms_progress">An daidaita fom %1$d daga cikin %2$d</string>
+    <plurals name="connect_sync_dialog_complete_message">
+        <item quantity="one">An sabunta fom %d kuma an aika zuwa sabar.</item>
+        <item quantity="other">An sabunta fom %d kuma an aika zuwa sabar.</item>
+    </plurals>
+    <string name="connect_sync_dialog_complete_title">An kammala daidaitawa</string>
+    <string name="connect_sync_dialog_failed_title">Daidaitawa ta kasa!</string>
+    <string name="connect_sync_dialog_failed_message">Ba za mu iya daidaita bayananku da sabar a yanzu ba. Da fatan za a sake gwadawa idan kun dawo kan intanet.</string>
+    <string name="connect_sync_dialog_details">Cikakkun bayanai</string>
+    <string name="connect_sync_dialog_dismiss">Korar</string>
+    <string name="connect_sync_dialog_cancel">Soke</string>
+    <string name="connect_sync_up_to_date">Komai ya sabunta.</string>
     <string name="connect_offline">Babu haɗi</string>
     <string name="connect_back_online">An Sake Haɗawa</string>
     <string name="connect_never">Ba taɓa</string>
@@ -787,6 +828,11 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
     <string name="connect_messaging_attachment_tap_to_retry">Taɓa don sake gwadawa</string>
     <string name="connect_messaging_attachment_expired">Ba a samunsa yanzu</string>
     <string name="connect_messaging_attachment_open_failed">Babu wata manhaja a wannan wayar da za ta iya buɗe wannan fayil</string>
+    <string name="connect_messaging_attachment_cannot_open">Ba za a iya buɗe wannan fayil ba</string>
+    <string name="connect_messaging_card_open">Buɗe</string>
+    <string name="connect_messaging_card_unsupported_device">Ba za a iya nuna wannan abun ciki a wannan wayar ba</string>
+    <string name="connect_messaging_card_missing_entry">Ba za a iya nuna wannan abun ciki ba</string>
+    <string name="connect_messaging_card_stopped">Wannan abun ciki ya daina aiki</string>
     <string name="connect_messaging_audio_play">Kunna sauti</string>
     <string name="connect_messaging_audio_pause">Dakatar da sauti</string>
     <string name="connect_messaging_audio_play_failed">Ba a iya kunna wannan sautin ba</string>

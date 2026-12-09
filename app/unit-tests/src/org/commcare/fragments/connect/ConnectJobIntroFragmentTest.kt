@@ -258,6 +258,7 @@ class ConnectJobIntroFragmentTest : BaseConnectJobIntroTest() {
                 emit(DataState.Success(Unit))
             }
 
+        ConnectJobUtils.upsertJob(job)
         val fragment = launch()
         val button = fragment.requireView().findViewById<MaterialButton>(R.id.cta_button)
 

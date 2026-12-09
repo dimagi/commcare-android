@@ -2,6 +2,10 @@ name: commcare-android PR CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  # Only here to refresh the Gradle cache: a scheduled run is on master, the one branch that writes it.
+  schedule:
+    - cron: '17 4 * * 1'
   workflow_dispatch:
     inputs:
       commcare_core_sha:
@@ -28,6 +32,12 @@ jobs:
     # setup-python has no Python 3.9 build for Ubuntu 26.04.
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    outputs:
+      browserstack-apks-ready: ${{ steps.browserstack-apks.outputs.ready }}
+    env:
+      MINIMAL_BUILD: ${{ contains(github.event.pull_request.labels.*.name, 'minimal-build') }}
+      # Fork PRs get no secrets, so BrowserStack can't be reached and the test apk can't be encrypted
+      SKIP_INTEGRATION_TESTS: ${{ contains(github.event.pull_request.labels.*.name, 'skip-integration-tests') || github.event.pull_request.head.repo.fork == true }}
     permissions:
       contents: read
       id-token: write  # Codecov OIDC upload
@@ -59,12 +69,12 @@ jobs:
           PR_NUMBER: ${{ github.event.number }}
           GITHUB_TOKEN: ${{ github.token }}
         run: python checkout_cross_request_repo.py commcare-android "$PR_NUMBER" commcare-core . "$GITHUB_TOKEN"
-      - name: Checkout commcare-core for cross-repo CI
-        if: ${{ inputs.commcare_core_sha }}
+      - name: Checkout commcare-core
+        if: ${{ github.event_name != 'pull_request' }}
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           repository: dimagi/commcare-core
-          ref: ${{ inputs.commcare_core_sha }}
+          ref: ${{ inputs.commcare_core_sha || 'master' }}
           path: commcare-core
           persist-credentials: false
       - name: Generate GitHub App token
@@ -103,7 +113,10 @@ jobs:
           java-version: '17'
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          cache-cleanup: never
       - name: Run Tests
+        if: ${{ env.MINIMAL_BUILD != 'true' }}
         run: ./gradlew testCommcareDebug
         working-directory: commcare-android
       - name: Upload unit test report
@@ -115,17 +128,19 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - name: Generate JaCoCo Report
+        if: ${{ env.MINIMAL_BUILD != 'true' }}
         continue-on-error: true
         run: ./gradlew jacocoTestReport
         working-directory: commcare-android
       - name: Upload JaCoCo Report
+        if: ${{ env.MINIMAL_BUILD != 'true' }}
         continue-on-error: true
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: jacoco-report
           path: commcare-android/app/build/reports/jacoco
       - name: Upload coverage to Codecov
-        if: ${{ github.event_name == 'pull_request' }}
+        if: ${{ github.event_name == 'pull_request' && env.MINIMAL_BUILD != 'true' }}
         continue-on-error: true
         uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
         with:
@@ -156,9 +171,11 @@ jobs:
           name: commcare-release-aab
           path: commcare-android/app/build/outputs/bundle/commcareRelease/app-commcare-release.aab
       - name: Assemble CCC Staging apk
+        if: ${{ env.MINIMAL_BUILD != 'true' }}
         run: ./gradlew assembleCccStagingRelease
         working-directory: commcare-android
       - name: Upload CCC Staging apk
+        if: ${{ env.MINIMAL_BUILD != 'true' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: ccc-staging-release-apk
@@ -186,9 +203,11 @@ jobs:
           path: commcare-android/app/build/outputs/apk/cccStaging/qaAutomation/app-cccStaging-qaAutomation.apk
           retention-days: 3
       - name: Assemble CommCare apk for Instrumentation Testing
+        if: ${{ env.SKIP_INTEGRATION_TESTS != 'true' }}
         run: ./gradlew assembleCommcareReleaseAndroidTest
         working-directory: commcare-android
       - name: Encrypt CommCare androidTest apk
+        if: ${{ env.SKIP_INTEGRATION_TESTS != 'true' }}
         run: |
           openssl enc -aes-256-cbc -salt -pbkdf2 \
             -in commcare-android/app/build/outputs/apk/androidTest/commcare/release/app-commcare-release-androidTest.apk \
@@ -197,10 +216,14 @@ jobs:
         env:
           HQ_API_PASSWORD: ${{ secrets.HQ_API_PASSWORD }}
       - name: Upload CommCare apk for Instrumentation Testing
+        if: ${{ env.SKIP_INTEGRATION_TESTS != 'true' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: commcare-release-androidTest-apk
           path: commcare-android/app/build/outputs/apk/androidTest/commcare/release/app-commcare-release-androidTest.apk.enc
+      - name: Mark BrowserStack apks ready
+        id: browserstack-apks
+        run: echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: Report status to commcare-core
         if: ${{ always() && inputs.commcare_core_check_name && inputs.commcare_core_sha }}
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
@@ -222,12 +245,22 @@ jobs:
               description,
               target_url: `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
             });
+      # Fails this required check so a PR can't merge from a minimal build.
+      - name: Block merge while minimal-build label is set
+        if: ${{ env.MINIMAL_BUILD == 'true' }}
+        run: |
+          echo "::error::Unit tests and CCC Staging builds were skipped. Remove the minimal-build label to run them before merging."
+          exit 1
 
   browserstack-tests:
-    if: ${{ github.event_name == 'pull_request' }}
+    # Runs when Build fails only on the minimal-build gate, after its apks are uploaded.
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork != true && !contains(github.event.pull_request.labels.*.name, 'skip-integration-tests') && needs.build-test-assemble.outputs.browserstack-apks-ready == 'true' }}
     needs: build-test-assemble
     name: BrowserStack Tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - name: Checkout commcare-android
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -265,3 +298,4 @@ jobs:
           TEST_APP_LOCATION: commcare-release-androidTest-apk/app-commcare-release-androidTest.apk
           BROWSERSTACK_DEVICES: "Samsung Galaxy S20-10.0"
           PR_NUMBER: ${{ github.event.number }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

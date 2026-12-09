@@ -448,7 +448,7 @@ public class EntityDetailView extends FrameLayout {
         GraphView g = new GraphView(context, title, false);
         try {
             String graphHTML = field.getGraphHTML(title);
-            graphView = g.getView(graphHTML);
+            graphView = g.getView(graphHTML, () -> forgetGraphView(index, orientation));
             graphLayout.setRatio((float)g.getRatio(field), (float)1);
         } catch (GraphException ex) {
             graphView = new TextView(context);
@@ -459,6 +459,15 @@ public class EntityDetailView extends FrameLayout {
         }
         graphViewsCache.get(index).put(orientation, graphView);
         return graphView;
+    }
+
+    // The WebView renderer died and destroyed this graph's WebView, which can't be shown again: the
+    // next bind builds a new one
+    private void forgetGraphView(int index, int orientation) {
+        Hashtable<Integer, View> views = graphViewsCache.get(index);
+        if (views != null) {
+            views.remove(orientation);
+        }
     }
 
     /**
