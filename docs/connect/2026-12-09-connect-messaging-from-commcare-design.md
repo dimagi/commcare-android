@@ -127,7 +127,7 @@ class ConnectMessagingMenuProvider(
 ## Testing
 
 - **Robolectric UI:** tap the icon in `FormEntryActivity` → panel opens; close via X, Back and outside tap → same form question, answers intact; icon hidden when PersonalID is signed out; dot shown and cleared from unviewed messages; the `ACTION_NEW_NOTIFICATIONS` broadcast updates the dot.
-- **Unit:** `ConnectMessagingMenuProvider` visibility and item handling.
+- **Unit:** `ConnectMessagingMenuProvider` visibility and item handling. `getUnreadMessageCount`: 0 with no channels, counts only unviewed messages otherwise; the side menu's messaging badge shows the same count as before the move.
 - **Manual:** slide animation and RTL, width on phone and tablet, rotation, process death with the panel open.
 
 ## Suggested tickets
