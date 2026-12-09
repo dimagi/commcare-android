@@ -35,6 +35,7 @@ import org.commcare.network.DataPullRequester;
 import org.commcare.network.LocalReferencePullResponseFactory;
 import org.commcare.services.CommCareSessionService;
 import org.commcare.utils.AndroidCacheDirSetup;
+import org.commcare.utils.PushNotificationApiHelper;
 import org.javarosa.core.model.User;
 import org.javarosa.core.reference.ReferenceManager;
 import org.javarosa.core.reference.ResourceReferenceFactory;
@@ -72,6 +73,7 @@ import com.google.common.collect.Multimap;
  */
 public class CommCareTestApplication extends CommCareApplication implements TestLifecycleApplication {
     private static final String TAG = CommCareTestApplication.class.getSimpleName();
+    private static final long PENDING_RETRIEVAL_TIMEOUT_MS = 1000;
     private static PrototypeFactory testPrototypeFactory;
     private static final ArrayList<String> factoryClassNames = new ArrayList<>();
     private String cachedUserPassword;
@@ -216,6 +218,11 @@ public class CommCareTestApplication extends CommCareApplication implements Test
     }
 
     @Override
+    protected void reportMessageCardSupport() {
+        // No WebView to probe under Robolectric; ConnectMessageCardSupportReportTest covers the rules
+    }
+
+    @Override
     protected void loadSqliteLibs() {
         // do nothing
     }
@@ -295,6 +302,7 @@ public class CommCareTestApplication extends CommCareApplication implements Test
 
     @Override
     public void afterTest(Method method) {
+        PushNotificationApiHelper.INSTANCE.cancelPendingRetrievals(PENDING_RETRIEVAL_TIMEOUT_MS);
         CommCareApp app = getCurrentApp();
         if(app != null) {
             app.teardownSandbox();
@@ -345,11 +353,6 @@ public class CommCareTestApplication extends CommCareApplication implements Test
     @Override
     public String getPhoneId() {
         return "000000000000000";
-    }
-
-    @Override
-    public boolean isNsdServicesEnabled() {
-        return false;
     }
 
     public void setSkipWorkManager() {

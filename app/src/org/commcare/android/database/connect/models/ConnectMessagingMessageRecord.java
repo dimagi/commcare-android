@@ -3,6 +3,7 @@ package org.commcare.android.database.connect.models;
 import androidx.annotation.Nullable;
 
 import org.commcare.android.storage.framework.Persisted;
+import org.commcare.connect.messaging.ConnectMessagingFormat;
 import org.commcare.models.framework.Persisting;
 import org.commcare.modern.database.Table;
 import org.commcare.modern.models.MetaField;
@@ -188,7 +189,8 @@ public class ConnectMessagingMessageRecord extends Persisted implements Serializ
             record.message = "";
         }
 
-        record.format = json.has(JSON_FORMAT) ? json.getString(JSON_FORMAT) : null;
+        // isNull, not has: a JSON null would otherwise be stored as the format "null"
+        record.format = json.isNull(JSON_FORMAT) ? null : json.getString(JSON_FORMAT);
 
         if (json.has(JSON_EXPIRES_AT)) {
             String expiresAt = json.getString(JSON_EXPIRES_AT);
@@ -330,6 +332,11 @@ public class ConnectMessagingMessageRecord extends Persisted implements Serializ
 
     public boolean isUnsupportedVersion() {
         return !SUPPORTED_VERSIONS.contains(version);
+    }
+
+    /** Whether this app cannot show the message: its version is newer, or its format is unknown. */
+    public boolean needsAppUpdate() {
+        return isUnsupportedVersion() || !ConnectMessagingFormat.canShow(format);
     }
 
     @Nullable

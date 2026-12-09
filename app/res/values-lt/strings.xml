@@ -392,6 +392,22 @@
     <string name="connect_sync_failed">Sinchronizacija nepavyko, paskutinė sinchronizacija: %s</string>
     <string name="connect_sync_card_press_to_sync">Norėdami sinchronizuoti, spustelėkite čia</string>
     <string name="connect_sync_card_forms_pending">Laukiančios formos: %d</string>
+    <string name="connect_sync_dialog_waiting_title">Laukiama…</string>
+    <string name="connect_sync_dialog_in_progress_title">Vyksta sinchronizacija</string>
+    <string name="connect_sync_dialog_forms_progress">Sinchronizuota formų: %1$d iš %2$d</string>
+    <plurals name="connect_sync_dialog_complete_message">
+        <item quantity="one">%d forma atnaujinta ir išsiųsta į serverį.</item>
+        <item quantity="few">%d formos atnaujintos ir išsiųstos į serverį.</item>
+        <item quantity="many">%d formos atnaujinta ir išsiųsta į serverį.</item>
+        <item quantity="other">%d formų atnaujinta ir išsiųsta į serverį.</item>
+    </plurals>
+    <string name="connect_sync_dialog_complete_title">Sinchronizacija baigta</string>
+    <string name="connect_sync_dialog_failed_title">Sinchronizacija nepavyko!</string>
+    <string name="connect_sync_dialog_failed_message">Šiuo metu negalime sinchronizuoti jūsų duomenų su serveriu. Bandykite dar kartą, kai vėl būsite prisijungę prie interneto.</string>
+    <string name="connect_sync_dialog_details">Išsami informacija</string>
+    <string name="connect_sync_dialog_dismiss">Atmesti</string>
+    <string name="connect_sync_dialog_cancel">Atšaukti</string>
+    <string name="connect_sync_up_to_date">Viskas atnaujinta.</string>
     <string name="connect_offline">Neprisijungęs</string>
     <string name="connect_back_online">Vėl prisijungta</string>
     <string name="connect_never">Niekada</string>
@@ -422,7 +438,6 @@
     <string name="install_code_hint">Įveskite kodą čia</string>
     <string name="install_perms_rationale_message">CommCare reikia bent išorinės atminties skaitymo ir rašymo leidimų, kad būtų galima saugoti formų pateikimus.</string>
     <string name="install_perms_denied_message">Svarbūs leidimai atmesti %1$s kartų.\n\n Jei prašymas suteikti leidimus čia nepavyksta, įjunkite leidimus „Android“ nustatymuose.</string>
-    <string name="install_choose_local_app">Pasiekiamos programos</string>
     <string name="install_wrong_code">Įvestas programos kodas neteisingas. Bandykite nuskaityti brūkšninį kodą arba įvesti teisingą kodą.</string>
     <string name="install_invalid_launch">Negaliojantis CommCare paleidimas. Išorinės programos turi naudoti VIEW veiksmą, kad paleistų CommCare.</string>
     <string name="menu_archive">Diegimas neprisijungus</string>
@@ -537,7 +552,6 @@
     <string name="install_get_started_message">Įdiekite pirmąją programėlę, kad pradėtumėte.</string>
     <string name="install_via_qr_code">Įdiegti per QR kodą</string>
     <string name="install_via_app_code">Įdiegti per programėlės kodą</string>
-    <string name="install_from_local">Įdiegti iš vietinio tinklo</string>
     <string name="personalid_backup_code_locked">Jūsų atsarginis kodas užblokuotas. Patvirtinkite savo el. paštą, kad nustatytumėte naują.</string>
     <string name="recording_notification_save_action">Išsaugoti</string>
     <string name="recording_notification_pause_action">Pristabdyti</string>
@@ -548,6 +562,11 @@
     <string name="connect_messaging_attachment_tap_to_retry">Palieskite, kad bandytumėte dar kartą</string>
     <string name="connect_messaging_attachment_expired">Nebepasiekiama</string>
     <string name="connect_messaging_attachment_open_failed">Jokia šio telefono programa negali atidaryti šio failo</string>
+    <string name="connect_messaging_attachment_cannot_open">Šio failo negalima atidaryti</string>
+    <string name="connect_messaging_card_open">Atidaryti</string>
+    <string name="connect_messaging_card_unsupported_device">Šio turinio negalima parodyti šiame įrenginyje</string>
+    <string name="connect_messaging_card_missing_entry">Šio turinio negalima parodyti</string>
+    <string name="connect_messaging_card_stopped">Šis turinys nustojo veikti</string>
     <string name="connect_messaging_audio_play">Leisti garso įrašą</string>
     <string name="connect_messaging_audio_pause">Pristabdyti garso įrašą</string>
     <string name="connect_messaging_audio_play_failed">Nepavyko paleisti šio garso įrašo</string>
@@ -561,4 +580,5 @@
     <string name="connect_messaging_settings_large_on_wifi_only">Didelius priedus (daugiau nei 1 MB) tik per „Wi-Fi“</string>
     <string name="connect_messaging_settings_manual_only">Tik rankinis atsisiuntimas</string>
     <string name="connect_messaging_preview_pending_download">[Atsisiųstina medijos žinutė]</string>
+    <string name="connect_app_media_missing">Trūksta kai kurių šios programos medijos failų. Bandykite dar kartą.</string>
 </resources>

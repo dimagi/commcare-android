@@ -370,6 +370,20 @@
     <string name="connect_sync_failed">Synkronisering mislyktes, sist synkronisert: %s</string>
     <string name="connect_sync_card_press_to_sync">Klikk her for å synkronisere</string>
     <string name="connect_sync_card_forms_pending">Skjemaer som venter: %d</string>
+    <string name="connect_sync_dialog_waiting_title">Venter…</string>
+    <string name="connect_sync_dialog_in_progress_title">Synkronisering pågår</string>
+    <string name="connect_sync_dialog_forms_progress">%1$d av %2$d skjemaer synkronisert</string>
+    <plurals name="connect_sync_dialog_complete_message">
+        <item quantity="one">%d skjema oppdatert og sendt til serveren.</item>
+        <item quantity="other">%d skjemaer oppdatert og sendt til serveren.</item>
+    </plurals>
+    <string name="connect_sync_dialog_complete_title">Synkronisering fullført</string>
+    <string name="connect_sync_dialog_failed_title">Synkronisering mislyktes!</string>
+    <string name="connect_sync_dialog_failed_message">Vi kan ikke synkronisere dataene dine med serveren akkurat nå. Prøv igjen når du er tilkoblet igjen.</string>
+    <string name="connect_sync_dialog_details">Detaljer</string>
+    <string name="connect_sync_dialog_dismiss">Avvis</string>
+    <string name="connect_sync_dialog_cancel">Avbryt</string>
+    <string name="connect_sync_up_to_date">Alt er oppdatert.</string>
     <string name="connect_offline">Frakoblet</string>
     <string name="connect_back_online">Tilbake på nett</string>
     <string name="connect_never">Aldri</string>
@@ -400,7 +414,6 @@
     <string name="install_code_hint">Skriv inn koden her</string>
     <string name="install_perms_rationale_message">CommCare krever minst lese- og skrivetillatelser for ekstern lagring for å lagre skjemainnsendinger.</string>
     <string name="install_perms_denied_message">Viktige tillatelser nektet %1$s ganger.\n\n Hvis det å be om tillatelser her mislykkes, må du aktivere tillatelser under Androids innstillinger.</string>
-    <string name="install_choose_local_app">Tilgjengelige apper</string>
     <string name="install_wrong_code">Appkoden du har skrevet inn er feil. Prøv å skanne strekkode eller skriv inn riktig kode.</string>
     <string name="install_invalid_launch">Ugyldig CommCare-oppstart. Eksterne applikasjoner skal bruke en VIEW-handling for å starte CommCare.</string>
     <string name="menu_archive">Frakoblet installasjon</string>
@@ -507,7 +520,6 @@
     <string name="install_get_started_message">Installer din første app for å begynne.</string>
     <string name="install_via_qr_code">Installer via QR-kode</string>
     <string name="install_via_app_code">Installer via appkode</string>
-    <string name="install_from_local">Installer fra lokalt nettverk</string>
     <string name="personalid_backup_code_locked">Sikkerhetskoden din er låst. Bekreft e-postadressen din for å angi en ny.</string>
     <string name="recording_notification_save_action">Lagre</string>
     <string name="recording_notification_pause_action">Pause</string>
@@ -518,6 +530,11 @@
     <string name="connect_messaging_attachment_tap_to_retry">Trykk for å prøve igjen</string>
     <string name="connect_messaging_attachment_expired">Ikke lenger tilgjengelig</string>
     <string name="connect_messaging_attachment_open_failed">Ingen app på denne telefonen kan åpne denne filen</string>
+    <string name="connect_messaging_attachment_cannot_open">Denne filen kan ikke åpnes</string>
+    <string name="connect_messaging_card_open">Åpne</string>
+    <string name="connect_messaging_card_unsupported_device">Dette innholdet kan ikke vises på denne enheten</string>
+    <string name="connect_messaging_card_missing_entry">Dette innholdet kan ikke vises</string>
+    <string name="connect_messaging_card_stopped">Dette innholdet sluttet å virke</string>
     <string name="connect_messaging_audio_play">Spill av lyd</string>
     <string name="connect_messaging_audio_pause">Sett lyden på pause</string>
     <string name="connect_messaging_audio_play_failed">Lyden kunne ikke spilles av</string>
@@ -531,4 +548,5 @@
     <string name="connect_messaging_settings_large_on_wifi_only">Store vedlegg (over 1 MB) bare på Wi-Fi</string>
     <string name="connect_messaging_settings_manual_only">Bare manuell nedlasting</string>
     <string name="connect_messaging_preview_pending_download">[Mediemelding som må lastes ned]</string>
+    <string name="connect_app_media_missing">Noen av mediefilene til denne appen mangler. Prøv igjen.</string>
 </resources>

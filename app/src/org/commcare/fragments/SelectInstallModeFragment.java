@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,21 +16,14 @@ import com.google.zxing.BarcodeFormat;
 
 import org.commcare.CommCareApplication;
 import org.commcare.CommCareNoficationManager;
-import org.commcare.activities.CommCareActivity;
 import org.commcare.activities.CommCareSetupActivity;
-import org.commcare.android.nsd.MicroNode;
-import org.commcare.android.nsd.NSDDiscoveryTools;
-import org.commcare.android.nsd.NsdServiceListener;
 import org.commcare.connect.PersonalIdSessionManager;
 import org.commcare.dalvik.R;
 import org.commcare.utils.StringUtils;
 import org.commcare.views.RectangleButtonWithText;
-import org.commcare.views.dialogs.DialogChoiceItem;
-import org.commcare.views.dialogs.PaneledChoiceDialog;
 import org.commcare.views.widgets.WidgetUtils;
 import org.javarosa.core.services.locale.Localization;
 
-import java.util.ArrayList;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -43,29 +35,20 @@ import androidx.fragment.app.FragmentTransaction;
  *
  * @author Daniel Luna (dluna@dimagi.com)
  */
-public class SelectInstallModeFragment extends Fragment implements NsdServiceListener {
+public class SelectInstallModeFragment extends Fragment {
 
-    private View mFetchHubButton;
     private TextView mErrorMessageView;
     private RectangleButtonWithText mViewErrorButton;
     private View mViewErrorContainer;
-    private ArrayList<MicroNode.AppManifest> mLocalApps = new ArrayList<>();
     private Button mConnectButton;
     private View mOrText;
 
     @Override
     public void onResume() {
         super.onResume();
-        NSDDiscoveryTools.registerForNsdServices(this.getContext(), this);
         if (!CommCareApplication.notificationManager().messagesForCommCareArePending()) {
             mViewErrorContainer.setVisibility(View.GONE);
         }
-    }
-
-    @Override
-    public void onPause() {
-        super.onPause();
-        NSDDiscoveryTools.unregisterForNsdServices(this);
     }
 
     @Override
@@ -114,14 +97,6 @@ public class SelectInstallModeFragment extends Fragment implements NsdServiceLis
             ft.commit();
         });
 
-        mFetchHubButton = view.findViewById(R.id.btn_fetch_hub);
-        mFetchHubButton.setOnClickListener(v -> {
-            AppCompatActivity currentActivity = (AppCompatActivity)getActivity();
-            if (currentActivity instanceof CommCareSetupActivity) {
-                showLocalAppDialog();
-            }
-        });
-
         mErrorMessageView = view.findViewById(R.id.install_error_text);
 
         mViewErrorContainer = view.findViewById(R.id.btn_view_errors_container);
@@ -137,44 +112,6 @@ public class SelectInstallModeFragment extends Fragment implements NsdServiceLis
         inputManager.hideSoftInputFromWindow(view.getWindowToken(), 0);
 
         return view;
-    }
-
-    private void showLocalAppDialog() {
-        ContextThemeWrapper wrapper = new ContextThemeWrapper(getContext(), R.style.DialogBaseTheme);
-        final PaneledChoiceDialog chooseApp = new PaneledChoiceDialog(wrapper,
-                getString(R.string.install_choose_local_app));
-
-        DialogChoiceItem[] items = new DialogChoiceItem[mLocalApps.size()];
-        int count = 0;
-        for (final MicroNode.AppManifest app : mLocalApps) {
-            DialogChoiceItem item = new DialogChoiceItem(app.getName(), -1, v -> {
-                AppCompatActivity currentActivity = (AppCompatActivity)getActivity();
-                if (currentActivity instanceof CommCareSetupActivity) {
-                    ((CommCareSetupActivity)currentActivity).onURLChosen(app.getLocalUrl());
-                }
-                chooseApp.dismiss();
-            });
-            items[count] = item;
-            count++;
-        }
-        chooseApp.setChoiceItems(items);
-        ((CommCareActivity)getActivity()).showAlertDialog(chooseApp);
-    }
-
-    @Override
-    public synchronized void onMicronodeDiscovery() {
-        boolean appsAvailable = false;
-        mLocalApps = new ArrayList<>();
-        for (MicroNode node : NSDDiscoveryTools.getAvailableMicronodes()) {
-            for (MicroNode.AppManifest application : node.getAvailableApplications()) {
-                mLocalApps.add(application);
-                appsAvailable = true;
-            }
-        }
-        AppCompatActivity activity = (AppCompatActivity)getActivity();
-        if (appsAvailable && activity != null) {
-            getActivity().runOnUiThread(() -> mFetchHubButton.setVisibility(View.VISIBLE));
-        }
     }
 
     public void showOrHideErrorMessage() {

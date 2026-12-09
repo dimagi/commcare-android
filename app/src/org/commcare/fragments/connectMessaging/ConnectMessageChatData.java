@@ -17,9 +17,11 @@ public class ConnectMessageChatData {
     private int countUnread;
     private boolean isMessageRead;
     private final List<ConnectMessageAttachmentItem> attachments;
-    private final boolean unsupportedVersion;
+    private final boolean needsAppUpdate;
     @Nullable
     private final ConnectMessagingAttachmentState pendingDownloadState;
+    @Nullable
+    private final String format;
 
     // Constructor with parameters
     public ConnectMessageChatData(String messageId, int type, String message, String userName, Date timestamp, boolean isMessageRead) {
@@ -28,8 +30,18 @@ public class ConnectMessageChatData {
 
     public ConnectMessageChatData(String messageId, int type, String message, String userName, Date timestamp,
                                   boolean isMessageRead, List<ConnectMessageAttachmentItem> attachments,
-                                  boolean unsupportedVersion,
+                                  boolean needsAppUpdate,
                                   @Nullable ConnectMessagingAttachmentState pendingDownloadState) {
+        this(messageId, type, message, userName, timestamp, isMessageRead, attachments, needsAppUpdate,
+                pendingDownloadState, null);
+    }
+
+    public ConnectMessageChatData(String messageId, int type, String message, String userName, Date timestamp,
+                                  boolean isMessageRead, List<ConnectMessageAttachmentItem> attachments,
+                                  boolean needsAppUpdate,
+                                  @Nullable ConnectMessagingAttachmentState pendingDownloadState,
+                                  @Nullable String format) {
+        this.format = format;
         this.messageId = messageId;
         this.type = type;
         this.message = message;
@@ -37,7 +49,7 @@ public class ConnectMessageChatData {
         this.timestamp = timestamp;
         this.isMessageRead = isMessageRead;
         this.attachments = attachments;
-        this.unsupportedVersion = unsupportedVersion;
+        this.needsAppUpdate = needsAppUpdate;
         this.pendingDownloadState = pendingDownloadState;
     }
 
@@ -45,8 +57,8 @@ public class ConnectMessageChatData {
         return attachments;
     }
 
-    public boolean isUnsupportedVersion() {
-        return unsupportedVersion;
+    public boolean needsAppUpdate() {
+        return needsAppUpdate;
     }
 
     @Nullable
@@ -54,12 +66,20 @@ public class ConnectMessageChatData {
         return pendingDownloadState;
     }
 
+    /** How the sender asked for the message to be shown, e.g. "card-html"; null for plain messages. */
+    @Nullable
+    public String getFormat() {
+        return format;
+    }
+
     public boolean isAwaitingDownload() {
         return pendingDownloadState != null;
     }
 
     public boolean hasRichContent() {
-        return !attachments.isEmpty() || unsupportedVersion || isAwaitingDownload();
+        // A card with no files still needs the rich row, to show its "can't be shown" notice
+        return !attachments.isEmpty() || needsAppUpdate || isAwaitingDownload()
+                || ConnectMessageCardSupport.isCard(format);
     }
 
     // Getters and setters

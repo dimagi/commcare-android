@@ -717,15 +717,6 @@ public class ConnectJobRecord extends Persisted implements Serializable {
         return isUserSuspended;
     }
 
-    public String getMoneyString(int value) {
-        String currency = "";
-        if (this.currency != null && !this.currency.isEmpty()) {
-            currency = " " + this.currency;
-        }
-
-        return String.format(Locale.getDefault(), "%d%s", value, currency);
-    }
-
     public int numberOfDeliveriesToday() {
         int dailyVisitCount = 0;
         Date today = new Date();
