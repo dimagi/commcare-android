@@ -14,10 +14,12 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavDirections
-import androidx.navigation.Navigation
+import androidx.navigation.findNavController
+import androidx.navigation.fragment.findNavController
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
@@ -118,7 +120,7 @@ class PersonalIdPhoneFragment :
 
     private fun setLocationToolTip(location: Location?) {
         val locationFound = location != null
-        binding.groupTooltip.visibility = View.VISIBLE
+        binding.groupTooltip.isVisible = true
         binding.ivLocation.setImageResource(
             if (locationFound) R.drawable.ic_place else R.drawable.ic_connect_delivery_rejected,
         )
@@ -171,13 +173,10 @@ class PersonalIdPhoneFragment :
 
     private fun setupListeners() {
         binding.ivLocationInfo.setOnClickListener {
-            binding.groupTooltipInfo.visibility =
-                if (binding.groupTooltipInfo.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            binding.groupTooltipInfo.isVisible = !binding.groupTooltipInfo.isVisible
         }
         binding.firstLayout.setOnClickListener {
-            if (binding.groupTooltipInfo.visibility == View.VISIBLE) {
-                binding.groupTooltipInfo.visibility = View.GONE
-            }
+            binding.groupTooltipInfo.isVisible = false
         }
         binding.connectConsentCheck.setOnClickListener { updateContinueButtonState() }
         binding.personalidPhoneContinueButton.setOnClickListener { onContinueClicked() }
@@ -203,7 +202,7 @@ class PersonalIdPhoneFragment :
             if (result.resultCode == Activity.RESULT_OK && data != null) {
                 try {
                     displayPhoneNumber(Identity.getSignInClient(requireActivity()).getPhoneNumberFromIntent(data))
-                } catch (e: ApiException) {
+                } catch (_: ApiException) {
                     Toast.makeText(context, R.string.error_occured, Toast.LENGTH_SHORT).show()
                 }
             } else {
@@ -467,7 +466,7 @@ class PersonalIdPhoneFragment :
             } else {
                 PersonalIdPhoneFragmentDirections.actionPersonalidPhoneFragmentToPersonalidBiometricConfig()
             }
-        Navigation.findNavController(binding.personalidPhoneContinueButton).navigate(directions)
+        binding.personalidPhoneContinueButton.findNavController().navigate(directions)
     }
 
     private fun navigateFailure(
@@ -481,12 +480,12 @@ class PersonalIdPhoneFragment :
     }
 
     private fun clearError() {
-        binding.personalidPhoneError.visibility = View.GONE
+        binding.personalidPhoneError.isVisible = false
         binding.personalidPhoneError.text = ""
     }
 
     private fun showError(error: String) {
-        binding.personalidPhoneError.visibility = View.VISIBLE
+        binding.personalidPhoneError.isVisible = true
         binding.personalidPhoneError.text = error
     }
 
@@ -503,7 +502,7 @@ class PersonalIdPhoneFragment :
                 override fun onResolvableException(exception: ResolvableApiException) {
                     try {
                         resolutionLauncher.launch(IntentSenderRequest.Builder(exception.resolution).build())
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         navigateToLocationServiceError()
                     }
                 }
@@ -540,8 +539,7 @@ class PersonalIdPhoneFragment :
 
     override fun onLocationRequestStart() = Unit
 
-    private fun isOnPermissionErrorScreen(): Boolean =
-        Navigation.findNavController(requireView()).currentDestination?.id == R.id.personalid_message_display
+    private fun isOnPermissionErrorScreen(): Boolean = findNavController().currentDestination?.id == R.id.personalid_message_display
 
     private fun registerLaunchers() {
         locationPermissionLauncher =
@@ -589,7 +587,7 @@ class PersonalIdPhoneFragment :
                     getString(buttonText),
                     null,
                 ).setIsCancellable(isCancellable)
-        Navigation.findNavController(binding.personalidPhoneContinueButton).navigate(navDirections)
+        binding.personalidPhoneContinueButton.findNavController().navigate(navDirections)
     }
 
     private fun navigateToLocationServiceError() {
