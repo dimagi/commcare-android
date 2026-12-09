@@ -96,6 +96,29 @@ class ConnectDeliveryVisitsFragmentTest : BaseConnectDeliveryTabTest() {
         assertEquals("$perUnitTotal/$perUnitTotal", card.getCountText())
     }
 
+    @Test
+    fun `a card shows its payment unit's total approved, pending and rejected counts`() {
+        val cards =
+            launchPaymentUnitCards(
+                buildApprovedDeliveriesJson(unit = 1, count = 2) +
+                    buildDeliveriesJson(unit = 1, count = 3, status = "pending", startId = 10) +
+                    buildDeliveriesJson(unit = 1, count = 1, status = "rejected", startId = 20) +
+                    buildDeliveriesJson(unit = 2, count = 4, status = "rejected", startId = 30),
+            )
+
+        assertEquals("2/3/1", cards.findCardWithTitle("Unit 1").getVisitCountsText())
+        assertEquals("0/0/4", cards.findCardWithTitle("Unit 2").getVisitCountsText())
+    }
+
+    @Test
+    fun `a payment unit with no visits shows zero counts`() {
+        val card =
+            launchPaymentUnitCards(buildApprovedDeliveriesJson(unit = 1, count = 2))
+                .findCardWithTitle("Unit 2")
+
+        assertEquals("0/0/0", card.getVisitCountsText())
+    }
+
     /**
      * Also covers the hosting: this tab sits two levels down inside Opportunity Home, so the current
      * destination is that page rather than a delivery home the generated action could start from.
@@ -108,7 +131,7 @@ class ConnectDeliveryVisitsFragmentTest : BaseConnectDeliveryTabTest() {
                     buildApprovedDeliveriesJson(unit = 2, count = 3, startId = 50),
             )
 
-        tapCard(cards.findCardWithTitle("Unit 2"))
+        tapView(cards.findCardWithTitle("Unit 2"))
 
         assertEquals(
             R.id.connect_delivery_visits_detail_fragment,
@@ -164,14 +187,14 @@ class ConnectDeliveryVisitsFragmentTest : BaseConnectDeliveryTabTest() {
         index: Int,
         deliveries: List<String>,
     ) {
-        tapCard(launchPaymentUnitCards(deliveries)[index])
+        tapView(launchPaymentUnitCards(deliveries)[index])
     }
 
     private fun launchPaymentUnitCards(deliveries: List<String>): List<View> =
         getPaymentUnitCards(launchVisitsTab(buildDeliveryProgressJson(deliveries = deliveries)))
 
-    private fun tapCard(card: View) {
-        activity.runOnUiThread { card.performClick() }
+    private fun tapView(view: View) {
+        activity.runOnUiThread { view.performClick() }
         ShadowLooper.idleMainLooper()
         measureAndLayOutHierarchy()
     }
@@ -213,6 +236,14 @@ class ConnectDeliveryVisitsFragmentTest : BaseConnectDeliveryTabTest() {
     private fun List<View>.findCardWithTitle(title: String): View = single { it.getTitleText() == title }
 
     private fun View.getCountText(): String = findViewById<TextView>(R.id.tvDeliveryCount).text.toString()
+
+    /** The card's visit counts as "approved/pending/rejected". */
+    private fun View.getVisitCountsText(): String {
+        val approved = findViewById<TextView>(R.id.tvApprovedCount).text
+        val pending = findViewById<TextView>(R.id.tvPendingCount).text
+        val rejected = findViewById<TextView>(R.id.tvRejectedCount).text
+        return "$approved/$pending/$rejected"
+    }
 
     private fun buildDeliveryProgressJson(deliveries: List<String> = emptyList()): String =
         """{"deliveries": [${deliveries.joinToString(",")}]}"""
