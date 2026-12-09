@@ -15,6 +15,8 @@ import org.commcare.appupdate.AppUpdateControllerFactory
 import org.commcare.appupdate.AppUpdateState
 import org.commcare.appupdate.FlexibleAppUpdateController
 import org.commcare.dalvik.R
+import org.commcare.google.services.analytics.AnalyticsParamValue
+import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.preferences.HiddenPreferences
 import org.javarosa.core.services.locale.Localization
 import org.junit.Assert.assertEquals
@@ -269,6 +271,22 @@ class HomeMenuTest : BaseHomeScreenActivityTest() {
         assertTrue(home.isFinishing)
         assertFalse(CommCareApplication.isSessionActive())
         assertEquals(Activity.RESULT_OK, shadowOf(home).resultCode)
+    }
+
+    @Test
+    fun `selecting clear user data logs a home menu click and not an advanced action`() {
+        seatDemoUser()
+        mockkStatic(FirebaseAnalyticsUtil::class)
+
+        selectItem(R.id.action_clear_user_data)
+
+        verify(exactly = 1) {
+            FirebaseAnalyticsUtil.reportOptionsMenuItemClick(
+                StandardHomeActivity::class.java,
+                AnalyticsParamValue.ITEM_PRACTICE_MODE_CLEAR_USER_DATA,
+            )
+        }
+        verify(exactly = 0) { FirebaseAnalyticsUtil.reportAdvancedActionSelected(any()) }
     }
 
     @Test
