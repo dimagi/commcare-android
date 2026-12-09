@@ -438,7 +438,6 @@
     <string name="install_code_hint">Įveskite kodą čia</string>
     <string name="install_perms_rationale_message">CommCare reikia bent išorinės atminties skaitymo ir rašymo leidimų, kad būtų galima saugoti formų pateikimus.</string>
     <string name="install_perms_denied_message">Svarbūs leidimai atmesti %1$s kartų.\n\n Jei prašymas suteikti leidimus čia nepavyksta, įjunkite leidimus „Android“ nustatymuose.</string>
-    <string name="install_choose_local_app">Pasiekiamos programos</string>
     <string name="install_wrong_code">Įvestas programos kodas neteisingas. Bandykite nuskaityti brūkšninį kodą arba įvesti teisingą kodą.</string>
     <string name="install_invalid_launch">Negaliojantis CommCare paleidimas. Išorinės programos turi naudoti VIEW veiksmą, kad paleistų CommCare.</string>
     <string name="menu_archive">Diegimas neprisijungus</string>
@@ -553,7 +552,6 @@
     <string name="install_get_started_message">Įdiekite pirmąją programėlę, kad pradėtumėte.</string>
     <string name="install_via_qr_code">Įdiegti per QR kodą</string>
     <string name="install_via_app_code">Įdiegti per programėlės kodą</string>
-    <string name="install_from_local">Įdiegti iš vietinio tinklo</string>
     <string name="personalid_backup_code_locked">Jūsų atsarginis kodas užblokuotas. Patvirtinkite savo el. paštą, kad nustatytumėte naują.</string>
     <string name="recording_notification_save_action">Išsaugoti</string>
     <string name="recording_notification_pause_action">Pristabdyti</string>

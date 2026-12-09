@@ -355,11 +355,6 @@ public class CommCareTestApplication extends CommCareApplication implements Test
         return "000000000000000";
     }
 
-    @Override
-    public boolean isNsdServicesEnabled() {
-        return false;
-    }
-
     public void setSkipWorkManager() {
     }
 
