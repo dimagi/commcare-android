@@ -67,7 +67,7 @@ addMenuProvider(ConnectMessagingMenuProvider(this), this)
 - **Menu item:** new `menu_connect_messaging.xml`, `showAsAction="always"`, high `orderInCategory` so the icon sits at the end of the bar on every screen. Handles only its own item ID.
 - **Unread dot:** shown when a new shared `ConnectMessagingDatabaseHelper.getUnreadMessageCount(context)` is above 0. It moves the side menu's logic out of `BaseDrawerController.refreshDrawerContent()` (unviewed messages, counted only when a channel exists), and the drawer switches to it, so the badge and the dot can't disagree. Two drawables: chat icon and chat icon with dot.
 - **Live update:** registers with `NotificationBroadcastHelper.registerForNotifications` (sent after `NotificationsSyncWorker` stores new messages, the same trigger the side menu uses) and calls `invalidateMenu()`. Also refreshes on resume, so the dot clears after messages are read in the panel.
-- **Tap:** new `ConnectNavHelper.unlockAndGoToMessagingPanel`, built like `unlockAndGoToMessaging` but starting `ConnectMessagingPanelActivity`, so the unlock runs over the current screen. Unlock is a `BiometricPrompt`, not an activity, so the form is not affected. Cancelling leaves the user on the form.
+- **Tap:** new `ConnectNavHelper.unlockAndGoToMessagingPanel`, built like `unlockAndGoToMessaging` but starting `ConnectMessagingPanelActivity`, so the unlock runs over the current screen. Cancelling leaves the user on the form.
 
 Sketch:
 
@@ -118,7 +118,7 @@ class ConnectMessagingMenuProvider(
 ## Edge cases
 
 - **Back navigation & entry points:** the icon is the only entry to the panel. Push notifications and the side menu keep opening full-screen messaging.
-- **Session & auth:** PersonalID signed out: icon hidden. Unlock expired: prompt on tap. Unlock runs over the current screen before the panel opens: the biometric sheet, or the system's full-screen PIN/pattern view when that's the user's lock. Neither changes the form's state. PersonalID session lost while the panel is open: today's `ConnectMessagingActivity` handling applies.
+- **Session & auth:** PersonalID signed out: icon hidden. Unlock expired: prompt on tap. Unlock runs over the current screen before the panel opens: the biometric sheet, or the system's full-screen PIN/pattern view when that's the user's lock (see Form saving for when that stops the form). PersonalID session lost while the panel is open: today's `ConnectMessagingActivity` handling applies.
 - **Lifecycle & retained state:** rotation keeps the panel open and resizes it. On process death, Android restores the panel on top of the form; the form restores from its own saved state as today.
 - **Form saving:** the panel is translucent, so the form is only paused while it's open. `onPause` keeps the current screen's answers in memory and writes nothing to disk. The form is stopped, and auto-saved as incomplete when the app's "auto-save form on pause" setting is on, only when something covers it fully: the full-screen PIN/pattern unlock on Android 10 and below, Home, or another app. That's today's behaviour for leaving a form; the user stays on the same question.
 - **Form factors:** phone and tablet, both orientations; the width cap keeps the panel readable on tablets.
