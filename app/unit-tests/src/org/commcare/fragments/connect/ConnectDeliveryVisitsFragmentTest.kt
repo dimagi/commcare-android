@@ -149,6 +149,31 @@ class ConnectDeliveryVisitsFragmentTest : BaseConnectDeliveryTabTest() {
     }
 
     @Test
+    fun `tapping View Details opens that payment unit's visits and lists only its own deliveries`() {
+        val cards =
+            launchPaymentUnitCards(
+                buildApprovedDeliveriesJson(unit = 1, count = 2) +
+                    buildApprovedDeliveriesJson(unit = 2, count = 3, startId = 50),
+            )
+
+        tapViewDetails(cards.findCardWithTitle("Unit 2"))
+
+        assertEquals(
+            R.id.connect_delivery_visits_detail_fragment,
+            navController.currentDestination?.id,
+        )
+        assertEquals(
+            appContext.getString(R.string.connect_visit_type_title, "Unit 2"),
+            activity.supportActionBar?.title,
+        )
+        assertEquals(
+            "only the tapped unit's visits are listed",
+            listOf("Entity 50", "Entity 51", "Entity 52"),
+            getVisitNamesOnDetailScreen(),
+        )
+    }
+
+    @Test
     fun `a payment unit with no visits shows the empty visits placeholder`() {
         openDetailForPaymentUnit(index = 1, deliveries = buildApprovedDeliveriesJson(unit = 1, count = 2))
 
@@ -197,6 +222,10 @@ class ConnectDeliveryVisitsFragmentTest : BaseConnectDeliveryTabTest() {
         activity.runOnUiThread { view.performClick() }
         ShadowLooper.idleMainLooper()
         measureAndLayOutHierarchy()
+    }
+
+    private fun tapViewDetails(card: View) {
+        tapView(card.findViewById(R.id.btnViewDetails))
     }
 
     private fun getDetailView(): View =
