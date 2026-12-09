@@ -26,38 +26,38 @@ class PersonalIdPhoneFragmentTest : BasePersonalIdPhoneFragmentTest() {
     // ========== UI Initial State Tests ==========
 
     @Test
-    fun testInitialState_continueButtonDisabled() {
+    fun `continue button starts disabled`() {
         val continueButton = fragment.view?.findViewById<Button>(R.id.personalid_phone_continue_button)
         assertFalse("Continue button should be disabled initially", continueButton!!.isEnabled)
     }
 
     @Test
-    fun testInitialState_phoneInputEmpty() {
+    fun `phone input starts empty`() {
         val phoneInput = fragment.view?.findViewById<EditText>(R.id.connect_primary_phone_input)
         assertTrue("Phone input should be empty at start", phoneInput!!.text.toString().isEmpty())
     }
 
     @Test
-    fun testInitialState_consentCheckboxUnchecked() {
+    fun `consent checkbox starts unchecked`() {
         val consentCheckbox = fragment.view?.findViewById<CheckBox>(R.id.connect_consent_check)
         assertFalse("Consent checkbox should be unchecked at start", consentCheckbox!!.isChecked)
     }
 
     @Test
-    fun testInitialState_countryCodeSet() {
+    fun `country code starts set`() {
         val countryCode = fragment.view?.findViewById<EditText>(R.id.countryCode)
         assertTrue("Country code should start with +", countryCode!!.text.toString().startsWith("+"))
     }
 
     @Test
-    fun testInitialState_countryCodeAutoPopulatedFromLocale() {
+    fun `country code is filled in from the locale`() {
         // Robolectric default locale is en_US, so country code should be +1
         val countryCode = fragment.view?.findViewById<EditText>(R.id.countryCode)
         assertEquals("+1", countryCode!!.text.toString())
     }
 
     @Test
-    fun testInitialState_locationToolTipInvisible() {
+    fun `location tooltip starts hidden`() {
         val tooltipGroup = fragment.view?.findViewById<View>(R.id.group_tooltip)
         assertEquals("Tooltip should be invisible at start", View.GONE, tooltipGroup!!.visibility)
     }
@@ -65,7 +65,7 @@ class PersonalIdPhoneFragmentTest : BasePersonalIdPhoneFragmentTest() {
     // ==========  Input Tests ==========
 
     @Test
-    fun testPhoneInput_updatesContinueButtonState() {
+    fun `phone input updates the continue button state`() {
         // Arrange
         val phoneInput = fragment.view?.findViewById<EditText>(R.id.connect_primary_phone_input)
         val continueButton = fragment.view?.findViewById<Button>(R.id.personalid_phone_continue_button)
@@ -81,7 +81,7 @@ class PersonalIdPhoneFragmentTest : BasePersonalIdPhoneFragmentTest() {
     }
 
     @Test
-    fun testConsentCheckbox_checking_updatesState() {
+    fun `checking the consent checkbox updates the state`() {
         // Arrange
         val consentCheckbox = fragment.view?.findViewById<CheckBox>(R.id.connect_consent_check)
         val continueButton = fragment.view?.findViewById<Button>(R.id.personalid_phone_continue_button)
@@ -101,7 +101,7 @@ class PersonalIdPhoneFragmentTest : BasePersonalIdPhoneFragmentTest() {
     // ========== Location Callback Tests ==========
 
     @Test
-    fun testLocationCallback_updatesUITooltip() {
+    fun `location callback updates the tooltip`() {
         // Act
         activity.runOnUiThread {
             fragment.onLocationResult(mockLocation)
@@ -114,7 +114,7 @@ class PersonalIdPhoneFragmentTest : BasePersonalIdPhoneFragmentTest() {
     }
 
     @Test
-    fun testLocationCallback_togglesButtonWithAllRequirements() {
+    fun `location callback toggles the button once all requirements are met`() {
         // Arrange
         val continueButton = fragment.view?.findViewById<Button>(R.id.personalid_phone_continue_button)
         val phoneInput = fragment.view?.findViewById<EditText>(R.id.connect_primary_phone_input)
@@ -151,7 +151,7 @@ class PersonalIdPhoneFragmentTest : BasePersonalIdPhoneFragmentTest() {
     }
 
     @Test
-    fun testLocationServiceDisabled_showsNoLocationFoundTooltip() {
+    fun `disabled location service shows the no location found tooltip`() {
         activity.runOnUiThread {
             fragment.onLocationResult(mockLocation)
             fragment.onLocationServiceChange(false)
@@ -170,7 +170,7 @@ class PersonalIdPhoneFragmentTest : BasePersonalIdPhoneFragmentTest() {
     // ========== Tooltip Info Tests ==========
 
     @Test
-    fun testLocationInfoButton_togglesTooltipInfoVisibility() {
+    fun `location info button toggles the tooltip info`() {
         val infoButton = fragment.view?.findViewById<View>(R.id.iv_location_info)
         val tooltipInfoGroup = fragment.view?.findViewById<View>(R.id.group_tooltip_info)
         assertEquals("Tooltip info should be hidden initially", View.GONE, tooltipInfoGroup!!.visibility)
@@ -185,7 +185,7 @@ class PersonalIdPhoneFragmentTest : BasePersonalIdPhoneFragmentTest() {
     }
 
     @Test
-    fun testTapOutside_hidesTooltipInfo() {
+    fun `tapping outside hides the tooltip info`() {
         val infoButton = fragment.view?.findViewById<View>(R.id.iv_location_info)
         val tooltipInfoGroup = fragment.view?.findViewById<View>(R.id.group_tooltip_info)
         val firstLayout = fragment.view?.findViewById<View>(R.id.firstLayout)
@@ -200,7 +200,7 @@ class PersonalIdPhoneFragmentTest : BasePersonalIdPhoneFragmentTest() {
     // ========== Complete Flow with all inputs ==========
 
     @Test
-    fun testCompleteFlow_missingConsent_keepsButtonDisabled() {
+    fun `missing consent keeps the button disabled`() {
         // Arrange
         val continueButton = fragment.view?.findViewById<Button>(R.id.personalid_phone_continue_button)
         val phoneInput = fragment.view?.findViewById<EditText>(R.id.connect_primary_phone_input)
@@ -218,7 +218,7 @@ class PersonalIdPhoneFragmentTest : BasePersonalIdPhoneFragmentTest() {
     }
 
     @Test
-    fun testCompleteFlow_invalidPhone_keepsButtonDisabled() {
+    fun `invalid phone number keeps the button disabled`() {
         // Arrange
         val continueButton = fragment.view?.findViewById<Button>(R.id.personalid_phone_continue_button)
         val phoneInput = fragment.view?.findViewById<EditText>(R.id.connect_primary_phone_input)

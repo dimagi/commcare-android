@@ -39,7 +39,7 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
     // ========== Request Payload Tests ==========
 
     @Test
-    fun testStartConfiguration_requestPayload_containsAllFields() {
+    fun `start configuration request payload contains all fields`() {
         // Arrange
         setupFragmentForRequest()
         mockWebServer.enqueue(createSuccessResponse())
@@ -78,7 +78,7 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
     }
 
     @Test
-    fun testStartConfiguration_requestHeaders_containEssentialValues() {
+    fun `start configuration request headers contain the essential values`() {
         // Arrange
         setupFragmentForRequest()
         mockWebServer.enqueue(createSuccessResponse())
@@ -113,7 +113,7 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
     // ========== Response Handling Tests ==========
 
     @Test
-    fun testStartConfiguration_successResponse_moveToBiometric() {
+    fun `start configuration success moves to biometric setup`() {
         assumeFalse(
             "Biometric navigation is bypassed under the qaAutomation build type",
             BuildConfig.IS_QA_AUTOMATION,
@@ -137,7 +137,7 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
     }
 
     @Test
-    fun testStartConfiguration_forbiddenResponse_showsError() {
+    fun `start configuration forbidden response shows an error`() {
         // Arrange
         setupFragmentForRequest()
         mockWebServer.enqueue(
@@ -169,7 +169,7 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
     }
 
     @Test
-    fun testStartConfiguration_networkError_allowsRetry() {
+    fun `start configuration network error allows a retry`() {
         // Arrange
         setupFragmentForRequest()
         mockWebServer.enqueue(
@@ -205,7 +205,7 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
     }
 
     @Test
-    fun testStartConfiguration_networkErrorAfterLocationLost_keepsContinueDisabled() {
+    fun `start configuration network error after location is lost keeps continue disabled`() {
         setupFragmentForRequest()
         mockWebServer.enqueue(
             MockResponse()
@@ -225,7 +225,7 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
     }
 
     @Test
-    fun testStartConfiguration_accountLockedResponse() {
+    fun `start configuration account locked response shows the locked account message`() {
         // Arrange
         setupFragmentForRequest()
         mockWebServer.enqueue(
@@ -259,7 +259,7 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
     }
 
     @Test
-    fun testStartConfiguration_missingDataIntegrityHeaders_tokenPresent_noRetry() {
+    fun `start configuration with a token but missing integrity headers does not retry`() {
         setupFragmentForRequest()
 
         mockWebServer.enqueue(
@@ -318,7 +318,7 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
     }
 
     @Test
-    fun testStartConfiguration_errorClearedOnRetry() {
+    fun `start configuration error is cleared on retry`() {
         setupFragmentForRequest()
         mockWebServer.enqueue(
             MockResponse()
@@ -339,7 +339,7 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
     }
 
     @Test
-    fun testStartConfiguration_successWithoutToken_showsConfigurationFailure() {
+    fun `start configuration success without a token shows configuration failure`() {
         setupFragmentForRequest()
         mockWebServer.enqueue(
             MockResponse()
@@ -354,7 +354,7 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
     }
 
     @Test
-    fun testStartConfiguration_integrityErrorWithSubcode_showsConfigurationFailure() {
+    fun `start configuration integrity error with a subcode shows configuration failure`() {
         setupFragmentForRequest()
         mockWebServer.enqueue(
             MockResponse()
@@ -369,7 +369,7 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
     }
 
     @Test
-    fun testKeyboardEnter_withAllRequirements_startsConfiguration() {
+    fun `keyboard enter with all requirements met starts configuration`() {
         setupFragmentForRequest()
         mockWebServer.enqueue(createSuccessResponse())
 
@@ -381,7 +381,7 @@ class PersonalIdPhoneFragmentStartConfigurationTest : BasePersonalIdPhoneFragmen
     }
 
     @Test
-    fun testKeyboardEnter_withoutRequirements_sendsNothing() {
+    fun `keyboard enter without requirements met sends nothing`() {
         pressEnterOnPhoneInput()
 
         assertNull(
