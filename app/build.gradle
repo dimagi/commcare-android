@@ -543,6 +543,7 @@ android {
             forkEvery = 100
             systemProperty 'robolectric.logging.enable', true
             systemProperty 'robolectric.logging', 'stdout'
+            systemProperty 'robolectric.dependency.repo.url', maven_central_mirror
 
             def testTmpDir = project.findProperty('test.tmpdir')
             if (testTmpDir) {
