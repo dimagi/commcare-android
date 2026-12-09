@@ -2,7 +2,7 @@
 
 > **Ticket:** [CCCT-3032](https://dimagi.atlassian.net/browse/CCCT-3032). **ConnectID counterpart:** [CCCT-3031](https://dimagi.atlassian.net/browse/CCCT-3031).
 >
-> **Background:** the design doc [WhatsApp as a fallback for SMS OTP delivery](https://docs.google.com/document/d/12Ap0OiH1CjhVHuO1FOWI3-ZZRCWxqWM6Ovct3sRuFKM/edit?tab=t.co83xsdnt3l8#heading=h.1rp3zd3mrxln) (2026-10-22). SMS stays the default; WhatsApp is a fallback the user chooses. ConnectID never switches channels on its own.
+> **Background:** the design doc [WhatsApp as a fallback for SMS OTP delivery](https://docs.google.com/document/d/12Ap0OiH1CjhVHuO1FOWI3-ZZRCWxqWM6Ovct3sRuFKM/edit?tab=t.co83xsdnt3l8#heading=h.1rp3zd3mrxln) (2026-10-22). The design doc makes SMS the default and WhatsApp a fallback; after review, this spec makes WhatsApp the suggested choice instead, with SMS beside it. The user always chooses; ConnectID never switches channels on its own.
 
 ## UI mocks
 
@@ -14,7 +14,7 @@ They cover today's screens, choosing a channel (signup phone page and Manage Pro
 
 - **Flows:** PersonalID signup and Manage Profile phone verification. Both run through `BasePersonalIdPhoneVerificationFragment`.
 - **Gate:** new release toggle `whatsapp_otp`. **Toggle off: every screen and call is exactly as today**, except the signup phone page before the toggle is known (see Choosing a channel).
-- **New:** the user picks SMS or WhatsApp on screens that exist today — **Continue with SMS / Continue with WhatsApp** on the signup phone page, **Send by SMS / Send by WhatsApp** on the Manage Profile send screen; a code-entry screen that names the channel and lets the user switch after the resend timer; a WhatsApp-failed state that points back to SMS. No new screen.
+- **New:** the user picks WhatsApp or SMS on screens that exist today — **Continue with WhatsApp / Continue with SMS** on the signup phone page, **Send by WhatsApp / Send by SMS** on the Manage Profile send screen; a code-entry screen that names the channel and lets the user switch after the resend timer; a WhatsApp-failed state that points back to SMS. No new screen.
 - **Unchanged:** choosing SMS runs today's flow (Firebase or PersonalID SMS per `sms_method`, fallback rules, SMS autofill). Checking the code is the same for both channels.
 - **Out of scope:** WhatsApp autofill (Meta one-tap or copy-code button); offering WhatsApp where SMS is blocked for the user's country (`REGION_BLOCKED` / `UNSUPPORTED_COUNTRY` behave as today); pasting a full code into the code boxes (a separate follow-up).
 
@@ -23,7 +23,7 @@ They cover today's screens, choosing a channel (signup phone page and Manage Pro
 ```mermaid
 flowchart LR
     subgraph Signup
-        P["Phone<br/><br/>(Continue with SMS / WhatsApp)"] --> B[Biometric]
+        P["Phone<br/><br/>(Continue with WhatsApp / SMS)"] --> B[Biometric]
     end
     subgraph Manage Profile
         PR[Profile / Edit / Backup code] --> C2["Verify your phone number<br/><br/>(existing screen, now two buttons)"]
@@ -46,8 +46,8 @@ Entry points are unchanged: signup code entry only after the biometric step, Man
 
 **Signup phone page.** Today's single **Continue** becomes two buttons, both gated by today's consent checkbox and number validation:
 
-- **Continue with SMS** — filled, primary, with an SMS icon. The default.
-- **Continue with WhatsApp** — outlined, secondary, with the WhatsApp icon.
+- **Continue with WhatsApp** — filled, primary, on top, with the WhatsApp icon. The suggested choice.
+- **Continue with SMS** — outlined, secondary, below it, with an SMS icon.
 
 Either one runs today's Continue (`start_configuration`), and the choice is carried through the biometric step to code entry, which sends the code when it opens, as today.
 
@@ -55,7 +55,7 @@ The `whatsapp_otp` toggle only comes back from `start_configuration`, so on a fi
 
 **WhatsApp picked but the toggle is off:** the code goes by SMS (the request is today's, with no body). Code entry shows the SMS status line plus an info message: "WhatsApp isn't available right now, so we sent your code by SMS."
 
-**Manage Profile send screen.** Its single **Send code** becomes **Send by SMS** (filled) and **Send by WhatsApp** (outlined). The toggle is known here, so toggle off keeps today's single button. The number stays masked, as today.
+**Manage Profile send screen.** Its single **Send code** becomes **Send by WhatsApp** (filled, on top) and **Send by SMS** (outlined, below). The toggle is known here, so toggle off keeps today's single button. The number stays masked, as today.
 
 Neither screen's buttons are ever disabled for a cooldown; the cooldown lives on code entry.
 
@@ -103,7 +103,7 @@ When ConnectID answers a WhatsApp send with `WHATSAPP_UNAVAILABLE` (WhatsApp not
   - **Go back** (outlined): returns to where the channel was chosen — the phone page in signup, the send screen in Manage Profile. System Back does the same; tapping outside does not close the dialog.
 - **The cooldown is cleared**, because no code was sent.
 
-Users without WhatsApp usually get **no error**: Meta accepts the send and the message is never delivered. They wait out the timer and use **Send by SMS instead**, as the design doc expects. SMS stays the default so few users reach this.
+Users without WhatsApp usually get **no error**: Meta accepts the send and the message is never delivered. They wait out the timer and use **Send by SMS instead**, as the design doc expects. With WhatsApp as the suggested choice, more users reach this than if SMS were first; the analytics below measure how many.
 
 ## API contract (ConnectID, CCCT-3031)
 
@@ -131,7 +131,7 @@ With the toggle on, the app sends `channel` on every send through these endpoint
 
 - **Back navigation & entry points:** see the Back table above. Opening code entry during the cooldown never sends; Continue on the phone page always starts fresh.
 - **Session & auth:** signup uses the configuration session token, Manage Profile the signed-in user's credentials, as today. Nothing new needs auth.
-- **Toggle unknown on the phone page:** some users see **Continue with WhatsApp** while the toggle is off; they get the SMS fallback and its info message.
+- **Toggle unknown on the phone page:** some users see **Continue with WhatsApp** while the toggle is off. Since it's the suggested button, most of them will tap it; they get the SMS fallback and its info message.
 - **Lifecycle & retained state:** the chosen channel lives in the signup session data; cooldown state lives in an activity-scoped holder backed by saved state (contents in Implementation notes), so both survive Back, re-entering code entry, rotation and process death. With the toggle off, code entry keeps its own timer state exactly as today.
 - **Form factors:** phone and tablet, both orientations, using the existing layouts' scrolling.
 - **Failure & connectivity:** no network on send shows today's network error, and the cooldown runs as it does today. `WHATSAPP_UNAVAILABLE` and `WHATSAPP_SEND_FAILED` are the only failures that clear it.
@@ -149,7 +149,7 @@ The dialog being shown is a failed request with `error_code=WHATSAPP_UNAVAILABLE
 
 ## Rejected alternatives
 
-The chosen design is **pick before sending, two buttons on existing screens, SMS filled and WhatsApp outlined**.
+The chosen design is **pick before sending, two buttons on existing screens, WhatsApp filled on top and SMS outlined below**.
 
 | Alternative | Pros | Cons |
 |---|---|---|
@@ -159,7 +159,8 @@ The chosen design is **pick before sending, two buttons on existing screens, SMS
 | **Cooldown states on the choice buttons** (disabled with countdown) | User sees why a channel is unavailable | Continue on the phone page starts a new session anyway, so the old code is unusable; all cooldown messaging on code entry is simpler |
 | **SMS / WhatsApp chips** above the code boxes | Compact; one screen | Easy to miss which is selected; a toggle-like control that also sends a code is surprising; no chip component in the UI kit |
 | **"Didn't get a code?" bottom sheet** listing channels | Keeps code entry clean; room to explain each channel | Hidden behind an extra tap; WhatsApp not visible up front |
-| **Two outlined buttons** of equal weight | Neutral choice | Doesn't signal SMS as the default, which the design doc requires |
+| **Two outlined buttons** of equal weight | Neutral choice | Doesn't steer users to WhatsApp, which review asked for |
+| **SMS filled on top, WhatsApp outlined** (the design doc's default) | Fewer users without WhatsApp wait out the timer; `sms_method` stays first for cost | Review asked for WhatsApp first, to move users onto it |
 | **ConnectID falls back to SMS after a timeout** | Catches users without WhatsApp automatically | Needs Meta delivery webhooks and a wait time; the design doc defers it |
 | **New WhatsApp-only send endpoint** | No change to existing endpoints | Duplicates rate limiting and OTP storage; two endpoints to keep in step |
 
@@ -224,7 +225,7 @@ The chosen design is **pick before sending, two buttons on existing screens, SMS
 
 ### Signup phone page
 
-- Add **Continue with WhatsApp** to `screen_personalid_phoneno.xml` below the existing button, using `NegativeButtonStyle` (`styles.xml:259`, the outlined pill code entry already uses in `screen_personalid_phone_verify.xml`), hidden by default, so it matches the existing all-caps pill. `Widget.CommCare.Button.Outlined` is sentence case with square corners and would not match. With it shown, the existing button's label becomes **Continue with SMS**.
+- Add **Continue with SMS** to `screen_personalid_phoneno.xml` below the existing button, using `NegativeButtonStyle` (`styles.xml:259`, the outlined pill code entry already uses in `screen_personalid_phone_verify.xml`), hidden by default, so it matches the existing all-caps pill. `Widget.CommCare.Button.Outlined` is sentence case with square corners and would not match. With it shown, the existing filled button becomes **Continue with WhatsApp**; with it hidden, the existing button stays today's **Continue** (SMS).
 - Show both buttons when the toggle is unknown (`featureReleaseToggles == null` on the current session data) or on; show today's single **Continue** when an earlier `start_configuration` returned toggles without `whatsapp_otp` active. `ReleaseToggleHelper` treats null as off today, so add a check that tells "unknown" from "off".
 - Both buttons share today's enable rules (`updateContinueButtonState` `:286`) and both are disabled while a request is in flight.
 - Add a WhatsApp vector drawable (the standard glyph, single tint; no existing one in the app) and use it on every WhatsApp button and the "Send by WhatsApp instead" link.
@@ -232,7 +233,7 @@ The chosen design is **pick before sending, two buttons on existing screens, SMS
 
 ### Manage Profile send screen
 
-- Add **Send by WhatsApp** to `fragment_personalid_send_otp.xml` with `NegativeButtonStyle`, matching the existing all-caps **Send code** pill, hidden by default so the email send screen and toggle-off stay unchanged. With the toggle on, the existing button reads **Send by SMS**.
+- Add **Send by SMS** to `fragment_personalid_send_otp.xml` below the existing button with `NegativeButtonStyle`, matching the existing all-caps **Send code** pill, hidden by default so the email send screen and toggle-off stay unchanged. With the toggle on, the existing filled button reads **Send by WhatsApp**.
 - Each button navigates to code entry with its channel. No cooldown logic here.
 
 ### Code-entry changes
