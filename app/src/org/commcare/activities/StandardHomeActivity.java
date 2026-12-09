@@ -521,7 +521,7 @@ public class StandardHomeActivity extends SessionAwareCommCareActivity<SyncDeleg
         menuIdToAnalyticsEvent.put(R.id.action_update_commcare,
                 AnalyticsParamValue.ITEM_UPDATE_CC_PLATFORM);
         menuIdToAnalyticsEvent.put(R.id.action_clear_user_data,
-                AnalyticsParamValue.ITEM_CLEAR_USER_DATA);
+                AnalyticsParamValue.ITEM_PRACTICE_MODE_CLEAR_USER_DATA);
         return menuIdToAnalyticsEvent;
     }
 
