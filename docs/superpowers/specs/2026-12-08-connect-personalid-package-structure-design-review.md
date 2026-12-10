@@ -1,0 +1,335 @@
+# Feature-Based Package Structure for Connect and PersonalID
+
+Jira: [CCCT-2443](https://dimagi.atlassian.net/browse/CCCT-2443) (epic CCCT-2914)
+
+## Problem
+
+Connect and PersonalID code is spread across Android-component packages (`activities.connect`,
+`fragments.personalId`, `views.connect`, `adapters`, `preferences`, `pn`, …), mixed in with CommCare
+code. Nobody can tell from the package tree what Connect owns, crash and coverage metrics can't be
+filtered by product, and an AI agent pointed at "the Connect code" has no single place to look.
+
+## Approach
+
+Move every Connect and PersonalID class, with its unit tests, under two feature-based roots,
+`org.commcare.connect` and `org.commcare.personalid`. Each root has one package per feature plus a
+`core` package for code that two or more of its features share. The moves happen one feature package
+per PR. A script generates each PR as pure renames plus the import and reference edits the renames
+force, with no logic changes. Small compatibility PRs, shipped in the same release, keep background
+jobs and old tray notifications working.
+
+## Target structure
+
+```
+org.commcare.connect
+  opportunity    job list, job intro, opportunity home, deep-link invite
+  learn          learn progress, modules
+  delivery       delivery home/dashboard/visits, payment screen, job-fragment bases
+  core           shared by 2+ Connect features
+    ui             ConnectActivity, unlock fragment, sync dialogs
+    views          shared custom views
+    viewmodel      shared view models
+    navigation     nav helper, opportunity navigator/surface contracts
+    launch         app launch controller and outcomes
+    db             Connect-only database helpers (jobs, tasks)
+    repository     repository, request manager, sync preferences
+    network        Connect API client/service/endpoints (+ models, parser)
+    utils          constants, app/money/date utils, job preferences
+
+org.commcare.personalid
+  signup         PersonalIdActivity, phone/OTP/name/photo/biometric/backup-code, signup email screens
+  profile        profile activity + screens, demographic, photo, profile email screens
+  workhistory    work-history activity, fragments, adapters
+  messaging      messaging activity, channels, chat, attachments, attachment worker
+  notifications  inbox, notification sync worker + manager, channel-key worker, PN API helper, task stack
+  core           shared by 2+ PersonalID features
+    ui             code view, workflow enums
+      base           base fragments shared by signup and profile
+    session        session manager, app state, user preferences
+    model          session data, demographic profile
+    auth           OTP, biometrics, unlock, credential provider
+    db             encrypted database helpers, schema manager, upgrader (also used by Connect)
+    network        PersonalID API client/handler, SSO (+ parser)
+      base           network base classes (also used by Connect)
+    workers        heartbeat and release-toggle workers
+    utils          email, release-toggle, compatibility, analytics helpers
+```
+
+### Placement rules
+
+- **Dependency direction.** `connect` may depend on `personalid`, never the reverse. That is why the
+  database infrastructure and the network base classes, which both products use, live in
+  `personalid.core`.
+- **`core` is for shared code only.** A class goes in `core` only if two or more features of that
+  root use it when it is added. If only one feature still uses it, it moves into that feature.
+- **Base classes** stay in the feature that uses them. If two or more features share one, it goes
+  in `core.<layer>.base`. Feature packages have no `base` sub-package.
+- **Feature packages are flat**, apart from existing groupings such as `profile.demographic`.
+- **Persisted database models never move.** New ones go next to the existing models.
+- **Tests sit in the same package as the class they test.** Localisation tests stay where the l10n
+  CI job looks for them.
+
+## Class moves
+
+
+### connect.opportunity
+
+| Group | Classes | From |
+|---|---|---|
+| Screens | `ConnectOpportunityHomeFragment`, `ConnectOpportunityListFragment`, `ConnectJobIntroFragment` | `connect`, `fragments.connect` |
+| Home state and menu | `ConnectOpportunityHomeState`, `ConnectOpportunityHomeStateController`, `OpportunityHomeAppActionsMenu` | `connect` |
+| View models | `ConnectOpportunityHomeViewModel`, `ConnectJobsListViewModel`, `ConnectJobIntroViewModel` | `connect.viewmodel` |
+| List adapter and items | `ConnectOpportunityListAdapter`, `ConnectJobListItem`, `ConnectLoginJobListModel` | `adapters`, `models.connect` |
+| Deep links | `DeepLinkHelper` | `connect.utils` |
+
+### connect.learn
+
+| Group | Classes | From |
+|---|---|---|
+| Screens | `ConnectLearningProgressFragment`, `ConnectLearnModulesBottomSheet` | `fragments.connect` |
+| View model | `ConnectLearningProgressViewModel` | `connect.viewmodel` |
+| Adapter and views | `ConnectLearnModuleAdapter`, `ConnectLearnProgressView`, `ConnectLearnCompleteView` | `adapters`, `views.connect` |
+
+### connect.delivery
+
+| Group | Classes | From |
+|---|---|---|
+| Screens | `ConnectDeliveryHomeFragment`, `…DashboardFragment`, `…MoreFragment`, `…VisitsFragment`, `…VisitsDetailFragment`, `…PaymentFragment` | `fragments.connect` |
+| Job-fragment bases (used only by delivery) | `BaseConnectFragment`, `ConnectJobFragment` | `fragments.base`, `fragments.connect` |
+| View model | `ConnectDeliveryHomeViewModel` | `connect.viewmodel` |
+| Adapters | `ConnectDeliveryPaymentUnitAdapter`, `ConnectProgressJobSummaryAdapter` | `adapters` |
+| Non-persisted models | `ConnectDeliveryDetails`, `ConnectDeliveryPaymentSummaryInfo` | `models.connect`, `android.database.connect.models` |
+| Views | `ConnectInfoHalfCard`, `ConnectTaskCard`, `ConnectTaskPresenter` | `views.connect` |
+
+### connect.core
+
+| Sub-package | Classes | From |
+|---|---|---|
+| `ui` | `ConnectActivity`, `ConnectUnlockFragment`, `ConnectDialogCoordinator`, `ConnectSyncFeedback`, `ConnectSyncProgressDialog`, `ConnectSyncResultDialog` | `activities.connect`, `fragments.connect`, `connect`, `views.connect` |
+| `views` | Cards (`ConnectCtaBar`, `ConnectInfoCard`, `ConnectProgressCard`, `ConnectSuccessFailureCard`, `ConnectSyncStatusCard`, `OpportunitySyncCardState`, `ConnectCertificateBinder`); progress bars (`CircleProgressBar`, `LinearProgressBar`, `SemiCircleProgressBar`, `SemiCircleArcView`) | `views.connect` |
+| `viewmodel` | `ConnectAppInstallViewModel`, `ConnectAppSyncStatusViewModel`, `ViewModelExtensions` | `connect.viewmodel` |
+| `navigation` | `ConnectNavHelper`, `ConnectOpportunityNavigator`, `ConnectOpportunitySurface`, `ConnectSyncBannerHost` | `connect` |
+| `launch` | `ConnectAppLaunchController`, `ConnectAppLauncher`, `ConnectAppLaunchListener`, `AppLaunchFailure`, `LaunchOutcomeRouter` | `connect` |
+| `db` | `ConnectJobUtils`, `JobStoreManager`, `ConnectTaskUtils` | `connect.database` |
+| `repository` | All of `connect.repository` (`ConnectRepository`, `ConnectRequestManager`, `ConnectSyncPreferences`, `DataState`, `RefreshPolicy`) | `connect.repository` |
+| `network` (+ `models`, `parser`) | `ConnectNetworkClient`, `ConnectApiService`, `ConnectApiEndpoints`; all response models; all parsers except release toggles | `connect.network.connect` (+ `.models`, `.parser`) |
+| `utils` | `ConnectConstants`, `ConnectAppUtils`, `ConnectMoneyUtils`, `ConnectDateUtils`, `ConnectJobPreferences` | `connect`, `preferences` |
+
+### personalid.signup
+
+| Group | Classes | From |
+|---|---|---|
+| Activity and view model | `PersonalIdActivity`, `PersonalIdSessionDataViewModel` | `activities.connect` (+ `.viewmodel`) |
+| Phone, name, photo, biometrics | `PersonalIdPhoneFragment`, `PersonalIdPhoneVerificationFragment`, `PersonalIdNameFragment`, `PersonalIdPhotoCaptureFragment`, `PersonalIdBiometricConfigFragment` | `fragments.personalId` |
+| Backup code | `PersonalIdBackupCodeFragment`, `PersonalIdAccountConfigSetNewBackupCodeFragment` | `fragments.personalId` |
+| Email | `PersonalIdEmailFragment`, `PersonalIdConfigurationSendEmailOtpFragment`, `PersonalIdConfigurationEmailVerificationFragment` | `fragments.personalId` |
+| Messages and recovery | `PersonalIdMessageFragment`, `PersonalIdRecoveryCompleter` | `fragments.personalId`, `personalId` |
+
+### personalid.profile
+
+| Group | Classes | From |
+|---|---|---|
+| Profile screens and base | Everything in `personalId.profile`, including `BasePersonalIdProfileFragment`; `BasePersonalIdSetNewBackupCodeFragment` goes to `core.ui.base` instead | `personalId.profile` |
+| Demographics (stay as `profile.demographic`) | Everything in `personalId.profile.demographic`; `DemographicProfile` goes to `core.model` instead | `personalId.profile.demographic` |
+| Photo | `PersonalIdPhotoUpdater` | `personalId.photo` |
+| Email screens | `PersonalIdProfileSendEmailOtpFragment`, `PersonalIdProfileEmailVerificationFragment`, `PersonalIdEmailVerificationForgotBackupCodeFragment` | `fragments.personalId` |
+
+### personalid.workhistory
+
+| Group | Classes | From |
+|---|---|---|
+| Activity and view model | `PersonalIdWorkHistoryActivity`, `PersonalIdWorkHistoryViewModel` | `activities.connect` (+ `.viewmodel`) |
+| Screens and adapters | `WorkHistoryEarnedFragment`, `WorkHistoryPendingFragment`, `WorkHistoryEarnedAdapter`, `WorkHistoryPendingAdapter`, `WorkHistoryViewPagerAdapter` | `fragments.personalId`, `adapters` |
+| Feature flag | `PersonalIdFeatureFlagChecker` | `personalId` |
+
+### personalid.messaging
+
+Messaging lives under PersonalID because it uses no Connect code, any PersonalID user with a channel
+sees it, and it calls PersonalID's messaging API.
+
+| Group | Classes | From |
+|---|---|---|
+| Activity | `ConnectMessagingActivity` | `activities.connect` |
+| Screens and adapters | Everything in `fragments.connectMessaging`; `ConnectMessageAdapter`, `ChannelAdapter` | `fragments.connectMessaging`, `adapters` |
+| Messaging logic and attachments | `MessageManager`; everything in `connect.messaging` | `connect`, `connect.messaging` |
+| Storage helpers | `ConnectMessagingDatabaseHelper`, `ConnectMessagingAttachmentDatabaseHelper`, `ConnectMessagingAttachmentFileStore` | `connect.database` |
+| Worker and preferences | `ConnectMessagingAttachmentDownloadWorker`, `ConnectMessagingPreferences` | `connect.workers`, `preferences` |
+
+### personalid.notifications
+
+| Group | Classes | From |
+|---|---|---|
+| Inbox screen | `PushNotificationActivity`, `PushNotificationViewModel`, `PushNotificationAdapter` | `activities`, `activities.connect.viewmodel`, `adapters` |
+| Sync workers | `NotificationsSyncWorkerManager`, `NotificationsSyncWorker`, `MessagingChannelsKeySyncWorker`, `PNApiResponseStatus` | `pn.workermanager`, `pn.workers` |
+| Tray helpers | `NotificationTaskStack`, `NotificationHomeResolver`, `NotificationBroadcastHelper` | `pn.helper` |
+| API, storage, preferences | `PushNotificationApiHelper`, `PushNotificationHelper`, `NotificationRecordDatabaseHelper`, `NotificationPrefs` | `utils`, `connect.database`, `preferences` |
+
+### personalid.core
+
+| Sub-package | Classes | From |
+|---|---|---|
+| `ui` | `PersonalIdWorkflow`, `BackupCodeWorkflow`, `EmailWorkFlow`, `BackupCodeReminderDialog`, `NumericCodeView`, `NumericCodeViewExt` | `fragments.personalId`, `personalId`, `views.connect` |
+| `ui.base` | `BasePersonalIdFragment` and the phone-verification, backup-code, email-verification, send-email-OTP and set-new-backup-code base fragments; each is used by both signup and profile | `fragments.personalId`, `personalId.profile` |
+| `session` | `PersonalIdSessionManager`, `PersonalIdAppLinkPromptHelper`, `PersonalIdAppStateEvaluator`, `PersonalIdUserPreferences` | `connect`, `personalId` |
+| `model` | `PersonalIdSessionData` (not persisted), `DemographicProfile` | `android.database.connect.models`, `personalId.profile.demographic` |
+| `auth` | OTP (`OtpManager`, `OtpAuthService`, `FirebaseAuthService`, `PersonalIdAuthService`, `OtpVerificationCallback`, `OtpErrorType`, `OtpWaitFormatter`, `SMSBroadcastReceiver`); device auth (`BiometricsHelper`, `PersonalIdUnlocker`, `PersonalIdCredentialProvider`) | `utils`, `connect`, `personalId` |
+| `db` | `ConnectDatabaseHelper`, `ConnectDatabaseUtils`, `ConnectAppDatabaseUtil`, `ConnectUserDatabaseUtil`, `ConnectDatabaseSchemaManager`, `ConnectDatabaseUpgrader`, `DatabaseConnectOpenHelper` | `connect.database`, `models.database.connect` |
+| `network` | API (`ApiPersonalId`, `PersonalIdApiClient`, `PersonalIdApiEndpoints`, `PersonalIdApiService`, `PersonalIdApiHandler`, `PersonalIdApiErrorBody`); SSO and tokens (`ConnectSsoHelper`, `ConnectSsoSyncHelper`, `SsoToken`, `TokenExceptionHandler`, `TokenUnavailableException`, `LoginInvalidatedException`) | `connect.network.personalId` |
+| `network.base` | Everything in `connect.network.base` (`BaseApi`, `BaseApiHandler`, `BaseApiResponseParser`, `PersonalIdOrConnectApiErrorHandler`, `NetworkUtils`, …); `BaseConnectView` | `connect.network.base`, `interfaces.base` |
+| `network.parser` | Everything in `connect.network.personalId.parser`; `ConnectReleaseTogglesParser` | `connect.network.personalId.parser`, `connect.network.connect.parser` |
+| `workers` | `ConnectHeartbeatWorker`, `ConnectReleaseTogglesWorker`, the new worker migration | `connect.workers` |
+| `utils` | Email (`EmailHelper`, `EmailOfferHelper`); release toggles (`ReleaseToggleHelper`); device and reminders (`PersonalIdDeviceCompatibility`, `PersonalIdBackupCodeReminderHelper`); analytics mappers (`OtpAnalyticsMapper`, `AccountSecurityAnalyticsMapper`); `ConnectActivityCompleteListener`, a generic completion callback used mostly by PersonalID code | `fragments.personalId`, `connect`, `personalId`, `utils` |
+
+### Not moving
+
+| Classes | Why |
+|---|---|
+| All persisted Connect models, including `ConnectKeyRecord*`, `PushNotificationRecord*` and `PersonalIdWorkHistory` | Renaming a stored class means registering it in shared CommCare storage code, which costs a lot and gains nothing |
+| Shared CommCare screens with Connect/PersonalID branches: `LoginActivity`, `StandardHomeActivity` (and their UI controllers), `DispatchActivity`, `CommCareSetupActivity`, `SelectInstallModeFragment` | Shared code |
+| Navigation drawer (`BaseDrawerActivity`, `BaseDrawerController`, …) | Base of every CommCare screen |
+| Firebase messaging service and helpers (`FirebaseMessagingUtil`, `FirebaseMessagingDataSyncer`, …) and `PushNotificationLaunchActivity` | CommCare HQ data-sync push uses them without PersonalID |
+| `views.notifications` | CommCare's own app notifications |
+| Login engine, startup flow, `IntegrityReporterWorker`, and shared utilities that call into Connect/PersonalID | Shared code; only their imports change |
+
+## Delivery
+
+| Step | What | Order |
+|---|---|---|
+| R | Rename the existing `org.commcare.personalId` root to lowercase `personalid` | First |
+| L | Add nav-graph labels to the two messaging viewer screens (see analytics trade-off) | With R |
+| S | Create the empty target packages, each with a description of what belongs there, and add the conventions to `AGENTS.md`, so new code goes into the new layout from then on | After R |
+| T | Move tooling: a mapping file per phase and a script that generates each move PR | After S |
+| A1 | Switch dashboards and saved BigQuery queries that group Connect/PersonalID screens by `screen_class` to the simple class name, and make crash queries that filter by package match both old and new packages | Before the first move phase; not a code PR |
+| C1–C3 | `connect.learn`, `connect.delivery`, `connect.opportunity` | Any order, after T |
+| P1–P3 | `personalid.workhistory`, `personalid.profile`, `personalid.signup` | Any order, after T |
+| P4 | `personalid.messaging` | After the leaf phases |
+| P5 | `personalid.notifications` | After the leaf phases |
+| C4 | `connect.core`; widest import fan-out | Quiet window |
+| P6 | `personalid.core`; widest import fan-out | Quiet window |
+| N | Rename the messaging classes (see below) | After all moves |
+| D | Update docs to the final package and class names | Last, after N |
+| A2 | Add a lookup from N's mapping file that merges each renamed messaging screen's old and new simple names; narrow crash queries to the final packages | Last, after N; not a code PR |
+
+- **Each move PR has three commits:** (1) file moves only, which git shows as pure renames; (2) the
+  `package`, import and fully-qualified-name edits in code, the manifest, nav graphs and layouts;
+  (3) lint fixes on the touched files.
+- **Conflicts are handled by regenerating, not rebasing.** If master changes, the script is rerun on
+  fresh master. Move PRs can be open in parallel, but they merge one at a time.
+- **Compat work is not part of the move PRs**, so those stay pure renames. P4, P5, C4, P6 and N each
+  get a compat PR (P4c, P5c, C4c, P6c, Nc; contents under Compatibility), a small, normally reviewed
+  code change. It is opened stacked on its move PR, reviewed alongside it, and merged straight after
+  it, never with a release cut between the two. Whichever compat PR merges first adds
+  the worker migration; the later ones add entries to it.
+- **Each phase is announced and gets a short freeze on its package**, aiming for about a day from
+  generation to merge. Branches in progress rebase afterwards. Git's rename detection carries their
+  edits to the new paths, so the remaining conflicts are import lines.
+- **A check command** fails if old class names remain, if a vacated package gets new files, or if a
+  path uses the old `personalId/` casing.
+
+### Messaging class rename (N)
+
+The moves keep class names, so after P4 the messaging classes in `personalid.messaging` still carry a
+`Connect` prefix. The last code change replaces that prefix with `PersonalId` in the 36 non-persisted
+`ConnectMessaging…` and `ConnectMessage…` classes, for example `ConnectMessagingActivity` →
+`PersonalIdMessagingActivity` and `ConnectMessageChannelListFragment` →
+`PersonalIdMessageChannelListFragment`. One exception: `ConnectMessageFragment` (the chat screen)
+becomes `PersonalIdMessageChatFragment`, because `PersonalIdMessageFragment` already exists as a
+signup screen.
+
+## Compatibility
+
+Two kinds of data on a device hold class names, and both would break when a class moves.
+
+### Background jobs
+
+**Approach.** WorkManager stores each job's worker class name, and a job whose class can't be found
+fails; a periodic one then never runs again. A one-time migration at app start, with an entry per
+moved worker:
+1. cancels every job saved under the worker's old class name;
+2. schedules the worker's periodic job again under the new class (heartbeat, release toggles,
+   notification sync), using the existing scheduling code and its conditions, such as PersonalID being
+   signed in.
+
+No old classes are kept. The only edit to shared app code is the one call that starts the migration.
+
+**Accepted loss.** One-time jobs waiting at the moment of the update are dropped; WorkManager can't
+rebuild them. Only users with such a job pending at that moment are affected: a sync started by a push
+(delivery, learning, opportunities) doesn't run or raise its notification, and its data refreshes
+when the user next opens that screen; a message attachment download waits until the chat is opened.
+
+| Compat PR | Workers handled | Periodic job scheduled again | One-time jobs dropped |
+|---|---|---|---|
+| P4c | Adds the migration; message attachment download | — | Attachment downloads |
+| P5c | Notification sync, channel-key sync | Notification sync | Push-started syncs; channel-key sync |
+| P6c | Heartbeat, release toggles | Heartbeat; release-toggle fetch | One-time release-toggle fetch |
+| Nc | Attachment download under its P4-era name | — | Attachment downloads |
+
+**Testing.**
+- Unit tests: a job saved under the old name is cancelled; the periodic job is scheduled again under
+  the new class, even if the old one already failed; each entry runs only once.
+- Developer upgrade test, per compat PR, on a device with adb:
+  1. Install a debug build of the previous release and sign in to PersonalID.
+  2. Confirm with `adb shell dumpsys jobscheduler` that the periodic jobs the PR handles are scheduled.
+  3. Install the new build and open the app once.
+  4. Confirm the periodic jobs are scheduled again under the new class and run.
+
+### Tray notifications
+
+Notifications posted before the update name `ConnectActivity` or `ConnectMessagingActivity`. A manifest
+alias at each old name sends taps to the moved activity, and the notification back-stack logic
+recognises the old names. The aliases are cheap and stay permanently. Other moved activities are never
+stored in notifications, so they need no alias.
+
+| Compat PR | Work | QA upgrade check |
+|---|---|---|
+| C4c | Alias for `ConnectActivity`; back-stack logic recognises its old name | Before upgrading, receive a Connect opportunity notification and leave it in the tray. After upgrading, tap it: it opens the opportunity screen with the usual back stack. |
+| P4c | Alias for `ConnectMessagingActivity`; back-stack logic recognises its old name | Same, with a new-message notification: it opens the message channel. |
+| Nc | Alias for the activity's P4-era name (before N renames it to `PersonalIdMessagingActivity`); the P4c alias is pointed at the renamed class | Same as P4c, on an upgrade from the release that contains P4. |
+
+## Decisions and alternatives
+
+| Decision | Alternatives | Why |
+|---|---|---|
+| Scripted moves, one PR per package | IDE refactoring, then splitting commits by hand; one big-bang PR | A scripted PR can be regenerated on fresh master instead of rebased. A big-bang PR would mean reviewing 230+ files at once and blocking everyone. |
+| Two roots, with `connect` depending on `personalid` | One shared root; allowing both directions | PersonalID is the base layer. Shared infrastructure sits under it, so the dependency cycle isn't built into the new layout. |
+| Messaging under PersonalID | `connect.messaging` | Messaging has no Connect dependencies and is available without Connect. Placing it under `connect` would create six PersonalID → Connect imports on day one. |
+| Lowercase `personalid` | Keep the camelCase `personalId` | Matches Java/Kotlin naming. Today the root holds 30 classes; after the migration it would hold about 200. |
+| Persisted models stay where they are | Move them with their features | Moving them would need edits to shared storage code, for no benefit. |
+| Cancel and reschedule moved workers' jobs at app start | A renaming worker factory that runs stored jobs under the moved class | Simpler, and leaves WorkManager's configuration and start-up untouched. Costs the one-time jobs pending at the update, a limited loss. |
+| Class names are unchanged during moves; messaging classes are renamed in a final PR | Rename while moving; rename messaging inside P4 | Keeps every move PR a pure rename. Doing the rename last costs a second alias, a second migration entry and a second analytics break for messaging. |
+
+## Trade-offs and risks
+
+- **Analytics.** For fragments in nav graphs, `screen_class` is the full class name, so it changes at
+  the release that moves the fragment. `screen_name` can't replace it: it is the translated nav
+  label, so it varies by language, and three pairs of screens share a label.
+  - Dashboards should group by the simple class name (the part after the last dot), which is unique
+    per screen and unchanged by the moves.
+  - N renames 36 messaging classes, so those screens' simple names change once; N's mapping file
+    gives the old and new names for a lookup.
+  - PR L labels the two messaging viewers so their `screen_name` is no longer a raw class name.
+
+  Each move release should list which screens changed.
+- **Some PersonalID → Connect imports remain** after the moves: `ConnectConstants`, `ConnectJobUtils`,
+  `ConnectNavHelper`, `ConnectRepository`/`DataState` and `ConnectJobRecord.STATUS`, used mostly by
+  notifications and work history to route into Connect screens. Removing them needs code changes, so
+  it is a follow-up.
+- **Every phase freezes its package briefly.** The `core` phases touch the most callers, so they go
+  last and run in quiet windows.
+
+## Out of scope
+
+- Any user-facing or behaviour change, and any Java → Kotlin conversion.
+- Changes to base classes or code shared with CommCare, beyond import updates.
+- Splitting classes, such as taking the Connect push handlers out of `FirebaseMessagingUtil`.
+
+## What changes for the team
+
+- **Where new classes go:** new Connect and PersonalID classes go in the new packages as soon as the
+  empty packages land (step S). `AGENTS.md` steers AI agents the same way.
+- **Analytics:** dashboards that use `screen_class` for Connect or PersonalID screens switch to the
+  simple class name in step A1, before the first move, so they keep working through the migration;
+  A2 merges the renamed messaging screens after N.
+- **QA:** each release containing C4c, P4c or Nc gets an upgrade check that notifications posted
+  before the update still open the right screen (see Tray notifications). Background jobs are
+  checked by the developer with adb (see Background jobs).
