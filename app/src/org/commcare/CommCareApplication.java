@@ -1263,10 +1263,6 @@ public class CommCareApplication extends Application implements LifecycleEventOb
         return new AndroidPackageUtils();
     }
 
-    public boolean isNsdServicesEnabled() {
-        return true;
-    }
-
     public void customiseOkHttp() {
         CommCareNetworkServiceGenerator.customizeRetrofitSetup(new OkHttpBuilderCustomConfig());
     }

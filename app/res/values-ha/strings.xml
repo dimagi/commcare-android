@@ -339,7 +339,6 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
     <string name="connect_payment_dialog_no">A\'a</string>
     <string name="connect_payment_dialog_yes">Ee</string>
     <string name="connect_payment_revert">Komawa</string>
-    <string name="connect_deactivate_account">Kashe Asusu</string>
     <string name="connect_job_tile_daily_limit_description">An cimma Iyakar Kullum. Babu Biyan Kuɗi don ƙaddamar da fom ɗin</string>
     <string name="connect_in_progress">Ana kai</string>
     <string name="connect_new_opportunities">Sabbin Damammaki</string>
@@ -537,7 +536,6 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
     <string name="install_get_started_message">Shigar da manhajarka ta farko don farawa.</string>
     <string name="install_via_qr_code">Shigar ta lambar QR</string>
     <string name="install_via_app_code">Shigar ta lambar manhaja</string>
-    <string name="install_from_local">Shigar daga cibiyar sadarwa ta gida</string>
     <string name="install_keep_trying">Ci gaba da kokari idan haɗin ya katse</string>
     <string name="install_manual">Da fatan za a shigar da URL</string>
     <string name="install_ready_top">Kusan an gama!</string>
@@ -553,7 +551,6 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
     <string name="install_code_hint">Shigar da lambar a nan</string>
     <string name="install_perms_rationale_message">CommCare yana buƙatar aƙalla izinin karantawa da rubutawa a ma\'aji na waje don adana ƙaddamarwar fom.</string>
     <string name="install_perms_denied_message">An ƙi izini masu mahimmanci sau %1$s.\n\n Idan neman izini a nan ya gaza, da fatan za a kunna izini a ƙarƙashin saitunan Android.</string>
-    <string name="install_choose_local_app">Manhajojin da Ake Da Su</string>
     <string name="install_wrong_code">Lambar manhajar da ka shigar ba ta da kyau. Da fatan za a gwada leƙa code-bar ko shigar da lamba mai kyau.</string>
     <string name="install_invalid_launch">Ƙaddamar CommCare mara inganci. Manhajojin waje yakamata su yi amfani da aikin VIEW don ƙaddamar da CommCare.</string>
     <string name="menu_archive">Shigarwa Ba Tare Da Haɗi Ba</string>
