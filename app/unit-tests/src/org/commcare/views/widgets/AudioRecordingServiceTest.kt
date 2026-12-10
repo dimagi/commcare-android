@@ -5,16 +5,10 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.mockk.every
-import io.mockk.mockkStatic
-import io.mockk.unmockkStatic
 import org.commcare.CommCareTestApplication
-import org.commcare.preferences.DeveloperPreferences
 import org.commcare.preferences.PrefValues
 import org.commcare.views.widgets.AudioRecordingService.RecordingState
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -30,21 +24,11 @@ import java.time.Duration
 @RunWith(AndroidJUnit4::class)
 class AudioRecordingServiceTest {
 
-    @Before
-    fun stubQualityProfile() {
-        mockkStatic(DeveloperPreferences::class)
-        every { DeveloperPreferences.getAudioQualityProfile() } returns PrefValues.AUDIO_QUALITY_DEFAULT
-    }
-
-    @After
-    fun unstubQualityProfile() {
-        unmockkStatic(DeveloperPreferences::class)
-    }
-
     private fun startCommandIntent() =
         Intent(ApplicationProvider.getApplicationContext(), AudioRecordingService::class.java).apply {
             putExtra(AudioRecordingService.RECORDING_FILENAME_EXTRA_KEY, RECORDING_FILE_NAME)
             putExtra(AudioRecordingService.PAUSE_SUPPORTED_EXTRA_KEY, true)
+            putExtra(AudioRecordingService.QUALITY_PROFILE_EXTRA_KEY, PrefValues.AUDIO_QUALITY_DEFAULT)
         }
 
     private fun startedService(intent: Intent = startCommandIntent()): AudioRecordingService =
@@ -149,6 +133,11 @@ class AudioRecordingServiceTest {
     fun `file name is reported for a rebinding UI`() {
         val service = startedService()
         assertEquals(RECORDING_FILE_NAME, service.fileName)
+    }
+
+    @Test(expected = NullPointerException::class)
+    fun `a start without the quality profile the file was named for fails`() {
+        startedService(startCommandIntent().apply { removeExtra(AudioRecordingService.QUALITY_PROFILE_EXTRA_KEY) })
     }
 
     companion object {
