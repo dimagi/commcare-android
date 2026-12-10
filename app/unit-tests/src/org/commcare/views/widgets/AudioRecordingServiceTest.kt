@@ -23,7 +23,6 @@ import java.time.Duration
 @Config(application = CommCareTestApplication::class, sdk = [Build.VERSION_CODES.N])
 @RunWith(AndroidJUnit4::class)
 class AudioRecordingServiceTest {
-
     private fun startCommandIntent() =
         Intent(ApplicationProvider.getApplicationContext(), AudioRecordingService::class.java).apply {
             putExtra(AudioRecordingService.RECORDING_FILENAME_EXTRA_KEY, RECORDING_FILE_NAME)
@@ -32,14 +31,14 @@ class AudioRecordingServiceTest {
         }
 
     private fun startedService(intent: Intent = startCommandIntent()): AudioRecordingService =
-        Robolectric.buildService(AudioRecordingService::class.java, intent)
+        Robolectric
+            .buildService(AudioRecordingService::class.java, intent)
             .create()
             .startCommand(0, 0)
             .get()
 
     /** What a Chronometer given this base would display, in ms. */
-    private fun AudioRecordingService.elapsed(): Long =
-        SystemClock.elapsedRealtime() - chronometerBase
+    private fun AudioRecordingService.elapsed(): Long = SystemClock.elapsedRealtime() - chronometerBase
 
     private fun advance(seconds: Long) {
         ShadowSystemClock.advanceBy(Duration.ofSeconds(seconds))
