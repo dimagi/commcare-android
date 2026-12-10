@@ -3,7 +3,7 @@ package org.commcare.models.connect
 data class ConnectDeliveryDetails(
     val unitUUID: String,
     val deliveryName: String,
-    val approvedCount: Int,
+    val visitCounts: ConnectDeliveryVisitStatusCounts,
     val maxTotal: Int,
     val isLimitReached: Boolean,
 ) {
