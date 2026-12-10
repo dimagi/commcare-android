@@ -9,6 +9,7 @@ import org.commcare.activities.StandardHomeActivity;
 import org.commcare.android.mocks.FormAndDataSyncerFake;
 import org.commcare.models.AndroidSessionWrapper;
 import org.commcare.session.CommCareSession;
+import org.commcare.utils.RobolectricUtil;
 import org.junit.Assert;
 import org.robolectric.Robolectric;
 import org.robolectric.Shadows;
@@ -41,7 +42,7 @@ public class ActivityLaunchUtils {
         FormEntryActivity formEntryActivity =
                 Robolectric.buildActivity(FormEntryActivity.class, formEntryIntent)
                         .create().start().resume().get();
-        ShadowLooper.idleMainLooper();
+        RobolectricUtil.flushBackgroundThread(formEntryActivity);
         return formEntryActivity;
     }
 
