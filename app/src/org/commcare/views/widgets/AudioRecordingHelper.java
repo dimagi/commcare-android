@@ -145,7 +145,7 @@ public class AudioRecordingHelper {
             for (String type : codecInfo.getSupportedTypes()) {
                 if (checkOpus && type.equalsIgnoreCase(MediaFormat.MIMETYPE_AUDIO_OPUS)) {
                     encoders.add(MediaRecorder.AudioEncoder.OPUS);
-                } else if (type.equalsIgnoreCase(MIMETYPE_AUDIO_AAC) && supportsHeAac(codecInfo)) {
+                } else if (type.equalsIgnoreCase(MIMETYPE_AUDIO_AAC) && supportsHeAac(codecInfo, type)) {
                     encoders.add(MediaRecorder.AudioEncoder.HE_AAC);
                 }
             }
@@ -153,9 +153,9 @@ public class AudioRecordingHelper {
         return encoders;
     }
 
-    private static boolean supportsHeAac(MediaCodecInfo codecInfo) {
-        for (MediaCodecInfo.CodecProfileLevel level :
-                codecInfo.getCapabilitiesForType(MIMETYPE_AUDIO_AAC).profileLevels) {
+    // Takes the type as the codec spells it, since getCapabilitiesForType() is case-sensitive
+    private static boolean supportsHeAac(MediaCodecInfo codecInfo, String aacType) {
+        for (MediaCodecInfo.CodecProfileLevel level : codecInfo.getCapabilitiesForType(aacType).profileLevels) {
             if (level.profile == MediaCodecInfo.CodecProfileLevel.AACObjectHE
                     || level.profile == MediaCodecInfo.CodecProfileLevel.AACObjectHE_PS) {
                 return true;
