@@ -41,6 +41,11 @@ jobs:
       pull-requests: write
       id-token: write
     steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
       - name: Checkout commcare-android
         uses: actions/checkout@v6
         with:
@@ -253,6 +258,11 @@ jobs:
       contents: read
       pull-requests: read
     steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
       - name: Checkout commcare-android
         uses: actions/checkout@v6
         with:
