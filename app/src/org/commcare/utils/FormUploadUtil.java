@@ -403,6 +403,7 @@ public class FormUploadUtil {
     }
 
 
+    // Audio types are explicit because MimeTypeMap's answer for them varies across Android versions
     private static String getFileContentType(String fileName) {
         if (fileName.endsWith(".xml")) {
             return "text/xml";
@@ -412,6 +413,10 @@ public class FormUploadUtil {
             return "audio/3gpp";
         } else if (fileName.endsWith(".3gp")) {
             return "video/3gpp";
+        } else if (fileName.endsWith(".m4a")) {
+            return "audio/mp4";
+        } else if (fileName.endsWith(".ogg")) {
+            return "audio/ogg";
         }
         return null;
     }
