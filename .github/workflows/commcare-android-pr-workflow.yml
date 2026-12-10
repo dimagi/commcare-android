@@ -91,6 +91,7 @@ jobs:
           private-key: ${{ secrets.CROSS_REPO_CI_PRIVATE_KEY }}
           owner: dimagi
           repositories: commcare-core
+          permission-statuses: write
       - name: Generate Gradle properties
         run: |
           mkdir -p ~/.gradle
