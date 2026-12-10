@@ -93,7 +93,9 @@ public class AudioRecordingHelper {
     static String fileExtensionFor(EncoderProfile profile) {
         switch (profile.container) {
             case MediaRecorder.OutputFormat.MPEG_4:
-                return profile.encoder == MediaRecorder.AudioEncoder.AMR_NB ? ".3gp" : ".m4a";
+                return ".m4a";
+            case MediaRecorder.OutputFormat.THREE_GPP:
+                return ".3gpp";
             case MediaRecorder.OutputFormat.OGG:
                 return ".ogg";
             default:
@@ -122,7 +124,8 @@ public class AudioRecordingHelper {
             preferences.add(new EncoderProfile(MediaRecorder.AudioEncoder.AAC, HEAAC_SAMPLE_RATE, BALANCED_BIT_RATE));
         } else {
             preferences.add(new EncoderProfile(MediaRecorder.AudioEncoder.HE_AAC, HEAAC_SAMPLE_RATE));
-            preferences.add(new EncoderProfile(MediaRecorder.AudioEncoder.AMR_NB, AMRNB_SAMPLE_RATE));
+            preferences.add(new EncoderProfile(MediaRecorder.AudioEncoder.AMR_NB, AMRNB_SAMPLE_RATE, -1,
+                    MediaRecorder.OutputFormat.THREE_GPP));
         }
         return preferences;
     }

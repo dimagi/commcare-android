@@ -19,7 +19,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 
 #### Important Bug Fixes
 
-- Audio recordings are now saved with a file extension that matches their format (.m4a, .ogg or .3gp) instead of always .mp3 or .m4a.
+- Audio recordings are now saved with a file extension that matches their format (.m4a, .ogg or .3gpp) instead of always .mp3 or .m4a.
 
 #### Internal Release Notes
 
