@@ -251,7 +251,7 @@ License.
     <string name="connect_app_install_setting_up">Configuration de l\'application…</string>
     <string name="connect_app_finishing_install">Finalisation de l\'installation…</string>
     <string name="connect_app_launching">Téléchargement terminé, lancement de l\'application…</string>
-    <string name="connect_button_logged_in">Accéder au menu Connecter</string>
+    <string name="connect_button_logged_in">Accéder au menu Connect</string>
     <string name="entity_map_error_message">Une erreur s\'est produite dans la configuration de l\'application, ce qui a empêché le chargement correct de tous les marqueurs sur la carte</string>
     <string name="personalid_generic_error">Un problème est survenu avec la base de données, veuillez récupérer votre compte.</string>
     <string name="connect_registration_title">Démarrer avec PersonalID</string>
@@ -391,6 +391,7 @@ License.
     <string name="personalid_signup">Inscrivez-vous à PersonalId</string>
     <string name="connect_refresh_opportunities">Actualiser les Opportunités</string>
     <string name="connect_app_install_unknown_error">L\'installation de l\'application a échoué en raison d\'une erreur inconnue</string>
+    <string name="connect_app_media_missing">Certains fichiers multimédias de cette application sont manquants. Veuillez réessayer.</string>
     <string name="connect_app_installed">Application installée</string>
     <string name="app_with_id_not_found">L\'application CommCare requise n\'est pas installée sur l\'appareil</string>
     <string name="user_suspended">L\'utilisateur est suspendu. Veuillez contacter l\'administrateur.</string>
@@ -499,7 +500,6 @@ License.
     <string name="connect_payment_dialog_no">Non</string>
     <string name="connect_payment_dialog_yes">Oui</string>
     <string name="connect_payment_revert">Revenir</string>
-    <string name="connect_deactivate_account">Désactiver le compte</string>
     <string name="connect_job_tile_daily_limit_description">Limite quotidienne atteinte. Aucun paiement pour l\'envoi des formulaires.</string>
     <string name="connect_in_progress">En cours</string>
     <string name="connect_new_opportunities">Nouvelles opportunités</string>
@@ -518,8 +518,6 @@ License.
     <string name="connect_results_summary_pending">En attente</string>
     <string name="connect_results_summary_rejected">Rejeté</string>
     <string name="connect_results_summary_approved">Approuvé</string>
-    <string name="connect_results_summary_remaining">Restant</string>
-    <string name="connect_results_summary_remaining_days">%d en %d jours</string>
     <string name="back">Dos</string>
     <string name="connect_job_info_delivery_hours">Heures de livraison</string>
     <string name="connect_job_info_view_more">Voir plus</string>
@@ -703,7 +701,6 @@ License.
     <string name="install_get_started_message">Installez votre première application pour commencer.</string>
     <string name="install_via_qr_code">Installer via un code QR</string>
     <string name="install_via_app_code">Installer via un code d\'application</string>
-    <string name="install_from_local">Installer depuis le réseau local</string>
     <string name="install_keep_trying">Continuez à essayer si la connexion est interrompue</string>
     <string name="install_manual">Veuillez saisir l\'URL</string>
     <string name="install_ready_top">Presque terminé !</string>
@@ -719,7 +716,6 @@ License.
     <string name="install_code_hint">Saisissez le code ici</string>
     <string name="install_perms_rationale_message">CommCare nécessite au moins les autorisations de lecture et d\'écriture sur le stockage externe pour enregistrer les soumissions de formulaires.</string>
     <string name="install_perms_denied_message">Autorisations cruciales refusées %1$s fois.\n\n Si la demande d\'autorisations échoue ici, veuillez activer les autorisations dans les paramètres d\'Android.</string>
-    <string name="install_choose_local_app">Applications disponibles</string>
     <string name="install_wrong_code">Le code d\'application que vous avez saisi est incorrect. Veuillez essayer de scanner le code-barres ou de saisir le bon code.</string>
     <string name="install_invalid_launch">Lancement de CommCare invalide. Les applications externes doivent utiliser une action VIEW pour lancer CommCare.</string>
     <string name="menu_archive">Installation hors ligne</string>
@@ -759,6 +755,20 @@ License.
     <string name="connect_sync_failed">Échec de synchronisation, dernière synchronisation : %s</string>
     <string name="connect_sync_card_press_to_sync">Cliquez ici pour synchroniser</string>
     <string name="connect_sync_card_forms_pending">Formulaires en attente : %d</string>
+    <string name="connect_sync_dialog_waiting_title">En attente…</string>
+    <string name="connect_sync_dialog_in_progress_title">Synchronisation en cours</string>
+    <string name="connect_sync_dialog_forms_progress">%1$d sur %2$d formulaires synchronisés</string>
+    <plurals name="connect_sync_dialog_complete_message">
+        <item quantity="one">%d formulaire mis à jour et envoyé au serveur.</item>
+        <item quantity="other">%d formulaires mis à jour et envoyés au serveur.</item>
+    </plurals>
+    <string name="connect_sync_dialog_complete_title">Synchronisation terminée</string>
+    <string name="connect_sync_dialog_failed_title">Échec de synchronisation !</string>
+    <string name="connect_sync_dialog_failed_message">Nous ne pouvons pas synchroniser vos données avec le serveur pour le moment. Veuillez réessayer lorsque vous serez de nouveau en ligne.</string>
+    <string name="connect_sync_dialog_details">Détails</string>
+    <string name="connect_sync_dialog_dismiss">Ignorer</string>
+    <string name="connect_sync_dialog_cancel">Annuler</string>
+    <string name="connect_sync_up_to_date">Tout est à jour.</string>
     <string name="connect_offline">Hors ligne</string>
     <string name="connect_back_online">De retour en ligne</string>
     <string name="connect_never">Jamais</string>
@@ -823,6 +833,11 @@ License.
     <string name="connect_messaging_attachment_tap_to_retry">Appuyez pour réessayer</string>
     <string name="connect_messaging_attachment_expired">N\'est plus disponible</string>
     <string name="connect_messaging_attachment_open_failed">Aucune application sur ce téléphone ne peut ouvrir ce fichier</string>
+    <string name="connect_messaging_attachment_cannot_open">Ce fichier ne peut pas être ouvert</string>
+    <string name="connect_messaging_card_open">Ouvrir</string>
+    <string name="connect_messaging_card_unsupported_device">Ce contenu ne peut pas être affiché sur cet appareil</string>
+    <string name="connect_messaging_card_missing_entry">Ce contenu ne peut pas être affiché</string>
+    <string name="connect_messaging_card_stopped">Ce contenu a cessé de fonctionner</string>
     <string name="connect_messaging_audio_play">Lire l\'audio</string>
     <string name="connect_messaging_audio_pause">Mettre l\'audio en pause</string>
     <string name="connect_messaging_audio_play_failed">Impossible de lire cet audio</string>

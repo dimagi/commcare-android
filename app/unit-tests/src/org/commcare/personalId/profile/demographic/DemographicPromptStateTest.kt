@@ -6,6 +6,7 @@ import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.util.ConnectTestUtils
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectUserDatabaseUtil
+import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalId.PersonalIdUserPreferences
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -14,6 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.Mockito
 import org.robolectric.annotation.Config
 import kotlin.time.Duration.Companion.hours
 
@@ -113,6 +115,47 @@ class DemographicPromptStateTest {
         val completion = state.profileCompletion()
         assertEquals(1, completion.filledFieldCount)
         assertEquals(7, completion.totalFieldCount)
+    }
+
+    @Test
+    fun `recordDecline reports the stage the prompt was shown at`() {
+        assertReportsStageBeforeCounting(0, BannerStage.PLAIN, { state.recordDecline() }) {
+            FirebaseAnalyticsUtil.reportDemographicPromptDeclined(it)
+        }
+        assertReportsStageBeforeCounting(2, BannerStage.WARNING, { state.recordDecline() }) {
+            FirebaseAnalyticsUtil.reportDemographicPromptDeclined(it)
+        }
+        assertReportsStageBeforeCounting(3, BannerStage.FINAL, { state.recordDecline() }) {
+            FirebaseAnalyticsUtil.reportDemographicPromptDeclined(it)
+        }
+    }
+
+    @Test
+    fun `recordCompleteTapped reports the stage the prompt was shown at`() {
+        assertReportsStageBeforeCounting(0, BannerStage.PLAIN, { state.recordCompleteTapped() }) {
+            FirebaseAnalyticsUtil.reportDemographicPromptCompleteTapped(it)
+        }
+        assertReportsStageBeforeCounting(2, BannerStage.WARNING, { state.recordCompleteTapped() }) {
+            FirebaseAnalyticsUtil.reportDemographicPromptCompleteTapped(it)
+        }
+        assertReportsStageBeforeCounting(3, BannerStage.FINAL, { state.recordCompleteTapped() }) {
+            FirebaseAnalyticsUtil.reportDemographicPromptCompleteTapped(it)
+        }
+    }
+
+    /** The count at [promptCount] moves the stage on, so reporting after counting would report the next stage. */
+    private fun assertReportsStageBeforeCounting(
+        promptCount: Int,
+        expectedStage: BannerStage,
+        record: () -> Unit,
+        expectedReport: (String) -> Unit,
+    ) {
+        PersonalIdUserPreferences.setDemographicPromptCount(promptCount)
+        Mockito.mockStatic(FirebaseAnalyticsUtil::class.java).use { analytics ->
+            record()
+            analytics.verify { expectedReport(expectedStage.analyticsValue) }
+        }
+        assertEquals(promptCount + 1, state.promptCount)
     }
 
     private fun stageAfterPrompts(promptCount: Int): BannerStage {

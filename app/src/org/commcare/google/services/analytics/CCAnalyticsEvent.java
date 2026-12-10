@@ -61,4 +61,5 @@ public class CCAnalyticsEvent {
     static final String EXTERNAL_APP_LAUNCH = "external_app_launch";
     static final String PERSONAL_ID_ACCOUNT_SECURITY_ACTION =
             "personalid_account_security_action";
+    static final String MESSAGE_CARD_DEVICE_SUPPORT = "message_card_device_support";
 }

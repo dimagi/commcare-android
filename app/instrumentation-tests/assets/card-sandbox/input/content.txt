@@ -1,0 +1,1 @@
+Text input test: tapping the fields must not bring up a keyboard, and taps must still work.

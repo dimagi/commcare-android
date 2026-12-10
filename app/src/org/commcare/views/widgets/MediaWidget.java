@@ -308,7 +308,7 @@ public abstract class MediaWidget extends QuestionWidget implements QuestionWidg
             return;
         }
 
-        if (!ifMediaSizeChecks(binaryPath) && !ifMediaExtensionChecks(binaryPath)) {
+        if (!ifMediaSizeChecks(binaryPath) || !ifMediaExtensionChecks(binaryPath)) {
             return;
         }
 

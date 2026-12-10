@@ -1,0 +1,1 @@
+Height test: a plain 300 pixel block, so the card should be exactly that tall.
