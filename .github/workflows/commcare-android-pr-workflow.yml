@@ -23,6 +23,8 @@ on:
 concurrency:
   group: ${{ github.workflow }}-${{ inputs.commcare_core_sha || github.ref }}
   cancel-in-progress: true
+permissions:
+  contents: read
 jobs:
   build-test-assemble:
     name: Build
@@ -38,8 +40,7 @@ jobs:
       SKIP_INTEGRATION_TESTS: ${{ contains(github.event.pull_request.labels.*.name, 'skip-integration-tests') || github.event.pull_request.head.repo.fork == true }}
     permissions:
       contents: read
-      pull-requests: write
-      id-token: write
+      id-token: write  # Codecov OIDC upload
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
@@ -47,41 +48,50 @@ jobs:
           egress-policy: audit
 
       - name: Checkout commcare-android
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: commcare-android
+          persist-credentials: false
       - name: Install python
         if: ${{ github.event_name == 'pull_request' }}
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.9'
       - name: Download cross request script
         if: ${{ github.event_name == 'pull_request' }}
+        env:
+          # Pinned so a change to mobile-deploy can't silently run inside this build
+          MOBILE_DEPLOY_SHA: 56a4bb49715b18c1df2e33f3217f3944a19113ca
         run: |
-          curl https://raw.githubusercontent.com/dimagi/mobile-deploy/master/requirements.txt -o requirements.txt
-          curl https://raw.githubusercontent.com/dimagi/mobile-deploy/master/checkout_cross_request_repo.py -o checkout_cross_request_repo.py
+          curl -fsSL "https://raw.githubusercontent.com/dimagi/mobile-deploy/$MOBILE_DEPLOY_SHA/requirements.txt" -o requirements.txt
+          curl -fsSL "https://raw.githubusercontent.com/dimagi/mobile-deploy/$MOBILE_DEPLOY_SHA/checkout_cross_request_repo.py" -o checkout_cross_request_repo.py
       - name: Install Python dependencies
         if: ${{ github.event_name == 'pull_request' }}
         run: python -m pip install -r requirements.txt
       - name: Run cross request script
         if: ${{ github.event_name == 'pull_request' }}
-        run: python checkout_cross_request_repo.py commcare-android ${{ github.event.number }} commcare-core . ${{ secrets.GITHUB_TOKEN }}
+        env:
+          PR_NUMBER: ${{ github.event.number }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python checkout_cross_request_repo.py commcare-android "$PR_NUMBER" commcare-core . "$GITHUB_TOKEN"
       - name: Checkout commcare-core
         if: ${{ github.event_name != 'pull_request' }}
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: dimagi/commcare-core
           ref: ${{ inputs.commcare_core_sha || 'master' }}
           path: commcare-core
+          persist-credentials: false
       - name: Generate GitHub App token
         if: ${{ always() && inputs.commcare_core_check_name && inputs.commcare_core_sha }}
         id: app-token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ secrets.CROSS_REPO_CI_APP_ID }}
           private-key: ${{ secrets.CROSS_REPO_CI_PRIVATE_KEY }}
           owner: dimagi
           repositories: commcare-core
+          permission-statuses: write
       - name: Generate Gradle properties
         run: |
           mkdir -p ~/.gradle
@@ -103,12 +113,12 @@ jobs:
           MAPBOX_SDK_API_KEY=${{ secrets.MAPBOX_SDK_API_KEY }}
           EOF
       - name: Setup JDK
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
           java-version: '17'
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
         with:
           cache-cleanup: never
       - name: Run Tests
@@ -117,7 +127,7 @@ jobs:
         working-directory: commcare-android
       - name: Upload unit test report
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unit-test-report
           path: commcare-android/app/build/reports/tests/testCommcareDebugUnitTest
@@ -131,14 +141,14 @@ jobs:
       - name: Upload JaCoCo Report
         if: ${{ env.MINIMAL_BUILD != 'true' }}
         continue-on-error: true
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jacoco-report
           path: commcare-android/app/build/reports/jacoco
       - name: Upload coverage to Codecov
         if: ${{ github.event_name == 'pull_request' && env.MINIMAL_BUILD != 'true' }}
         continue-on-error: true
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: commcare-android/app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml
           use_oidc: true
@@ -154,7 +164,7 @@ jobs:
         run: ./gradlew assembleCommcareRelease
         working-directory: commcare-android
       - name: Upload CommCare apk
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: commcare-release-apk
           path: commcare-android/app/build/outputs/apk/commcare/release/app-commcare-release.apk
@@ -162,7 +172,7 @@ jobs:
         run: ./gradlew bundleCommcareRelease
         working-directory: commcare-android
       - name: Upload CommCare aab
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: commcare-release-aab
           path: commcare-android/app/build/outputs/bundle/commcareRelease/app-commcare-release.aab
@@ -172,7 +182,7 @@ jobs:
         working-directory: commcare-android
       - name: Upload CCC Staging apk
         if: ${{ env.MINIMAL_BUILD != 'true' }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ccc-staging-release-apk
           path: commcare-android/app/build/outputs/apk/cccStaging/release/app-cccStaging-release.apk
@@ -182,7 +192,7 @@ jobs:
         working-directory: commcare-android
       - name: Upload CommCare qaAutomation apk
         if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: commcare-qaAutomation-release-apk
           path: commcare-android/app/build/outputs/apk/commcare/qaAutomation/app-commcare-qaAutomation.apk
@@ -193,7 +203,7 @@ jobs:
         working-directory: commcare-android
       - name: Upload CCC Staging qaAutomation apk
         if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ccc-staging-qaAutomation-release-apk
           path: commcare-android/app/build/outputs/apk/cccStaging/qaAutomation/app-cccStaging-qaAutomation.apk
@@ -213,7 +223,7 @@ jobs:
           HQ_API_PASSWORD: ${{ secrets.HQ_API_PASSWORD }}
       - name: Upload CommCare apk for Instrumentation Testing
         if: ${{ env.SKIP_INTEGRATION_TESTS != 'true' }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: commcare-release-androidTest-apk
           path: commcare-android/app/build/outputs/apk/androidTest/commcare/release/app-commcare-release-androidTest.apk.enc
@@ -222,7 +232,7 @@ jobs:
         run: echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: Report status to commcare-core
         if: ${{ always() && inputs.commcare_core_check_name && inputs.commcare_core_sha }}
-        uses: actions/github-script@v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           COMMCARE_CORE_STATUS_SHA: ${{ inputs.commcare_core_status_sha || inputs.commcare_core_sha }}
           COMMCARE_CORE_CHECK_NAME: ${{ inputs.commcare_core_check_name }}
@@ -264,20 +274,21 @@ jobs:
           egress-policy: audit
 
       - name: Checkout commcare-android
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: commcare-android
+          persist-credentials: false
       - name: Install python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.x'
       - name: Download release APK
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: commcare-release-apk
           path: commcare-release-apk
       - name: Download androidTest APK
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: commcare-release-androidTest-apk
           path: commcare-release-androidTest-apk
