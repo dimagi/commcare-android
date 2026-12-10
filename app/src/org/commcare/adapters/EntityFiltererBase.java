@@ -1,5 +1,6 @@
 package org.commcare.adapters;
 
+import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.commcare.cases.entity.Entity;
@@ -64,6 +65,18 @@ public abstract class EntityFiltererBase {
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
+    }
+
+    /**
+     * Waits up to timeoutMs for the filter thread to finish; its result then reaches the adapter
+     * through the UI thread.
+     *
+     * @return whether the thread finished in time
+     */
+    @VisibleForTesting
+    public boolean awaitFinish(long timeoutMs) throws InterruptedException {
+        thread.join(timeoutMs);
+        return !thread.isAlive();
     }
 
     protected boolean isCancelled() {

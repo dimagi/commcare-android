@@ -1,17 +1,22 @@
 package org.commcare.activities
 
+import android.app.Activity
 import android.view.Menu
+import android.widget.Button
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.slot
 import io.mockk.verify
+import org.commcare.CommCareApplication
 import org.commcare.android.util.ActivityAssertions.assertStarted
 import org.commcare.android.util.ActivityAssertions.assertStartedForResult
 import org.commcare.appupdate.AppUpdateControllerFactory
 import org.commcare.appupdate.AppUpdateState
 import org.commcare.appupdate.FlexibleAppUpdateController
 import org.commcare.dalvik.R
+import org.commcare.google.services.analytics.AnalyticsParamValue
+import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.preferences.HiddenPreferences
 import org.javarosa.core.services.locale.Localization
 import org.junit.Assert.assertEquals
@@ -20,6 +25,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.fakes.RoboMenu
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowLooper
 
 /**
  * Characterization pins for the home options menu: which items a normal and a demo user see, and
@@ -43,12 +50,13 @@ class HomeMenuTest : BaseHomeScreenActivityTest() {
         assertTrue(menu.findItem(R.id.action_advanced).isVisible)
         assertTrue(menu.findItem(R.id.action_about).isVisible)
         assertTrue(menu.findItem(R.id.action_change_language).isVisible)
+        assertFalse(menu.findItem(R.id.action_clear_user_data).isVisible)
     }
 
     @Test
-    fun `demo user sees only the language item`() {
-        // onPrepareOptionsMenu gates every management item on !isDemoUser(); language is the one
-        // item passed setVisible(true) unconditionally, so it stays available to a demo user.
+    fun `demo user sees only the language and clear user data items`() {
+        // onPrepareOptionsMenu gates every management item on !isDemoUser(); language is shown to
+        // everyone and clear user data only to a demo user.
         seatDemoUser()
         val (_, menu) = homeWithMenu()
 
@@ -58,6 +66,7 @@ class HomeMenuTest : BaseHomeScreenActivityTest() {
         assertFalse(menu.findItem(R.id.action_advanced).isVisible)
         assertFalse(menu.findItem(R.id.action_about).isVisible)
         assertTrue("language must stay available in demo mode", menu.findItem(R.id.action_change_language).isVisible)
+        assertTrue(menu.findItem(R.id.action_clear_user_data).isVisible)
     }
 
     // endregion
@@ -234,6 +243,70 @@ class HomeMenuTest : BaseHomeScreenActivityTest() {
     }
 
     // endregion
+
+    // region routing: the clear user data item
+
+    @Test
+    fun `confirming clear user data at the bottom of the task logs out and restarts routing`() {
+        seatDemoUser()
+        val home = selectItem(R.id.action_clear_user_data)
+
+        clickClearUserDataDialogButton(R.id.positive_button)
+
+        assertTrue(home.isFinishing)
+        assertFalse(CommCareApplication.isSessionActive())
+        val dispatch = assertStarted(home, DispatchActivity::class.java)
+        assertTrue(dispatch.getBooleanExtra(LoginActivity.USER_TRIGGERED_LOGOUT, false))
+    }
+
+    @Test
+    fun `confirming clear user data above another screen hands the logout back to it`() {
+        seatDemoUser()
+        val home = buildVisibleHome()
+        shadowOf(home).setIsTaskRoot(false)
+        home.onOptionsItemSelected(menuFor(home).findItem(R.id.action_clear_user_data))
+
+        clickClearUserDataDialogButton(R.id.positive_button)
+
+        assertTrue(home.isFinishing)
+        assertFalse(CommCareApplication.isSessionActive())
+        assertEquals(Activity.RESULT_OK, shadowOf(home).resultCode)
+    }
+
+    @Test
+    fun `selecting clear user data logs a home menu click and not an advanced action`() {
+        seatDemoUser()
+        mockkStatic(FirebaseAnalyticsUtil::class)
+
+        selectItem(R.id.action_clear_user_data)
+
+        verify(exactly = 1) {
+            FirebaseAnalyticsUtil.reportOptionsMenuItemClick(
+                StandardHomeActivity::class.java,
+                AnalyticsParamValue.ITEM_PRACTICE_MODE_CLEAR_USER_DATA,
+            )
+        }
+        verify(exactly = 0) { FirebaseAnalyticsUtil.reportAdvancedActionSelected(any()) }
+    }
+
+    @Test
+    fun `cancelling clear user data keeps the user on home`() {
+        seatDemoUser()
+        val home = selectItem(R.id.action_clear_user_data)
+
+        clickClearUserDataDialogButton(R.id.negative_button)
+
+        assertFalse(home.isFinishing)
+        assertTrue(CommCareApplication.isSessionActive())
+    }
+
+    // endregion
+
+    /** The clear user data confirmation is a plain dialog, not a fragment, so it's found through its shadow. */
+    private fun clickClearUserDataDialogButton(buttonId: Int) {
+        ShadowDialog.getLatestDialog()!!.findViewById<Button>(buttonId).performClick()
+        ShadowLooper.idleMainLooper()
+    }
 
     /** Build home laid out, select [itemId] from its options menu, and return the activity. */
     private fun selectItem(itemId: Int): StandardHomeActivity {

@@ -23,7 +23,6 @@ import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowActivity;
 import org.robolectric.shadows.ShadowEnvironment;
-import org.robolectric.shadows.ShadowLooper;
 
 import static junit.framework.Assert.assertEquals;
 import static junit.framework.Assert.assertFalse;
@@ -85,7 +84,7 @@ public class XFormUpdateInfoTest {
         FormEntryActivity formEntryActivity =
                 Robolectric.buildActivity(FormEntryActivity.class, formEntryIntent)
                         .create().start().resume().get();
-        ShadowLooper.idleMainLooper();
+        RobolectricUtil.flushBackgroundThread(formEntryActivity);
         formEntryActivity.findViewById(R.id.nav_btn_finish).performClick();
         RobolectricUtil.flushBackgroundThread(formEntryActivity);
 

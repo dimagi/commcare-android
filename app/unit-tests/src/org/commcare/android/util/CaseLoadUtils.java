@@ -31,6 +31,25 @@ public class CaseLoadUtils {
         return adapter;
     }
 
+    /**
+     * Waits for the entity list's search or callout filter to finish and its result to reach the adapter.
+     */
+    public static void waitForFilter(EntitySelectActivity entitySelectActivity) {
+        ShadowLooper.idleMainLooper();
+        ListView entityList =
+                entitySelectActivity.findViewById(R.id.screen_entity_select_list);
+        EntityListAdapter adapter = (EntityListAdapter)entityList.getAdapter();
+        try {
+            if (!adapter.awaitFiltering(LOAD_TIMEOUT_MS)) {
+                Assert.fail("Entity list filter did not finish within " + LOAD_TIMEOUT_MS + "ms");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        }
+        ShadowLooper.idleMainLooper();
+    }
+
     private static void waitForAdapter(ListView entityList) {
         ShadowLooper.idleMainLooper();
         for (long waitedMs = 0; entityList.getAdapter() == null; waitedMs += POLL_INTERVAL_MS) {

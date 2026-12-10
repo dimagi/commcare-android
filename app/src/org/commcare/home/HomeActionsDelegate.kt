@@ -231,6 +231,12 @@ class HomeActionsDelegate(
         }
     }
 
+    fun canClearUserData(): Boolean = host.isDemoUser()
+
+    fun clearUserData() {
+        AdvancedActionsPreferences.clearUserData(host.hostActivity) { host.deliverResultAndFinish(Intent()) }
+    }
+
     private companion object {
         const val DEVELOPER_MODE_DISMISSALS = 4
         const val AIRPLANE_MODE_CATEGORY = "airplane-mode"

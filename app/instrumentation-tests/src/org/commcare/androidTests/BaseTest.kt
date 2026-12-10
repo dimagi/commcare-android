@@ -65,6 +65,7 @@ abstract class BaseTest {
                 arrayOf(
                     Manifest.permission.READ_MEDIA_AUDIO,
                     Manifest.permission.POST_NOTIFICATIONS,
+                    Manifest.permission.NEARBY_WIFI_DEVICES,
                 ),
             )
         } else {

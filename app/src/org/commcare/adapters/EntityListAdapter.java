@@ -10,6 +10,8 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 
+import androidx.annotation.VisibleForTesting;
+
 import org.commcare.CommCareApplication;
 import org.commcare.activities.CommCareActivity;
 import org.commcare.cases.entity.Entity;
@@ -344,6 +346,18 @@ public class EntityListAdapter extends AndroidSortableEntityAdapter implements L
         entityFilterer =
                 new EntityKeyFilterer(this, mNodeFactory, full, commCareActivity, keysToFilterBy);
         entityFilterer.start();
+    }
+
+    /**
+     * Waits up to timeoutMs for a running search or callout filter to finish; its result is then
+     * posted to the UI thread. Call from the main thread only, which is where filters are started.
+     *
+     * @return whether no filter was still running when the wait ended
+     */
+    @VisibleForTesting
+    public boolean awaitFiltering(long timeoutMs) throws InterruptedException {
+        EntityFiltererBase filterer = entityFilterer;
+        return filterer == null || filterer.awaitFinish(timeoutMs);
     }
 
     void update() {
