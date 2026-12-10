@@ -17,6 +17,10 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Syncing from a Connect opportunity screen now shows the sync's progress, including how many forms have been sent, and ends with Sync Complete, Sync Failed (with Details) or an "Everything up to date" banner.
 - When a Connect learn or delivery app finishes downloading, it now opens straight from the opportunity screen, without a separate "Verifying Multimedia" screen in between.
 
+#### Important Bug Fixes
+
+- Audio recordings are now saved with a file extension that matches their format (.m4a, .ogg or .3gp) instead of always .mp3 or .m4a.
+
 #### Internal Release Notes
 
 - Upgraded Firebase SDKs (BoM 34.19.0) and kotlinx-coroutines (1.9.0).
@@ -65,6 +69,7 @@ This file is meant as an easy way for us to collate notes and change logs across
   - Remove a saved language and Save, then recover the account again; confirm Languages spoken is still empty.
   - With mobile data and Wi-Fi off, change a field and Save; confirm an error is shown, the edit screen stays open, and the profile still shows the previous values.
 - On a release build, open PersonalID photo capture and confirm the camera and face detection start without the app crashing.
+- With each Audio Quality setting in Developer Options, record audio in a form, rotate the phone while recording, then save and submit; confirm the recording plays back in the form and the attachment opens on HQ.
 - From an opportunity, download its learn or delivery app; confirm that once the download finishes, the opportunity screen keeps showing progress until the app opens, with no "Verifying Multimedia" screen in between.
 - Regression check on media validation: in a CommCare app, Advanced → Validate Media still opens the media check screen and reports the result.
 

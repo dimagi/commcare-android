@@ -38,7 +38,6 @@ import org.commcare.CommCareNoficationManager;
 import org.commcare.activities.DispatchActivity;
 import org.commcare.dalvik.R;
 import org.commcare.preferences.DeveloperPreferences;
-import org.commcare.preferences.PrefValues;
 import org.commcare.util.LogTypes;
 import org.commcare.utils.NotificationUtil;
 import org.commcare.utils.StringUtils;
@@ -81,10 +80,11 @@ public class RecordingFragment extends DialogFragment {
     private static final String SESSION_STARTED_STATE_KEY = "session-started-state-key";
     private static final String SAVED_RECORDING_EXISTS_STATE_KEY = "saved-recording-exists-state-key";
     private static final String PAUSED_BY_USER_STATE_KEY = "paused-by-user-state-key";
+    private static final String QUALITY_PROFILE_STATE_KEY = "quality-profile-state-key";
 
     private String fileName;
-    private static final String FILE_EXT_LEGACY = ".mp3";
-    private static final String FILE_EXT_BALANCED = ".m4a";
+    // The quality profile fileName's extension was picked for; null when fileName wasn't named here
+    private String qualityProfile;
 
     private ScrollView layout;
     private FrameLayout recordingContainer;
@@ -132,6 +132,7 @@ public class RecordingFragment extends DialogFragment {
         super.onViewCreated(view, savedInstanceState);
         if (savedInstanceState != null) {
             fileName = savedInstanceState.getString(FILE_NAME_STATE_KEY);
+            qualityProfile = savedInstanceState.getString(QUALITY_PROFILE_STATE_KEY);
             recordingSessionStarted = savedInstanceState.getBoolean(SESSION_STARTED_STATE_KEY);
             savedRecordingExists = savedInstanceState.getBoolean(SAVED_RECORDING_EXISTS_STATE_KEY);
             pausedByUser = savedInstanceState.getBoolean(PAUSED_BY_USER_STATE_KEY, true);
@@ -160,6 +161,9 @@ public class RecordingFragment extends DialogFragment {
 
         if (fileName == null) {
             initAudioFile();
+        } else if (qualityProfile == null) {
+            // Named by the caller, so its extension wasn't picked for any profile
+            qualityProfile = DeveloperPreferences.getAudioQualityProfile();
         }
         startRecording();
     }
@@ -168,6 +172,7 @@ public class RecordingFragment extends DialogFragment {
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString(FILE_NAME_STATE_KEY, fileName);
+        outState.putString(QUALITY_PROFILE_STATE_KEY, qualityProfile);
         outState.putBoolean(SESSION_STARTED_STATE_KEY, recordingSessionStarted);
         outState.putBoolean(SAVED_RECORDING_EXISTS_STATE_KEY, savedRecordingExists);
         outState.putBoolean(PAUSED_BY_USER_STATE_KEY, pausedByUser);
@@ -185,12 +190,8 @@ public class RecordingFragment extends DialogFragment {
     }
 
     private void initAudioFile() {
-        String extension;
-        if (DeveloperPreferences.getAudioQualityProfile().equals(PrefValues.AUDIO_QUALITY_BALANCED)) {
-            extension = FILE_EXT_BALANCED;
-        } else {
-            extension = FILE_EXT_LEGACY;
-        }
+        qualityProfile = DeveloperPreferences.getAudioQualityProfile();
+        String extension = new AudioRecordingHelper().getFileExtension(qualityProfile);
         fileName = CommCareApplication.instance().getAndroidFsTemp() + new Date().getTime() + extension;
     }
 
@@ -262,6 +263,7 @@ public class RecordingFragment extends DialogFragment {
         Intent serviceIntent = new Intent(requireActivity(), AudioRecordingService.class);
         serviceIntent.putExtra(RECORDING_FILENAME_EXTRA_KEY, fileName);
         serviceIntent.putExtra(AudioRecordingService.PAUSE_SUPPORTED_EXTRA_KEY, isPauseSupported());
+        serviceIntent.putExtra(AudioRecordingService.QUALITY_PROFILE_EXTRA_KEY, qualityProfile);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             requireActivity().startForegroundService(serviceIntent);
         } else {
