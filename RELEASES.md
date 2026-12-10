@@ -62,6 +62,7 @@ This file is meant as an easy way for us to collate notes and change logs across
   - Remove a saved language and Save, then recover the account again; confirm Languages spoken is still empty.
   - With mobile data and Wi-Fi off, change a field and Save; confirm an error is shown, the edit screen stays open, and the profile still shows the previous values.
 - On a release build, open PersonalID photo capture and confirm the camera and face detection start without the app crashing.
+- With each Audio Quality setting in Developer Options, record audio in a form, rotate the phone while recording, then save and submit; confirm the recording plays back in the form and the attachment opens on HQ.
 
 ## CommCare 2.65
 
