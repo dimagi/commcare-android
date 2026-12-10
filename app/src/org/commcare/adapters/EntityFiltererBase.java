@@ -68,11 +68,15 @@ public abstract class EntityFiltererBase {
     }
 
     /**
-     * Waits for the filter thread to finish; its result then reaches the adapter through the UI thread.
+     * Waits up to timeoutMs for the filter thread to finish; its result then reaches the adapter
+     * through the UI thread.
+     *
+     * @return whether the thread finished in time
      */
     @VisibleForTesting
-    public void awaitFinish() throws InterruptedException {
-        thread.join();
+    public boolean awaitFinish(long timeoutMs) throws InterruptedException {
+        thread.join(timeoutMs);
+        return !thread.isAlive();
     }
 
     protected boolean isCancelled() {

@@ -349,14 +349,15 @@ public class EntityListAdapter extends AndroidSortableEntityAdapter implements L
     }
 
     /**
-     * Waits for a running search or callout filter to finish; its result is then posted to the UI thread.
+     * Waits up to timeoutMs for a running search or callout filter to finish; its result is then
+     * posted to the UI thread. Call from the main thread only, which is where filters are started.
+     *
+     * @return whether no filter was still running when the wait ended
      */
     @VisibleForTesting
-    public void awaitFiltering() throws InterruptedException {
+    public boolean awaitFiltering(long timeoutMs) throws InterruptedException {
         EntityFiltererBase filterer = entityFilterer;
-        if (filterer != null) {
-            filterer.awaitFinish();
-        }
+        return filterer == null || filterer.awaitFinish(timeoutMs);
     }
 
     void update() {

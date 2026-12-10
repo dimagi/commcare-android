@@ -38,9 +38,13 @@ public class CaseLoadUtils {
         ShadowLooper.idleMainLooper();
         ListView entityList =
                 entitySelectActivity.findViewById(R.id.screen_entity_select_list);
+        EntityListAdapter adapter = (EntityListAdapter)entityList.getAdapter();
         try {
-            ((EntityListAdapter)entityList.getAdapter()).awaitFiltering();
+            if (!adapter.awaitFiltering(LOAD_TIMEOUT_MS)) {
+                Assert.fail("Entity list filter did not finish within " + LOAD_TIMEOUT_MS + "ms");
+            }
         } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             throw new RuntimeException(e);
         }
         ShadowLooper.idleMainLooper();
