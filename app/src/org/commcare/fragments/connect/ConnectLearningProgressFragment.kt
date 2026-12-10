@@ -9,6 +9,8 @@ import org.commcare.AppUtils
 import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.ConnectOpportunityNavigator
+import org.commcare.connect.ConnectOpportunitySurface
+import org.commcare.connect.ConnectSyncBannerHost
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
@@ -29,7 +31,9 @@ import java.util.Date
 
 class ConnectLearningProgressFragment :
     ConnectJobFragment<FragmentConnectLearningProgressBinding>(),
-    RefreshableFragment {
+    RefreshableFragment,
+    ConnectSyncBannerHost,
+    ConnectOpportunitySurface {
     private lateinit var viewModel: ConnectLearningProgressViewModel
     private val appSyncStatus by lazy { ConnectAppSyncStatusViewModel.of(requireActivity()) }
 
@@ -67,6 +71,11 @@ class ConnectLearningProgressFragment :
         viewModel.loadLearningProgress(job, forceRefresh)
     }
 
+    override fun onActiveJobRefreshed() {
+        reloadActiveJob()
+        updateLearningUI()
+    }
+
     override fun informSyncStatus(
         lastSyncStatus: CharSequence,
         synced: Boolean,
@@ -98,6 +107,18 @@ class ConnectLearningProgressFragment :
         setActiveJob(ConnectJobUtils.getCompositeJob(job.jobUUID))
     }
 
+    override fun showSyncUpToDate(message: String): Boolean {
+        if (!hasLiveView()) {
+            return false
+        }
+        if (showLearningComplete) {
+            binding.learnCompleteView.showSyncUpToDate(message)
+        } else {
+            binding.learnProgressView.showSyncUpToDate(message)
+        }
+        return true
+    }
+
     /** Which of this screen's two views is showing: the completion summary, or learning still in progress. */
     private val showLearningComplete
         get() = job.getLearningPercentComplete(false) >= 100 && job.passedAssessment()
@@ -113,6 +134,9 @@ class ConnectLearningProgressFragment :
                 ConnectUserDatabaseUtil.getUser().name,
                 { onDeliveryCtaClicked() },
             )
+            if (viewModel.claimJob.value is DataState.Loading) {
+                binding.learnCompleteView.isCtaEnabled = false
+            }
         } else {
             binding.learnProgressView.bind(
                 job,

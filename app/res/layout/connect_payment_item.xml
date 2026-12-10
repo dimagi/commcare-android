@@ -2,167 +2,130 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     tools:theme="@style/ConnectTheme">
-<androidx.constraintlayout.widget.ConstraintLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:paddingTop="10dp"
-    android:paddingBottom="10dp">
 
-    <TextView
-        android:id="@+id/name"
-        style="@style/TextStyle.Connect.TitleXl"
-        android:layout_width="wrap_content"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:maxLines="2"
-        android:textColor="@color/black"
-        app:layout_constrainedWidth="true"
-        app:layout_constraintEnd_toStartOf="@+id/imgPaymentStatusIcon"
-        app:layout_constraintHorizontal_bias="0"
-        app:layout_constraintHorizontal_chainStyle="packed"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/connect_space_lg"
+        android:paddingVertical="@dimen/connect_space_sm">
 
-    <ImageView
-        android:id="@+id/imgPaymentStatusIcon"
-        android:layout_width="25dp"
-        android:layout_height="25dp"
-        android:layout_marginStart="@dimen/connect_space_lg"
-        android:layout_marginEnd="20dp"
-        android:contentDescription="@null"
-        android:src="@drawable/ic_connect_payment_status_transferred"
-        app:layout_constraintBottom_toBottomOf="@+id/name"
-        app:layout_constraintEnd_toStartOf="@+id/right_block_barrier"
-        app:layout_constraintStart_toEndOf="@+id/name"
-        app:layout_constraintTop_toTopOf="@+id/name" />
+        <TextView
+            android:id="@+id/tvPaymentAmount"
+            style="@style/TextStyle.Connect.TitleXl"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="2"
+            android:textColor="?attr/connectOnSurfaceEmphasis"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintEnd_toStartOf="@id/imgPaymentStatusIcon"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintHorizontal_chainStyle="packed"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="₹ 100" />
 
-    <LinearLayout
-        android:id="@+id/linearLayout4"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_marginTop="10dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        app:layout_constraintEnd_toStartOf="@+id/right_block_barrier"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/name">
+        <ImageView
+            android:id="@+id/imgPaymentStatusIcon"
+            android:layout_width="@dimen/connect_icon_circle_sm"
+            android:layout_height="@dimen/connect_icon_circle_sm"
+            android:layout_marginStart="@dimen/connect_space_md"
+            android:layout_marginEnd="@dimen/connect_space_sm"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_connect_payment_status_transferred"
+            app:layout_constraintBottom_toBottomOf="@id/tvPaymentAmount"
+            app:layout_constraintEnd_toStartOf="@id/actionsBarrier"
+            app:layout_constraintStart_toEndOf="@id/tvPaymentAmount"
+            app:layout_constraintTop_toTopOf="@id/tvPaymentAmount" />
+
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/headerBarrier"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="bottom"
+            app:constraint_referenced_ids="tvPaymentAmount,imgPaymentStatusIcon" />
+
+        <androidx.constraintlayout.helper.widget.Flow
+            android:id="@+id/statusFlow"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/connect_space_md"
+            android:layout_marginEnd="@dimen/connect_space_sm"
+            app:constraint_referenced_ids="imgReceived,tvPaymentStatus,imgStatusDot,tvPaymentDate"
+            app:flow_horizontalGap="@dimen/connect_space_xs"
+            app:flow_verticalAlign="center"
+            app:flow_wrapMode="none"
+            app:layout_constraintEnd_toStartOf="@id/actionsBarrier"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/headerBarrier" />
 
         <ImageView
             android:id="@+id/imgReceived"
-            android:layout_width="15dp"
-            android:layout_height="15dp"
-            android:layout_marginEnd="10dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:contentDescription="@null"
-            android:src="@drawable/ic_connect_payment_received_check"
-            app:layout_constraintBottom_toBottomOf="@+id/name"
-            app:layout_constraintStart_toEndOf="@+id/name"
-            app:layout_constraintTop_toTopOf="@+id/name" />
+            android:src="@drawable/ic_connect_payment_received_check" />
 
         <TextView
-            android:id="@+id/tv_payment_status"
+            android:id="@+id/tvPaymentStatus"
             style="@style/TextStyle.Connect.BodyS"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/connect_grey"
+            android:textColor="?attr/connectOnSurfaceSecondary"
             tools:text="@string/connect_payment_transferred" />
 
         <ImageView
-            android:id="@+id/imgYellowDot"
-            android:layout_width="7dp"
-            android:layout_height="7dp"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="6dp"
+            android:id="@+id/imgStatusDot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:contentDescription="@null"
-            android:src="@drawable/ic_connect_yellow_dot"
-            app:layout_constraintBottom_toBottomOf="@+id/name"
-            app:layout_constraintStart_toEndOf="@+id/name"
-            app:layout_constraintTop_toTopOf="@+id/name" />
+            android:src="@drawable/ic_connect_payment_status_dot" />
 
         <TextView
-            android:id="@+id/date"
+            android:id="@+id/tvPaymentDate"
             style="@style/TextStyle.Connect.BodyS"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?attr/connectOnSurfaceSecondary"
+            app:layout_constraintHorizontal_weight="1"
+            tools:text="12 November 2024" />
+
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/actionsBarrier"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/connect_grey" />
-    </LinearLayout>
+            app:barrierDirection="start"
+            app:constraint_referenced_ids="btnConfirmReceived,btnRevertPayment" />
 
-    <androidx.constraintlayout.widget.Barrier
-        android:id="@+id/right_block_barrier"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:barrierDirection="start"
-        app:constraint_referenced_ids="confirm,llRevertPayment" />
-
-    <androidx.cardview.widget.CardView
-        android:id="@+id/confirm"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:layout_marginEnd="20dp"
-        android:layout_weight="1"
-        app:cardCornerRadius="20dp"
-        app:cardElevation="@dimen/connect_info_card_elevation"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/name">
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/connect_blue_color_10"
-            android:padding="6dp">
-
-            <TextView
-                android:id="@+id/payment_earned_amount"
-                style="@style/TextStyle.Connect.LabelS"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/connect_payment_received"
-                android:textColor="?attr/colorPrimary"
-                android:layout_marginStart="10dp"
-                android:layout_marginEnd="10dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                tools:text="@string/connect_payment_received" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
-    </androidx.cardview.widget.CardView>
-
-    <LinearLayout
-        android:id="@+id/llRevertPayment"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:layout_marginEnd="20dp"
-        android:visibility="gone"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="@+id/name"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/name">
-
-        <ImageView
-            android:id="@+id/imgRevert"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="6dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_connect_payment_revert"
-            app:layout_constraintBottom_toBottomOf="@+id/name"
-            app:layout_constraintStart_toEndOf="@+id/name"
-            app:layout_constraintTop_toTopOf="@+id/name" />
-
-        <TextView
-            style="@style/TextStyle.Connect.LabelS"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnConfirmReceived"
+            style="@style/Widget.Connect.PillButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:text="@string/connect_payment_received"
+            android:textColor="?attr/colorPrimary"
+            app:backgroundTint="?attr/connectPrimaryContainer"
+            app:layout_constraintBottom_toBottomOf="@id/tvPaymentAmount"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tvPaymentAmount" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRevertPayment"
+            style="@style/Widget.Connect.PillButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/connect_space_xs"
             android:text="@string/connect_payment_revert"
-            android:textColor="@color/connect_red"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/name"
-            tools:text="@string/connect_payment_revert"
-            />
-    </LinearLayout>
-</androidx.constraintlayout.widget.ConstraintLayout>
+            android:textColor="?attr/connectStatusNegative"
+            android:visibility="gone"
+            app:backgroundTint="?attr/connectStatusNegativeContainer"
+            app:icon="@drawable/ic_connect_payment_revert"
+            app:iconTint="?attr/connectStatusNegative"
+            app:layout_constraintBottom_toBottomOf="@id/tvPaymentAmount"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tvPaymentAmount"
+            tools:visibility="visible" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

@@ -122,8 +122,6 @@
 
     <!-- New Connect colors -->
     <color name="connect_message_sender_bg">#F1F5F9</color>
-    <color name="connect_payment_revert">#EA6944</color>
-    <color name="connect_payment_received_check">#94A3B8</color>
     <color name="connect_dark_blue_color">#3942C7</color>
     <color name="connect_darker_blue_color">#353BA8</color>
     <color name="connect_blue_color">@color/neon_blue</color>
@@ -146,6 +144,8 @@
     <color name="medium_slate_blue">#7075CC</color>
     <color name="amber_800">#92400E</color>
     <color name="amber_100">#FEF3C7</color>
+    <color name="forest_green">#24A148</color>
+    <color name="honeydew">#E4F1E8</color>
     <color name="cool_gray_800">#1F2937</color>
     <color name="cool_gray_900">#111827</color>
     <color name="connect_divider_color">#E5E7EB</color>
@@ -158,15 +158,11 @@
     <color name="connect_light_indigo">#E8EAF6</color>
     <color name="connect_un_fill_progress">#ebecfa</color>
     <color name="connect_delivery_rejected_icon">#EA6944</color>
-    <color name="connect_thumb_up">#16A085</color>
     <color name="connect_delivery_pending_icon">#9CA3AF</color>
-    <color name="connect_payment_status_transferred_bg">#16A085</color>
-    <color name="connect_payment_status_transferred_fg">#E6F5E5</color>
     <color name="connect_message_unread">#94A3B8</color>
     <color name="connect_delivery_check_circle">@color/neon_blue</color>
     <color name="connect_arrow_forward">@color/neon_blue</color>
     <color name="connect_pager_indicator">#FF0000</color>
-    <color name="connect_yellow_dot">#EABA13</color>
     <color name="connect_message_read">@color/neon_blue</color>
     <color name="connect_delivery_approved">#16A085</color>
     <color name="personal_id_work_history_earned_activity">#90A1B9</color>
@@ -201,6 +197,7 @@
     <color name="pale_periwinkle">#D8DAFF</color>
     <color name="neon_blue">#3A42C7</color>
     <color name="cornflower_blue">#5C6FD0</color>
+    <color name="cornflower_blue_0">#005C6FD0</color>
     <color name="deep_indigo">#16006D</color>
     <color name="mist_gray">#E2E8F0</color>
     <color name="slate_gray">#6B7280</color>

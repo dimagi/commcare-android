@@ -4,8 +4,14 @@ buildscript {
     ext.nav_version = '2.9.1'
     // Safe Args < 2.10 can't apply under AGP 9's new DSL
     ext.nav_safe_args_version = '2.10.2'
+    // Google's mirror of Maven Central, tried before Maven Central itself. CI runners share IPs and Maven Central
+    // rate-limits them (429 Too Many Requests); it stays as the fallback for anything the mirror doesn't have yet.
+    // Exception: Robolectric's android-all jars come only from the mirror, with no fallback (see
+    // robolectric.dependency.repo.url in app/build.gradle).
+    ext.maven_central_mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
     repositories {
         google()
+        maven { url = maven_central_mirror }
         mavenCentral()
     }
 
@@ -24,6 +30,7 @@ buildscript {
 allprojects {
     repositories {
         google()
+        maven { url = maven_central_mirror }
         mavenCentral()
     }
 }

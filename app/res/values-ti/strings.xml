@@ -379,12 +379,6 @@
     <string name="connect_results_summary_earned">ዝረኸበ</string>
     <string name="connect_results_summary_transferred">ተሰጋጊሩ</string>
     <string name="connect_results_summary_all">ኩሎም</string>
-    <string name="connect_results_summary_remaining">ዝተረፈ</string>
-    <string name="connect_results_summary_remaining_days">%d ኣብ ውሽጢ %d መዓልቲ</string>
-    <string name="connect_results_summary_remaining_tomorrow">%d ብ ጽባሕ</string>
-    <string name="connect_results_summary_remaining_today">%d ብ ሎሚ</string>
-    <string name="connect_results_summary_visits_done">ኩሉ ዝተገብረ ምብጻሕ</string>
-    <string name="connect_results_summary_days_over">መዓልታት ተወዲኡ</string>
     <string name="personalid_login_with">ብ PersonalId እቶ</string>
     <string name="personalid_link_app_title">ናብ PersonalId ዝወስድ ሊንክ?</string>
     <string name="personalid_link_app_message">ነዚ መእተዊ ምስ ናይ ምትእስሳር መለለዪ ኣካውንትካ ከተተሓሕዞ ትደሊ ዲኻ? ኣብ መጻኢ ፓስዎርድካ ምጽሓፍ ኣየድልየካን እዩ።</string>
@@ -394,6 +388,7 @@
     <string name="personalid_link_app_no">አይኮንን</string>
     <string name="personalid_signup">ኣብ PersonalId ተመዝገቡ</string>
     <string name="connect_app_install_unknown_error">ናይ ኣፕሊኬሽን ምፅዓን ብሰንኪ ዘይተፈልጠ ጌጋ ኣይተዓወተን</string>
+    <string name="connect_app_media_missing">ገለ ናይዚ ኣፕሊኬሽን ፋይላት ሚድያ ይጎድሉ ኣለው። በጃኹም ደጊምኩም ፈትኑ።</string>
     <string name="connect_app_installed">ኣፕሊኬሽን ተፃዒኑ</string>
     <string name="app_with_id_not_found">ዘድሊ CommCare App ኣብ መሳርሒ ኣይተተኸለን</string>
     <string name="user_suspended">ተገልጋላይ ተኣጊዱ ኣሎ። ንመመሓዳሪኦም/ኣድሚን ይርከቡ</string>
@@ -504,7 +499,6 @@
     <string name="connect_payment_dialog_no">አይፋል</string>
     <string name="connect_payment_dialog_yes">እወ</string>
     <string name="connect_payment_revert">ንድሕሪት ምምላስ</string>
-    <string name="connect_deactivate_account">ኣካውንት ምቁራፅ (ደው ምባል)</string>
     <string name="connect_job_tile_daily_limit_description">መዓልታዊ ገደብ በጺሑ። ቅጥዕታት ንምቕራብ ክፍሊት የለን</string>
     <string name="connect_in_progress">ኣብ መስርሕ</string>
     <string name="connect_new_opportunities">ሓደስቲ ዕድላት</string>
@@ -692,7 +686,6 @@
     <string name="install_get_started_message">ንምጅማር ቀዳማይ ኣፕኩም ኣእትዉ።</string>
     <string name="install_via_qr_code">ብ QR ኮድ ኣእትዉ</string>
     <string name="install_via_app_code">ብ ኮድ ኣፕ ኣእትዉ</string>
-    <string name="install_from_local">ካብ ከባቢያዊ መርበብ ኣእትዉ</string>
     <string name="install_keep_trying">ርክብ እንተ ተቛሪጹ ክትፍትኑ ቀጽሉ</string>
     <string name="install_manual">በጃኹም URL ኣእትዉ</string>
     <string name="install_ready_top">ቀሪቡ!</string>
@@ -708,7 +701,6 @@
     <string name="install_code_hint">ኮድ ኣብዚ ኣእትዉ</string>
     <string name="install_perms_rationale_message">CommCare ናይ ቅጥዒ ምቕራብ ንምዕቃብ ብውሕዱ ናይ ግዳማዊ ማከዘን ምንባብን ምፅሓፍን ፍቓዳት የድልዮ።</string>
     <string name="install_perms_denied_message">ኣገደስቲ ፍቓዳት %1$s ግዜ ተኸልኪሎም።\n\n ኣብዚ ፍቓዳት ምሕታት እንተ ፈሺሉ፡ በጃኹም ኣብ ናይ Android ቅንብር ፍቓዳት ኣብርሁ።</string>
-    <string name="install_choose_local_app">ዘለዉ ኣፕሊኬሽናት</string>
     <string name="install_wrong_code">ዝኣተኹሞ ናይ ኣፕሊኬሽን ኮድ ግጉይ እዩ። በጃኹም ባርኮድ ክትሰክኑ ወይ ቅኑዕ ኮድ ከተእትዉ ፈትኑ።</string>
     <string name="install_invalid_launch">ዘይቅቡል ናይ CommCare ምጅማር። ግዳማዊ ኣፕሊኬሽናት CommCare ንምጅማር ናይ VIEW ተግባር ክጥቀሙ ኣለዎም።</string>
     <string name="menu_archive">ብዘይ ኢንተርነት ምትካል</string>
@@ -748,6 +740,20 @@
     <string name="connect_sync_failed">ምስንኻል ኣይሰለጠን, ናይ መወዳእታ ምስንኻል: %s</string>
     <string name="connect_sync_card_press_to_sync">ንምስንኻል ኣብዚ ጠውቑ</string>
     <string name="connect_sync_card_forms_pending">ዝጽበዩ ፎርማት: %d</string>
+    <string name="connect_sync_dialog_waiting_title">ይጽበ ኣሎ…</string>
+    <string name="connect_sync_dialog_in_progress_title">ምስንኻል ይካየድ ኣሎ</string>
+    <string name="connect_sync_dialog_forms_progress">%1$d ካብ %2$d ፎርማት ተሰንኺሎም</string>
+    <plurals name="connect_sync_dialog_complete_message">
+        <item quantity="one">%d ፎርም ተሓዲሱ ናብ ሰርቨር ተላኢኹ።</item>
+        <item quantity="other">%d ፎርማት ተሓዲሶም ናብ ሰርቨር ተላኢኾም።</item>
+    </plurals>
+    <string name="connect_sync_dialog_complete_title">ምስንኻል ተዛዚሙ</string>
+    <string name="connect_sync_dialog_failed_title">ምስንኻል ኣይሰለጠን!</string>
+    <string name="connect_sync_dialog_failed_message">ሕጂ ዳታኹም ምስ ሰርቨር ክንሰንኽሎ ኣይንኽእልን ኢና። በጃኹም ኦንላይን ምስ ተመለስኩም እንደገና ፈትኑ።</string>
+    <string name="connect_sync_dialog_details">ዝርዝር</string>
+    <string name="connect_sync_dialog_dismiss">ኣወግድ</string>
+    <string name="connect_sync_dialog_cancel">ሰርዝ</string>
+    <string name="connect_sync_up_to_date">ኩሉ ዘመናዊ እዩ።</string>
     <string name="connect_offline">ኦፍላይን</string>
     <string name="connect_back_online">ናብ ኦንላይን ተመሊሱ</string>
     <string name="connect_never">ፈጺሙ</string>
@@ -812,6 +818,11 @@
     <string name="connect_messaging_attachment_tap_to_retry">ደጊምካ ንምፍታን ጠውቕ</string>
     <string name="connect_messaging_attachment_expired">ድሕሪ ሕጂ ኣይርከብን</string>
     <string name="connect_messaging_attachment_open_failed">ነዚ ፋይል ክኸፍቶ ዝኽእል ኣፕ ኣብዚ ተሌፎን የለን</string>
+    <string name="connect_messaging_attachment_cannot_open">እዚ ፋይል ክኽፈት ኣይክእልን</string>
+    <string name="connect_messaging_card_open">ክፈት</string>
+    <string name="connect_messaging_card_unsupported_device">እዚ ትሕዝቶ ኣብዚ መሳርሒ ክርአ ኣይክእልን</string>
+    <string name="connect_messaging_card_missing_entry">እዚ ትሕዝቶ ክርአ ኣይክእልን</string>
+    <string name="connect_messaging_card_stopped">እዚ ትሕዝቶ ምስራሕ ኣቋሪጹ</string>
     <string name="connect_messaging_audio_play">ድምጺ ተጻወት</string>
     <string name="connect_messaging_audio_pause">ድምጺ ደው ኣብል</string>
     <string name="connect_messaging_audio_play_failed">እዚ ድምጺ ክጻወት ኣይከኣለን</string>

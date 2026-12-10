@@ -1,0 +1,1 @@
+Endless loop test: this card stops responding 2 seconds after it loads.
