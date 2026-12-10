@@ -101,64 +101,63 @@ public class AudioRecordingHelper {
         }
     }
 
-    // Checks whether the device supports High Efficiency AAC (HE-AAC) audio codec
     private EncoderProfile filterBestSupportedEncoder(String profileKey) {
-
-        List<EncoderProfile> encoderPreference = new ArrayList<>();
-
-        if (PrefValues.AUDIO_QUALITY_BALANCED.equals(profileKey)) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                encoderPreference.add(new EncoderProfile(MediaRecorder.AudioEncoder.OPUS,
-                        OPUS_SAMPLE_RATE, BALANCED_BIT_RATE, MediaRecorder.OutputFormat.OGG));
-            }
-            encoderPreference.add(new EncoderProfile(MediaRecorder.AudioEncoder.HE_AAC, HEAAC_SAMPLE_RATE, BALANCED_BIT_RATE));
-            encoderPreference.add(new EncoderProfile(MediaRecorder.AudioEncoder.AAC, HEAAC_SAMPLE_RATE, BALANCED_BIT_RATE));
-        } else {
-            encoderPreference.add(new EncoderProfile(MediaRecorder.AudioEncoder.HE_AAC, HEAAC_SAMPLE_RATE));
-            encoderPreference.add(new EncoderProfile(MediaRecorder.AudioEncoder.AMR_NB, AMRNB_SAMPLE_RATE));
-        }
-
-        HashSet<Integer> encoders = new HashSet<>();
-
-        //Always available
-        encoders.add(MediaRecorder.AudioEncoder.AAC);
-        encoders.add(MediaRecorder.AudioEncoder.AMR_NB);
-
-        int numCodecs = MediaCodecList.getCodecCount();
-
-        for (int i = 0; i < numCodecs; i++) {
-            MediaCodecInfo codecInfo = MediaCodecList.getCodecInfoAt(i);
-
-            if (!codecInfo.isEncoder()) {
-                continue;
-            }
-
-            for (String supportedType : codecInfo.getSupportedTypes()) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-                        supportedType.equalsIgnoreCase(MediaFormat.MIMETYPE_AUDIO_OPUS)) {
-                    encoders.add(MediaRecorder.AudioEncoder.OPUS);
-                }
-                if (supportedType.equalsIgnoreCase(MIMETYPE_AUDIO_AAC)) {
-                    MediaCodecInfo.CodecCapabilities cap = codecInfo.getCapabilitiesForType(MIMETYPE_AUDIO_AAC);
-                    MediaCodecInfo.CodecProfileLevel[] profileLevels = cap.profileLevels;
-                    for (MediaCodecInfo.CodecProfileLevel profileLevel : profileLevels) {
-                        int profile = profileLevel.profile;
-                        if (profile == MediaCodecInfo.CodecProfileLevel.AACObjectHE
-                                || profile == MediaCodecInfo.CodecProfileLevel.AACObjectHE_PS) {
-                            encoders.add(MediaRecorder.AudioEncoder.HE_AAC);
-                        }
-                    }
-                }
-            }
-        }
-
-        //preferences list is in order, pick the first supported one
-        for (EncoderProfile profile : encoderPreference) {
-            if (encoders.contains(profile.encoder)) {
+        Set<Integer> supported = supportedEncoders();
+        for (EncoderProfile profile : preferredEncoders(profileKey)) {
+            if (supported.contains(profile.encoder)) {
                 return profile;
             }
         }
+        throw new IllegalStateException("No supported audio codecs for recording");
+    }
 
-        throw new RuntimeException("No supported audio codecs for recording");
+    static List<EncoderProfile> preferredEncoders(String profileKey) {
+        List<EncoderProfile> preferences = new ArrayList<>();
+        if (PrefValues.AUDIO_QUALITY_BALANCED.equals(profileKey)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                preferences.add(new EncoderProfile(MediaRecorder.AudioEncoder.OPUS,
+                        OPUS_SAMPLE_RATE, BALANCED_BIT_RATE, MediaRecorder.OutputFormat.OGG));
+            }
+            preferences.add(new EncoderProfile(MediaRecorder.AudioEncoder.HE_AAC, HEAAC_SAMPLE_RATE, BALANCED_BIT_RATE));
+            preferences.add(new EncoderProfile(MediaRecorder.AudioEncoder.AAC, HEAAC_SAMPLE_RATE, BALANCED_BIT_RATE));
+        } else {
+            preferences.add(new EncoderProfile(MediaRecorder.AudioEncoder.HE_AAC, HEAAC_SAMPLE_RATE));
+            preferences.add(new EncoderProfile(MediaRecorder.AudioEncoder.AMR_NB, AMRNB_SAMPLE_RATE));
+        }
+        return preferences;
+    }
+
+    // MediaCodecList keeps the device's codecs for the process, so scanning them on each call is cheap
+    private static Set<Integer> supportedEncoders() {
+        Set<Integer> encoders = new HashSet<>();
+        // Always available
+        encoders.add(MediaRecorder.AudioEncoder.AAC);
+        encoders.add(MediaRecorder.AudioEncoder.AMR_NB);
+
+        boolean checkOpus = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
+        for (MediaCodecInfo codecInfo : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
+            if (!codecInfo.isEncoder()) {
+                continue;
+            }
+            for (String type : codecInfo.getSupportedTypes()) {
+                if (checkOpus && type.equalsIgnoreCase(MediaFormat.MIMETYPE_AUDIO_OPUS)) {
+                    encoders.add(MediaRecorder.AudioEncoder.OPUS);
+                } else if (type.equalsIgnoreCase(MIMETYPE_AUDIO_AAC) && supportsHeAac(codecInfo)) {
+                    encoders.add(MediaRecorder.AudioEncoder.HE_AAC);
+                }
+            }
+        }
+        return encoders;
+    }
+
+    private static boolean supportsHeAac(MediaCodecInfo codecInfo) {
+        for (MediaCodecInfo.CodecProfileLevel level :
+                codecInfo.getCapabilitiesForType(MIMETYPE_AUDIO_AAC).profileLevels) {
+            if (level.profile == MediaCodecInfo.CodecProfileLevel.AACObjectHE
+                    || level.profile == MediaCodecInfo.CodecProfileLevel.AACObjectHE_PS) {
+                return true;
+            }
+        }
+        return false;
     }
 }
