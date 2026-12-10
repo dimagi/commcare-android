@@ -195,11 +195,11 @@ sees it, and it calls PersonalID's messaging API.
 
 | Step | What | Order |
 |---|---|---|
-| R | Rename the existing `org.commcare.personalId` root to lowercase `personalid` | First |
+| A1 | Switch dashboards and saved BigQuery queries that group Connect/PersonalID screens by `screen_class` to the simple class name, and make crash queries that filter by package match both old and new packages | First, before R (R already changes the full class names of the existing PersonalID screens); not a code PR |
+| R | Rename the existing `org.commcare.personalId` root to lowercase `personalid` | After A1 |
 | L | Add nav-graph labels to the two messaging viewer screens (see analytics trade-off) | With R |
 | S | Create the empty target packages, each with a description of what belongs there, and add the conventions to `AGENTS.md`, so new code goes into the new layout from then on | After R |
 | T | Move tooling: a mapping file per phase and a script that generates each move PR | After S |
-| A1 | Switch dashboards and saved BigQuery queries that group Connect/PersonalID screens by `screen_class` to the simple class name, and make crash queries that filter by package match both old and new packages | Before the first move phase; not a code PR |
 | C1–C3 | `connect.learn`, `connect.delivery`, `connect.opportunity` | Any order, after T |
 | P1–P3 | `personalid.workhistory`, `personalid.profile`, `personalid.signup` | Any order, after T |
 | P4 | `personalid.messaging` | After the leaf phases |
@@ -269,9 +269,13 @@ when the user next opens that screen; a message attachment download waits until 
   the new class, even if the old one already failed; each entry runs only once.
 - Developer upgrade test, per compat PR, on a device with adb:
   1. Install a debug build of the previous release and sign in to PersonalID.
-  2. Confirm with `adb shell dumpsys jobscheduler` that the periodic jobs the PR handles are scheduled.
+  2. List WorkManager's jobs with their worker class and state:
+     `adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS -p <app package>`, then
+     read logcat. Confirm the periodic jobs the PR handles are scheduled under the old class.
   3. Install the new build and open the app once.
-  4. Confirm the periodic jobs are scheduled again under the new class and run.
+  4. Run the same diagnostics: the old-class jobs are cancelled, and the periodic jobs are scheduled
+     under the new class and run. (`dumpsys jobscheduler` can't show this: it lists WorkManager jobs
+     by its own service, not by worker class.)
 
 ### Tray notifications
 
@@ -328,7 +332,8 @@ stored in notifications, so they need no alias.
 - **Where new classes go:** new Connect and PersonalID classes go in the new packages as soon as the
   empty packages land (step S). `AGENTS.md` steers AI agents the same way.
 - **Analytics:** dashboards that use `screen_class` for Connect or PersonalID screens switch to the
-  simple class name in step A1, before the first move, so they keep working through the migration;
+  simple class name in step A1, before the root rename R and every move, so they keep working
+  throughout;
   A2 merges the renamed messaging screens after N.
 - **QA:** each release containing C4c, P4c or Nc gets an upgrade check that notifications posted
   before the update still open the right screen (see Tray notifications). Background jobs are
