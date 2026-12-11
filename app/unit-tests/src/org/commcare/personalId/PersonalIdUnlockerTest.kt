@@ -58,4 +58,11 @@ class PersonalIdUnlockerTest {
         PersonalIdUnlocker.resetSession()
         assertTrue(PersonalIdUnlocker.requiresUnlockForSession())
     }
+
+    @Test
+    fun `resetSession forgets a declined unlock`() {
+        PersonalIdUnlocker.declineForSession()
+        PersonalIdUnlocker.resetSession()
+        assertFalse(PersonalIdUnlocker.isDeclinedForSession)
+    }
 }

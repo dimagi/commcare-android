@@ -106,6 +106,7 @@ class ConnectUnlockFragmentTest {
     fun tearDown() {
         PersonalIdSessionManager.getInstance().status = savedStatus
         unmockkAll()
+        PersonalIdUnlocker.resetSession()
     }
 
     @Test
@@ -222,6 +223,19 @@ class ConnectUnlockFragmentTest {
         val dispatch = ActivityAssertions.assertStarted(activity, DispatchActivity::class.java)
         assertTrue(dispatch.getBooleanExtra(DispatchActivity.EXTRA_PERSONAL_ID_UNLOCK_DECLINED, false))
         assertTrue(activity.isFinishing)
+        assertTrue(PersonalIdUnlocker.isDeclinedForSession)
+    }
+
+    @Test
+    fun `back after a dismissed startup prompt exits and skips the prompt on the next launch`() {
+        dismissUnlockPrompt()
+        val activity = launchFromStartupRouting(uuid)
+
+        activity.onBackPressedDispatcher.onBackPressed()
+
+        ActivityAssertions.assertStartedNothing(activity)
+        assertTrue(activity.isFinishing)
+        assertTrue(PersonalIdUnlocker.isDeclinedForSession)
     }
 
     @Test

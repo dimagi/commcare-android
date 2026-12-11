@@ -36,6 +36,11 @@ object PersonalIdUnlocker {
     @VisibleForTesting
     internal var lastUnlockTime: Long? = null
 
+    /** Whether the user turned down unlocking since the app started, so startup should not prompt again. */
+    @JvmStatic
+    var isDeclinedForSession = false
+        private set
+
     /**
      * Attempts a Personal ID biometric/PIN unlock, applying [policy] to decide
      * whether the prompt is actually shown. Always invokes [callback] with the result.
@@ -69,10 +74,8 @@ object PersonalIdUnlocker {
         activity: CommCareActivity<*>,
         callback: ConnectActivityCompleteListener,
     ) {
-        val personalIdSessionManager = PersonalIdSessionManager.getInstance()
         if (BuildConfig.IS_QA_AUTOMATION) {
-            lastUnlockTime = SystemClock.elapsedRealtime()
-            personalIdSessionManager.userUnlockedPersonalId()
+            recordUnlock()
             callback.connectActivityComplete(true, null)
             return
         }
@@ -106,8 +109,7 @@ object PersonalIdUnlocker {
                 }
 
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    lastUnlockTime = SystemClock.elapsedRealtime()
-                    personalIdSessionManager.userUnlockedPersonalId()
+                    recordUnlock()
                     callback.connectActivityComplete(true, null)
                 }
 
@@ -144,6 +146,12 @@ object PersonalIdUnlocker {
                 Toast.makeText(activity, activity.getString(messageRes), Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    private fun recordUnlock() {
+        lastUnlockTime = SystemClock.elapsedRealtime()
+        isDeclinedForSession = false
+        PersonalIdSessionManager.getInstance().userUnlockedPersonalId()
     }
 
     private fun getBiometricErrorStringRes(
@@ -189,6 +197,12 @@ object PersonalIdUnlocker {
      */
     fun resetSession() {
         lastUnlockTime = null
+        isDeclinedForSession = false
+    }
+
+    @JvmStatic
+    fun declineForSession() {
+        isDeclinedForSession = true
     }
 }
 

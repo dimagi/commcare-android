@@ -16,6 +16,7 @@ import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.dalvik.BuildConfig
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalId.PersonalIdUnlocker
 import org.commcare.personalId.PersonalIdUserPreferences
 import org.commcare.recovery.measures.ExecuteRecoveryMeasuresActivity
 import org.commcare.services.CommCareSessionService
@@ -46,6 +47,11 @@ class DispatchActivityLandingTest : BaseHomeScreenActivityTest() {
     @After
     fun forgetPersonalIdUser() {
         PersonalIdSessionManager.getInstance().forgetUser("dispatch activity landing test teardown")
+    }
+
+    @After
+    fun resetUnlockSession() {
+        PersonalIdUnlocker.resetSession()
     }
 
     @After
@@ -153,6 +159,28 @@ class DispatchActivityLandingTest : BaseHomeScreenActivityTest() {
         ConnectTestUtils.seatJob(ConnectTestUtils.connectJob())
 
         val dispatchActivity = buildDispatchActivity(buildUnlockDeclinedIntent()).get()
+
+        assertFalse(CommCareApplication.hasLoggedInUser())
+        ActivityAssertions.assertStartedForResult(dispatchActivity, LoginActivity::class.java)
+    }
+
+    @Test
+    fun `a launch after unlocking was turned down opens CommCare Login instead of the opportunity`() {
+        ConnectTestUtils.seatJob(ConnectTestUtils.connectJob())
+        CommCareApplication.instance().closeUserSession()
+        PersonalIdUnlocker.declineForSession()
+
+        val dispatchActivity = buildDispatchActivity().get()
+
+        ActivityAssertions.assertStartedForResult(dispatchActivity, LoginActivity::class.java)
+    }
+
+    @Test
+    fun `a launch after unlocking was turned down logs out of an active session`() {
+        ConnectTestUtils.seatJob(ConnectTestUtils.connectJob())
+        PersonalIdUnlocker.declineForSession()
+
+        val dispatchActivity = buildDispatchActivity().get()
 
         assertFalse(CommCareApplication.hasLoggedInUser())
         ActivityAssertions.assertStartedForResult(dispatchActivity, LoginActivity::class.java)
