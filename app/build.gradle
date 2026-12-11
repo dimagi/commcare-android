@@ -59,6 +59,7 @@ dependencies {
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test.ext:truth:1.6.0'
     androidTestImplementation 'androidx.test:rules:1.6.1'
+    androidTestUtil 'androidx.test:orchestrator:1.5.1'
     androidTestImplementation "androidx.test.espresso:espresso-intents:$espresso_version"
     androidTestImplementation ("androidx.test.espresso:espresso-contrib:$espresso_version") {
         exclude(group: 'com.google.protobuf', module: 'protobuf-lite')
@@ -280,6 +281,9 @@ android {
     // Espresso requires us to disable animations on device.
     testOptions {
         animationsDisabled = true
+        if (project.findProperty('orchestrator') != 'false') {
+            execution 'ANDROIDX_TEST_ORCHESTRATOR'
+        }
     }
 
 
