@@ -18,6 +18,8 @@
         app:tabIndicatorColor="?attr/colorOnPrimary"
         app:tabInlineLabel="true"
         app:tabMode="fixed"
+        app:tabPaddingEnd="@dimen/connect_space_xs"
+        app:tabPaddingStart="@dimen/connect_space_xs"
         app:tabSelectedTextColor="?attr/colorOnPrimary"
         app:tabTextAppearance="@style/TextStyle.Connect.BodyM"
         app:tabTextColor="?attr/colorOnPrimary" />
