@@ -160,6 +160,7 @@ class PersonalIdSessionManager private constructor() {
 
         ConnectReleaseTogglesWorker.cancelPeriodicFetch(CommCareApplication.instance())
         PersonalIdUnlocker.resetSession()
+        PersonalIdUnlocker.forgetDecline()
         PersonalIdUserPreferences.clear()
         CommCareApplication.instance().closeUserSession()
     }

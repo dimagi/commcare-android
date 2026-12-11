@@ -197,6 +197,11 @@ object PersonalIdUnlocker {
      */
     fun resetSession() {
         lastUnlockTime = null
+    }
+
+    /** Forgets a declined unlock. Unlike [resetSession], not called when the app goes to the background. */
+    @JvmStatic
+    fun forgetDecline() {
         isDeclinedForSession = false
     }
 

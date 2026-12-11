@@ -50,8 +50,8 @@ class DispatchActivityLandingTest : BaseHomeScreenActivityTest() {
     }
 
     @After
-    fun resetUnlockSession() {
-        PersonalIdUnlocker.resetSession()
+    fun forgetUnlockDecline() {
+        PersonalIdUnlocker.forgetDecline()
     }
 
     @After

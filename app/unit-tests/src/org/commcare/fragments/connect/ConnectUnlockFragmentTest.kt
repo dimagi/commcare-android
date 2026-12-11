@@ -106,7 +106,7 @@ class ConnectUnlockFragmentTest {
     fun tearDown() {
         PersonalIdSessionManager.getInstance().status = savedStatus
         unmockkAll()
-        PersonalIdUnlocker.resetSession()
+        PersonalIdUnlocker.forgetDecline()
     }
 
     @Test
