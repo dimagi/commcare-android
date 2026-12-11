@@ -84,8 +84,12 @@ When to run it depends on whether the Kotlin file is new or existing:
 
 ## Project Structure Notes
 - CommCare Core is in `../commcare-core/`, always include it to the working directory for the current session
-- Connect and PersonalID share `org.commcare.connect` package
-- PersonalID Fragments are in `org.commcare.fragments.personalId` package
+- Connect and PersonalID code is organised by feature under two roots; put new classes, and their tests, in the matching feature package, never in Android-component packages like `activities` or `fragments`:
+  - `org.commcare.connect.{opportunity, learn, delivery, messaging, core}`
+  - `org.commcare.personalId.{signup, profile, workhistory, notifications, core}`
+  - `core` holds code used by two or more features of its root; each package's `package-info.java` says what belongs there
+  - Older Connect/PersonalID code is still being moved out of component packages (CCCT-2443)
+  - The other existing `org.commcare.connect` sub-packages (`database`, `network`, `repository`, `viewmodel`, `utils`, `workers`) are moving into `connect.core` or a Connect feature package, except PersonalID code such as `connect.network.personalId` and the heartbeat and release-toggle workers, which moves to `personalId.core`; don't add new classes to them
 - This is a multi-module Android project. When asked to find a file or class, search across all modules (commcare-android, commcare-core, commcare-support-library) rather than assuming the default module.
 
 ## Git Usage Guidelines
