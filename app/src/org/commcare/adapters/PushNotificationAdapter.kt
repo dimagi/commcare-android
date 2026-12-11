@@ -4,6 +4,7 @@ import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -17,6 +18,7 @@ import org.commcare.connect.ConnectDateUtils.formatNotificationTime
 import org.commcare.connect.database.NotificationRecordDatabaseHelper.updateReadStatus
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ItemPushNotificationBinding
+import org.commcare.utils.FirebaseMessagingUtil.hasCccAction
 
 class PushNotificationAdapter(
     private val listener: OnNotificationClickListener,
@@ -56,13 +58,19 @@ class PushNotificationAdapter(
                     CCC_DEST_DELIVERY_PROGRESS -> R.drawable.ic_connect_delivery
                     else -> null
                 }
-            iconRes?.let { ivNotification.setImageResource(it) }
+            if (iconRes != null) {
+                ivNotification.setImageResource(iconRes)
+            } else {
+                ivNotification.setImageDrawable(null)
+            }
             ivNotification.imageTintList =
                 if (item.action == CCC_MESSAGE) {
                     ColorStateList.valueOf(ContextCompat.getColor(root.context, R.color.black))
                 } else {
                     null
                 }
+
+            ivForwardArrow.isVisible = hasCccAction(item.action)
 
             tvTime.text = formatNotificationTime(this.clMain.context, item.createdDate)
 
