@@ -116,9 +116,11 @@ public class ConnectUnlockFragment extends Fragment {
     }
 
     private void retrieveOpportunities() {
+        binding.loadingIndicator.setVisibility(View.VISIBLE);
         ConnectRepository.getInstance().retrieveOpportunitiesForJava(
                 (success, error) -> {
                     if (!isAdded()) return;
+                    binding.loadingIndicator.setVisibility(View.GONE);
                     if (success && !ConnectJobUtils.getCompositeJobs(
                             ConnectJobRecord.STATUS_ALL_JOBS, null).isEmpty()) {
                         ConnectUserDatabaseUtil.turnOnConnectAccess();
