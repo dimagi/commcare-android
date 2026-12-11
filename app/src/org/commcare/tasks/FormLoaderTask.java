@@ -17,6 +17,7 @@ import org.commcare.logging.UserCausedRuntimeException;
 import org.commcare.logging.XPathErrorLogger;
 import org.commcare.logic.AndroidFormController;
 import org.commcare.models.database.InterruptedFormState;
+import org.commcare.models.encryption.EncryptedFileDiagnostics;
 import org.commcare.models.encryption.EncryptionIO;
 import org.commcare.preferences.DeveloperPreferences;
 import org.commcare.tasks.templates.CommCareTask;
@@ -54,6 +55,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -80,6 +82,7 @@ public abstract class FormLoaderTask<R> extends CommCareTask<Integer, String, Fo
     private FECWrapper data;
 
     public static final int FORM_LOADER_TASK_ID = 16;
+    private static final byte[] XML_DECLARATION_START = "<?xml".getBytes(StandardCharsets.US_ASCII);
 
     public FormLoaderTask(SecretKeySpec symetricKey, boolean readOnly,
                           boolean recordEntrySession, String formRecordPath, R activity, InterruptedFormState savedFormSession) {
@@ -256,6 +259,12 @@ public abstract class FormLoaderTask<R> extends CommCareTask<Integer, String, Fo
         }
     }
 
+    private void logUnreadableInstance(String filePath, Exception e) {
+        File instance = new File(filePath);
+        Logger.exception("Saved form instance could not be read: " + instance.getName() + " "
+                + EncryptedFileDiagnostics.describe(instance, mSymetricKey, XML_DECLARATION_START), e);
+    }
+
     private boolean importData(String filePath, FormEntryController fec) {
         // convert files into a byte array
         InputStream is;
@@ -271,8 +280,12 @@ public abstract class FormLoaderTask<R> extends CommCareTask<Integer, String, Fo
         try {
             savedRoot = XFormParser.restoreDataModel(is, null).getRoot();
         } catch (IOException e) {
+            logUnreadableInstance(filePath, e);
             e.printStackTrace();
             throw new XFormParseException("Bad parsing from byte array " + e.getMessage());
+        } catch (XFormParseException e) {
+            logUnreadableInstance(filePath, e);
+            throw e;
         }
         TreeElement templateRoot = fec.getModel().getForm().getInstance().getRoot().deepCopy(true);
 
