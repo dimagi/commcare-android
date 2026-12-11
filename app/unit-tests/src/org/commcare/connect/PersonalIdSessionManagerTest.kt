@@ -6,6 +6,7 @@ import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.util.ConnectTestUtils
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectUserDatabaseUtil
+import org.commcare.personalId.PersonalIdUnlocker
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -92,6 +93,16 @@ class PersonalIdSessionManagerTest {
         assertEquals(PersonalIdSessionManager.PersonalIdStatus.NotIntroduced, manager.status)
         assertFalse(manager.isloggedIn())
         assertNull(ConnectUserDatabaseUtil.getUser())
+    }
+
+    @Test
+    fun `forgetUser forgets a declined unlock`() {
+        storeUser()
+        PersonalIdUnlocker.declineForSession()
+
+        PersonalIdSessionManager.getInstance().forgetUser("test")
+
+        assertFalse(PersonalIdUnlocker.isDeclinedForSession)
     }
 
     @Test

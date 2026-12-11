@@ -251,6 +251,7 @@
     <string name="connect_recovery_success_message">¡Su cuenta ha sido recuperada! Puede reanudar el uso de PersonalID.</string>
     <string name="connect_unlock_title">Desbloquear PersonalId</string>
     <string name="connect_unlock_message">Desbloquea para continuar</string>
+    <string name="connect_unlock_not_now">Ahora no</string>
     <string name="connect_biometric_enroll_fail_title">Problema biométrico</string>
     <string name="connect_biometric_enroll_fail_message">PersonalID requiere que la biometría esté habilitada. Por favor, configure la biometría en los Ajustes del sistema Android antes de continuar.</string>
     <string name="connect_biometric_enroll_fail_button">Ir a la configuración</string>

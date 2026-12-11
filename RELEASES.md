@@ -17,6 +17,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Syncing from a Connect opportunity screen now shows the sync's progress, including how many forms have been sent, and ends with Sync Complete, Sync Failed (with Details) or an "Everything up to date" banner.
 - In practice mode, the home screen's ⋮ menu now has Clear User Data, which resets the practice data and returns to the login screen.
 - When a Connect learn or delivery app finishes downloading, it now opens straight from the opportunity screen, without a separate "Verifying Multimedia" screen in between.
+- When the PersonalID unlock prompt at startup closes without unlocking, whether the user backed out of it or the system closed it, CommCare now shows Unlock PersonalID and Not now instead of going straight to the login screen. Backing out of that screen closes CommCare, and reopening it skips the prompt until PersonalID is next unlocked.
 
 #### Internal Release Notes
 
@@ -38,6 +39,8 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Tap Complete Profile and confirm that, after unlocking, the profile edit screen opens.
 - Across the third and fourth prompts (moving the date forward between them), confirm the third shows the delivery warning and the fourth shows the final message with a Dismiss button.
 - Upgrade from the previous build while signed in to PersonalID and confirm the user stays signed in and Connect opens normally.
+- Open a Connect delivery app from its opportunity, swipe CommCare away and reopen it; if the PersonalID prompt closes on its own, confirm the screen offers Unlock PersonalID and Not now, and that unlocking opens the opportunity.
+- On that screen, confirm Not now opens the login screen, and that pressing back closes CommCare and reopening it straight away goes to the login screen with no unlock prompt.
 - From an opportunity, launch its learn or delivery app: confirm the app's first menu opens without the app home screen, and backing out of it returns to the opportunity screen.
 - After opening the app once, confirm the opportunity screen's ⋮ menu shows Report an Issue, Update App, Change Language, Settings and Advanced, each opening as it did from the app home screen; on another opportunity's screen, or before the app has been opened, those items don't show.
 - Finishing a form returns to the opportunity screen and sends the form; Sync there with unsent forms sends them and then syncs the app.

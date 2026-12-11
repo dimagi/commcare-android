@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -95,6 +96,9 @@ public class ConnectUnlockFragment extends Fragment {
                     setFragmentRedirection();
                 } else if (success) {
                     retrieveOpportunities();
+                } else if ((fromStartupRouting || openedFromNotificationOrInvite)
+                        && PersonalIdUnlocker.PROMPT_DISMISSED.equals(error)) {
+                    showUnlockAgainOffer();
                 } else if (fromStartupRouting || openedFromNotificationOrInvite) {
                     returnToStartupRoutingWithUnlockDeclined();
                 } else {
@@ -107,7 +111,31 @@ public class ConnectUnlockFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        binding.unlockAgainButton.setOnClickListener(v -> {
+            binding.unlockAgainOffer.setVisibility(View.GONE);
+            exitWithUnlockDeclined.setEnabled(false);
+            unlockRunnable.run();
+        });
+        binding.unlockNotNowButton.setOnClickListener(v -> {
+            PersonalIdUnlocker.declineForSession();
+            returnToStartupRoutingWithUnlockDeclined();
+        });
+        requireActivity().getOnBackPressedDispatcher().addCallback(
+                getViewLifecycleOwner(), exitWithUnlockDeclined);
         new Handler().post(unlockRunnable);
+    }
+
+    private final OnBackPressedCallback exitWithUnlockDeclined = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            PersonalIdUnlocker.declineForSession();
+            requireActivity().finish();
+        }
+    };
+
+    private void showUnlockAgainOffer() {
+        binding.unlockAgainOffer.setVisibility(View.VISIBLE);
+        exitWithUnlockDeclined.setEnabled(true);
     }
 
     private void returnToStartupRoutingWithUnlockDeclined() {

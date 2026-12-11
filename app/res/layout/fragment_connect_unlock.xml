@@ -18,4 +18,43 @@
         app:layout_constraintVertical_bias="0.25"
         app:tint="?attr/colorPrimary" />
 
+    <LinearLayout
+        android:id="@+id/unlock_again_offer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/connect_space_lg"
+        android:layout_marginEnd="@dimen/connect_space_lg"
+        android:layout_marginBottom="@dimen/connect_space_lg"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <TextView
+            style="@style/Widget.Connect.BodyText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/connect_space_lg"
+            android:gravity="center"
+            android:text="@string/connect_unlock_message" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/unlock_again_button"
+            style="@style/ConnectPrimaryButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/connect_space_sm"
+            android:text="@string/connect_unlock_title" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/unlock_not_now_button"
+            style="@style/CustomSecondaryCtaButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="0dp"
+            android:text="@string/connect_unlock_not_now" />
+
+    </LinearLayout>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

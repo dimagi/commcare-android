@@ -24,8 +24,22 @@ internal const val BIOMETRIC_INVALIDATION_KEY = "biometric-invalidation-key"
 
 /** Middleware to manage Personal ID unlock prompts with session-based bypass logic. */
 object PersonalIdUnlocker {
+    /** The callback's error when the prompt closed without a decision, possibly by the system itself. */
+    const val PROMPT_DISMISSED = "unlock_prompt_dismissed"
+
+    private val promptDismissedErrors =
+        setOf(
+            BiometricPrompt.ERROR_USER_CANCELED,
+            BiometricPrompt.ERROR_CANCELED,
+        )
+
     @VisibleForTesting
     internal var lastUnlockTime: Long? = null
+
+    /** Whether the user turned down unlocking since the app started, so startup should not prompt again. */
+    @JvmStatic
+    var isDeclinedForSession = false
+        private set
 
     /**
      * Attempts a Personal ID biometric/PIN unlock, applying [policy] to decide
@@ -60,10 +74,8 @@ object PersonalIdUnlocker {
         activity: CommCareActivity<*>,
         callback: ConnectActivityCompleteListener,
     ) {
-        val personalIdSessionManager = PersonalIdSessionManager.getInstance()
         if (BuildConfig.IS_QA_AUTOMATION) {
-            lastUnlockTime = SystemClock.elapsedRealtime()
-            personalIdSessionManager.userUnlockedPersonalId()
+            recordUnlock()
             callback.connectActivityComplete(true, null)
             return
         }
@@ -78,7 +90,8 @@ object PersonalIdUnlocker {
                     errorCode: Int,
                     errString: CharSequence,
                 ) {
-                    callback.connectActivityComplete(false, null)
+                    val error = if (errorCode in promptDismissedErrors) PROMPT_DISMISSED else null
+                    callback.connectActivityComplete(false, error)
                     val fingerprintConfigured =
                         BiometricsHelper.isFingerprintConfigured(
                             activity,
@@ -96,8 +109,7 @@ object PersonalIdUnlocker {
                 }
 
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    lastUnlockTime = SystemClock.elapsedRealtime()
-                    personalIdSessionManager.userUnlockedPersonalId()
+                    recordUnlock()
                     callback.connectActivityComplete(true, null)
                 }
 
@@ -136,17 +148,16 @@ object PersonalIdUnlocker {
         }
     }
 
+    private fun recordUnlock() {
+        lastUnlockTime = SystemClock.elapsedRealtime()
+        isDeclinedForSession = false
+        PersonalIdSessionManager.getInstance().userUnlockedPersonalId()
+    }
+
     private fun getBiometricErrorStringRes(
         fingerprintConfigured: Boolean,
         errorCode: Int,
     ): Int? {
-        val promptDismissedErrors =
-            setOf(
-                BiometricPrompt.ERROR_NEGATIVE_BUTTON,
-                BiometricPrompt.ERROR_USER_CANCELED,
-                BiometricPrompt.ERROR_CANCELED,
-            )
-
         val plausibleLockoutErrors =
             setOf(
                 BiometricPrompt.ERROR_NO_BIOMETRICS,
@@ -154,7 +165,7 @@ object PersonalIdUnlocker {
             )
 
         return when {
-            errorCode in promptDismissedErrors -> null
+            errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON || errorCode in promptDismissedErrors -> null
             errorCode == BiometricPrompt.ERROR_LOCKOUT -> R.string.personalid_biometric_error_lockout
             errorCode == BiometricPrompt.ERROR_LOCKOUT_PERMANENT -> R.string.personalid_biometric_error_lockout_permanent
             errorCode == BiometricPrompt.ERROR_TIMEOUT -> R.string.personalid_biometric_error_timeout
@@ -186,6 +197,17 @@ object PersonalIdUnlocker {
      */
     fun resetSession() {
         lastUnlockTime = null
+    }
+
+    /** Forgets a declined unlock. Unlike [resetSession], not called when the app goes to the background. */
+    @JvmStatic
+    fun forgetDecline() {
+        isDeclinedForSession = false
+    }
+
+    @JvmStatic
+    fun declineForSession() {
+        isDeclinedForSession = true
     }
 }
 
