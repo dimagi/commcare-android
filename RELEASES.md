@@ -17,6 +17,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Syncing from a Connect opportunity screen now shows the sync's progress, including how many forms have been sent, and ends with Sync Complete, Sync Failed (with Details) or an "Everything up to date" banner.
 - In practice mode, the home screen's ⋮ menu now has Clear User Data, which resets the practice data and returns to the login screen.
 - When a Connect learn or delivery app finishes downloading, it now opens straight from the opportunity screen, without a separate "Verifying Multimedia" screen in between.
+- When the PersonalID unlock prompt at startup closes without unlocking, whether the user backed out of it or the system closed it, CommCare now shows Unlock PersonalID and Not now instead of going straight to the login screen. Backing out of that screen closes CommCare, and reopening it skips the prompt until PersonalID is next unlocked.
 
 #### Internal Release Notes
 
