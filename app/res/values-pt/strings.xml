@@ -318,6 +318,7 @@
     <string name="connect_unlock_title">Desbloquear PersonalId</string>
     <string name="connect_unlock_message">Por favor, desbloqueie para continuar</string>
     <string name="connect_unlock_unavailable">Por favor configure um mecanismo de desbloqueio de tela</string>
+    <string name="connect_unlock_not_now">Agora não</string>
     <string name="connect_biometric_enroll_fail_title">Questão biométrica</string>
     <string name="connect_biometric_enroll_fail_message">O PersonalID requer que a biometria esteja ativada. Por favor, configure a biometria nas Definições do sistema Android antes de prosseguir.</string>
     <string name="connect_biometric_enroll_fail_button">Vá para Configurações</string>

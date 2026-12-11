@@ -37,6 +37,7 @@ import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalId.PersonalIdUnlocker
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -187,6 +188,43 @@ class ConnectUnlockFragmentTest {
     }
 
     @Test
+    fun `a startup prompt that closes without a decision offers to unlock again`() {
+        dismissUnlockPrompt()
+
+        val activity = launchFromStartupRouting(uuid)
+
+        ActivityAssertions.assertStartedNothing(activity)
+        assertFalse(activity.isFinishing)
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.unlock_again_offer).visibility)
+    }
+
+    @Test
+    fun `unlocking again after a dismissed startup prompt opens the opportunity's home`() {
+        dismissUnlockPrompt()
+        val activity = launchFromStartupRouting(uuid)
+        every { PersonalIdUnlocker.unlock(any(), any(), any()) } answers {
+            thirdArg<ConnectActivityCompleteListener>().connectActivityComplete(true, null)
+        }
+
+        activity.findViewById<View>(R.id.unlock_again_button).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(R.id.connect_opportunity_home_fragment, navControllerOf(activity).currentDestination?.id)
+    }
+
+    @Test
+    fun `not now after a dismissed startup prompt restarts routing as declined`() {
+        dismissUnlockPrompt()
+        val activity = launchFromStartupRouting(uuid)
+
+        activity.findViewById<View>(R.id.unlock_not_now_button).performClick()
+
+        val dispatch = ActivityAssertions.assertStarted(activity, DispatchActivity::class.java)
+        assertTrue(dispatch.getBooleanExtra(DispatchActivity.EXTRA_PERSONAL_ID_UNLOCK_DECLINED, false))
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test
     fun `a declined unlock on a launch from outside the app restarts routing as the only screen in the task`() {
         declineUnlock()
         val intent =
@@ -283,6 +321,13 @@ class ConnectUnlockFragmentTest {
     private fun declineUnlock() {
         every { PersonalIdUnlocker.unlock(any(), any(), any()) } answers {
             thirdArg<ConnectActivityCompleteListener>().connectActivityComplete(false, null)
+        }
+    }
+
+    private fun dismissUnlockPrompt() {
+        every { PersonalIdUnlocker.unlock(any(), any(), any()) } answers {
+            thirdArg<ConnectActivityCompleteListener>()
+                .connectActivityComplete(false, PersonalIdUnlocker.PROMPT_DISMISSED)
         }
     }
 

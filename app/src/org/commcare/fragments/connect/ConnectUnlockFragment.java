@@ -95,6 +95,9 @@ public class ConnectUnlockFragment extends Fragment {
                     setFragmentRedirection();
                 } else if (success) {
                     retrieveOpportunities();
+                } else if ((fromStartupRouting || openedFromNotificationOrInvite)
+                        && PersonalIdUnlocker.PROMPT_DISMISSED.equals(error)) {
+                    showUnlockAgainOffer();
                 } else if (fromStartupRouting || openedFromNotificationOrInvite) {
                     returnToStartupRoutingWithUnlockDeclined();
                 } else {
@@ -107,7 +110,17 @@ public class ConnectUnlockFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        binding.unlockAgainButton.setOnClickListener(v -> {
+            binding.unlockAgainOffer.setVisibility(View.GONE);
+            unlockRunnable.run();
+        });
+        binding.unlockNotNowButton.setOnClickListener(
+                v -> returnToStartupRoutingWithUnlockDeclined());
         new Handler().post(unlockRunnable);
+    }
+
+    private void showUnlockAgainOffer() {
+        binding.unlockAgainOffer.setVisibility(View.VISIBLE);
     }
 
     private void returnToStartupRoutingWithUnlockDeclined() {

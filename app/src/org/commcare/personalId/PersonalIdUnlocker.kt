@@ -24,6 +24,15 @@ internal const val BIOMETRIC_INVALIDATION_KEY = "biometric-invalidation-key"
 
 /** Middleware to manage Personal ID unlock prompts with session-based bypass logic. */
 object PersonalIdUnlocker {
+    /** The callback's error when the prompt closed without a decision, possibly by the system itself. */
+    const val PROMPT_DISMISSED = "unlock_prompt_dismissed"
+
+    private val promptDismissedErrors =
+        setOf(
+            BiometricPrompt.ERROR_USER_CANCELED,
+            BiometricPrompt.ERROR_CANCELED,
+        )
+
     @VisibleForTesting
     internal var lastUnlockTime: Long? = null
 
@@ -78,7 +87,8 @@ object PersonalIdUnlocker {
                     errorCode: Int,
                     errString: CharSequence,
                 ) {
-                    callback.connectActivityComplete(false, null)
+                    val error = if (errorCode in promptDismissedErrors) PROMPT_DISMISSED else null
+                    callback.connectActivityComplete(false, error)
                     val fingerprintConfigured =
                         BiometricsHelper.isFingerprintConfigured(
                             activity,
@@ -140,13 +150,6 @@ object PersonalIdUnlocker {
         fingerprintConfigured: Boolean,
         errorCode: Int,
     ): Int? {
-        val promptDismissedErrors =
-            setOf(
-                BiometricPrompt.ERROR_NEGATIVE_BUTTON,
-                BiometricPrompt.ERROR_USER_CANCELED,
-                BiometricPrompt.ERROR_CANCELED,
-            )
-
         val plausibleLockoutErrors =
             setOf(
                 BiometricPrompt.ERROR_NO_BIOMETRICS,
@@ -154,7 +157,7 @@ object PersonalIdUnlocker {
             )
 
         return when {
-            errorCode in promptDismissedErrors -> null
+            errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON || errorCode in promptDismissedErrors -> null
             errorCode == BiometricPrompt.ERROR_LOCKOUT -> R.string.personalid_biometric_error_lockout
             errorCode == BiometricPrompt.ERROR_LOCKOUT_PERMANENT -> R.string.personalid_biometric_error_lockout_permanent
             errorCode == BiometricPrompt.ERROR_TIMEOUT -> R.string.personalid_biometric_error_timeout
