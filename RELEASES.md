@@ -18,6 +18,10 @@ This file is meant as an easy way for us to collate notes and change logs across
 - In practice mode, the home screen's ⋮ menu now has Clear User Data, which resets the practice data and returns to the login screen.
 - When a Connect learn or delivery app finishes downloading, it now opens straight from the opportunity screen, without a separate "Verifying Multimedia" screen in between.
 
+#### Important Bug Fixes
+
+- In the Notifications list, a message with nothing to open no longer shows another notification's icon or a forward arrow, and opening a notification now shows a loading indicator instead of a blank screen.
+
 #### Internal Release Notes
 
 - Upgraded Firebase SDKs (BoM 34.19.0) and kotlinx-coroutines (1.9.0).
