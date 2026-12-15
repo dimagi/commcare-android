@@ -40,6 +40,16 @@ class PushNotificationAdapterTest {
         assertEquals(View.GONE, holder.binding.ivForwardArrow.visibility)
     }
 
+    @Test
+    fun `a payment phone number notification shows no arrow because it opens nothing`() {
+        adapter.submitList(listOf(getNotification("1", ConnectConstants.CCC_PAYMENT_INFO_CONFIRMATION)))
+        val holder = createViewHolder()
+
+        adapter.onBindViewHolder(holder, 0)
+
+        assertEquals(View.GONE, holder.binding.ivForwardArrow.visibility)
+    }
+
     private fun createViewHolder(): PushNotificationAdapter.PushNotificationViewHolder {
         val context =
             ContextThemeWrapper(

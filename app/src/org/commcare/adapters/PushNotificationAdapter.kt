@@ -14,6 +14,7 @@ import org.commcare.connect.ConnectConstants.CCC_DEST_LEARN_PROGRESS
 import org.commcare.connect.ConnectConstants.CCC_DEST_OPPORTUNITY_SUMMARY_PAGE
 import org.commcare.connect.ConnectConstants.CCC_DEST_PAYMENTS
 import org.commcare.connect.ConnectConstants.CCC_MESSAGE
+import org.commcare.connect.ConnectConstants.CCC_PAYMENT_INFO_CONFIRMATION
 import org.commcare.connect.ConnectDateUtils.formatNotificationTime
 import org.commcare.connect.database.NotificationRecordDatabaseHelper.updateReadStatus
 import org.commcare.dalvik.R
@@ -70,7 +71,8 @@ class PushNotificationAdapter(
                     null
                 }
 
-            ivForwardArrow.isVisible = hasCccAction(item.action)
+            ivForwardArrow.isVisible =
+                hasCccAction(item.action) && item.action != CCC_PAYMENT_INFO_CONFIRMATION
 
             tvTime.text = formatNotificationTime(this.clMain.context, item.createdDate)
 

@@ -612,13 +612,7 @@ public class FirebaseMessagingUtil {
     }
 
 
-    /**
-     * Check if CCC action
-     *
-     * @param action
-     * @return
-     */
-    /** Whether the action names a Connect screen, so tapping the notification opens it. */
+    /** Whether the action is a Connect action. */
     public static boolean hasCccAction(String action) {
         return action != null && action.contains("ccc_");
     }
