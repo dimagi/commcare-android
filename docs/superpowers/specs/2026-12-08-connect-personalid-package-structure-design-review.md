@@ -24,9 +24,10 @@ jobs and old tray notifications working.
 org.commcare.connect
   opportunity    job list, job intro, opportunity home, deep-link invite
   learn          learn progress, modules
-  delivery       delivery home/dashboard/visits, payment screen, job-fragment bases
+  delivery       delivery home/dashboard/visits, payment screen
   core           shared by 2+ Connect features
     ui             ConnectActivity, unlock fragment, sync dialogs
+      base           job-fragment bases shared by learn, delivery and opportunity
     views          shared custom views
     viewmodel      shared view models
     navigation     nav helper, opportunity navigator/surface contracts
@@ -64,6 +65,11 @@ org.commcare.personalid
   root use it when it is added. If only one feature still uses it, it moves into that feature.
 - **Base classes** stay in the feature that uses them. If two or more features share one, it goes
   in `core.<layer>.base`. Feature packages have no `base` sub-package.
+- **Messaging and notifications may import each other.** Notifications deliver messages and open the
+  chat, and messaging calls the notification API, so the two form one flow. Classes either one uses
+  stay in the package listed below rather than moving to `core`.
+- **Parsers live beside the API client that builds them**, in `core.network.parser`: each root's
+  central client creates every parser, so a parser in a feature would make `core` import that feature.
 - **Feature packages are flat**, apart from existing groupings such as `profile.demographic`.
 - **Persisted database models never move.** New ones go next to the existing models.
 - **Tests sit in the same package as the class they test.** Localisation tests stay where the l10n
@@ -95,7 +101,6 @@ org.commcare.personalid
 | Group | Classes | From |
 |---|---|---|
 | Screens | `ConnectDeliveryHomeFragment`, `…DashboardFragment`, `…MoreFragment`, `…VisitsFragment`, `…VisitsDetailFragment`, `…PaymentFragment` | `fragments.connect` |
-| Job-fragment bases (used only by delivery) | `BaseConnectFragment`, `ConnectJobFragment` | `fragments.base`, `fragments.connect` |
 | View model | `ConnectDeliveryHomeViewModel` | `connect.viewmodel` |
 | Adapters | `ConnectDeliveryPaymentUnitAdapter`, `ConnectProgressJobSummaryAdapter` | `adapters` |
 | Non-persisted models | `ConnectDeliveryDetails`, `ConnectDeliveryPaymentSummaryInfo` | `models.connect`, `android.database.connect.models` |
@@ -106,6 +111,7 @@ org.commcare.personalid
 | Sub-package | Classes | From |
 |---|---|---|
 | `ui` | `ConnectActivity`, `ConnectUnlockFragment`, `ConnectDialogCoordinator`, `ConnectSyncFeedback`, `ConnectSyncProgressDialog`, `ConnectSyncResultDialog` | `activities.connect`, `fragments.connect`, `connect`, `views.connect` |
+| `ui.base` | Job-fragment bases extended by learn, delivery and opportunity screens: `BaseConnectFragment`, `ConnectJobFragment` | `fragments.base`, `fragments.connect` |
 | `views` | Cards (`ConnectCtaBar`, `ConnectInfoCard`, `ConnectProgressCard`, `ConnectSuccessFailureCard`, `ConnectSyncStatusCard`, `OpportunitySyncCardState`, `ConnectCertificateBinder`); progress bars (`CircleProgressBar`, `LinearProgressBar`, `SemiCircleProgressBar`, `SemiCircleArcView`) | `views.connect` |
 | `viewmodel` | `ConnectAppInstallViewModel`, `ConnectAppSyncStatusViewModel`, `ViewModelExtensions` | `connect.viewmodel` |
 | `navigation` | `ConnectNavHelper`, `ConnectOpportunityNavigator`, `ConnectOpportunitySurface`, `ConnectSyncBannerHost` | `connect` |
@@ -144,8 +150,9 @@ org.commcare.personalid
 
 ### personalid.messaging
 
-Messaging lives under PersonalID because it uses no Connect code, any PersonalID user with a channel
-sees it, and it calls PersonalID's messaging API.
+Messaging lives under PersonalID because it uses no Connect features (only a few shared constants and
+the PersonalID launch helper, which stay in `connect.core`), any PersonalID user with a channel sees
+it, and it calls PersonalID's messaging API.
 
 | Group | Classes | From |
 |---|---|---|
@@ -200,8 +207,8 @@ sees it, and it calls PersonalID's messaging API.
 | L | Add nav-graph labels to the two messaging viewer screens (see analytics trade-off) | With R |
 | S | Create the empty target packages, each with a description of what belongs there, and add the conventions to `AGENTS.md`, so new code goes into the new layout from then on | After R |
 | T | Move tooling: a mapping file per phase and a script that generates each move PR | After S |
-| C1–C3 | `connect.learn`, `connect.delivery`, `connect.opportunity` | Any order, after T |
-| P1–P3 | `personalid.workhistory`, `personalid.profile`, `personalid.signup` | Any order, after T |
+| C1 | `connect.learn`, `connect.delivery`, `connect.opportunity`, in one PR | After T; either order with P1 |
+| P1 | `personalid.workhistory`, `personalid.profile`, `personalid.signup`, in one PR | After T; either order with C1 |
 | P4 | `personalid.messaging` | After the leaf phases |
 | P5 | `personalid.notifications` | After the leaf phases |
 | C4 | `connect.core`; widest import fan-out | Quiet window |
@@ -243,30 +250,40 @@ Two kinds of data on a device hold class names, and both would break when a clas
 ### Background jobs
 
 **Approach.** WorkManager stores each job's worker class name, and a job whose class can't be found
-fails; a periodic one then never runs again. A one-time migration at app start, with an entry per
-moved worker:
+fails; a periodic one then never runs again. A migration at app start, with an entry per moved worker:
 1. cancels every job saved under the worker's old class name;
 2. schedules the worker's periodic job again under the new class (heartbeat, release toggles,
    notification sync), using the existing scheduling code and its conditions, such as PersonalID being
-   signed in.
+   signed in;
+3. for the attachment download worker only, resets attachments left mid-download (requested or
+   downloading) so they aren't stuck on a spinner: with automatic downloads on they resume, and with
+   them off they show the download button again.
+
+WorkManager tags each job with its worker's class name, so the migration needs no stored flag: it
+reschedules a periodic job only while that job still carries the old class-name tag. Once
+rescheduled, the job carries the new tag and later app starts do nothing; a reschedule skipped
+because its conditions weren't met is retried on the next start.
 
 No old classes are kept. The only edit to shared app code is the one call that starts the migration.
 
 **Accepted loss.** One-time jobs waiting at the moment of the update are dropped; WorkManager can't
 rebuild them. Only users with such a job pending at that moment are affected: a sync started by a push
 (delivery, learning, opportunities) doesn't run or raise its notification, and its data refreshes
-when the user next opens that screen; a message attachment download waits until the chat is opened.
+when the user next opens that screen. Attachment downloads are not lost: step 3 resumes them or
+returns them to the download button.
 
 | Compat PR | Workers handled | Periodic job scheduled again | One-time jobs dropped |
 |---|---|---|---|
-| P4c | Adds the migration; message attachment download | — | Attachment downloads |
+| P4c | Adds the migration; message attachment download | — | None; interrupted downloads are reset |
 | P5c | Notification sync, channel-key sync | Notification sync | Push-started syncs; channel-key sync |
 | P6c | Heartbeat, release toggles | Heartbeat; release-toggle fetch | One-time release-toggle fetch |
-| Nc | Attachment download under its P4-era name | — | Attachment downloads |
+| Nc | Attachment download under its P4-era name | — | None; interrupted downloads are reset |
 
 **Testing.**
 - Unit tests: a job saved under the old name is cancelled; the periodic job is scheduled again under
-  the new class, even if the old one already failed; each entry runs only once.
+  the new class, even if the old one already failed; a job already under the new class is left
+  alone; requested and downloading attachments end up queued with automatic downloads on and waiting
+  with them off.
 - Developer upgrade test, per compat PR, on a device with adb:
   1. Install a debug build of the previous release and sign in to PersonalID.
   2. List WorkManager's jobs with their worker class and state:
@@ -276,6 +293,9 @@ when the user next opens that screen; a message attachment download waits until 
   4. Run the same diagnostics: the old-class jobs are cancelled, and the periodic jobs are scheduled
      under the new class and run. (`dumpsys jobscheduler` can't show this: it lists WorkManager jobs
      by its own service, not by worker class.)
+  5. For P4c and Nc: before step 3, set messaging downloads to "large files on Wi-Fi only", stay on
+     mobile data and receive a large attachment, so its download waits for Wi-Fi. After the update,
+     the attachment shows the download button or resumes on Wi-Fi, with no stuck spinner.
 
 ### Tray notifications
 
@@ -294,9 +314,9 @@ stored in notifications, so they need no alias.
 
 | Decision | Alternatives | Why |
 |---|---|---|
-| Scripted moves, one PR per package | IDE refactoring, then splitting commits by hand; one big-bang PR | A scripted PR can be regenerated on fresh master instead of rebased. A big-bang PR would mean reviewing 230+ files at once and blocking everyone. |
+| Scripted moves, one PR per package, except each root's leaf packages, which move together | IDE refactoring, then splitting commits by hand; one big-bang PR; one PR per leaf package | A scripted PR can be regenerated on fresh master instead of rebased. The leaf packages need no compat work, so grouping them saves four PRs and four freezes. A big-bang PR would mean reviewing 230+ files at once and blocking everyone. |
 | Two roots, with `connect` depending on `personalid` | One shared root; allowing both directions | PersonalID is the base layer. Shared infrastructure sits under it, so the dependency cycle isn't built into the new layout. |
-| Messaging under PersonalID | `connect.messaging` | Messaging has no Connect dependencies and is available without Connect. Placing it under `connect` would create six PersonalID → Connect imports on day one. |
+| Messaging under PersonalID | `connect.messaging` | Messaging uses no Connect features and is available without Connect. Placing it under `connect` would create six PersonalID → Connect imports on day one. |
 | Lowercase `personalid` | Keep the camelCase `personalId` | Matches Java/Kotlin naming. Today the root holds 30 classes; after the migration it would hold about 200. |
 | Persisted models stay where they are | Move them with their features | Moving them would need edits to shared storage code, for no benefit. |
 | Cancel and reschedule moved workers' jobs at app start | A renaming worker factory that runs stored jobs under the moved class | Simpler, and leaves WorkManager's configuration and start-up untouched. Costs the one-time jobs pending at the update, a limited loss. |
@@ -316,8 +336,12 @@ stored in notifications, so they need no alias.
   Each move release should list which screens changed.
 - **Some PersonalID → Connect imports remain** after the moves: `ConnectConstants`, `ConnectJobUtils`,
   `ConnectNavHelper`, `ConnectRepository`/`DataState` and `ConnectJobRecord.STATUS`, used mostly by
-  notifications and work history to route into Connect screens. Removing them needs code changes, so
-  it is a follow-up.
+  notifications, messaging and work history to route into Connect screens. Removing them needs code
+  changes, so it is a follow-up.
+- **A few `personalid.core` → messaging imports remain:** the notification and channel-key parsers
+  store data through `ConnectMessagingDatabaseHelper`, and `ConnectUserDatabaseUtil` clears messaging
+  downloads and preferences when the user is forgotten. Removing them needs code changes (parsers
+  returning data for the feature to store; a forget-user callback), so it is a follow-up.
 - **Every phase freezes its package briefly.** The `core` phases touch the most callers, so they go
   last and run in quiet windows.
 
