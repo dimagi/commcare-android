@@ -93,7 +93,11 @@ public class ConnectJobPaymentRecord extends Persisted implements Serializable {
         payment.paymentUUID = json.getString(META_PAYMENT_ID);
 
         payment.date = DateUtils.parseDateTime(json.getString(META_DATE));
-        payment.amount = json.getString(META_AMOUNT);
+        try {
+            payment.amount = new BigDecimal(json.getString(META_AMOUNT)).toPlainString();
+        } catch (NumberFormatException e) {
+            throw new JSONException("Invalid payment amount: " + json.get(META_AMOUNT));
+        }
         payment.confirmed = json.optBoolean(META_CONFIRMED, false);
         try {
             payment.confirmedDate = JsonExtensions.hasNonNull(json, META_CONFIRMED_DATE) ?

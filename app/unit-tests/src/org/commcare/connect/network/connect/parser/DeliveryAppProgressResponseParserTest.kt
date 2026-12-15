@@ -5,9 +5,11 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.network.connect.models.DeliveryAppProgressResponseModel
 import org.javarosa.core.model.utils.DateUtils
+import org.json.JSONException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -159,6 +161,16 @@ class DeliveryAppProgressResponseParserTest {
         parse("""{"payments": [${paymentJson("pay-001", amountJson = "\"12.46\"")}]}""")
 
         assertEquals(BigDecimal("12.46"), job.payments[0].amount)
+    }
+
+    @Test
+    fun `a payment amount that is not a number fails the parse with a JSON error`() {
+        val error =
+            assertThrows(RuntimeException::class.java) {
+                parse("""{"payments": [${paymentJson("pay-001", amountJson = "\"abc\"")}]}""")
+            }
+
+        assertTrue(error.cause is JSONException)
     }
 
     @Test
