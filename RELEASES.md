@@ -18,6 +18,10 @@ This file is meant as an easy way for us to collate notes and change logs across
 - In practice mode, the home screen's ⋮ menu now has Clear User Data, which resets the practice data and returns to the login screen.
 - When a Connect learn or delivery app finishes downloading, it now opens straight from the opportunity screen, without a separate "Verifying Multimedia" screen in between.
 
+#### Important Bug Fixes
+
+- Fixed an issue where the Earned amount on a Connect opportunity's Payment tab could drop to 0 after the opportunity list refreshed.
+
 #### Internal Release Notes
 
 - Upgraded Firebase SDKs (BoM 34.19.0) and kotlinx-coroutines (1.9.0).
