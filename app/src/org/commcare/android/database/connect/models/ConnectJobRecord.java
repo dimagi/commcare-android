@@ -369,8 +369,12 @@ public class ConnectJobRecord extends Persisted implements Serializable {
     }
 
     public int getPaymentAccrued() {
-        return paymentAccrued == null || paymentAccrued.isEmpty()
-                ? 0 : Integer.parseInt(paymentAccrued);
+        return hasPaymentAccrued() ? Integer.parseInt(paymentAccrued) : 0;
+    }
+
+    /** False for a job parsed from the opportunities response, which leaves the accrued payment out. */
+    public boolean hasPaymentAccrued() {
+        return paymentAccrued != null && !paymentAccrued.isEmpty();
     }
 
     /**
