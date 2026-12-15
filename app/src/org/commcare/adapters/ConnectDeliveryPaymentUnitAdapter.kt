@@ -2,6 +2,7 @@ package org.commcare.adapters
 
 import android.content.Context
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.color.MaterialColors
@@ -42,19 +43,29 @@ class ConnectDeliveryPaymentUnitAdapter(
             tvDeliveryTitle.text = details.deliveryName
             tvDeliveryCount.text = formatDeliveryCount(root.context, details)
             tvDeliveryCount.setTextColor(MaterialColors.getColor(root, countColorAttr))
-            root.setOnClickListener { onPaymentUnitClicked(details) }
+
+            val visitCounts = details.visitCounts
+            tvApprovedCount.text = visitCounts.approvedCount.toString()
+            tvPendingCount.text = visitCounts.pendingCount.toString()
+            tvRejectedCount.text = visitCounts.rejectedCount.toString()
+
+            val openPaymentUnitVisits = View.OnClickListener { onPaymentUnitClicked(details) }
+            root.setOnClickListener(openPaymentUnitVisits)
+            btnViewDetails.setOnClickListener(openPaymentUnitVisits)
         }
     }
 
     private fun formatDeliveryCount(
         context: Context,
         details: ConnectDeliveryDetails,
-    ): String =
-        if (details.hasLimit) {
-            context.getString(R.string.connect_delivery_count_of_max, details.approvedCount, details.maxTotal)
+    ): String {
+        val approvedCount = details.visitCounts.approvedCount
+        return if (details.hasLimit) {
+            context.getString(R.string.connect_delivery_count_of_max, approvedCount, details.maxTotal)
         } else {
-            details.approvedCount.toString()
+            approvedCount.toString()
         }
+    }
 
     override fun getItemCount(): Int = paymentUnits.size
 
