@@ -71,8 +71,8 @@ class PushNotificationAdapter(
                     null
                 }
 
-            ivForwardArrow.isVisible =
-                hasCccAction(item.action) && item.action != CCC_PAYMENT_INFO_CONFIRMATION
+            val opensScreen = opensScreen(item)
+            ivForwardArrow.isVisible = opensScreen
 
             tvTime.text = formatNotificationTime(this.clMain.context, item.createdDate)
 
@@ -92,6 +92,7 @@ class PushNotificationAdapter(
                 updateReadStatus(clMain.context, item.notificationId, true)
                 listener.onNotificationClick(item)
             }
+            clMain.isClickable = opensScreen
         }
     }
 
@@ -100,6 +101,10 @@ class PushNotificationAdapter(
     }
 
     companion object NotificationDiffCallback : DiffUtil.ItemCallback<PushNotificationRecord>() {
+        /** Whether tapping the notification opens a screen. */
+        fun opensScreen(notification: PushNotificationRecord): Boolean =
+            hasCccAction(notification.action) && notification.action != CCC_PAYMENT_INFO_CONFIRMATION
+
         override fun areItemsTheSame(
             oldItem: PushNotificationRecord,
             newItem: PushNotificationRecord,

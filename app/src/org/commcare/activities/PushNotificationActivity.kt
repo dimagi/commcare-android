@@ -62,6 +62,13 @@ class PushNotificationActivity : CommCareActivity<PushNotificationActivity>() {
         }
     }
 
+    override fun onStop() {
+        if (!isChangingConfigurations) {
+            pushNotificationViewModel.markNotificationsWithoutScreenAsRead()
+        }
+        super.onStop()
+    }
+
     override fun shouldShowBreadcrumbBar(): Boolean = false
 
     override fun onPostCreate(savedInstanceState: Bundle?) {

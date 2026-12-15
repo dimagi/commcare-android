@@ -7,10 +7,13 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.commcare.adapters.PushNotificationAdapter
 import org.commcare.android.database.connect.models.PushNotificationRecord
 import org.commcare.connect.database.NotificationRecordDatabaseHelper
 import org.commcare.pn.workermanager.NotificationsSyncWorkerManager
+import org.commcare.utils.FirebaseMessagingUtil.cccCheckPassed
 import org.commcare.utils.PushNotificationApiHelper
 import org.commcare.utils.PushNotificationApiHelper.retrieveLatestPushNotifications
 import org.commcare.utils.coroutines.DispatcherProvider
@@ -27,6 +30,26 @@ class PushNotificationViewModel(
     val allNotifications: LiveData<List<PushNotificationRecord>> = _allNotifications
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
+
+    /**
+     * Saves the listed notifications that open no screen as read, leaving the displayed records unread.
+     * Runs outside viewModelScope so that closing the screen does not cancel it.
+     */
+    fun markNotificationsWithoutScreenAsRead() {
+        val notificationIds =
+            _allNotifications.value
+                .orEmpty()
+                .filter { !it.readStatus && !PushNotificationAdapter.opensScreen(it) }
+                .map { it.notificationId }
+        if (notificationIds.isEmpty() || !cccCheckPassed(application)) {
+            return
+        }
+        CoroutineScope(DispatcherProvider.io()).launch {
+            NotificationRecordDatabaseHelper.updateColumnForNotifications(application, notificationIds) {
+                it.readStatus = true
+            }
+        }
+    }
 
     fun loadNotifications(
         isRefreshed: Boolean,

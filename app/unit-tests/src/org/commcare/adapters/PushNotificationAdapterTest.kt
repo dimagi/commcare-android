@@ -10,8 +10,10 @@ import org.commcare.android.database.connect.models.PushNotificationRecord
 import org.commcare.connect.ConnectConstants
 import org.commcare.dalvik.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -34,10 +36,12 @@ class PushNotificationAdapterTest {
         adapter.onBindViewHolder(holder, 0)
         assertNotNull(holder.binding.ivNotification.drawable)
         assertEquals(View.VISIBLE, holder.binding.ivForwardArrow.visibility)
+        assertTrue(holder.binding.clMain.isClickable)
 
         adapter.onBindViewHolder(holder, 1)
         assertNull(holder.binding.ivNotification.drawable)
         assertEquals(View.GONE, holder.binding.ivForwardArrow.visibility)
+        assertFalse(holder.binding.clMain.isClickable)
     }
 
     @Test

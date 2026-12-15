@@ -42,6 +42,7 @@ import org.commcare.preferences.NotificationPrefs
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -262,6 +263,36 @@ class PushNotificationActivityTest {
 
         ShadowLooper.idleMainLooper()
         assertTrue(NotificationPrefs.getNotificationReadStatus(activity))
+    }
+
+    @Test
+    fun `leaving the screen saves only the notifications that open nothing as read`() {
+        val message = buildRecord("message", action = "")
+        dbNotifications =
+            listOf(
+                message,
+                buildRecord("payment"),
+                buildRecord("phone", action = ConnectConstants.CCC_PAYMENT_INFO_CONFIRMATION),
+                buildRecord("seen", action = "").apply { readStatus = true },
+            )
+        val markRead = slot<(PushNotificationRecord) -> Unit>()
+        every {
+            NotificationRecordDatabaseHelper.updateColumnForNotifications(any(), any(), capture(markRead))
+        } returns Unit
+
+        launchActivity()
+        ShadowLooper.idleMainLooper()
+        verify(exactly = 0) { NotificationRecordDatabaseHelper.updateColumnForNotifications(any(), any(), any()) }
+
+        activityController.pause().stop()
+
+        verify(exactly = 1) {
+            NotificationRecordDatabaseHelper.updateColumnForNotifications(any(), match { it.toSet() == setOf("message", "phone") }, any())
+        }
+        assertFalse(message.readStatus)
+        val saved = buildRecord("message", action = "")
+        markRead.captured(saved)
+        assertTrue(saved.readStatus)
     }
 
     @Test
