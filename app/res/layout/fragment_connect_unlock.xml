@@ -45,7 +45,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/connect_space_sm"
-            android:text="@string/connect_unlock_title" />
+            android:text="@string/connect_unlock_title"
+            android:textAllCaps="false" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/unlock_not_now_button"
@@ -53,7 +54,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="0dp"
-            android:text="@string/connect_unlock_not_now" />
+            android:text="@string/connect_unlock_not_now"
+            android:textAllCaps="false" />
 
     </LinearLayout>
 
