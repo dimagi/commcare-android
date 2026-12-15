@@ -132,6 +132,7 @@
     <string name="recovery_unable_to_claim_opportunity">No se puede reclamar la oportunidad. Vuelve a intentarlo o comunícate con el soporte.</string>
     <string name="connect_opportunity_full_claim_error">No hay más visitas pagadas disponibles. Comunícate con tu administrador.</string>
     <string name="connect_opportunity_ended_claim_error">Esta oportunidad ha finalizado. Comunícate con tu administrador.</string>
+    <string name="connect_opportunity_no_longer_available">Esta oportunidad ya no está disponible</string>
     <string name="notification_channel_errors_title">Errores</string>
     <string name="notification_channel_errors_description">Notificaciones para mensajes de error cuando algo sucede, por ejemplo, al instalar una aplicación de CommCare o al sincronizar formularios con el servidor</string>
     <string name="notification_channel_user_session_title">Sesión de usuario</string>

@@ -246,6 +246,7 @@
     <string name="personalid_registration_ineligible">Jūs neatitinkate reikalavimų registruoti PersonalID paskyrą.</string>
     <string name="connect_opportunity_full_claim_error">Apmokamų apsilankymų nebeliko. Susisiekite su administratoriumi.</string>
     <string name="connect_opportunity_ended_claim_error">Ši galimybė baigėsi. Susisiekite su administratoriumi.</string>
+    <string name="connect_opportunity_no_longer_available">Ši galimybė nebeprieinama</string>
     <string name="connect_backup_code_mismatch">Įvesti atsarginiai kodai turi sutapti.</string>
     <string name="personalid_network_response_parsing_error">Klaida analizuojant duomenis iš serverio. Jei problema išlieka, susisiekite su klientų aptarnavimo tarnyba.</string>
     <string name="personalid_email_appbar_title">El. paštas</string>
