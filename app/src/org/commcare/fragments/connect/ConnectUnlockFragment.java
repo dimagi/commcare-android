@@ -129,7 +129,7 @@ public class ConnectUnlockFragment extends Fragment {
         @Override
         public void handleOnBackPressed() {
             PersonalIdUnlocker.declineForSession();
-            requireActivity().finish();
+            requireActivity().finishAffinity();
         }
     };
 

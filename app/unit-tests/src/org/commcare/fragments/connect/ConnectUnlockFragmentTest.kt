@@ -200,6 +200,21 @@ class ConnectUnlockFragmentTest {
     }
 
     @Test
+    fun `sync is hidden until PersonalID unlocks`() {
+        dismissUnlockPrompt()
+        val activity = launchFromStartupRouting(uuid)
+        assertFalse(activity.isSyncMenuItemVisible())
+        every { PersonalIdUnlocker.unlock(any(), any(), any()) } answers {
+            thirdArg<ConnectActivityCompleteListener>().connectActivityComplete(true, null)
+        }
+
+        activity.findViewById<View>(R.id.unlock_again_button).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(activity.isSyncMenuItemVisible())
+    }
+
+    @Test
     fun `unlocking again after a dismissed startup prompt opens the opportunity's home`() {
         dismissUnlockPrompt()
         val activity = launchFromStartupRouting(uuid)

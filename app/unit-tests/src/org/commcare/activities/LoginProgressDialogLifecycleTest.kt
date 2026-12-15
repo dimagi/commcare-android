@@ -18,8 +18,10 @@ import org.commcare.login.LoginProgressListener
 import org.commcare.login.LoginResult
 import org.commcare.login.LoginViewModel
 import org.commcare.login.PostLoginOutcome
+import org.commcare.personalId.PersonalIdUnlocker
 import org.commcare.tasks.DataPullTask
 import org.commcare.views.dialogs.CustomProgressDialog
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -85,6 +87,11 @@ class LoginProgressDialogLifecycleTest {
 
         controller = Robolectric.buildActivity(LoginActivity::class.java).setup()
         activity = controller.get()
+    }
+
+    @After
+    fun forgetUnlockDecline() {
+        PersonalIdUnlocker.forgetDecline()
     }
 
     // ======== The crash: deferring the show while fragments are paused ========
@@ -345,6 +352,28 @@ class LoginProgressDialogLifecycleTest {
 
         assertNull("A stale phase should not survive the login that reported it", currentDialog())
         assertEquals("No pipeline should still be running", 0, loginsInFlight)
+    }
+
+    // ======== A declined PersonalID unlock ========
+
+    @Test
+    fun `a successful login forgets a declined unlock`() {
+        PersonalIdUnlocker.declineForSession()
+        fakeLoginWork { successfulLogin() }
+
+        clickLogin()
+
+        assertFalse(PersonalIdUnlocker.isDeclinedForSession)
+    }
+
+    @Test
+    fun `a failed login keeps a declined unlock`() {
+        PersonalIdUnlocker.declineForSession()
+        fakeLoginWork { LoginResult.Failed(LoginError.BadCredentials) }
+
+        clickLogin()
+
+        assertTrue(PersonalIdUnlocker.isDeclinedForSession)
     }
 
     // ======== Helpers ========
