@@ -10,6 +10,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
@@ -92,7 +93,7 @@ public class ConnectJobPaymentRecord extends Persisted implements Serializable {
         payment.paymentUUID = json.getString(META_PAYMENT_ID);
 
         payment.date = DateUtils.parseDateTime(json.getString(META_DATE));
-        payment.amount = String.valueOf(json.getInt(META_AMOUNT));
+        payment.amount = json.getString(META_AMOUNT);
         payment.confirmed = json.optBoolean(META_CONFIRMED, false);
         try {
             payment.confirmedDate = JsonExtensions.hasNonNull(json, META_CONFIRMED_DATE) ?
@@ -108,8 +109,8 @@ public class ConnectJobPaymentRecord extends Persisted implements Serializable {
         return date;
     }
 
-    public String getAmount() {
-        return amount;
+    public BigDecimal getAmount() {
+        return new BigDecimal(amount);
     }
 
     public boolean getConfirmed() {

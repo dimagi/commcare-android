@@ -14,6 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
+import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -49,13 +50,16 @@ class DeliveryAppProgressResponseParserTest {
         }
         """.trimIndent()
 
-    private fun paymentJson(id: String): String =
+    private fun paymentJson(
+        id: String,
+        amountJson: String = "100",
+    ): String =
         """
         {
             "id": "$id",
             "payment_id": "pay-uuid-$id",
             "date_paid": "2024-01-15T10:00:00.000",
-            "amount": 100,
+            "amount": $amountJson,
             "confirmed": false
         }
         """.trimIndent()
@@ -147,7 +151,14 @@ class DeliveryAppProgressResponseParserTest {
         assertFalse(result.hasDeliveries)
         assertTrue(result.hasPayment)
         assertEquals(1, job.payments.size)
-        assertEquals("100", job.payments[0].amount)
+        assertEquals(BigDecimal("100"), job.payments[0].amount)
+    }
+
+    @Test
+    fun `a payment amount sent as a decimal string keeps its fractional part`() {
+        parse("""{"payments": [${paymentJson("pay-001", amountJson = "\"12.46\"")}]}""")
+
+        assertEquals(BigDecimal("12.46"), job.payments[0].amount)
     }
 
     @Test
