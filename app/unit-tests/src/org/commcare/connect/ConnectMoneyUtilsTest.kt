@@ -50,4 +50,32 @@ class ConnectMoneyUtilsTest {
     fun `a missing currency shows the amount alone`() {
         assertEquals("12.46", ConnectMoneyUtils.moneyStringWithSymbol(null, BigDecimal("12.46")))
     }
+
+    @Test
+    fun usesTheLocalSymbolWhenTheLanguageHasOne() {
+        Locale.setDefault(Locale.ENGLISH)
+        assertEquals("₹500", ConnectMoneyUtils.moneyStringWithSymbol("inr", 500))
+    }
+
+    @Test
+    fun fallsBackToTheRootSymbolWhenTheLanguageOnlyKnowsTheCode() {
+        Locale.setDefault(Locale.forLanguageTag("es"))
+        assertEquals("₹500", ConnectMoneyUtils.moneyStringWithSymbol("INR", 500))
+    }
+
+    @Test
+    fun showsTheCodeAfterTheValueWhenNoSymbolExists() {
+        Locale.setDefault(Locale.ENGLISH)
+        assertEquals("500 KES", ConnectMoneyUtils.moneyStringWithSymbol("KES", 500))
+    }
+
+    @Test
+    fun showsTheCodeForAnUnknownCurrency() {
+        assertEquals("500 XYZ1", ConnectMoneyUtils.moneyStringWithSymbol("XYZ1", 500))
+    }
+
+    @Test
+    fun showsTheBareValueWithoutACurrency() {
+        assertEquals("500", ConnectMoneyUtils.moneyStringWithSymbol(null, 500))
+    }
 }
