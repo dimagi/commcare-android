@@ -55,7 +55,7 @@
             app:flow_horizontalGap="@dimen/connect_space_xs"
             app:flow_verticalAlign="center"
             app:flow_wrapMode="none"
-            app:layout_constraintEnd_toStartOf="@id/actionsBarrier"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/headerBarrier" />
 
@@ -87,7 +87,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textColor="?attr/connectOnSurfaceSecondary"
             app:layout_constraintHorizontal_weight="1"
             tools:text="12 November 2024" />
