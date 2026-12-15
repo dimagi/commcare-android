@@ -1,8 +1,8 @@
 package org.commcare.views.widgets
 
 import android.media.MediaRecorder
-import org.commcare.views.widgets.AudioRecordingHelper.EncoderProfile
 import org.commcare.preferences.PrefValues
+import org.commcare.views.widgets.AudioRecordingHelper.EncoderProfile
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -33,8 +33,10 @@ class AudioRecordingHelperTest {
 
     @Test
     fun `the AMR fallback is written in a 3GPP container`() {
-        val amr = AudioRecordingHelper.preferredEncoders(PrefValues.AUDIO_QUALITY_DEFAULT)
-            .single { it.encoder == MediaRecorder.AudioEncoder.AMR_NB }
+        val amr =
+            AudioRecordingHelper
+                .preferredEncoders(PrefValues.AUDIO_QUALITY_DEFAULT)
+                .single { it.encoder == MediaRecorder.AudioEncoder.AMR_NB }
         assertEquals(MediaRecorder.OutputFormat.THREE_GPP, amr.container)
     }
 }
