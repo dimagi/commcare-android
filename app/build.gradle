@@ -572,6 +572,17 @@ android {
             dependsOn writeRobolectricDeps
             inputs.file(robolectricDepsFile)
             systemProperty 'robolectric-deps.properties', robolectricDepsFile.get().asFile.absolutePath
+            def missingSdkJars = [] as Set
+            afterTest { descriptor, result ->
+                for (def cause = result.exception; cause != null; cause = cause.cause) {
+                    def message = cause.message
+                    if (message?.startsWith('no artifacts found for') && message.contains('android-all')
+                            && missingSdkJars.add(message)) {
+                        org.gradle.api.logging.Logging.getLogger('robolectric').error(
+                                "Robolectric: ${message}. Add its version to robolectricSdkVersions in app/build.gradle.")
+                    }
+                }
+            }
 
             def testTmpDir = project.findProperty('test.tmpdir')
             if (testTmpDir) {
