@@ -39,9 +39,11 @@ object ConnectMoneyUtils {
      * otherwise rounded to two decimal places.
      */
     private fun formatAmount(value: BigDecimal): String =
-        if (value.remainder(BigDecimal.ONE).signum() == 0) {
+        if (isWholeAmount(value)) {
             String.format(Locale.getDefault(), "%d", value.toBigInteger())
         } else {
             String.format(Locale.getDefault(), "%.2f", value)
         }
+
+    private fun isWholeAmount(value: BigDecimal): Boolean = value.remainder(BigDecimal.ONE).signum() == 0
 }
