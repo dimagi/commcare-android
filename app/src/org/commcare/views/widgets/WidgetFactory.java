@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
 
-import org.commcare.android.javarosa.AndroidXFormExtensions;
 import org.commcare.android.javarosa.AndroidIntentCallout;
 import org.commcare.logic.PendingCalloutInterface;
 import org.commcare.utils.AndroidArrayDataSource;
@@ -12,6 +11,7 @@ import org.javarosa.core.model.ComboboxFilterRule;
 import org.javarosa.core.model.Constants;
 import org.javarosa.core.model.FormDef;
 import org.javarosa.core.model.FuzzyMatchFilterRule;
+import org.javarosa.core.model.IntentCalloutExtensions;
 import org.javarosa.core.model.MultiWordFilterRule;
 import org.javarosa.core.model.QuestionDataExtension;
 import org.javarosa.core.model.StandardFilterRule;
@@ -139,7 +139,8 @@ public class WidgetFactory {
 
     private IntentWidget buildIntentWidget(String appearance, FormEntryPrompt fep, Context context) {
         String intentId = appearance.substring("intent:".length());
-        AndroidIntentCallout ic = formDef.getExtension(AndroidXFormExtensions.class).getIntent(intentId, formDef);
+        AndroidIntentCallout ic = new AndroidIntentCallout(
+                formDef.getExtension(IntentCalloutExtensions.class).getIntent(intentId), formDef);
         //Hm, so what do we do if no callout is found? Error? For now, fail fast
         if (ic == null) {
             throw new RuntimeException("No intent callout could be found for requested id " + intentId + "!");

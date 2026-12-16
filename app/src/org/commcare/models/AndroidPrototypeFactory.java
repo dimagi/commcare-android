@@ -1,12 +1,12 @@
 package org.commcare.models;
 
-import org.commcare.android.javarosa.AndroidXFormExtensions;
-import org.commcare.android.javarosa.AndroidIntentCallout;
 import org.commcare.android.javarosa.PollSensorAction;
 import org.commcare.core.graph.suite.Annotation;
 import org.commcare.core.graph.suite.BubbleSeries;
 import org.commcare.core.graph.suite.Graph;
 import org.commcare.core.graph.suite.XYSeries;
+import org.javarosa.core.model.IntentCallout;
+import org.javarosa.core.model.IntentCalloutExtensions;
 import org.javarosa.core.util.externalizable.PrototypeFactory;
 
 import java.util.HashMap;
@@ -34,9 +34,9 @@ public class AndroidPrototypeFactory extends PrototypeFactory {
         // mapping can be removed when we are sure no pre-2.28 device with
         // saved forms is upgrading to 2.28 or higher
         migratedClasses.put("org.odk.collect.android.jr.extensions.AndroidXFormExtensions",
-                AndroidXFormExtensions.class);
+                IntentCalloutExtensions.class);
         migratedClasses.put("org.odk.collect.android.jr.extensions.IntentCallout",
-                AndroidIntentCallout.class);
+                IntentCallout.class);
         migratedClasses.put("org.odk.collect.android.jr.extensions.PollSensorAction",
                 PollSensorAction.class);
         migratedClasses.put("org.commcare.suite.model.graph.Graph",
