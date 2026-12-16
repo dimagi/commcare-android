@@ -88,6 +88,8 @@ This file is meant as an easy way for us to collate notes and change logs across
 - From an opportunity, download its learn or delivery app; confirm that once the download finishes, the opportunity screen keeps showing progress until the app opens, with no "Verifying Multimedia" screen in between.
 - Regression check on media validation: in a CommCare app, Advanced → Validate Media still opens the media check screen and reports the result.
 - On an opportunity with an Earned amount, refresh the opportunity list, turn on airplane mode, then open the opportunity; confirm the Payment tab still shows the Earned amount instead of 0.
+- On an opportunity where some payment units have a display name set and others don't, confirm the delivery dashboard, Visits tab, visit detail title and daily/total limit messages show the display name where set and the unit name otherwise.
+- Upgrade from the previous build with a delivering opportunity: confirm its payment units and visit counts still show before syncing, and that display names appear after syncing.
 
 ## CommCare 2.65
 
