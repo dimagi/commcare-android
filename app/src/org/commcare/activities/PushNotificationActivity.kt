@@ -5,7 +5,9 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.Toast
+import androidx.core.view.children
 import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.RecyclerView
 import org.commcare.activities.connect.viewmodel.PushNotificationViewModel
 import org.commcare.adapters.PushNotificationAdapter
 import org.commcare.android.database.connect.models.PushNotificationRecord
@@ -64,7 +66,7 @@ class PushNotificationActivity : CommCareActivity<PushNotificationActivity>() {
 
     override fun onStop() {
         if (!isChangingConfigurations) {
-            pushNotificationViewModel.markNotificationsWithoutScreenAsRead()
+            pushNotificationViewModel.markSeenNotificationsWithoutScreenAsRead()
         }
         super.onStop()
     }
@@ -102,6 +104,26 @@ class PushNotificationActivity : CommCareActivity<PushNotificationActivity>() {
                     },
             )
         binding.rvNotifications.adapter = pushNotificationAdapter
+        binding.rvNotifications.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> recordSeenNotifications() }
+        binding.rvNotifications.addOnScrollListener(
+            object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(
+                    recyclerView: RecyclerView,
+                    dx: Int,
+                    dy: Int,
+                ) = recordSeenNotifications()
+            },
+        )
+    }
+
+    /** A row counts as seen once it is fully on screen or, if taller than the list, once its end is. */
+    private fun recordSeenNotifications() {
+        val list = binding.rvNotifications
+        list.children
+            .filter { it.bottom in 1..list.height && (it.top >= 0 || it.height > list.height) }
+            .map { list.getChildAdapterPosition(it) }
+            .filter { it != RecyclerView.NO_POSITION }
+            .forEach { pushNotificationViewModel.onNotificationSeen(pushNotificationAdapter.currentList[it].notificationId) }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

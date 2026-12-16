@@ -296,6 +296,47 @@ class PushNotificationActivityTest {
     }
 
     @Test
+    fun `a notification below the visible part of the list is saved as read only after scrolling to it`() {
+        dbNotifications = (1..50).map { buildRecord("n$it", Date(100_000L - it), action = "") }
+        val savedIds = mutableListOf<List<String>>()
+        every {
+            NotificationRecordDatabaseHelper.updateColumnForNotifications(any(), capture(savedIds), any())
+        } returns Unit
+
+        launchActivity()
+        ShadowLooper.idleMainLooper()
+        activityController.pause().stop()
+
+        assertTrue("n1" in savedIds.last())
+        assertFalse("n50" in savedIds.last())
+
+        activityController.restart().start().resume()
+        recyclerView.scrollToPosition(49)
+        ShadowLooper.idleMainLooper()
+        activityController.pause().stop()
+
+        assertTrue("n50" in savedIds.last())
+        assertFalse("n25" in savedIds.last())
+    }
+
+    @Test
+    fun `a notification taller than the list is saved as read only once its end is on screen`() {
+        dbNotifications = listOf(buildRecord("tall", action = "").apply { body = "line\n".repeat(200) })
+
+        launchActivity()
+        ShadowLooper.idleMainLooper()
+        activityController.pause().stop()
+        verify(exactly = 0) { NotificationRecordDatabaseHelper.updateColumnForNotifications(any(), any(), any()) }
+
+        activityController.restart().start().resume()
+        recyclerView.scrollBy(0, 100_000)
+        ShadowLooper.idleMainLooper()
+        activityController.pause().stop()
+
+        verify(exactly = 1) { NotificationRecordDatabaseHelper.updateColumnForNotifications(any(), listOf("tall"), any()) }
+    }
+
+    @Test
     fun `a toast is shown when fetching notifications fails`() {
         launchActivity()
 

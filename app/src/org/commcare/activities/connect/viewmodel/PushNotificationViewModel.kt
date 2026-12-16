@@ -31,16 +31,23 @@ class PushNotificationViewModel(
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
 
+    private val seenNotificationIds = mutableSetOf<String>()
+
+    fun onNotificationSeen(notificationId: String) {
+        seenNotificationIds.add(notificationId)
+    }
+
     /**
-     * Saves the listed notifications that open no screen as read, leaving the displayed records unread.
+     * Saves the seen notifications that open no screen as read, leaving the displayed records unread.
      * Runs outside viewModelScope so that closing the screen does not cancel it.
      */
-    fun markNotificationsWithoutScreenAsRead() {
+    fun markSeenNotificationsWithoutScreenAsRead() {
         val notificationIds =
             _allNotifications.value
                 .orEmpty()
                 .filter { !it.readStatus && !PushNotificationAdapter.opensScreen(it) }
                 .map { it.notificationId }
+                .filter { it in seenNotificationIds }
         if (notificationIds.isEmpty() || !cccCheckPassed(application)) {
             return
         }
