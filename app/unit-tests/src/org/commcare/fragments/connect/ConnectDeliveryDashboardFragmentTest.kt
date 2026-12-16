@@ -439,6 +439,17 @@ class ConnectDeliveryDashboardFragmentTest {
     }
 
     @Test
+    fun `payment units show their display name, falling back to their name`() {
+        job = seedDeliveryJob(paymentUnitDisplayNames = mapOf(1 to "Household visit"))
+        val dashboard = launch(progressResponse(deliveries = deliveriesToday(unit = 1, count = 2)))
+        val cards = halfCards(dashboard)
+
+        assertEquals(listOf("Household visit", "Unit 2"), getPaymentUnitRows(dashboard).map { it.getLabelText() })
+        assertEquals("Household visit", cards[1].titleText.toString())
+        assertEquals("Unit 2", cards[2].titleText.toString())
+    }
+
+    @Test
     fun `payment unit cards count only their own deliveries`() {
         val dashboard =
             launch(
@@ -773,9 +784,10 @@ class ConnectDeliveryDashboardFragmentTest {
     private fun seedDeliveryJob(
         maxDailyVisits: Int = ConnectJobTestData.MAX_DAILY_VISITS,
         paymentUnitMaxDailies: List<Int?>? = null,
+        paymentUnitDisplayNames: Map<Int, String> = emptyMap(),
     ): ConnectJobRecord {
         val seeded =
-            ConnectJobTestData.job().apply {
+            ConnectJobTestData.job(paymentUnitDisplayNames = paymentUnitDisplayNames).apply {
                 status = ConnectJobRecord.STATUS_DELIVERING
                 setMaxDailyVisits(maxDailyVisits)
                 paymentUnitMaxDailies?.let { paymentUnits = buildPaymentUnits(this, it) }

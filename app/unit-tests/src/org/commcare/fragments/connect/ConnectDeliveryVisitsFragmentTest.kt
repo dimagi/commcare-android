@@ -49,6 +49,21 @@ class ConnectDeliveryVisitsFragmentTest : BaseConnectDeliveryTabTest() {
     }
 
     @Test
+    fun `cards and the visits they open show the payment unit's display name, falling back to its name`() {
+        job = seedDeliveryJob(paymentUnitDisplayNames = mapOf(2 to "Household visit"))
+        val cards = launchPaymentUnitCards(buildApprovedDeliveriesJson(unit = 1, count = 2))
+
+        assertEquals(listOf("Unit 1", "Household visit"), cards.map { it.getTitleText() })
+
+        tapView(cards.findCardWithTitle("Household visit"))
+
+        assertEquals(
+            appContext.getString(R.string.connect_visit_type_title, "Household visit"),
+            activity.supportActionBar?.title,
+        )
+    }
+
+    @Test
     fun `a card shows its payment unit's approved count out of its limit`() {
         val card = launchPaymentUnitCards(buildApprovedDeliveriesJson(unit = 1, count = 2))[0]
 
