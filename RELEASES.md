@@ -21,6 +21,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 #### Important Bug Fixes
 
 - Fixed an issue where the Earned amount on a Connect opportunity's Payment tab could drop to 0 after the opportunity list refreshed.
+- In the Notifications list, a message with nothing to open no longer shows another notification's icon or a forward arrow, and counts as read once it has been seen in the list; opening a notification now shows a loading indicator instead of a blank screen.
 - Audio recordings are now saved with a file extension that matches their format (.m4a, .ogg or .3gpp) instead of always .mp3 or .m4a.
 - Connect payment amounts now show their decimal part (for example 12.46 instead of 12) in the Payment tab, the payment confirmation dialog and the Transferred total.
 
