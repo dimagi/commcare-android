@@ -21,6 +21,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 #### Internal Release Notes
 
 - Upgraded Firebase SDKs (BoM 34.19.0) and kotlinx-coroutines (1.9.0).
+- Connect no longer crashes when reopening an opportunity screen whose opportunity was removed while the app was in the background; it now says the opportunity is no longer available and returns to Connect.
 
 ### QA Notes
 
