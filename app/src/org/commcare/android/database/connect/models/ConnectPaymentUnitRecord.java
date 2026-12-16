@@ -83,6 +83,7 @@ public class ConnectPaymentUnitRecord extends Persisted implements Serializable 
             paymentUnit.unitUUID = json.getString(META_PAYMENT_UNIT_UUID);
 
             paymentUnit.name = json.getString(META_NAME);
+            paymentUnit.displayName = JsonExtensions.optNonBlankStringSafe(json, META_DISPLAY_NAME);
             paymentUnit.maxTotal = json.getInt(META_TOTAL);
             paymentUnit.maxDaily = JsonExtensions.optIntSafe(json, META_DAILY, NO_DAILY_LIMIT);
             paymentUnit.amount = json.getInt(META_AMOUNT);
@@ -118,6 +119,10 @@ public class ConnectPaymentUnitRecord extends Persisted implements Serializable 
 
     public String getName() {
         return name;
+    }
+
+    public String getDisplayName() {
+        return displayName != null ? displayName : name;
     }
 
     public int getMaxTotal() {
