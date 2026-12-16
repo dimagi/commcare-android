@@ -91,6 +91,7 @@ public class ConnectUnlockFragment extends Fragment {
     private final Runnable unlockRunnable = () -> PersonalIdUnlocker.INSTANCE.unlock(
             (CommCareActivity<?>) requireActivity(),
             UnlockPolicy.SESSION_WITH_TIME_THRESHOLD,
+            getUnlockSource(),
             (success, error) -> {
                 if (success && fromStartupRouting) {
                     setFragmentRedirection();
@@ -112,11 +113,13 @@ public class ConnectUnlockFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         binding.unlockAgainButton.setOnClickListener(v -> {
+            reportOfferEvent(AnalyticsParamValue.USER_PROMPT_ACTION_ACCEPT);
             binding.unlockAgainOffer.setVisibility(View.GONE);
             exitWithUnlockDeclined.setEnabled(false);
             unlockRunnable.run();
         });
         binding.unlockNotNowButton.setOnClickListener(v -> {
+            reportOfferEvent(AnalyticsParamValue.USER_PROMPT_ACTION_SKIP);
             PersonalIdUnlocker.declineForSession();
             returnToStartupRoutingWithUnlockDeclined();
         });
@@ -128,6 +131,7 @@ public class ConnectUnlockFragment extends Fragment {
     private final OnBackPressedCallback exitWithUnlockDeclined = new OnBackPressedCallback(false) {
         @Override
         public void handleOnBackPressed() {
+            reportOfferEvent(AnalyticsParamValue.USER_PROMPT_ACTION_CANCEL);
             PersonalIdUnlocker.declineForSession();
             requireActivity().finishAffinity();
         }
@@ -136,6 +140,21 @@ public class ConnectUnlockFragment extends Fragment {
     private void showUnlockAgainOffer() {
         binding.unlockAgainOffer.setVisibility(View.VISIBLE);
         exitWithUnlockDeclined.setEnabled(true);
+        reportOfferEvent(AnalyticsParamValue.USER_PROMPT_ACTION_SHOWN);
+    }
+
+    private void reportOfferEvent(String action) {
+        FirebaseAnalyticsUtil.reportUserPromptEvent(
+                AnalyticsParamValue.USER_PROMPT_TYPE_PERSONAL_ID_UNLOCK, action, getUnlockSource());
+    }
+
+    private String getUnlockSource() {
+        if (fromStartupRouting) {
+            return AnalyticsParamValue.UNLOCK_SOURCE_STARTUP;
+        }
+        return openedFromNotificationOrInvite ?
+                AnalyticsParamValue.UNLOCK_SOURCE_NOTIFICATION_OR_INVITE :
+                AnalyticsParamValue.UNLOCK_SOURCE_OTHER;
     }
 
     private void returnToStartupRoutingWithUnlockDeclined() {
