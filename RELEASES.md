@@ -19,6 +19,13 @@ This file is meant as an easy way for us to collate notes and change logs across
 - When a Connect learn or delivery app finishes downloading, it now opens straight from the opportunity screen, without a separate "Verifying Multimedia" screen in between.
 - When the PersonalID unlock prompt at startup closes without unlocking, whether the user backed out of it or the system closed it, CommCare now shows Unlock PersonalID and Not now instead of going straight to the login screen. Backing out of that screen closes CommCare, and reopening it skips the prompt until PersonalID is next unlocked, the user logs in, or CommCare restarts.
 
+#### Important Bug Fixes
+
+- In the Notifications list, a message with nothing to open no longer shows another notification's icon or a forward arrow, and counts as read once it has been seen in the list; opening a notification now shows a loading indicator instead of a blank screen.
+- Audio recordings are now saved with a file extension that matches their format (.m4a, .ogg or .3gpp) instead of always .mp3 or .m4a.
+- Connect payment amounts now show their decimal part (for example 12.46 instead of 12) in the Payment tab, the payment confirmation dialog and the Transferred total.
+- Long notifications in the Notifications list now show in full instead of being cut off at the top.
+
 #### Internal Release Notes
 
 - Upgraded Firebase SDKs (BoM 34.19.0) and kotlinx-coroutines (1.9.0).
@@ -71,6 +78,7 @@ This file is meant as an easy way for us to collate notes and change logs across
   - Remove a saved language and Save, then recover the account again; confirm Languages spoken is still empty.
   - With mobile data and Wi-Fi off, change a field and Save; confirm an error is shown, the edit screen stays open, and the profile still shows the previous values.
 - On a release build, open PersonalID photo capture and confirm the camera and face detection start without the app crashing.
+- With each Audio Quality setting in Developer Options, record audio in a form, rotate the phone while recording, then save and submit; confirm the recording plays back in the form and the attachment opens on HQ.
 - Log in in practice mode, fill in a form or register a case, then open the home screen's ⋮ menu and tap Clear User Data. Confirm the warning dialog appears (mentioning unsent forms if there are any), and that confirming lands on the login screen without closing the app. Log in in practice mode again and confirm the earlier practice data is gone.
   - Log in as a regular user and confirm the ⋮ menu has no Clear User Data item.
   - Regression check: as a regular user, Advanced → Clear User Data still clears the data and returns to the login screen.

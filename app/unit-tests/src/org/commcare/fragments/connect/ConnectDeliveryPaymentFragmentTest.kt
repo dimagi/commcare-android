@@ -17,6 +17,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
+import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -62,6 +63,24 @@ class ConnectDeliveryPaymentFragmentTest : BaseConnectDeliveryTabTest() {
         assertEquals(1, rows.size)
         assertEquals(formatMoney(120), rows[0].getAmountText())
         assertEquals(formatPaymentDate(paidDate), rows[0].getTextOf(R.id.tvPaymentDate))
+    }
+
+    @Test
+    fun `decimal payment amounts keep their fractional part in the rows and the Transferred total`() {
+        val payments =
+            launchPaymentsTab(
+                payments =
+                    listOf(
+                        buildPaymentJson(id = 1, amount = BigDecimal("12.46"), daysAgo = 1, confirmed = false),
+                        buildPaymentJson(id = 2, amount = BigDecimal("100.04"), daysAgo = 2, confirmed = false),
+                    ),
+            )
+
+        assertEquals(
+            listOf(formatMoney("12.46"), formatMoney("100.04")),
+            getPaymentRows(payments).map { it.getAmountText() },
+        )
+        assertEquals(formatMoney("112.50"), payments.getTileValueText(R.id.tilePaymentTransferred))
     }
 
     @Test
@@ -166,6 +185,9 @@ class ConnectDeliveryPaymentFragmentTest : BaseConnectDeliveryTabTest() {
 
     private fun formatMoney(amount: Int): String = ConnectMoneyUtils.moneyStringWithSymbol(ConnectJobTestData.CURRENCY, amount)
 
+    private fun formatMoney(amount: String): String =
+        ConnectMoneyUtils.moneyStringWithSymbol(ConnectJobTestData.CURRENCY, BigDecimal(amount))
+
     private fun formatPaymentDate(date: Date): String = DateFormat.getDateInstance(DateFormat.LONG, Locale.getDefault()).format(date)
 
     private fun getDaysAgo(days: Int): Date = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -days) }.time
@@ -177,7 +199,7 @@ class ConnectDeliveryPaymentFragmentTest : BaseConnectDeliveryTabTest() {
 
     private fun buildPaymentJson(
         id: Int,
-        amount: Int,
+        amount: Number,
         confirmed: Boolean,
         daysAgo: Int = 1,
         paidDate: Date = getDaysAgo(daysAgo),
@@ -187,7 +209,7 @@ class ConnectDeliveryPaymentFragmentTest : BaseConnectDeliveryTabTest() {
             "id": "$id",
             "payment_id": "payment-$id",
             "date_paid": "${paymentDateFormat.format(paidDate)}",
-            "amount": $amount,
+            "amount": "$amount",
             "confirmed": $confirmed
         }
         """.trimIndent()

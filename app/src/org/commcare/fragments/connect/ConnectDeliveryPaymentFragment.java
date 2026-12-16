@@ -115,7 +115,7 @@ public class ConnectDeliveryPaymentFragment extends ConnectJobFragment<FragmentC
                                      ConnectJobRecord job) {
             String amount = ConnectMoneyUtils.moneyStringWithSymbol(
                     job.getCurrency(),
-                    Integer.parseInt(payment.getAmount())
+                    payment.getAmount()
             );
             holder.tvPaymentAmount.setText(amount);
             holder.tvPaymentDate.setText(ConnectDateUtils.INSTANCE.paymentDateFormat(payment.getDate()));

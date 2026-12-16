@@ -390,6 +390,24 @@ class ConnectUnlockFragmentTest {
         )
     }
 
+    @Test
+    fun `the opportunity refresh after an unlock shows a loading indicator until it finishes`() {
+        lateinit var finishRefresh: ConnectActivityCompleteListener
+        every { repository.retrieveOpportunitiesForJava(any()) } answers { finishRefresh = firstArg() }
+        val intent =
+            Intent(app, ConnectActivity::class.java)
+                .putExtra(ConnectConstants.REDIRECT_ACTION, ConnectConstants.CCC_DEST_PAYMENTS)
+                .putExtra(ConnectConstants.OPPORTUNITY_UUID, uuid)
+
+        val activity = Robolectric.buildActivity(ConnectActivity::class.java, intent).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.loading_indicator).visibility)
+        finishRefresh.connectActivityComplete(true, null)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(R.id.connect_opportunity_home_fragment, navControllerOf(activity).currentDestination?.id)
+    }
+
     private fun verifyOfferReported(
         action: String,
         source: String,
