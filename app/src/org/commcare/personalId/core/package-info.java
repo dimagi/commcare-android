@@ -1,6 +1,7 @@
 /**
- * Code shared by two or more PersonalID features, in sub-packages: {@code ui} (base fragments,
- * shared views, workflow enums), {@code session}, {@code model}, {@code auth} (OTP, biometrics,
- * unlock, credentials), {@code network} (with {@code parser}), {@code workers} and {@code utils}.
+ * Code shared by two or more PersonalID features, and infrastructure shared with Connect, in
+ * sub-packages: {@code ui} (with {@code base}), {@code session}, {@code model}, {@code auth},
+ * {@code db}, {@code network} (with {@code base} and {@code parser}), {@code workers} and
+ * {@code utils}. New PersonalID code must not import Connect.
  */
 package org.commcare.personalId.core;

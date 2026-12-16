@@ -1,5 +1,5 @@
 /**
- * Connect screens and screen bases shared by several features: ConnectActivity, its dialog and
- * sync-feedback helpers, base fragments and the sync dialogs.
+ * Connect screens shared by several features: ConnectActivity, its dialog and sync-feedback
+ * helpers, the unlock fragment and the sync dialogs.
  */
 package org.commcare.connect.core.ui;

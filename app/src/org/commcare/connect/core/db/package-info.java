@@ -1,5 +1,6 @@
 /**
- * Connect database access: helpers, schema manager, upgrader and open helper. Persisted models stay
- * in org.commcare.android.database.connect.models.
+ * Connect-only database helpers, such as job and task storage. Shared database infrastructure is in
+ * org.commcare.personalId.core.db; persisted models stay in
+ * org.commcare.android.database.connect.models.
  */
 package org.commcare.connect.core.db;
