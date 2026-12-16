@@ -115,6 +115,9 @@ public class JobStoreManager {
                     //Status should never go backwards
                     job.setStatus(existingJob.getStatus());
                 }
+                if (!job.hasPaymentAccrued()) {
+                    job.setPaymentAccrued(existingJob.getPaymentAccrued());
+                }
                 isExisting = true;
                 break;
             }
