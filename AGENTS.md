@@ -94,7 +94,7 @@ When to run it depends on whether the Kotlin file is new or existing:
   - A base class used by one feature stays in that feature; one shared by two or more goes in `core.<layer>.base` (e.g. `core.ui.base`). Feature packages have no `base` sub-package
   - API response parsers go in `core.network.parser`, beside the API client that builds them
   - Persisted database models never move; new ones go in `org.commcare.android.database.connect.models`
-- Older Connect/PersonalID code is still being moved out of component packages (CCCT-2443). Don't add new classes to the existing `org.commcare.connect` sub-packages (`database`, `network`, `repository`, `viewmodel`, `utils`, `workers`, `messaging`); they are moving into `connect.core`, a Connect feature package or `personalId`
+- Older Connect/PersonalID code is still being moved out of component packages (CCCT-2443). Don't add new classes directly in the `org.commcare.connect` or `org.commcare.personalId` root packages, or in the existing `org.commcare.connect` sub-packages (`database`, `network`, `repository`, `viewmodel`, `utils`, `workers`, `messaging`); their classes are moving into `connect.core`, a Connect feature package or `personalId`
 - This is a multi-module Android project. When asked to find a file or class, search across all modules (commcare-android, commcare-core, commcare-support-library) rather than assuming the default module.
 
 ## Git Usage Guidelines
