@@ -51,8 +51,8 @@ import java.util.Vector;
 /**
  * @author ctsims
  */
-public class IntentCallout implements Externalizable {
-    private static final String TAG = IntentCallout.class.getSimpleName();
+public class AndroidIntentCallout implements Externalizable {
+    private static final String TAG = AndroidIntentCallout.class.getSimpleName();
     private String className;
     private Hashtable<String, XPathExpression> refs;
 
@@ -81,7 +81,7 @@ public class IntentCallout implements Externalizable {
      */
     public static final String INTENT_EXTRA_CAN_AGGREGATE = "cc:compound_include";
 
-    public IntentCallout() {
+    public AndroidIntentCallout() {
         // for serialization
     }
 
@@ -90,7 +90,7 @@ public class IntentCallout implements Externalizable {
      * @param updateButtonLabel Intent callout button text for re-calling the intent to update the answer
      * @param appearance        if 'quick' then intent is automatically called when question is shown, and advanced when intent answer is received
      */
-    public IntentCallout(String className, Hashtable<String, XPathExpression> refs,
+    public AndroidIntentCallout(String className, Hashtable<String, XPathExpression> refs,
                          Hashtable<String, Vector<TreeReference>> responseToRefMap, String type,
                          String component, String data, String buttonLabel,
                          String updateButtonLabel, String appearance) {

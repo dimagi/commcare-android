@@ -16,17 +16,17 @@ import java.util.Hashtable;
  * @author ctsims
  */
 public class AndroidXFormExtensions implements XFormExtension {
-    private Hashtable<String, IntentCallout> intents = new Hashtable<>();
+    private Hashtable<String, AndroidIntentCallout> intents = new Hashtable<>();
 
     public AndroidXFormExtensions() {
     }
 
-    public void registerIntent(String id, IntentCallout callout) {
+    public void registerIntent(String id, AndroidIntentCallout callout) {
         intents.put(id, callout);
     }
 
-    public IntentCallout getIntent(String id, FormDef form) {
-        IntentCallout callout = intents.get(id);
+    public AndroidIntentCallout getIntent(String id, FormDef form) {
+        AndroidIntentCallout callout = intents.get(id);
         if (callout == null) {
             throw new IllegalArgumentException("No registered intent callout for id : " + id);
         }
@@ -36,7 +36,7 @@ public class AndroidXFormExtensions implements XFormExtension {
 
     @Override
     public void readExternal(DataInputStream in, PrototypeFactory pf) throws IOException, DeserializationException {
-        intents = (Hashtable<String, IntentCallout>)ExtUtil.read(in, new ExtWrapMap(String.class, IntentCallout.class), pf);
+        intents = (Hashtable<String, AndroidIntentCallout>)ExtUtil.read(in, new ExtWrapMap(String.class, AndroidIntentCallout.class), pf);
     }
 
     @Override

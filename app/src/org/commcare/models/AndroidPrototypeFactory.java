@@ -1,7 +1,7 @@
 package org.commcare.models;
 
 import org.commcare.android.javarosa.AndroidXFormExtensions;
-import org.commcare.android.javarosa.IntentCallout;
+import org.commcare.android.javarosa.AndroidIntentCallout;
 import org.commcare.android.javarosa.PollSensorAction;
 import org.commcare.core.graph.suite.Annotation;
 import org.commcare.core.graph.suite.BubbleSeries;
@@ -36,7 +36,7 @@ public class AndroidPrototypeFactory extends PrototypeFactory {
         migratedClasses.put("org.odk.collect.android.jr.extensions.AndroidXFormExtensions",
                 AndroidXFormExtensions.class);
         migratedClasses.put("org.odk.collect.android.jr.extensions.IntentCallout",
-                IntentCallout.class);
+                AndroidIntentCallout.class);
         migratedClasses.put("org.odk.collect.android.jr.extensions.PollSensorAction",
                 PollSensorAction.class);
         migratedClasses.put("org.commcare.suite.model.graph.Graph",

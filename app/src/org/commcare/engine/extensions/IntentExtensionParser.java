@@ -13,7 +13,7 @@ import org.javarosa.xpath.expr.XPathExpression;
 import org.javarosa.xpath.parser.XPathSyntaxException;
 import org.kxml2.kdom.Element;
 import org.commcare.android.javarosa.AndroidXFormExtensions;
-import org.commcare.android.javarosa.IntentCallout;
+import org.commcare.android.javarosa.AndroidIntentCallout;
 
 import java.util.Hashtable;
 import java.util.Vector;
@@ -75,8 +75,8 @@ public class IntentExtensionParser implements IElementHandler {
             }
         }
 
-        final IntentCallout parsedIntentCallout =
-                new IntentCallout(className, extras, response, type, component, data, getButtonLabel, updateButtonLabel, appearance);
+        final AndroidIntentCallout parsedIntentCallout =
+                new AndroidIntentCallout(className, extras, response, type, component, data, getButtonLabel, updateButtonLabel, appearance);
         form.getExtension(AndroidXFormExtensions.class).registerIntent(id, parsedIntentCallout);
     }
 }

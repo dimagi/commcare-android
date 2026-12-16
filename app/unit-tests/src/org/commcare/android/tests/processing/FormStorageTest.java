@@ -65,7 +65,7 @@ public class FormStorageTest {
             "org.commcare.android.database.user.models.SessionStateDescriptor",
             "org.commcare.android.javarosa.AndroidLogEntry",
             "org.commcare.android.javarosa.AndroidXFormExtensions",
-            "org.commcare.android.javarosa.IntentCallout",
+            "org.commcare.android.javarosa.AndroidIntentCallout",
             "org.commcare.android.javarosa.PollSensorAction",
             "org.commcare.android.javarosa.DeviceReportRecord",
             "org.commcare.android.logging.ForceCloseLogEntry",
