@@ -298,7 +298,6 @@ class ConnectOpportunitiesParserTest {
         val job = parseSingleJob(jobWithPaymentUnit { put("display_name", "Household registration") })
 
         assertEquals("Household registration", job.paymentUnits.single().displayName)
-        assertEquals("Registration", job.paymentUnits.single().name)
     }
 
     @Test

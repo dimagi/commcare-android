@@ -117,10 +117,6 @@ public class ConnectPaymentUnitRecord extends Persisted implements Serializable 
         this.jobId = jobId;
     }
 
-    public String getName() {
-        return name;
-    }
-
     public String getDisplayName() {
         return displayName != null ? displayName : name;
     }

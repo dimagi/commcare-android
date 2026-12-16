@@ -72,7 +72,7 @@ class ConnectDeliveryVisitsFragmentTest : BaseConnectDeliveryTabTest() {
 
     @Test
     fun `a payment unit without a limit shows only its approved count`() {
-        job = seedDeliveryJob { it.paymentUnits.single { unit -> unit.name == "Unit 2" }.maxTotal = 0 }
+        job = seedDeliveryJob { it.paymentUnits.single { unit -> unit.unitUUID == "unit-2" }.maxTotal = 0 }
 
         val cards = launchPaymentUnitCards(buildApprovedDeliveriesJson(unit = 2, count = 3))
 
