@@ -21,6 +21,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 #### Important Bug Fixes
 
 - Fixed an issue where the Earned amount on a Connect opportunity's Payment tab could drop to 0 after the opportunity list refreshed.
+- Audio recordings are now saved with a file extension that matches their format (.m4a, .ogg or .3gpp) instead of always .mp3 or .m4a.
 - Connect payment amounts now show their decimal part (for example 12.46 instead of 12) in the Payment tab, the payment confirmation dialog and the Transferred total.
 
 #### Internal Release Notes
@@ -71,6 +72,7 @@ This file is meant as an easy way for us to collate notes and change logs across
   - Remove a saved language and Save, then recover the account again; confirm Languages spoken is still empty.
   - With mobile data and Wi-Fi off, change a field and Save; confirm an error is shown, the edit screen stays open, and the profile still shows the previous values.
 - On a release build, open PersonalID photo capture and confirm the camera and face detection start without the app crashing.
+- With each Audio Quality setting in Developer Options, record audio in a form, rotate the phone while recording, then save and submit; confirm the recording plays back in the form and the attachment opens on HQ.
 - Log in in practice mode, fill in a form or register a case, then open the home screen's ⋮ menu and tap Clear User Data. Confirm the warning dialog appears (mentioning unsent forms if there are any), and that confirming lands on the login screen without closing the app. Log in in practice mode again and confirm the earlier practice data is gone.
   - Log in as a regular user and confirm the ⋮ menu has no Clear User Data item.
   - Regression check: as a regular user, Advanced → Clear User Data still clears the data and returns to the login screen.
