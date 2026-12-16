@@ -47,6 +47,12 @@ public class AndroidPrototypeFactory extends PrototypeFactory {
                 Annotation.class);
         migratedClasses.put("org.commcare.suite.model.graph.XYSeries",
                 XYSeries.class);
+
+        // Moved to commcare-core
+        migratedClasses.put("org.commcare.android.javarosa.AndroidXFormExtensions",
+                IntentCalloutExtensions.class);
+        migratedClasses.put("org.commcare.android.javarosa.IntentCallout",
+                IntentCallout.class);
     }
 
     public AndroidPrototypeFactory(HashSet<String> classNames) {
