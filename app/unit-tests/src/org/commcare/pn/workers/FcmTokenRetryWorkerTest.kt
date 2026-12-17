@@ -74,6 +74,13 @@ class FcmTokenRetryWorkerTest {
     }
 
     @Test
+    fun `still retries on the fourth attempt`() {
+        every { firebaseMessaging.token } returns Tasks.forException(IOException("SERVICE_NOT_AVAILABLE"))
+
+        assertEquals(ListenableWorker.Result.retry(), runWorker(runAttemptCount = 3))
+    }
+
+    @Test
     fun `fails without retrying on the fifth attempt`() {
         every { firebaseMessaging.token } returns Tasks.forException(IOException("SERVICE_NOT_AVAILABLE"))
 
