@@ -7,10 +7,18 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobPaymentRecord
@@ -23,6 +31,8 @@ import org.commcare.connect.network.connect.ConnectNetworkClient
 import org.commcare.connect.network.connect.models.ConnectPaymentConfirmationModel
 import org.commcare.connect.network.connect.models.DeliveryAppProgressResponseModel
 import org.commcare.connect.network.connect.models.LearningAppProgressResponseModel
+import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.utils.coroutines.DispatcherProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -355,4 +365,110 @@ class ConnectRepositoryTest {
             assertTrue(emissions[0] is DataState.Loading)
             assertTrue(emissions[1] is DataState.Error)
         }
+
+    @Test
+    fun testFetchEvent_networkSuccess_reportsEachEndpoint() =
+        runBlocking {
+            mockFetchEvent()
+            mockGetOpportunitiesSuccess()
+            coEvery { mockNetworkClient.getLearningProgress(any(), any()) } returns
+                Result.success(mockk<LearningAppProgressResponseModel>(relaxed = true))
+            every { ConnectJobUtils.updateJobLearnProgress(any(), any()) } just Runs
+            coEvery { mockNetworkClient.getDeliveryProgress(any(), any()) } returns
+                Result.success(DeliveryAppProgressResponseModel())
+
+            fetchAllEndpoints()
+
+            verifyFetchReportedOncePerEndpoint(success = true)
+        }
+
+    @Test
+    fun testFetchEvent_networkFailure_reportsEachEndpoint() =
+        runBlocking {
+            mockFetchEvent()
+            val failure = Exception("Network error")
+            coEvery { mockNetworkClient.getConnectOpportunities(any()) } returns Result.failure(failure)
+            coEvery { mockNetworkClient.getLearningProgress(any(), any()) } returns Result.failure(failure)
+            coEvery { mockNetworkClient.getDeliveryProgress(any(), any()) } returns Result.failure(failure)
+
+            fetchAllEndpoints()
+
+            verifyFetchReportedOncePerEndpoint(success = false)
+        }
+
+    @Test
+    fun testFetchEvent_cacheOnly_notReported() =
+        runBlocking {
+            mockFetchEvent()
+            every { mockSyncPrefs.getLastSyncTime(any()) } returns Date()
+            every { mockSyncPrefs.shouldRefresh(any(), any()) } returns false
+
+            repository.getOpportunities().toList()
+
+            verify(exactly = 0) { FirebaseAnalyticsUtil.reportCccApiFetch(any(), any()) }
+        }
+
+    @Test
+    fun testFetchEvent_sharedRequest_reportedOnce() =
+        runBlocking {
+            mockFetchEvent()
+            mockkObject(DispatcherProvider)
+            every { DispatcherProvider.io() } returns Dispatchers.Unconfined
+            val networkResult = CompletableDeferred<Result<List<ConnectJobRecord>>>()
+            coEvery { mockNetworkClient.getConnectOpportunities(any()) } coAnswers { networkResult.await() }
+
+            val callers =
+                List(2) {
+                    async(start = CoroutineStart.UNDISPATCHED) {
+                        repository.getOpportunities(forceRefresh = true).toList()
+                    }
+                }
+            networkResult.complete(Result.failure(Exception("Network error")))
+            val emissions = callers.awaitAll()
+
+            assertTrue(emissions.all { it.last() is DataState.Error })
+            coVerify(exactly = 1) { mockNetworkClient.getConnectOpportunities(any()) }
+            verify(exactly = 1) { FirebaseAnalyticsUtil.reportCccApiFetch(any(), any()) }
+            verify(exactly = 1) { FirebaseAnalyticsUtil.reportCccApiFetch("opportunities", false) }
+        }
+
+    @Test
+    fun testFetchEvent_callerCancelled_stillReported() =
+        runBlocking {
+            mockFetchEvent()
+            val requestStarted = CompletableDeferred<Unit>()
+            val networkResult = CompletableDeferred<Result<List<ConnectJobRecord>>>()
+            coEvery { mockNetworkClient.getConnectOpportunities(any()) } coAnswers {
+                requestStarted.complete(Unit)
+                networkResult.await()
+            }
+
+            val caller = launch { repository.getOpportunities(forceRefresh = true).toList() }
+            requestStarted.await()
+            caller.cancelAndJoin()
+            verify(exactly = 0) { FirebaseAnalyticsUtil.reportCccApiFetch(any(), any()) }
+            networkResult.complete(Result.success(emptyList()))
+
+            verify(exactly = 1, timeout = 5000) { FirebaseAnalyticsUtil.reportCccApiFetch("opportunities", true) }
+        }
+
+    private fun mockFetchEvent() {
+        mockkStatic(FirebaseAnalyticsUtil::class)
+        every { FirebaseAnalyticsUtil.reportCccApiFetch(any(), any()) } just Runs
+        every { ConnectJobUtils.getCompositeJobs(any(), any()) } returns emptyList()
+        every { ConnectJobUtils.getCompositeJob(any()) } returns mockJob
+    }
+
+    private suspend fun fetchAllEndpoints() {
+        repository.getOpportunities(forceRefresh = true).toList()
+        repository.getLearningProgress(mockJob, forceRefresh = true).toList()
+        repository.getDeliveryProgress(mockJob, forceRefresh = true).toList()
+    }
+
+    private fun verifyFetchReportedOncePerEndpoint(success: Boolean) {
+        verify(exactly = 3) { FirebaseAnalyticsUtil.reportCccApiFetch(any(), any()) }
+        listOf("opportunities", "learning_progress", "delivery_progress").forEach { endpoint ->
+            verify(exactly = 1) { FirebaseAnalyticsUtil.reportCccApiFetch(endpoint, success) }
+        }
+    }
 }

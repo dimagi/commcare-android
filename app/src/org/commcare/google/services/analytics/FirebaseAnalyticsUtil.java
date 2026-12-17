@@ -679,6 +679,13 @@ public class FirebaseAnalyticsUtil {
         reportEvent(CCAnalyticsEvent.CCC_API_PAYMENT_CONFIRMATION, b);
     }
 
+    public static void reportCccApiFetch(String endpoint, boolean success) {
+        Bundle b = new Bundle();
+        b.putString(CCAnalyticsParam.ENDPOINT, endpoint);
+        b.putLong(CCAnalyticsParam.SUCCESS, success ? 1 : 0);
+        reportEvent(CCAnalyticsEvent.CCC_API_FETCH, b);
+    }
+
     public static void reportPersonalIdAccountForgotten(String reason) {
         Bundle b = new Bundle();
         b.putString(CCAnalyticsParam.REASON, reason);
