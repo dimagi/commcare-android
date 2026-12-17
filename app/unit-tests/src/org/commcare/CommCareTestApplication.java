@@ -1,10 +1,12 @@
 package org.commcare;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Environment;
 import android.os.StrictMode;
 import android.util.Log;
+import android.view.View;
 
 import androidx.work.Configuration;
 
@@ -37,6 +39,7 @@ import org.commcare.services.CommCareSessionService;
 import org.commcare.utils.AndroidCacheDirSetup;
 import org.commcare.utils.PushNotificationApiHelper;
 import org.javarosa.core.model.User;
+import org.javarosa.core.reference.ReferenceHandler;
 import org.javarosa.core.reference.ReferenceManager;
 import org.javarosa.core.reference.ResourceReferenceFactory;
 import org.javarosa.core.services.storage.Persistable;
@@ -49,12 +52,18 @@ import org.robolectric.android.controller.ServiceController;
 import java.io.File;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 
 import androidx.annotation.NonNull;
+import androidx.lifecycle.ProcessLifecycleOwner;
 import androidx.test.core.app.ApplicationProvider;
+import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitor;
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
+import androidx.test.runner.lifecycle.Stage;
 import androidx.work.WorkManager;
 import androidx.work.testing.SynchronousExecutor;
 import androidx.work.testing.WorkManagerTestInitHelper;
@@ -314,6 +323,7 @@ public class CommCareTestApplication extends CommCareApplication implements Test
 
     @Override
     public void afterTest(Method method) {
+        destroyOpenActivities();
         PushNotificationApiHelper.INSTANCE.cancelPendingRetrievals(PENDING_RETRIEVAL_TIMEOUT_MS);
         CommCareApp app = getCurrentApp();
         if(app != null) {
@@ -321,6 +331,7 @@ public class CommCareTestApplication extends CommCareApplication implements Test
         }
 
         ConnectDatabaseHelper.teardown();
+        releaseFromSingletons();
 
         if (!asyncExceptions.isEmpty()) {
             for (Throwable throwable : asyncExceptions) {
@@ -329,6 +340,43 @@ public class CommCareTestApplication extends CommCareApplication implements Test
                         " threads crashing off the main thread. See error log for more details");
             }
         }
+    }
+
+    /**
+     * Destroys the activities a test left open, so they unregister from the process-wide
+     * singletons that would otherwise keep them in the heap until the JVM exits.
+     */
+    private void destroyOpenActivities() {
+        ActivityLifecycleMonitor monitor = ActivityLifecycleMonitorRegistry.getInstance();
+        for (Stage stage : EnumSet.complementOf(EnumSet.of(Stage.DESTROYED))) {
+            for (Activity activity : monitor.getActivitiesInStage(stage)) {
+                try {
+                    destroyActivity(activity);
+                } catch (Throwable e) {
+                    Log.w(TAG, "Couldn't destroy " + activity + " in stage " + stage, e);
+                }
+            }
+        }
+    }
+
+    private static void destroyActivity(Activity activity) {
+        activity.finish();
+        try {
+            InstrumentationRegistry.getInstrumentation().callActivityOnDestroy(activity);
+        } finally {
+            View decorView = activity.getWindow().getDecorView();
+            if (decorView.isAttachedToWindow()) {
+                activity.getWindowManager().removeViewImmediate(decorView);
+            }
+        }
+    }
+
+    /**
+     * Drops this application from the singletons it joins at startup and never leaves.
+     */
+    private void releaseFromSingletons() {
+        ReferenceHandler.clearInstance();
+        ProcessLifecycleOwner.get().getLifecycle().removeObserver(this);
     }
 
     @Override
