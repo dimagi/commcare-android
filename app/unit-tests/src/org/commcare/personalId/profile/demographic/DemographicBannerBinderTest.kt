@@ -1,11 +1,8 @@
 package org.commcare.personalId.profile.demographic
 
 import android.os.Build
-import android.os.Bundle
 import android.view.View
 import android.widget.TextView
-import androidx.navigation.NavController
-import androidx.navigation.NavDestination
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.every
 import io.mockk.mockkObject
@@ -28,7 +25,6 @@ import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectRequestManager
 import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.dalvik.R
-import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalId.PersonalIdUserPreferences
 import org.commcare.utils.MockAndroidKeyStoreProvider
 import org.commcare.utils.coroutines.DispatcherProvider
@@ -71,17 +67,6 @@ class DemographicBannerBinderTest {
 
         mockkStatic(MessageManager::class)
         every { MessageManager.retrieveMessages(any(), any()) } returns Unit
-
-        mockkStatic(FirebaseAnalyticsUtil::class)
-        every { FirebaseAnalyticsUtil.reportConnectTabChange(any(), any()) } returns Unit
-        every { FirebaseAnalyticsUtil.getNavControllerPageChangeLoggingListener() } returns
-            object : NavController.OnDestinationChangedListener {
-                override fun onDestinationChanged(
-                    controller: NavController,
-                    destination: NavDestination,
-                    arguments: Bundle?,
-                ) = Unit
-            }
 
         PersonalIdUserPreferences.clear()
         ConnectTestUtils.signInToPersonalId(hasConnectAccess = true)
