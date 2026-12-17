@@ -88,6 +88,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - From an opportunity, download its learn or delivery app; confirm that once the download finishes, the opportunity screen keeps showing progress until the app opens, with no "Verifying Multimedia" screen in between.
 - Regression check on media validation: in a CommCare app, Advanced → Validate Media still opens the media check screen and reports the result.
 - On an opportunity with an Earned amount, refresh the opportunity list, turn on airplane mode, then open the opportunity; confirm the Payment tab still shows the Earned amount instead of 0.
+- In Swahili and in Tigrinya, open About CommCare from the login screen menu; confirm it opens with the version, copyright and acknowledgements, and that Saved Forms has no option to fetch forms.
 
 ## CommCare 2.65
 
