@@ -254,7 +254,8 @@ fails; a periodic one then never runs again. A migration at app start, with an e
 1. cancels every job saved under the worker's old class name;
 2. schedules the worker's periodic job again under the new class (heartbeat, release toggles,
    notification sync), using the existing scheduling code and its conditions, such as PersonalID being
-   signed in;
+   signed in, but with a policy that replaces the old job even if it already failed; the normal
+   scheduling paths keep their current policy;
 3. for the attachment download worker only, resets attachments left mid-download (requested or
    downloading) so they aren't stuck on a spinner: with automatic downloads on they resume, and with
    them off they show the download button again.
