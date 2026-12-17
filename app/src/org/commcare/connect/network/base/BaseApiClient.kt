@@ -13,6 +13,8 @@ import java.util.concurrent.TimeUnit
  * Base class for all API retrofit clients
  */
 object BaseApiClient {
+    const val APP_VERSION_HEADER = "X-CommCare-App-Version"
+
     fun buildRetrofitClient(
         baseUrl: String,
         apiVersion: String? = null,
@@ -30,6 +32,10 @@ object BaseApiClient {
                     Interceptor { chain: Interceptor.Chain ->
                         val originalRequest = chain.request()
                         val requestWithHeadersBuilder = originalRequest.newBuilder()
+                        requestWithHeadersBuilder.header(
+                            APP_VERSION_HEADER,
+                            BuildConfig.VERSION_NAME,
+                        )
                         if (!TextUtils.isEmpty(apiVersion)) {
                             requestWithHeadersBuilder.header(
                                 "Accept",
