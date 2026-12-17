@@ -63,7 +63,7 @@ class EntityListCalloutBeforeLoadTest {
     }
 
     @Test
-    fun calloutResultWhileLoaderRunning_isAppliedWhenListLoads() {
+    fun `callout result received while the loader is running is applied when the list loads`() {
         val activity = ActivityLaunchUtils.launchEntitySelectActivity("m1-f0")
         val loader = ReflectionHelpers.getField<EntityLoaderTask>(activity, "loader")
         assertNotNull(loader)
@@ -82,7 +82,7 @@ class EntityListCalloutBeforeLoadTest {
     }
 
     @Test
-    fun calloutResultOnRecreatedActivity_isAppliedWhenListLoads() {
+    fun `callout result received by a recreated activity is applied when the list loads`() {
         val controller = startEntitySelectActivity()
         val activity = controller.get()
         assertNull(ReflectionHelpers.getField<EntityLoaderTask>(activity, "loader"))
@@ -100,7 +100,7 @@ class EntityListCalloutBeforeLoadTest {
     }
 
     @Test
-    fun calloutResultOnLoadedList_replacesStoredResultsForRecreatedActivity() {
+    fun `callout result on a loaded list replaces stored results for a recreated activity`() {
         val activity = ActivityLaunchUtils.launchEntitySelectActivity("m1-f0")
         EntityListCalloutDataTest.performFingerprintCallout(activity)
         val adapter = finishLoading(activity)
