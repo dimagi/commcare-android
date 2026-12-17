@@ -32,6 +32,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 
 - Upgraded Firebase SDKs (BoM 34.19.0) and kotlinx-coroutines (1.9.0).
 - PersonalID and Connect requests now send the installed app version in an X-CommCare-App-Version header, so the server can record each user's latest app version.
+- Fetching saved forms from a file (a developer option) no longer also submits a quarantine report.
 
 ### QA Notes
 
