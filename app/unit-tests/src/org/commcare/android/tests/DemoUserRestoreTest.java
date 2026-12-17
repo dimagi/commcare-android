@@ -18,7 +18,6 @@ import org.commcare.android.util.UpdateUtils;
 import org.commcare.dalvik.R;
 import org.commcare.engine.resource.AppInstallStatus;
 import org.commcare.models.database.AndroidSandbox;
-import org.commcare.preferences.MainConfigurablePreferences;
 import org.javarosa.core.model.instance.FormInstance;
 import org.javarosa.core.services.storage.IStorageUtilityIndexed;
 import org.junit.Before;
@@ -95,9 +94,6 @@ public class DemoUserRestoreTest {
                 "app_with_demo_user_restore/profile.ccpr");
         CommCareApplication.instance().getCurrentApp().setMMResourcesValidated();
 
-        // Having Analytics enabled seems to cause this test to run infinitely
-        // possibly due to a bug with deprecated robolectric legacy mode
-        MainConfigurablePreferences.disableAnalytics();
         loginAsDemoUser();
 
         Robolectric.flushBackgroundThreadScheduler();
