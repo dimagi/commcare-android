@@ -140,16 +140,14 @@ public class FirebaseMessagingUtil {
                             "FIS_AUTH_ERROR detected, deleting Firebase installation"
                                     + " and retrying token fetch");
                     FirebaseInstallations.getInstance().delete().addOnCompleteListener(deleteTask -> {
-                        if (deleteTask.isSuccessful()) {
-                            retryFCMTokenFetch();
-                        } else {
+                        if (!deleteTask.isSuccessful()) {
                             boolean localReset = resetLocalFirebaseInstallation(CommCareApplication.instance());
                             Logger.exception("Failed to delete Firebase installation for FIS_AUTH_ERROR recovery,"
                                             + " local installation reset: " + localReset,
                                     deleteTask.getException() != null ? deleteTask.getException()
                                             : new Throwable("Firebase installation delete failed"));
-                            retryFCMTokenFetch();
                         }
+                        retryFCMTokenFetch();
                     });
                 } else if (isServiceNotAvailable(throwable)) {
                     // Mostly devices that are offline at app start, so retry once there's a connection.
