@@ -30,6 +30,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 #### Internal Release Notes
 
 - Upgraded Firebase SDKs (BoM 34.19.0) and kotlinx-coroutines (1.9.0).
+- PersonalID and Connect requests now send the installed app version in an X-CommCare-App-Version header, so the server can record each user's latest app version.
 
 ### QA Notes
 
