@@ -87,7 +87,6 @@ This file is meant as an easy way for us to collate notes and change logs across
 - From an opportunity, download its learn or delivery app; confirm that once the download finishes, the opportunity screen keeps showing progress until the app opens, with no "Verifying Multimedia" screen in between.
 - Regression check on media validation: in a CommCare app, Advanced → Validate Media still opens the media check screen and reports the result.
 - On an opportunity with an Earned amount, refresh the opportunity list, turn on airplane mode, then open the opportunity; confirm the Payment tab still shows the Earned amount instead of 0.
-- With the phone in English, then French, then Hindi, open an opportunity with earnings of 1,000 or more and at least one payment; confirm the amounts on the job intro, the Dashboard cards, the Payment tab and the payment confirmation dialog place the currency and separate thousands as that language does, and that INR always shows as ₹.
 
 ## CommCare 2.65
 
