@@ -1,6 +1,7 @@
 package org.commcare.pn.workers
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -45,7 +46,8 @@ class FcmTokenRetryWorker(
         }
 
     companion object {
-        private const val FCM_WORK_NAME = "fcm_token_retry"
+        @VisibleForTesting
+        internal const val FCM_WORK_NAME = "fcm_token_retry"
         private const val MAX_ATTEMPTS = 5
         private const val INITIAL_BACKOFF_SECONDS = 30L
 

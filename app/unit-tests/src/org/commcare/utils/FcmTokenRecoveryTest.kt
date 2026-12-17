@@ -17,6 +17,7 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
 import org.commcare.CommCareTestApplication
+import org.commcare.pn.workers.FcmTokenRetryWorker
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -86,7 +87,7 @@ class FcmTokenRecoveryTest {
         val retryJobs =
             WorkManager
                 .getInstance(context)
-                .getWorkInfosForUniqueWork("fcm_token_retry")
+                .getWorkInfosForUniqueWork(FcmTokenRetryWorker.FCM_WORK_NAME)
                 .get()
         assertEquals(1, retryJobs.size)
         verify(exactly = 0) { firebaseInstallations.delete() }

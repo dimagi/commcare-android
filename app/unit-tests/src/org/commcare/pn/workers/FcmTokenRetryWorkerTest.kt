@@ -112,5 +112,6 @@ class FcmTokenRetryWorkerTest {
         return result
     }
 
-    private fun getRetryWorkInfos(): List<WorkInfo> = WorkManager.getInstance(context).getWorkInfosForUniqueWork("fcm_token_retry").get()
+    private fun getRetryWorkInfos(): List<WorkInfo> =
+        WorkManager.getInstance(context).getWorkInfosForUniqueWork(FcmTokenRetryWorker.FCM_WORK_NAME).get()
 }
