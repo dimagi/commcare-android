@@ -39,7 +39,7 @@ object BaseApiClient {
                         if (!TextUtils.isEmpty(apiVersion)) {
                             requestWithHeadersBuilder.header(
                                 "Accept",
-                                "application/json;version=" + apiVersion,
+                                "application/json;version=$apiVersion",
                             )
                         }
                         chain.proceed(requestWithHeadersBuilder.build())
