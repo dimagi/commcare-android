@@ -70,6 +70,7 @@ class ConnectRepositoryTest {
 
     @After
     fun tearDown() {
+        ConnectRequestManager.cancelAll()
         unmockkAll()
     }
 
