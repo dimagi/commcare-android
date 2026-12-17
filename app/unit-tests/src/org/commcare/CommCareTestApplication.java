@@ -340,7 +340,7 @@ public class CommCareTestApplication extends CommCareApplication implements Test
             for (Activity activity : monitor.getActivitiesInStage(stage)) {
                 try {
                     destroy(activity);
-                } catch (RuntimeException e) {
+                } catch (Throwable e) {
                     Log.w(TAG, "Couldn't destroy " + activity, e);
                 }
             }
@@ -348,6 +348,7 @@ public class CommCareTestApplication extends CommCareApplication implements Test
     }
 
     private static void destroy(Activity activity) {
+        activity.finish();
         InstrumentationRegistry.getInstrumentation().callActivityOnDestroy(activity);
         View decorView = activity.getWindow().getDecorView();
         if (decorView.isAttachedToWindow()) {
