@@ -89,7 +89,7 @@ When to run it depends on whether the Kotlin file is new or existing:
   - `org.commcare.personalId.{signup, profile, workhistory, messaging, notifications, core}` (to be renamed to lowercase `org.commcare.personalid`)
   - Each package's `package-info.java` says what belongs there
 - Placement rules for these packages:
-  - `connect` may import `personalId`; new code must not add `personalId` → `connect` imports. Infrastructure both use (database helpers, network base classes) is in `personalId.core`
+  - `connect` may import `personalId`; new code must not add `personalId` → `connect` imports. Exception: PersonalID classes still under `org.commcare.connect` until they move (`PersonalIdSessionManager`, `connect.network.personalId`, `connect.network.base`, and the shared database helpers in `connect.database` such as `ConnectDatabaseHelper` and `ConnectUserDatabaseUtil`); import them from there. Infrastructure both use (database helpers, network base classes) is in `personalId.core`
   - `core` holds code used by two or more features of its root when the class is added; if only one feature still uses a `core` class, move it into that feature. Exception: `messaging` and `notifications` may import each other, and code either one uses stays in its own package
   - A base class used by one feature stays in that feature; one shared by two or more goes in `core.<layer>.base` (e.g. `core.ui.base`). Feature packages have no `base` sub-package
   - API response parsers go in `core.network.parser`, beside the API client that builds them
