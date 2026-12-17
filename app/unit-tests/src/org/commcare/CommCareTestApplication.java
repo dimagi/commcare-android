@@ -63,10 +63,12 @@ import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
 
 import static junit.framework.Assert.fail;
+import static org.mockito.Mockito.mock;
 import static org.robolectric.shadows.ShadowEnvironment.setExternalStorageState;
 
 import com.google.android.gms.common.GoogleApiAvailabilityLight;
 import com.google.common.collect.Multimap;
+import com.google.firebase.analytics.FirebaseAnalytics;
 
 /**
  * @author Phillip Mates (pmates@dimagi.com).
@@ -76,6 +78,7 @@ public class CommCareTestApplication extends CommCareApplication implements Test
     private static final long PENDING_RETRIEVAL_TIMEOUT_MS = 1000;
     private static PrototypeFactory testPrototypeFactory;
     private static final ArrayList<String> factoryClassNames = new ArrayList<>();
+    private final FirebaseAnalytics analytics = mock(FirebaseAnalytics.class);
     private String cachedUserPassword;
 
     private final ArrayList<Throwable> asyncExceptions = new ArrayList<>();
@@ -107,6 +110,15 @@ public class CommCareTestApplication extends CommCareApplication implements Test
      */
     private void primePlayServicesManifestCache() {
         GoogleApiAvailabilityLight.getInstance().isGooglePlayServicesAvailable(this);
+    }
+
+    /**
+     * The real instance starts Firebase's Measurement Worker, which can deadlock with the main
+     * thread in tests using LooperMode.LEGACY and hang the run.
+     */
+    @Override
+    public FirebaseAnalytics getAnalyticsInstance() {
+        return analytics;
     }
 
     protected void attachISRGCert() {
