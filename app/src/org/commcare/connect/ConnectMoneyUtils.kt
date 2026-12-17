@@ -1,10 +1,16 @@
 package org.commcare.connect
 
 import java.math.BigDecimal
+import java.math.RoundingMode
+import java.text.DecimalFormat
+import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
 
 object ConnectMoneyUtils {
+    /**
+     * Returns [value] with its currency, placed and grouped the way the user's language writes amounts.
+     */
     @JvmStatic
     fun moneyStringWithSymbol(
         currency: String?,
@@ -16,36 +22,61 @@ object ConnectMoneyUtils {
         currency: String?,
         value: BigDecimal,
     ): String {
-        val amount = formatAmount(value)
         if (currency.isNullOrEmpty()) {
-            return amount
+            return formatAmount(NumberFormat.getNumberInstance(Locale.getDefault()), value)
         }
-        val code = currency.uppercase(Locale.ROOT)
-        val symbol =
-            try {
-                symbolFor(Currency.getInstance(code))
-            } catch (_: IllegalArgumentException) {
-                code
-            }
-        return if (symbol == code) {
-            "$amount $symbol"
-        } else {
-            "$symbol$amount"
-        }
+        val format = NumberFormat.getCurrencyInstance(Locale.getDefault()) as DecimalFormat
+        applyCurrency(format, currency.uppercase(Locale.ROOT))
+        return spaceCurrency(formatAmount(format, value), format.decimalFormatSymbols.currencySymbol)
     }
 
     /**
-     * Returns [value] formatted for the default locale: without a decimal part when it is a whole number,
-     * otherwise rounded to two decimal places.
+     * Formats [value] without a decimal part when it is a whole number, otherwise rounded to two decimal places.
      */
-    private fun formatAmount(value: BigDecimal): String =
-        if (isWholeAmount(value)) {
-            String.format(Locale.getDefault(), "%d", value.toBigInteger())
-        } else {
-            String.format(Locale.getDefault(), "%.2f", value)
-        }
+    private fun formatAmount(
+        format: NumberFormat,
+        value: BigDecimal,
+    ): String {
+        val fractionDigits = if (isWholeAmount(value)) 0 else 2
+        format.minimumFractionDigits = fractionDigits
+        format.maximumFractionDigits = fractionDigits
+        format.roundingMode = RoundingMode.HALF_UP
+        return format.format(value)
+    }
 
     private fun isWholeAmount(value: BigDecimal): Boolean = value.remainder(BigDecimal.ONE).signum() == 0
+
+    private fun applyCurrency(
+        format: DecimalFormat,
+        code: String,
+    ) {
+        val symbol =
+            try {
+                val currency = Currency.getInstance(code)
+                format.currency = currency
+                symbolFor(currency)
+            } catch (_: IllegalArgumentException) {
+                code
+            }
+        format.decimalFormatSymbols = format.decimalFormatSymbols.apply { currencySymbol = symbol }
+    }
+
+    /**
+     * Adds a space after a currency such as KES in languages that write symbols right next to the amount, so
+     * it reads "KES 500" where ₹ reads "₹500". The space can break, so a narrow card wraps there and not
+     * inside the number.
+     */
+    private fun spaceCurrency(
+        amount: String,
+        symbol: String,
+    ): String {
+        val breakable = amount.replace("$symbol\u00A0", "$symbol ").replace("\u00A0$symbol", " $symbol")
+        return if (symbol.last().isLetterOrDigit()) {
+            breakable.replace(Regex("(?<=${Regex.escape(symbol)})(?=\\p{Nd})"), " ")
+        } else {
+            breakable
+        }
+    }
 
     /**
      * The currency's symbol in the user's language, or the root locale's when that language only knows the

@@ -42,8 +42,8 @@ class ConnectMoneyUtilsTest {
     }
 
     @Test
-    fun `a currency without its own symbol is shown as a code after the amount`() {
-        assertEquals("12.46 XYZ", ConnectMoneyUtils.moneyStringWithSymbol("xyz", BigDecimal("12.46")))
+    fun `a currency without its own symbol is shown as a code before the amount in English`() {
+        assertEquals("XYZ 12.46", ConnectMoneyUtils.moneyStringWithSymbol("xyz", BigDecimal("12.46")))
     }
 
     @Test
@@ -60,22 +60,79 @@ class ConnectMoneyUtilsTest {
     @Test
     fun fallsBackToTheRootSymbolWhenTheLanguageOnlyKnowsTheCode() {
         Locale.setDefault(Locale.forLanguageTag("es"))
-        assertEquals("₹500", ConnectMoneyUtils.moneyStringWithSymbol("INR", 500))
+        assertEquals("500 ₹", ConnectMoneyUtils.moneyStringWithSymbol("INR", 500))
     }
 
     @Test
-    fun showsTheCodeAfterTheValueWhenNoSymbolExists() {
+    fun showsTheCodeBeforeTheValueInAPrefixLanguage() {
         Locale.setDefault(Locale.ENGLISH)
-        assertEquals("500 KES", ConnectMoneyUtils.moneyStringWithSymbol("KES", 500))
+        assertEquals("KES 500", ConnectMoneyUtils.moneyStringWithSymbol("KES", 500))
     }
 
     @Test
     fun showsTheCodeForAnUnknownCurrency() {
-        assertEquals("500 XYZ1", ConnectMoneyUtils.moneyStringWithSymbol("XYZ1", 500))
+        assertEquals("XYZ1 500", ConnectMoneyUtils.moneyStringWithSymbol("XYZ1", 500))
     }
 
     @Test
     fun showsTheBareValueWithoutACurrency() {
         assertEquals("500", ConnectMoneyUtils.moneyStringWithSymbol(null, 500))
+    }
+
+    @Test
+    fun placesTheSymbolBeforeTheValueInPrefixLanguages() {
+        val expected =
+            mapOf(
+                "en" to "₹1,500",
+                "am" to "₹1,500",
+                "hi" to "₹1,500",
+                "ti" to "₹1,500",
+                "ha" to "₹ 1,500",
+                "sw" to "₹ 1,500",
+                "pt" to "₹ 1.500",
+                "ne" to "₹ १,५००",
+            )
+        assertEquals(expected, expected.keys.associateWith { formatIn(it, "INR", "1500") })
+    }
+
+    @Test
+    fun placesTheSymbolAfterTheValueInSuffixLanguages() {
+        val expected =
+            mapOf(
+                "es" to "15.000 ₹",
+                "fr" to "15\u202F000 ₹",
+                "lt" to "15\u00A0000 ₹",
+            )
+        assertEquals(expected, expected.keys.associateWith { formatIn(it, "INR", "15000") })
+    }
+
+    @Test
+    fun placesACodeWhereTheLanguagePlacesASymbol() {
+        assertEquals("500 KES", formatIn("fr", "KES", "500"))
+        assertEquals("KES 500", formatIn("ha", "KES", "500"))
+    }
+
+    @Test
+    fun keepsTheDecimalPartInASuffixLanguage() {
+        assertEquals("12,50 €", formatIn("fr", "EUR", "12.5"))
+    }
+
+    @Test
+    fun roundsHalfACentUp() {
+        assertEquals("$0.13", formatIn("en", "USD", "0.125"))
+    }
+
+    @Test
+    fun groupsAnAmountWithoutACurrency() {
+        assertEquals("1,500", ConnectMoneyUtils.moneyStringWithSymbol(null, 1500))
+    }
+
+    private fun formatIn(
+        languageTag: String,
+        currency: String,
+        value: String,
+    ): String {
+        Locale.setDefault(Locale.forLanguageTag(languageTag))
+        return ConnectMoneyUtils.moneyStringWithSymbol(currency, BigDecimal(value))
     }
 }
