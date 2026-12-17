@@ -8,7 +8,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.ArgumentCaptor
+import org.mockito.ArgumentMatchers.any
 import org.mockito.ArgumentMatchers.eq
+import org.mockito.Mockito.doThrow
 import org.mockito.Mockito.verify
 import org.robolectric.annotation.Config
 
@@ -29,6 +31,15 @@ class FirebaseAnalyticsUtilTest {
         FirebaseAnalyticsUtil.reportCccApiFetch("learning_progress", false)
 
         assertFetchEventSent("learning_progress", 0L)
+    }
+
+    @Test
+    fun `an analytics error while reporting a fetch is not thrown`() {
+        doThrow(IllegalStateException("analytics failed")).`when`(analytics).logEvent(any(), any())
+
+        FirebaseAnalyticsUtil.reportCccApiFetch("opportunities", true)
+
+        verify(analytics).logEvent(any(), any())
     }
 
     private fun assertFetchEventSent(
