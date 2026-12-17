@@ -86,12 +86,15 @@ class TranslationPlaceholderTest {
         val unescaped = text.replace("%%", "")
         var nextPosition = 1
         val placeholders =
-            PLACEHOLDER.findAll(unescaped).map { match ->
-                val (position, conversion) = match.destructured
-                "%${position.ifEmpty { "${nextPosition++}" }}\$$conversion"
-            }
+            PLACEHOLDER
+                .findAll(unescaped)
+                .map { match ->
+                    val (position, conversion) = match.destructured
+                    "%${position.ifEmpty { "${nextPosition++}" }}\$$conversion"
+                }.toSet()
+        val isFormatted = placeholders.isNotEmpty()
         val hasStrayPercent = PLACEHOLDER.replace(unescaped, "").contains('%')
-        return placeholders.toSet().let { if (it.isNotEmpty() && hasStrayPercent) it + "stray %" else it }
+        return if (isFormatted && hasStrayPercent) placeholders + "stray %" else placeholders
     }
 
     private data class StringKey(
