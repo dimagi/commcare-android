@@ -6,7 +6,6 @@ import android.view.View
 import android.widget.Button
 import androidx.appcompat.app.AlertDialog
 import androidx.navigation.NavController
-import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.button.MaterialButton
@@ -19,12 +18,10 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.util.runTeardownSteps
 import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.dalvik.R
-import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.models.database.connect.ConnectDatabaseSchemaManager
 import org.commcare.personalId.PersonalIdUnlocker
 import org.commcare.views.connect.NumericCodeView
@@ -32,14 +29,11 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.MockedStatic
-import org.mockito.Mockito
 import org.robolectric.Robolectric
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
@@ -53,19 +47,10 @@ class PersonalIdProfileActivityTest {
     private lateinit var activity: PersonalIdProfileActivity
     private lateinit var navController: NavController
 
-    private lateinit var firebaseAnalyticsUtilMock: MockedStatic<FirebaseAnalyticsUtil>
-
     private val mockApiServer = PersonalIdMockApiServer(PersonalIdMockApiServer.CallbackMode.MAIN_LOOPER)
 
     @Before
     fun setUp() {
-        firebaseAnalyticsUtilMock = Mockito.mockStatic(FirebaseAnalyticsUtil::class.java)
-        firebaseAnalyticsUtilMock
-            .`when`<NavController.OnDestinationChangedListener> {
-                FirebaseAnalyticsUtil.getNavControllerPageChangeLoggingListener()
-            }.thenReturn(
-                NavController.OnDestinationChangedListener { _: NavController, _: NavDestination, _: Bundle? -> },
-            )
         setUpTestUser()
         mockApiServer.start()
     }
@@ -74,7 +59,6 @@ class PersonalIdProfileActivityTest {
     fun tearDown() {
         runTeardownSteps(
             { activityController.pause().stop().destroy() },
-            { firebaseAnalyticsUtilMock.close() },
             { mockApiServer.shutdown() },
             { ConnectDatabaseHelper.teardown() },
             { CommCareApplication.instance().getDatabasePath(ConnectDatabaseSchemaManager.DB_NAME).delete() },
