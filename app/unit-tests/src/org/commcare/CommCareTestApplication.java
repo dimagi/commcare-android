@@ -349,10 +349,13 @@ public class CommCareTestApplication extends CommCareApplication implements Test
 
     private static void destroy(Activity activity) {
         activity.finish();
-        InstrumentationRegistry.getInstrumentation().callActivityOnDestroy(activity);
-        View decorView = activity.getWindow().getDecorView();
-        if (decorView.isAttachedToWindow()) {
-            activity.getWindowManager().removeViewImmediate(decorView);
+        try {
+            InstrumentationRegistry.getInstrumentation().callActivityOnDestroy(activity);
+        } finally {
+            View decorView = activity.getWindow().getDecorView();
+            if (decorView.isAttachedToWindow()) {
+                activity.getWindowManager().removeViewImmediate(decorView);
+            }
         }
     }
 
