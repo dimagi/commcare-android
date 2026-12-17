@@ -1,9 +1,11 @@
 package org.commcare.activities;
 
+import android.content.res.TypedArray;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.Menu;
+import android.view.View;
 
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
@@ -26,15 +28,34 @@ public class CommonBaseActivity extends AppCompatActivity {
         super.onPostCreate(savedInstanceState);
         androidx.appcompat.widget.Toolbar toolbar = findViewById(org.commcare.dalvik.R.id.toolbar);
         if (toolbar != null) {
-            setSupportActionBar(toolbar);
+            if (themeHasWindowActionBar()) {
+                toolbar.setVisibility(View.GONE);
+            } else {
+                setSupportActionBar(toolbar);
+            }
             ActionBar actionBar = getSupportActionBar();
-            actionBar.setDisplayHomeAsUpEnabled(true);
+            if (actionBar != null) {
+                actionBar.setDisplayHomeAsUpEnabled(true);
+            }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
             controller.setAppearanceLightStatusBars(true);
 
             AndroidUtil.attachWindowInsetsListener(this, android.R.id.content);
+        }
+    }
+
+    /**
+     * Whether the theme gives the window its own action bar, which a toolbar cannot replace. Some
+     * devices start an activity under a theme other than its manifest one.
+     */
+    private boolean themeHasWindowActionBar() {
+        TypedArray attributes = obtainStyledAttributes(new int[]{androidx.appcompat.R.attr.windowActionBar});
+        try {
+            return attributes.getBoolean(0, false);
+        } finally {
+            attributes.recycle();
         }
     }
 

@@ -20,10 +20,11 @@ import androidx.core.app.NotificationCompat;
 import org.commcare.CommCareNoficationManager;
 import org.commcare.activities.DispatchActivity;
 import org.commcare.dalvik.R;
-import org.commcare.preferences.DeveloperPreferences;
 import org.commcare.utils.MediaUtil;
 import org.commcare.utils.StringUtils;
 import org.javarosa.core.services.locale.Localization;
+
+import java.util.Objects;
 
 import static org.commcare.utils.NotificationIdentifiers.RECORDING_NOTIFICATION_ID;
 
@@ -50,6 +51,8 @@ public class AudioRecordingService extends Service {
     private final IBinder binder = new AudioRecorderBinder();
     public static final String RECORDING_FILENAME_EXTRA_KEY = "recording-filename-extra-key";
     public static final String PAUSE_SUPPORTED_EXTRA_KEY = "pause-supported-extra-key";
+    // The quality profile the file was named for, so the recorder writes the format its extension promises
+    public static final String QUALITY_PROFILE_EXTRA_KEY = "quality-profile-extra-key";
     public static final String ACTION_SAVE_RECORDING = "action-save-recording";
     public static final String ACTION_PAUSE_RECORDING = "action-pause-recording";
     public static final String ACTION_RESUME_RECORDING = "action-resume-recording";
@@ -149,8 +152,10 @@ public class AudioRecordingService extends Service {
             return START_NOT_STICKY;
         }
         if (recorder == null) {
-            recorder = audioRecordingHelper.setupRecorder(fileName,
-                    DeveloperPreferences.getAudioQualityProfile());
+            String qualityProfile = Objects.requireNonNull(
+                    intent.getStringExtra(QUALITY_PROFILE_EXTRA_KEY),
+                    "Recording started without the quality profile its file was named for");
+            recorder = audioRecordingHelper.setupRecorder(fileName, qualityProfile);
         }
         recorder.start();
         chronometerBase = SystemClock.elapsedRealtime();

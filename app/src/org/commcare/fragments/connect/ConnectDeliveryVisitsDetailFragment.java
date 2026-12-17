@@ -30,6 +30,7 @@ import org.commcare.android.database.connect.models.ConnectJobDeliveryFlagRecord
 import org.commcare.android.database.connect.models.ConnectJobDeliveryRecord;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.android.database.connect.models.ConnectPaymentUnitRecord;
+import org.commcare.connect.ConnectConstants;
 import org.commcare.connect.ConnectDateUtils;
 import org.commcare.connect.repository.ConnectRepository;
 import org.commcare.connect.viewmodel.ConnectDeliveryHomeViewModel;
@@ -46,9 +47,9 @@ import java.util.Locale;
 public class ConnectDeliveryVisitsDetailFragment extends ConnectJobFragment<FragmentConnectDeliveryVisitsDetailBinding>
         implements RefreshableFragment {
     private static final String ALL_IDENTIFIER = "all";
-    private static final String APPROVED_IDENTIFIER = "approved";
-    private static final String REJECTED_IDENTIFIER = "rejected";
-    private static final String PENDING_IDENTIFIER = "pending";
+    private static final String APPROVED_IDENTIFIER = ConnectConstants.DELIVERY_STATUS_APPROVED;
+    private static final String REJECTED_IDENTIFIER = ConnectConstants.DELIVERY_STATUS_REJECTED;
+    private static final String PENDING_IDENTIFIER = ConnectConstants.DELIVERY_STATUS_PENDING;
     private static final String[] FILTERS = {
             ALL_IDENTIFIER, APPROVED_IDENTIFIER, REJECTED_IDENTIFIER, PENDING_IDENTIFIER
     };

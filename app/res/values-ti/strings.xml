@@ -306,6 +306,7 @@
     <string name="connect_unlock_title">PersonalId ኽፈት።</string>
     <string name="connect_unlock_message">ንኽትቅጽል በጃኹም ክትከፍቱ ንላቦ</string>
     <string name="connect_unlock_unavailable">በጃኹም ናይ ስክሪን ምኽፋት መካኒዝም ኣዋቕሩ</string>
+    <string name="connect_unlock_not_now">ሕጂ ኣይኮነን</string>
     <string name="connect_biometric_enroll_fail_title">ባዮሜትሪክ ጉዳይ</string>
     <string name="connect_biometric_enroll_fail_message">PersonalID ባዮሜትሪክስ ክኽፈት የገድድ እዩ። በጃኻ፡ ቅድሚ ምቕጻልካ፡ ኣብ ናይ ኣንድሮይድ ሲስተም ሴቲንግስ ፡ ባዮሜትሪክስ ኣዋቅር።</string>
     <string name="connect_biometric_enroll_fail_button">ናብ ቅጥዕታት ኪድ</string>
@@ -661,6 +662,7 @@
     <string name="connect_delivery_tasks_empty">ኣብዚ ሕጂ ተጸባይ ዕማም የለን። ሓድሽ ዕማም ምስ ተረኸበ ክንሕብረካ ኢና።</string>
     <string name="connect_delivery_visits_empty">ክሳብ ሕጂ በጽሖታት የለን። ዝዛዘምካዮም በጽሖታት ኣብዚ ክርኣዩ እዮም።</string>
     <string name="connect_delivery_visits_filter_empty">ምስዚ መጻረዪ ዝሰማማዕ በጽሖ የለን።</string>
+    <string name="connect_delivery_visits_view_details">ዝርዝር ርአ</string>
     <string name="connect_delivery_revisit_learning_title">ትምህርቲ ደጊምካ ርአ</string>
     <string name="connect_delivery_revisit_learning_completed">%1$s ተዛዚሙ</string>
     <string name="connect_delivery_revisit_learning_unsynced">ሰርቲፊኬት ኣብ ዝቕጽል ምስናይካ ክርከብ እዩ</string>

@@ -299,6 +299,7 @@
     <string name="personalid_email_offer_message">Pridėkite el. paštą, kad galėtumėte atkurti paskyrą, jei prarastumėte prieigą prie telefono.</string>
     <string name="personalid_email_offer_yes">Pridėti el. paštą</string>
     <string name="personalid_email_offer_no">Ne dabar</string>
+    <string name="connect_unlock_not_now">Ne dabar</string>
     <string name="connect_recovery_success_message">Jūsų paskyra atkurta! Galite toliau naudoti „PersonalID“.</string>
     <string name="connect_register_success_message">Jūsų paskyra sukurta ir paruošta naudojimui!</string>
     <string name="connect_backup_code_remember">Būtinai atsiminkite savo atsarginį kodą! Jį turi sudaryti %d skaitmenys. Laikykite jį saugioje vietoje, nes jo prireiks norint vėl prisijungti prie paskyros.</string>
@@ -357,6 +358,7 @@
     <string name="connect_delivery_tasks_empty">Šiuo metu nėra neatliktų užduočių. Pranešime jums, kai bus nauja užduotis.</string>
     <string name="connect_delivery_visits_empty">Kol kas vizitų nėra. Čia bus rodomi jūsų atlikti vizitai.</string>
     <string name="connect_delivery_visits_filter_empty">Šį filtrą atitinkančių vizitų nėra.</string>
+    <string name="connect_delivery_visits_view_details">Peržiūrėti išsamiau</string>
     <string name="connect_delivery_revisit_learning_title">Pakartoti mokymus</string>
     <string name="connect_delivery_revisit_learning_completed">Atlikta %1$s</string>
     <string name="connect_delivery_revisit_learning_unsynced">Pažymėjimas bus prieinamas po kito sinchronizavimo</string>

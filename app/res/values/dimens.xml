@@ -167,6 +167,7 @@
 
     <dimen name="semi_circle_progress_default_width">240dp</dimen>
     <dimen name="semi_circle_progress_stroke_width">14dp</dimen>
+    <dimen name="semi_circle_progress_text_inset">22dp</dimen>
     <dimen name="semi_circle_progress_value_text_size">22sp</dimen>
     <dimen name="semi_circle_progress_description_text_size">16sp</dimen>
 
@@ -174,7 +175,7 @@
     <!-- Keeps the main card above the info banner that tucks up behind it. Kept to a hairline so
          the shadow stays within the card's bounds rather than needing reserved padding. -->
     <dimen name="connect_progress_card_elevation">1dp</dimen>
-    <dimen name="connect_progress_card_semi_circle_inset">48dp</dimen>
+    <dimen name="connect_progress_card_semi_circle_inset">24dp</dimen>
     <dimen name="connect_progress_card_bar_height">8dp</dimen>
     <dimen name="connect_progress_card_info_overlap">-20dp</dimen>
     <!-- Overlap (20dp) plus the 12dp the content sits below the banner's visible top edge. Keep in

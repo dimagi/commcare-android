@@ -12,6 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.util.TestAppInstaller
 import org.commcare.dalvik.R
+import org.commcare.preferences.PrefValues
 import org.commcare.utils.NotificationIdentifiers.RECORDING_NOTIFICATION_ID
 import org.commcare.utils.StringUtils
 import org.junit.Assert.assertEquals
@@ -164,6 +165,7 @@ class RecordingFragmentRecreationTest {
     private fun startIntent() =
         Intent(ApplicationProvider.getApplicationContext(), AudioRecordingService::class.java)
             .putExtra(AudioRecordingService.RECORDING_FILENAME_EXTRA_KEY, recordingFilePath)
+            .putExtra(AudioRecordingService.QUALITY_PROFILE_EXTRA_KEY, PrefValues.AUDIO_QUALITY_DEFAULT)
 
     companion object {
         private const val TEST_APP_PATH = "jr://resource/commcare-apps/form_nav_tests/profile.ccpr"

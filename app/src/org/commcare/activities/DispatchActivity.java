@@ -21,6 +21,7 @@ import org.commcare.connect.utils.DeepLinkHelper;
 import org.commcare.dalvik.R;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
+import org.commcare.personalId.PersonalIdUnlocker;
 import org.commcare.personalId.PersonalIdUserPreferences;
 import org.commcare.pn.helper.NotificationTaskStack;
 import org.commcare.recovery.measures.ExecuteRecoveryMeasuresActivity;
@@ -157,6 +158,9 @@ public class DispatchActivity extends AppCompatActivity {
             needToExecuteRecoveryMeasures = true;
         }
         if (intent.getBooleanExtra(EXTRA_PERSONAL_ID_UNLOCK_DECLINED, false)) {
+            handlePersonalIdUnlockDeclined();
+        } else if (PersonalIdUnlocker.isDeclinedForSession()
+                && !CommCareSessionService.sessionAliveLock.isLocked()) {
             handlePersonalIdUnlockDeclined();
         }
     }
