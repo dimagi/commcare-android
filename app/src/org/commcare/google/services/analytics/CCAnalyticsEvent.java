@@ -55,6 +55,7 @@ public class CCAnalyticsEvent {
     static final String PERSONAL_ID_CONTINUE_CLICKED = "personal_id_continue_clicked";
     static final String PERSONAL_ID_MESSAGE_SENT = "personal_id_message_sent";
     static final String PERSONAL_ID_LINKING = "personal_id_linking";
+    static final String PERSONAL_ID_UNLOCK_RESULT = "personalid_unlock_result";
     static final String OTP_REQUESTED = "otp_requested";
     static final String PERSONAL_ID_RELEASE_TOGGLES = "personal_id_release_toggles";
     static final String USER_PROMPT = "user_prompt";

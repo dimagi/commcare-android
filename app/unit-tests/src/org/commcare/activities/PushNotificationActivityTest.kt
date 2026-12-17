@@ -42,6 +42,7 @@ import org.commcare.preferences.NotificationPrefs
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -262,6 +263,77 @@ class PushNotificationActivityTest {
 
         ShadowLooper.idleMainLooper()
         assertTrue(NotificationPrefs.getNotificationReadStatus(activity))
+    }
+
+    @Test
+    fun `leaving the screen saves only the notifications that open nothing as read`() {
+        val message = buildRecord("message", action = "")
+        dbNotifications =
+            listOf(
+                message,
+                buildRecord("payment"),
+                buildRecord("phone", action = ConnectConstants.CCC_PAYMENT_INFO_CONFIRMATION),
+                buildRecord("seen", action = "").apply { readStatus = true },
+            )
+        val markRead = slot<(PushNotificationRecord) -> Unit>()
+        every {
+            NotificationRecordDatabaseHelper.updateColumnForNotifications(any(), any(), capture(markRead))
+        } returns Unit
+
+        launchActivity()
+        ShadowLooper.idleMainLooper()
+        verify(exactly = 0) { NotificationRecordDatabaseHelper.updateColumnForNotifications(any(), any(), any()) }
+
+        activityController.pause().stop()
+
+        verify(exactly = 1) {
+            NotificationRecordDatabaseHelper.updateColumnForNotifications(any(), match { it.toSet() == setOf("message", "phone") }, any())
+        }
+        assertFalse(message.readStatus)
+        val saved = buildRecord("message", action = "")
+        markRead.captured(saved)
+        assertTrue(saved.readStatus)
+    }
+
+    @Test
+    fun `a notification below the visible part of the list is saved as read only after scrolling to it`() {
+        dbNotifications = (1..50).map { buildRecord("n$it", Date(100_000L - it), action = "") }
+        val savedIds = mutableListOf<List<String>>()
+        every {
+            NotificationRecordDatabaseHelper.updateColumnForNotifications(any(), capture(savedIds), any())
+        } returns Unit
+
+        launchActivity()
+        ShadowLooper.idleMainLooper()
+        activityController.pause().stop()
+
+        assertTrue("n1" in savedIds.last())
+        assertFalse("n50" in savedIds.last())
+
+        activityController.restart().start().resume()
+        recyclerView.scrollToPosition(49)
+        ShadowLooper.idleMainLooper()
+        activityController.pause().stop()
+
+        assertTrue("n50" in savedIds.last())
+        assertFalse("n25" in savedIds.last())
+    }
+
+    @Test
+    fun `a notification taller than the list is saved as read only once its end is on screen`() {
+        dbNotifications = listOf(buildRecord("tall", action = "").apply { body = "line\n".repeat(200) })
+
+        launchActivity()
+        ShadowLooper.idleMainLooper()
+        activityController.pause().stop()
+        verify(exactly = 0) { NotificationRecordDatabaseHelper.updateColumnForNotifications(any(), any(), any()) }
+
+        activityController.restart().start().resume()
+        recyclerView.scrollBy(0, 100_000)
+        ShadowLooper.idleMainLooper()
+        activityController.pause().stop()
+
+        verify(exactly = 1) { NotificationRecordDatabaseHelper.updateColumnForNotifications(any(), listOf("tall"), any()) }
     }
 
     @Test

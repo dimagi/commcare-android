@@ -612,13 +612,8 @@ public class FirebaseMessagingUtil {
     }
 
 
-    /**
-     * Check if CCC action
-     *
-     * @param action
-     * @return
-     */
-    private static boolean hasCccAction(String action) {
+    /** Whether the action is a Connect action. */
+    public static boolean hasCccAction(String action) {
         return action != null && action.contains("ccc_");
     }
 

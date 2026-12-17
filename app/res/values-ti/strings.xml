@@ -306,6 +306,7 @@
     <string name="connect_unlock_title">PersonalId ኽፈት።</string>
     <string name="connect_unlock_message">ንኽትቅጽል በጃኹም ክትከፍቱ ንላቦ</string>
     <string name="connect_unlock_unavailable">በጃኹም ናይ ስክሪን ምኽፋት መካኒዝም ኣዋቕሩ</string>
+    <string name="connect_unlock_not_now">ሕጂ ኣይኮነን</string>
     <string name="connect_biometric_enroll_fail_title">ባዮሜትሪክ ጉዳይ</string>
     <string name="connect_biometric_enroll_fail_message">PersonalID ባዮሜትሪክስ ክኽፈት የገድድ እዩ። በጃኻ፡ ቅድሚ ምቕጻልካ፡ ኣብ ናይ ኣንድሮይድ ሲስተም ሴቲንግስ ፡ ባዮሜትሪክስ ኣዋቅር።</string>
     <string name="connect_biometric_enroll_fail_button">ናብ ቅጥዕታት ኪድ</string>

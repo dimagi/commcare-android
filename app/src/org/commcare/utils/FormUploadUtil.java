@@ -65,7 +65,7 @@ public class FormUploadUtil {
     // This list is also maintained server side and any changes to this should be replicated on server as well
     private static final String[] SUPPORTED_FILE_EXTS =
             {".xml", ".jpg", "jpeg", ".3gpp", ".3gp", ".3ga", ".3g2", ".mp3",
-                    ".wav", ".amr", ".mp4", ".3gp2", ".mpg4", ".mpeg4",
+                    ".m4a", ".wav", ".amr", ".mp4", ".3gp2", ".mpg4", ".mpeg4",
                     ".m4v", ".mpg", ".mpeg", ".qcp", ".ogg", ".pdf", 
                     ".html", ".rtf", ".txt", ".docx", ".xlsx", ".msg"};
 
@@ -403,6 +403,7 @@ public class FormUploadUtil {
     }
 
 
+    // Audio types are explicit because MimeTypeMap's answer for them varies across Android versions
     private static String getFileContentType(String fileName) {
         if (fileName.endsWith(".xml")) {
             return "text/xml";
@@ -412,6 +413,10 @@ public class FormUploadUtil {
             return "audio/3gpp";
         } else if (fileName.endsWith(".3gp")) {
             return "video/3gpp";
+        } else if (fileName.endsWith(".m4a")) {
+            return "audio/mp4";
+        } else if (fileName.endsWith(".ogg")) {
+            return "audio/ogg";
         }
         return null;
     }

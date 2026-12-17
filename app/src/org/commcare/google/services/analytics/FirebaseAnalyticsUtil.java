@@ -776,6 +776,30 @@ public class FirebaseAnalyticsUtil {
                 AnalyticsParamValue.USER_PROMPT_ACTION_ACCEPT, stage);
     }
 
+    /**
+     * Reports how one PersonalID unlock prompt ended, with the time it was open.
+     * {@code failureReason} is null when the unlock succeeded.
+     */
+    public static void reportPersonalIdUnlockResult(
+            String source,
+            @Nullable String failureReason,
+            long durationMs
+    ) {
+        Bundle params = new Bundle();
+        params.putString(CCAnalyticsParam.UNLOCK_SOURCE, source);
+        params.putString(
+                CCAnalyticsParam.UNLOCK_OUTCOME,
+                failureReason == null
+                        ? AnalyticsParamValue.UNLOCK_OUTCOME_SUCCESS
+                        : AnalyticsParamValue.UNLOCK_OUTCOME_FAILURE
+        );
+        if (failureReason != null) {
+            params.putString(CCAnalyticsParam.REASON, failureReason);
+        }
+        params.putLong(CCAnalyticsParam.UNLOCK_DURATION_MS, durationMs);
+        reportEvent(CCAnalyticsEvent.PERSONAL_ID_UNLOCK_RESULT, params);
+    }
+
     public static void reportPersonalIDMessageSent() {
         reportEvent(CCAnalyticsEvent.PERSONAL_ID_MESSAGE_SENT);
     }
