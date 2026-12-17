@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -90,11 +91,15 @@ public class ConnectUnlockFragment extends Fragment {
     private final Runnable unlockRunnable = () -> PersonalIdUnlocker.INSTANCE.unlock(
             (CommCareActivity<?>) requireActivity(),
             UnlockPolicy.SESSION_WITH_TIME_THRESHOLD,
+            getUnlockSource(),
             (success, error) -> {
                 if (success && fromStartupRouting) {
                     setFragmentRedirection();
                 } else if (success) {
                     retrieveOpportunities();
+                } else if ((fromStartupRouting || openedFromNotificationOrInvite)
+                        && PersonalIdUnlocker.PROMPT_DISMISSED.equals(error)) {
+                    showUnlockAgainOffer();
                 } else if (fromStartupRouting || openedFromNotificationOrInvite) {
                     returnToStartupRoutingWithUnlockDeclined();
                 } else {
@@ -107,7 +112,49 @@ public class ConnectUnlockFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        binding.unlockAgainButton.setOnClickListener(v -> {
+            reportOfferEvent(AnalyticsParamValue.USER_PROMPT_ACTION_ACCEPT);
+            binding.unlockAgainOffer.setVisibility(View.GONE);
+            exitWithUnlockDeclined.setEnabled(false);
+            unlockRunnable.run();
+        });
+        binding.unlockNotNowButton.setOnClickListener(v -> {
+            reportOfferEvent(AnalyticsParamValue.USER_PROMPT_ACTION_SKIP);
+            PersonalIdUnlocker.declineForSession();
+            returnToStartupRoutingWithUnlockDeclined();
+        });
+        requireActivity().getOnBackPressedDispatcher().addCallback(
+                getViewLifecycleOwner(), exitWithUnlockDeclined);
         new Handler().post(unlockRunnable);
+    }
+
+    private final OnBackPressedCallback exitWithUnlockDeclined = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            reportOfferEvent(AnalyticsParamValue.USER_PROMPT_ACTION_CANCEL);
+            PersonalIdUnlocker.declineForSession();
+            requireActivity().finishAffinity();
+        }
+    };
+
+    private void showUnlockAgainOffer() {
+        binding.unlockAgainOffer.setVisibility(View.VISIBLE);
+        exitWithUnlockDeclined.setEnabled(true);
+        reportOfferEvent(AnalyticsParamValue.USER_PROMPT_ACTION_SHOWN);
+    }
+
+    private void reportOfferEvent(String action) {
+        FirebaseAnalyticsUtil.reportUserPromptEvent(
+                AnalyticsParamValue.USER_PROMPT_TYPE_PERSONAL_ID_UNLOCK, action, getUnlockSource());
+    }
+
+    private String getUnlockSource() {
+        if (fromStartupRouting) {
+            return AnalyticsParamValue.UNLOCK_SOURCE_STARTUP;
+        }
+        return openedFromNotificationOrInvite ?
+                AnalyticsParamValue.UNLOCK_SOURCE_NOTIFICATION_OR_INVITE :
+                AnalyticsParamValue.UNLOCK_SOURCE_OTHER;
     }
 
     private void returnToStartupRoutingWithUnlockDeclined() {

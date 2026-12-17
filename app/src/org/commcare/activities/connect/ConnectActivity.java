@@ -259,7 +259,7 @@ public class ConnectActivity extends NavigationHostCommCareActivity<SyncDelegate
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
         MenuItem sync = menu.findItem(R.id.action_sync);
-        sync.setVisible(navButtonAndActionBarEnabled);
+        sync.setVisible(navButtonAndActionBarEnabled && !isShowingDestination(R.id.connect_unlock_fragment));
         sync.setIcon(hasUnsentAppForms() ? R.drawable.ic_sync_pending : R.drawable.ic_sync);
         MenuItemCompat.setIconTintList(sync, null);
         appActionsMenu.prepare(menu, navButtonAndActionBarEnabled && isShowingOpportunityHome());

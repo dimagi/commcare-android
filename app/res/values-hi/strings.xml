@@ -312,6 +312,7 @@ License.
     <string name="connect_recovery_success_message">आपका खाता पुनर्प्राप्त कर लिया गया है! आप PersonalID का उपयोग फिर से शुरू कर सकते हैं।</string>
     <string name="connect_unlock_title">PersonalId अनलॉक करें</string>
     <string name="connect_unlock_message">जारी रखने के लिए कृपया अनलॉक करें</string>
+    <string name="connect_unlock_not_now">अभी नहीं</string>
     <string name="connect_biometric_enroll_fail_title">बायोमेट्रिक समस्या</string>
     <string name="connect_biometric_enroll_fail_message">PersonalID के लिए बॉयोमीट्रिक्स का सक्षम होना आवश्यक है। कृपया आगे बढ़ने से पहले एंड्रॉइड सिस्टम सेटिंग्स में बॉयोमीट्रिक्स कॉन्फ़िगर करें।</string>
     <string name="connect_biometric_enroll_fail_button">सेटिंग्स पर जाएं</string>

@@ -73,6 +73,11 @@ public class CCAnalyticsParam {
     static final String USER_PROMPT_ACTION = "action";
     static final String USER_PROMPT_INFO = "info";
 
+    // Param keys for PersonalID unlock results
+    static final String UNLOCK_OUTCOME = "outcome";
+    static final String UNLOCK_SOURCE = "unlock_source";
+    static final String UNLOCK_DURATION_MS = "duration_ms";
+
     // Param keys for message card device support
     static final String WEBVIEW_MULTI_PROFILE = "webview_multi_profile";
     static final String MESSAGE_CARDS_SUPPORTED = "message_cards_supported";

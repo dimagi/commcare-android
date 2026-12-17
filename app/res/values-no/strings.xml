@@ -291,6 +291,7 @@
     <string name="personalid_email_offer_message">Legg til en e-post for å hjelpe deg med å gjenopprette kontoen din hvis du mister tilgang til telefonen.</string>
     <string name="personalid_email_offer_yes">Legg til e-post</string>
     <string name="personalid_email_offer_no">Ikke nå</string>
+    <string name="connect_unlock_not_now">Ikke nå</string>
     <string name="connect_recovery_success_message">Kontoen din er blitt gjenopprettet! Du kan gjenoppta bruken av PersonalID.</string>
     <string name="connect_register_success_message">Kontoen din er blitt opprettet og er klar til bruk</string>
     <string name="connect_backup_code_remember">Sørg for å huske reservekoden din! Den må være på %d sifre. Oppbevar den på et trygt sted, da du trenger den for å få tilgang til kontoen din igjen.</string>
