@@ -679,6 +679,9 @@ public class FirebaseAnalyticsUtil {
         reportEvent(CCAnalyticsEvent.CCC_API_PAYMENT_CONFIRMATION, b);
     }
 
+    /**
+     * Sent once per network request, however many callers share it, unlike the other ccc_api_* progress events.
+     */
     public static void reportCccApiFetch(String endpoint, boolean success) {
         Bundle b = new Bundle();
         b.putString(CCAnalyticsParam.ENDPOINT, endpoint);
