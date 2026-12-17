@@ -339,15 +339,15 @@ public class CommCareTestApplication extends CommCareApplication implements Test
         for (Stage stage : EnumSet.complementOf(EnumSet.of(Stage.DESTROYED))) {
             for (Activity activity : monitor.getActivitiesInStage(stage)) {
                 try {
-                    destroy(activity);
+                    destroyActivity(activity);
                 } catch (Throwable e) {
-                    Log.w(TAG, "Couldn't destroy " + activity, e);
+                    Log.w(TAG, "Couldn't destroy " + activity + " in stage " + stage, e);
                 }
             }
         }
     }
 
-    private static void destroy(Activity activity) {
+    private static void destroyActivity(Activity activity) {
         activity.finish();
         try {
             InstrumentationRegistry.getInstrumentation().callActivityOnDestroy(activity);
