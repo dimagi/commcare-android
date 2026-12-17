@@ -27,6 +27,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Audio recordings are now saved with a file extension that matches their format (.m4a, .ogg or .3gpp) instead of always .mp3 or .m4a.
 - Connect payment amounts now show their decimal part (for example 12.46 instead of 12) in the Payment tab, the payment confirmation dialog and the Transferred total.
 - Long notifications in the Notifications list now show in full instead of being cut off at the top.
+- Fixed a crash when opening About CommCare in Swahili, and Swahili and Tigrinya messages that failed or were missing details.
 
 #### Internal Release Notes
 
