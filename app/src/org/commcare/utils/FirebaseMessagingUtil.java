@@ -20,6 +20,7 @@ import androidx.preference.PreferenceManager;
 
 import com.google.android.gms.common.util.Strings;
 import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.installations.FirebaseInstallations;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.RemoteMessage;
@@ -50,6 +51,7 @@ import org.commcare.sync.FirebaseMessagingDataSyncer;
 import org.commcare.util.LogTypes;
 import org.javarosa.core.services.Logger;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -139,9 +141,12 @@ public class FirebaseMessagingUtil {
                         if (deleteTask.isSuccessful()) {
                             retryFCMTokenFetch();
                         } else {
-                            Logger.exception("Failed to delete Firebase installation for FIS_AUTH_ERROR recovery",
+                            boolean localReset = resetLocalFirebaseInstallation(CommCareApplication.instance());
+                            Logger.exception("Failed to delete Firebase installation for FIS_AUTH_ERROR recovery,"
+                                            + " local installation reset: " + localReset,
                                     deleteTask.getException() != null ? deleteTask.getException()
                                             : new Throwable("Firebase installation delete failed"));
+                            retryFCMTokenFetch();
                         }
                     });
                 } else if (isServiceNotAvailable(throwable)) {
@@ -171,6 +176,32 @@ public class FirebaseMessagingUtil {
                                 : new Throwable("Retry returned empty token"));
             }
         });
+    }
+
+    /**
+     * Removes the Firebase Installations SDK's locally stored installation when the server can no longer
+     * authenticate it and delete() fails too, so the SDK registers a fresh installation. Relies on the SDK's
+     * internal file name and folders, so check them when upgrading the Firebase BoM.
+     *
+     * @return whether a stored installation file was deleted; false if the reset itself failed
+     */
+    @VisibleForTesting
+    static boolean resetLocalFirebaseInstallation(Context context) {
+        try {
+            String fileName = "PersistedInstallation." + FirebaseApp.getInstance().getPersistenceKey() + ".json";
+            boolean deleted = false;
+            for (File dir : new File[]{context.getNoBackupFilesDir(), context.getFilesDir()}) {
+                File installationFile = new File(dir, fileName);
+                if (installationFile.exists() && installationFile.delete()) {
+                    deleted = true;
+                }
+            }
+            return deleted;
+        } catch (RuntimeException e) {
+            // Runs in a Firebase listener on the main thread, so a failure here must not crash the app.
+            Logger.exception("Failed to reset local Firebase installation", e);
+            return false;
+        }
     }
 
     private static boolean isFisAuthError(Throwable throwable) {
