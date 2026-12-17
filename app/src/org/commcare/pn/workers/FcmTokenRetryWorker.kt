@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.commcare.utils.FirebaseMessagingUtil
 import org.javarosa.core.services.Logger
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 
 /**
@@ -30,7 +31,10 @@ class FcmTokenRetryWorker(
             val succeeded =
                 try {
                     !Tasks.await(FirebaseMessagingUtil.retryFCMTokenFetch()).isNullOrEmpty()
-                } catch (_: Exception) {
+                } catch (_: ExecutionException) {
+                    false // retryFCMTokenFetch already logged the failure
+                } catch (e: Exception) {
+                    Logger.exception("FCM token retry for SERVICE_NOT_AVAILABLE could not start the token fetch", e)
                     false
                 }
             when {
