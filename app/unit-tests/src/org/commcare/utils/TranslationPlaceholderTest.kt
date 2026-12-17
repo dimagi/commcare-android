@@ -16,6 +16,7 @@ class TranslationPlaceholderTest {
 
     @Test
     fun `every translation has the same placeholders as the English`() {
+        assertTrue("No resources found in ${resDir.absolutePath}", resDir.isDirectory)
         val englishStrings = readStrings(File(resDir, "values"))
         val translationDirs = resDir.listFiles { dir -> dir.name.matches(LANGUAGE_DIR) }!!.sorted()
         assertTrue("No translations found in ${resDir.absolutePath}", translationDirs.isNotEmpty())
