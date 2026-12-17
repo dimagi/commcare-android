@@ -141,9 +141,10 @@ public class FirebaseMessagingUtil {
                                     + " and retrying token fetch");
                     FirebaseInstallations.getInstance().delete().addOnCompleteListener(deleteTask -> {
                         if (!deleteTask.isSuccessful()) {
-                            boolean localReset = resetLocalFirebaseInstallation(CommCareApplication.instance());
+                            boolean localInstallationDeleted =
+                                    resetLocalFirebaseInstallation(CommCareApplication.instance());
                             Logger.exception("Failed to delete Firebase installation for FIS_AUTH_ERROR recovery,"
-                                            + " local installation reset: " + localReset,
+                                            + " local installation file deleted: " + localInstallationDeleted,
                                     deleteTask.getException() != null ? deleteTask.getException()
                                             : new Throwable("Firebase installation delete failed"));
                         }
