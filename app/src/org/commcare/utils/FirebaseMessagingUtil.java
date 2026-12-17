@@ -117,7 +117,8 @@ public class FirebaseMessagingUtil {
         }
     }
 
-    private static OnCompleteListener handleFCMTokenRetrieval() {
+    @VisibleForTesting
+    static OnCompleteListener handleFCMTokenRetrieval() {
         return (OnCompleteListener<String>)task -> {
             if (task.isSuccessful()) {
                 String token = task.getResult();
