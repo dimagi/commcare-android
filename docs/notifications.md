@@ -171,9 +171,12 @@ A tray tap opens its target in a new task with the user's home beneath when need
 
 ## FCM Token Recovery
 
-`FirebaseMessagingUtil.verifyToken()` fetches the FCM token and retries once on known failures:
+`FirebaseMessagingUtil.verifyToken()` fetches the FCM token at app start and recovers from known failures:
 
-- **`SERVICE_NOT_AVAILABLE`:** usually no network or Play Services busy. Retries after 3 seconds.
+- **`SERVICE_NOT_AVAILABLE`:** mostly a device that is offline at app start. `FcmTokenRetryWorker`, unique
+  work that waits for a network connection, calls `retryFCMTokenFetch()` and retries with exponential backoff
+  (from 30 seconds) up to 5 attempts. `retryFCMTokenFetch()` stores the token and logs each attempt's outcome;
+  the worker only decides whether to retry.
 - **`FIS_AUTH_ERROR`:** Firebase Installations can no longer authenticate the device's stored installation.
   1. `FirebaseInstallations.delete()` removes the installation on the server and the device, through the
      SDK's public API.

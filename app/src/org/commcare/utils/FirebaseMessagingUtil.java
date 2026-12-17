@@ -8,8 +8,6 @@ import android.content.SharedPreferences;
 import android.graphics.BitmapFactory;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.text.TextUtils;
 import android.util.Base64;
 
@@ -20,6 +18,7 @@ import androidx.preference.PreferenceManager;
 
 import com.google.android.gms.common.util.Strings;
 import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.installations.FirebaseInstallations;
 import com.google.firebase.messaging.FirebaseMessaging;
@@ -46,6 +45,7 @@ import org.commcare.fragments.connectMessaging.ConnectMessageChannelListFragment
 import org.commcare.fragments.connectMessaging.ConnectMessageFragment;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
+import org.commcare.pn.workers.FcmTokenRetryWorker;
 import org.commcare.services.FCMMessageData;
 import org.commcare.sync.FirebaseMessagingDataSyncer;
 import org.commcare.util.LogTypes;
@@ -87,7 +87,6 @@ public class FirebaseMessagingUtil {
     public static final String FCM_TOKEN = "fcm_token";
     public static final String FCM_TOKEN_TIME = "fcm_token_time";
     public static final String MESSAGING_UPDATE_BROADCAST = "com.dimagi.messaging.update";
-    private static final long SERVICE_NOT_AVAILABLE_RETRY_DELAY_MS = 3000;
     static final int MAX_CAUSE_CHAIN_DEPTH = 5;
 
 
@@ -150,12 +149,10 @@ public class FirebaseMessagingUtil {
                         }
                     });
                 } else if (isServiceNotAvailable(throwable)) {
-                    // SERVICE_NOT_AVAILABLE is transient (Google Play Services temporarily busy),
-                    // so delay retry by 3s to give it time to recover before re-attempting.
+                    // Mostly devices that are offline at app start, so retry once there's a connection.
                     Logger.log(LogTypes.TYPE_FCM,
-                            "SERVICE_NOT_AVAILABLE detected, retrying token fetch after delay");
-                    new Handler(Looper.getMainLooper()).postDelayed(
-                            FirebaseMessagingUtil::retryFCMTokenFetch, SERVICE_NOT_AVAILABLE_RETRY_DELAY_MS);
+                            "SERVICE_NOT_AVAILABLE detected, scheduling token fetch when connected");
+                    FcmTokenRetryWorker.enqueue(CommCareApplication.instance());
                 }
             }
         };
@@ -164,9 +161,11 @@ public class FirebaseMessagingUtil {
     /**
      * Retries FCM token fetch once. This intentionally does not re-enter handleFCMTokenRetrieval()
      * to avoid recursive retry loops on repeated failures.
+     *
+     * @return the token fetch, for callers that need its outcome
      */
-    private static void retryFCMTokenFetch() {
-        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(retryTask -> {
+    public static Task<String> retryFCMTokenFetch() {
+        return FirebaseMessaging.getInstance().getToken().addOnCompleteListener(retryTask -> {
             if (retryTask.isSuccessful() && !StringUtils.isEmpty(retryTask.getResult())) {
                 Logger.log(LogTypes.TYPE_FCM, "FCM token retry succeeded");
                 updateFCMToken(retryTask.getResult());
