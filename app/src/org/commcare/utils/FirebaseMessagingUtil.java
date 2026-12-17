@@ -88,6 +88,8 @@ public class FirebaseMessagingUtil {
     public static final String FCM_TOKEN_TIME = "fcm_token_time";
     public static final String MESSAGING_UPDATE_BROADCAST = "com.dimagi.messaging.update";
     static final int MAX_CAUSE_CHAIN_DEPTH = 5;
+    /** The Firebase Installations SDK's internal file name; check it on Firebase BoM upgrades. */
+    private static final String FIS_PERSISTED_INSTALLATION_FILE = "PersistedInstallation.%s.json";
 
 
     public static String getFCMToken() {
@@ -188,7 +190,8 @@ public class FirebaseMessagingUtil {
     @VisibleForTesting
     static boolean resetLocalFirebaseInstallation(Context context) {
         try {
-            String fileName = "PersistedInstallation." + FirebaseApp.getInstance().getPersistenceKey() + ".json";
+            String fileName = String.format(FIS_PERSISTED_INSTALLATION_FILE,
+                    FirebaseApp.getInstance().getPersistenceKey());
             boolean deleted = false;
             for (File dir : new File[]{context.getNoBackupFilesDir(), context.getFilesDir()}) {
                 File installationFile = new File(dir, fileName);
