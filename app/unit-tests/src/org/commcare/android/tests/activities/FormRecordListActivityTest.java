@@ -17,6 +17,7 @@ import org.commcare.android.util.TestAppInstaller;
 import org.commcare.dalvik.R;
 import org.commcare.home.HomeRequestCodes;
 import org.commcare.logging.AndroidLogger;
+import org.commcare.util.LogTypes;
 import org.commcare.utils.RobolectricUtil;
 import org.javarosa.core.services.Logger;
 import org.javarosa.core.services.locale.Localization;
@@ -78,24 +79,24 @@ public class FormRecordListActivityTest {
                 Robolectric.buildActivity(FormRecordListActivity.class).setup().get();
         ShadowLooper.idleMainLooper();
 
-        List<String> loggedMessages = recordLoggedMessages();
+        List<String> loggedTypes = recordLoggedTypes();
         selectOptionsMenuItem(savedFormsActivity, Localization.get("app.workflow.forms.fetch.file"));
 
         assertTrue(ShadowToast.showedToast(Localization.get("payload.file.not.exist")));
-        assertFalse(loggedMessages.contains("Beginning form Quarantine report"));
+        assertFalse(loggedTypes.contains(LogTypes.TYPE_ERROR_STORAGE));
     }
 
-    private static List<String> recordLoggedMessages() {
-        List<String> loggedMessages = new CopyOnWriteArrayList<>();
+    private static List<String> recordLoggedTypes() {
+        List<String> loggedTypes = new CopyOnWriteArrayList<>();
         Logger.registerLogger(new AndroidLogger(
                 CommCareApplication.instance().getUserStorage(AndroidLogEntry.STORAGE_KEY, AndroidLogEntry.class)) {
             @Override
             public void log(String type, String message, Date logDate) {
-                loggedMessages.add(message);
+                loggedTypes.add(type);
                 super.log(type, message, logDate);
             }
         });
-        return loggedMessages;
+        return loggedTypes;
     }
 
     private static void selectOptionsMenuItem(FormRecordListActivity activity, String title) {
