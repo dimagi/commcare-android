@@ -4,6 +4,7 @@ import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -13,10 +14,12 @@ import org.commcare.connect.ConnectConstants.CCC_DEST_LEARN_PROGRESS
 import org.commcare.connect.ConnectConstants.CCC_DEST_OPPORTUNITY_SUMMARY_PAGE
 import org.commcare.connect.ConnectConstants.CCC_DEST_PAYMENTS
 import org.commcare.connect.ConnectConstants.CCC_MESSAGE
+import org.commcare.connect.ConnectConstants.CCC_PAYMENT_INFO_CONFIRMATION
 import org.commcare.connect.ConnectDateUtils.formatNotificationTime
 import org.commcare.connect.database.NotificationRecordDatabaseHelper.updateReadStatus
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ItemPushNotificationBinding
+import org.commcare.utils.FirebaseMessagingUtil.hasCccAction
 
 class PushNotificationAdapter(
     private val listener: OnNotificationClickListener,
@@ -56,13 +59,20 @@ class PushNotificationAdapter(
                     CCC_DEST_DELIVERY_PROGRESS -> R.drawable.ic_connect_delivery
                     else -> null
                 }
-            iconRes?.let { ivNotification.setImageResource(it) }
+            if (iconRes != null) {
+                ivNotification.setImageResource(iconRes)
+            } else {
+                ivNotification.setImageDrawable(null)
+            }
             ivNotification.imageTintList =
                 if (item.action == CCC_MESSAGE) {
                     ColorStateList.valueOf(ContextCompat.getColor(root.context, R.color.black))
                 } else {
                     null
                 }
+
+            val opensScreen = opensScreen(item)
+            ivForwardArrow.isVisible = opensScreen
 
             tvTime.text = formatNotificationTime(this.clMain.context, item.createdDate)
 
@@ -82,6 +92,7 @@ class PushNotificationAdapter(
                 updateReadStatus(clMain.context, item.notificationId, true)
                 listener.onNotificationClick(item)
             }
+            clMain.isClickable = opensScreen
         }
     }
 
@@ -90,6 +101,10 @@ class PushNotificationAdapter(
     }
 
     companion object NotificationDiffCallback : DiffUtil.ItemCallback<PushNotificationRecord>() {
+        /** Whether tapping the notification opens a screen. */
+        fun opensScreen(notification: PushNotificationRecord): Boolean =
+            hasCccAction(notification.action) && notification.action != CCC_PAYMENT_INFO_CONFIRMATION
+
         override fun areItemsTheSame(
             oldItem: PushNotificationRecord,
             newItem: PushNotificationRecord,

@@ -279,6 +279,21 @@ public class AnalyticsParamValue {
     public static final String USER_PROMPT_INFO_SET_NEW_BACKUP_CODE_ABANDON =
             "set_new_backup_code_abandon";
     public static final String USER_PROMPT_TYPE_DEMOGRAPHIC_PROFILE = "demographic_profile";
+    public static final String USER_PROMPT_TYPE_PERSONAL_ID_UNLOCK = "personalid_unlock";
+
+    // Param values for PersonalID unlock analytics
+    public static final String UNLOCK_SOURCE_STARTUP = "startup";
+    public static final String UNLOCK_SOURCE_NOTIFICATION_OR_INVITE = "notification_or_invite";
+    public static final String UNLOCK_SOURCE_OTHER = "other";
+    public static final String UNLOCK_OUTCOME_SUCCESS = "success";
+    public static final String UNLOCK_OUTCOME_FAILURE = "failure";
+    public static final String UNLOCK_FAILURE_USER_CANCELED = "user_canceled";
+    public static final String UNLOCK_FAILURE_SYSTEM_CANCELED = "system_canceled";
+    public static final String UNLOCK_FAILURE_CANCEL_BUTTON = "cancel_button";
+    public static final String UNLOCK_FAILURE_LOCKOUT = "lockout";
+    public static final String UNLOCK_FAILURE_TIMEOUT = "timeout";
+    public static final String UNLOCK_FAILURE_NO_UNLOCK_METHOD = "no_unlock_method";
+    public static final String UNLOCK_FAILURE_OTHER = "other";
 
     // Param values for account security analytics
     public static final String ACCOUNT_SECURITY_WORKFLOW_CHANGE_BACKUP_CODE = "change_backup_code";

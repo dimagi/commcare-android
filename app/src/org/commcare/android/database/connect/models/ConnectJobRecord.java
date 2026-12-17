@@ -19,6 +19,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -369,8 +370,12 @@ public class ConnectJobRecord extends Persisted implements Serializable {
     }
 
     public int getPaymentAccrued() {
-        return paymentAccrued == null || paymentAccrued.isEmpty()
-                ? 0 : Integer.parseInt(paymentAccrued);
+        return hasPaymentAccrued() ? Integer.parseInt(paymentAccrued) : 0;
+    }
+
+    /** False for a job parsed from the opportunities response, which leaves the accrued payment out. */
+    public boolean hasPaymentAccrued() {
+        return paymentAccrued != null && !paymentAccrued.isEmpty();
     }
 
     /**
@@ -456,10 +461,10 @@ public class ConnectJobRecord extends Persisted implements Serializable {
         this.payments = payments;
     }
 
-    public int getPaymentTotal() {
-        int total = 0;
+    public BigDecimal getPaymentTotal() {
+        BigDecimal total = BigDecimal.ZERO;
         for (ConnectJobPaymentRecord payment : getPayments()) {
-            total += Integer.parseInt(payment.getAmount());
+            total = total.add(payment.getAmount());
         }
 
         return total;

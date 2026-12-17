@@ -602,6 +602,7 @@ public class LoginActivity extends BaseDrawerActivity<LoginActivity>
     }
 
     private void finishWithSuccess(LoginResult.Success success, boolean navigateToConnectJobs) {
+        PersonalIdUnlocker.forgetDecline();
         setLoginResultAndFinish(
                 success.getLoginMode(),
                 navigateToConnectJobs,
