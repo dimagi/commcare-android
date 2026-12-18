@@ -1,4 +1,4 @@
-package org.commcare.personalId
+package org.commcare.personalid
 
 import android.app.Activity
 import org.commcare.CommCareNoficationManager

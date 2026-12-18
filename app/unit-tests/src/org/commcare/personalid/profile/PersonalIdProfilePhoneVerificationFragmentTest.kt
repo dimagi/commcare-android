@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile
+package org.commcare.personalid.profile
 
 import android.view.View
 import android.widget.Button

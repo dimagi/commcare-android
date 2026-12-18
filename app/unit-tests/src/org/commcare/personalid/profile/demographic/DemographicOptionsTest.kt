@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile.demographic
+package org.commcare.personalid.profile.demographic
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile
+package org.commcare.personalid.profile
 
 import android.view.View
 import android.view.ViewGroup
@@ -10,7 +10,7 @@ import com.google.android.material.textfield.TextInputEditText
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
 import org.commcare.dalvik.R
-import org.commcare.personalId.profile.demographic.DateOfBirth
+import org.commcare.personalid.profile.demographic.DateOfBirth
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

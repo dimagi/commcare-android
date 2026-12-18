@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile
+package org.commcare.personalid.profile
 
 import android.os.Bundle
 import android.view.View
@@ -14,9 +14,9 @@ import org.commcare.dalvik.R
 import org.commcare.fragments.personalId.BasePersonalIdBackupCodeFragment
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalId.PersonalIdUnlocker
-import org.commcare.personalId.PersonalIdUserPreferences
-import org.commcare.personalId.UnlockPolicy
+import org.commcare.personalid.PersonalIdUnlocker
+import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.UnlockPolicy
 import org.commcare.views.dialogs.StandardAlertDialog
 
 abstract class BasePersonalIdSetNewBackupCodeFragment : BasePersonalIdBackupCodeFragment() {

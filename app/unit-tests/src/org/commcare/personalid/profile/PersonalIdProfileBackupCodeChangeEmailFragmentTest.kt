@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile
+package org.commcare.personalid.profile
 
 import android.view.View
 import android.widget.TextView
@@ -11,7 +11,7 @@ import org.commcare.dalvik.R
 import org.commcare.fragments.personalId.BackupCodeWorkflow
 import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.fragments.personalId.PersonalIdProfileSendEmailOtpFragmentArgs
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.views.connect.NumericCodeView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

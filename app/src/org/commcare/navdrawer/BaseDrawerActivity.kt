@@ -15,8 +15,8 @@ import org.commcare.dalvik.R
 import org.commcare.navdrawer.BaseDrawerController.NavItemType
 import org.commcare.navdrawer.NavDrawerHelper.drawerShownBefore
 import org.commcare.navdrawer.NavDrawerHelper.setDrawerShown
-import org.commcare.personalId.PersonalIdDeviceCompatibility
-import org.commcare.personalId.photo.PersonalIdPhotoUpdater
+import org.commcare.personalid.PersonalIdDeviceCompatibility
+import org.commcare.personalid.photo.PersonalIdPhotoUpdater
 import org.commcare.pn.helper.NotificationBroadcastHelper
 import org.commcare.utils.AppLogoutHelper
 import org.commcare.utils.BiometricsHelper

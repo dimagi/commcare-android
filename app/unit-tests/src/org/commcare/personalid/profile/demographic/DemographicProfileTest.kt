@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile.demographic
+package org.commcare.personalid.profile.demographic
 
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.junit.Assert.assertEquals

@@ -1,4 +1,4 @@
-package org.commcare.personalId
+package org.commcare.personalid
 
 import android.content.Context
 import android.os.SystemClock

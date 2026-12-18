@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile
+package org.commcare.personalid.profile
 
 import android.content.Context
 import android.view.View
@@ -9,7 +9,7 @@ import org.commcare.CommCareTestApplication
 import org.commcare.dalvik.R
 import org.commcare.fragments.personalId.BackupCodeWorkflow
 import org.commcare.fragments.personalId.EmailWorkFlow
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.views.connect.NumericCodeView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

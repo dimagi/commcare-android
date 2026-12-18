@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile
+package org.commcare.personalid.profile
 
 import android.content.Intent
 import android.os.Bundle
@@ -23,7 +23,7 @@ import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.dalvik.R
 import org.commcare.models.database.connect.ConnectDatabaseSchemaManager
-import org.commcare.personalId.PersonalIdUnlocker
+import org.commcare.personalid.PersonalIdUnlocker
 import org.commcare.views.connect.NumericCodeView
 import org.junit.After
 import org.junit.Assert.assertEquals

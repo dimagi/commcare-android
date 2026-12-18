@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile
+package org.commcare.personalid.profile
 
 import android.os.Bundle
 import android.view.View
@@ -9,7 +9,7 @@ import org.commcare.fragments.personalId.BasePersonalIdBackupCodeFragment
 import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.utils.AccountSecurityAnalyticsMapper
 
 class PersonalIdProfileBackupCodeFragment : BasePersonalIdBackupCodeFragment() {

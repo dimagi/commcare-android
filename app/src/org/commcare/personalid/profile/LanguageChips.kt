@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile
+package org.commcare.personalid.profile
 
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup

@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile
+package org.commcare.personalid.profile
 
 import android.content.res.ColorStateList
 import android.os.Bundle
@@ -26,14 +26,14 @@ import org.commcare.fragments.personalId.BackupCodeWorkflow
 import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalId.photo.PersonalIdPhotoUpdater
-import org.commcare.personalId.profile.demographic.ChwExperience
-import org.commcare.personalId.profile.demographic.DateOfBirth
-import org.commcare.personalId.profile.demographic.DemographicOption
-import org.commcare.personalId.profile.demographic.Education
-import org.commcare.personalId.profile.demographic.Gender
-import org.commcare.personalId.profile.demographic.PersonalIdLanguages
-import org.commcare.personalId.profile.demographic.TechProficiency
+import org.commcare.personalid.photo.PersonalIdPhotoUpdater
+import org.commcare.personalid.profile.demographic.ChwExperience
+import org.commcare.personalid.profile.demographic.DateOfBirth
+import org.commcare.personalid.profile.demographic.DemographicOption
+import org.commcare.personalid.profile.demographic.Education
+import org.commcare.personalid.profile.demographic.Gender
+import org.commcare.personalid.profile.demographic.PersonalIdLanguages
+import org.commcare.personalid.profile.demographic.TechProficiency
 import org.commcare.views.BottomSheetListPicker
 import org.commcare.views.extensions.onTextChanged
 import org.commcare.views.extensions.themeColorStateList

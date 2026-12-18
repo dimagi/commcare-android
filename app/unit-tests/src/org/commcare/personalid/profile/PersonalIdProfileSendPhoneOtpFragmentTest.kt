@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile
+package org.commcare.personalid.profile
 
 import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -7,7 +7,7 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.shadows.ShadowPhoneAuthProvider
 import org.commcare.android.util.FirebaseTestUtils
 import org.commcare.dalvik.R
-import org.commcare.personalId.profile.PersonalIdProfileSendPhoneOtpFragment.Companion.maskPhone
+import org.commcare.personalid.profile.PersonalIdProfileSendPhoneOtpFragment.Companion.maskPhone
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test

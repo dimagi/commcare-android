@@ -1,4 +1,4 @@
-package org.commcare.personalId
+package org.commcare.personalid
 
 import org.commcare.CommCareApplication
 import org.commcare.connect.PersonalIdSessionManager

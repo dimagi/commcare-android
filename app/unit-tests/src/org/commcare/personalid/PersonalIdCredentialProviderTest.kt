@@ -1,4 +1,4 @@
-package org.commcare.personalId
+package org.commcare.personalid
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication

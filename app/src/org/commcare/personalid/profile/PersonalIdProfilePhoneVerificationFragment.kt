@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile
+package org.commcare.personalid.profile
 
 import android.os.Bundle
 import androidx.navigation.fragment.findNavController

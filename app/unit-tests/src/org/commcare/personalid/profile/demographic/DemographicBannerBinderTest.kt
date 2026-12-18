@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile.demographic
+package org.commcare.personalid.profile.demographic
 
 import android.os.Build
 import android.view.View
@@ -25,7 +25,7 @@ import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectRequestManager
 import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.dalvik.R
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.utils.MockAndroidKeyStoreProvider
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.junit.After

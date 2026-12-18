@@ -1,4 +1,4 @@
 /**
  * PersonalID authentication: OTP, biometrics, unlock and credentials.
  */
-package org.commcare.personalId.core.auth;
+package org.commcare.personalid.core.auth;

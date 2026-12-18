@@ -1,4 +1,4 @@
-package org.commcare.personalId
+package org.commcare.personalid
 
 import android.view.View
 import android.widget.TextView
@@ -7,8 +7,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.button.MaterialButton
 import org.commcare.CommCareTestApplication
 import org.commcare.dalvik.R
-import org.commcare.personalId.profile.BasePersonalIdProfileTest
-import org.commcare.personalId.profile.PersonalIdProfileActivity
+import org.commcare.personalid.profile.BasePersonalIdProfileTest
+import org.commcare.personalid.profile.PersonalIdProfileActivity
 import org.commcare.views.connect.NumericCodeView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

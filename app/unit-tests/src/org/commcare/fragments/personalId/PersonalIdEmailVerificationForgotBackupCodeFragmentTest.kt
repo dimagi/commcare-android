@@ -10,7 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
 import org.commcare.dalvik.R
-import org.commcare.personalId.profile.BasePersonalIdProfileTest
+import org.commcare.personalid.profile.BasePersonalIdProfileTest
 import org.commcare.views.connect.NumericCodeView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

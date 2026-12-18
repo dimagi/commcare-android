@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile
+package org.commcare.personalid.profile
 
 import android.app.Activity
 import android.os.Bundle
@@ -14,8 +14,8 @@ import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.dalvik.R
 import org.commcare.fragments.personalId.BackupCodeWorkflow
 import org.commcare.fragments.personalId.EmailWorkFlow
-import org.commcare.personalId.BaseNavGraphToolbarTitleTest
-import org.commcare.personalId.TitledScreen
+import org.commcare.personalid.BaseNavGraphToolbarTitleTest
+import org.commcare.personalid.TitledScreen
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith

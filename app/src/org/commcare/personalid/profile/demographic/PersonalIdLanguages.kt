@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile.demographic
+package org.commcare.personalid.profile.demographic
 
 import android.content.Context
 import org.commcare.dalvik.R

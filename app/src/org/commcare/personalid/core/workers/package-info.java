@@ -1,4 +1,4 @@
 /**
  * PersonalID background workers.
  */
-package org.commcare.personalId.core.workers;
+package org.commcare.personalid.core.workers;

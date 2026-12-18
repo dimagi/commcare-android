@@ -1,4 +1,4 @@
-package org.commcare.personalId.profile
+package org.commcare.personalid.profile
 
 import android.widget.TextView
 import androidx.navigation.fragment.NavHostFragment
@@ -6,11 +6,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import org.commcare.CommCareTestApplication
 import org.commcare.dalvik.R
-import org.commcare.personalId.profile.demographic.ChwExperience
-import org.commcare.personalId.profile.demographic.DateOfBirth
-import org.commcare.personalId.profile.demographic.Education
-import org.commcare.personalId.profile.demographic.Gender
-import org.commcare.personalId.profile.demographic.TechProficiency
+import org.commcare.personalid.profile.demographic.ChwExperience
+import org.commcare.personalid.profile.demographic.DateOfBirth
+import org.commcare.personalid.profile.demographic.Education
+import org.commcare.personalid.profile.demographic.Gender
+import org.commcare.personalid.profile.demographic.TechProficiency
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before

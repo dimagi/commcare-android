@@ -1,8 +1,8 @@
-package org.commcare.personalId.profile.demographic
+package org.commcare.personalid.profile.demographic
 
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.personalid.PersonalIdUserPreferences
 import kotlin.time.Duration.Companion.hours
 
 enum class BannerStage {

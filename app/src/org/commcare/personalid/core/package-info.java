@@ -5,4 +5,4 @@
  * {@code utils}. New PersonalID code must not import Connect code; PersonalID classes still under
  * org.commcare.connect until they move are the exception.
  */
-package org.commcare.personalId.core;
+package org.commcare.personalid.core;
