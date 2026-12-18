@@ -169,6 +169,26 @@ A tray tap opens its target in a new task with the user's home beneath when need
   * Finally, upon successful acknowledgment from the server, it updates the `acknowledged` status
     of the corresponding notifications in the local database.
 
+## FCM Token Recovery
+
+`FirebaseMessagingUtil.verifyToken()` fetches the FCM token at app start and recovers from known failures:
+
+- **`SERVICE_NOT_AVAILABLE`:** mostly a device that is offline at app start. `FcmTokenRetryWorker`, unique
+  work that waits for a network connection, calls `retryFCMTokenFetch()` and retries with exponential backoff
+  (from 30 seconds) up to 5 attempts. `retryFCMTokenFetch()` stores the token and logs each attempt's outcome;
+  the worker only decides whether to retry.
+- **`FIS_AUTH_ERROR`:** Firebase Installations can no longer authenticate the device's stored installation.
+  1. `FirebaseInstallations.delete()` removes the installation on the server and the device, through the
+     SDK's public API.
+  2. If that fails, which it does when the installation can't be authenticated,
+     `resetLocalFirebaseInstallation()` deletes the SDK's stored installation file, so the SDK registers a new
+     one. This relies on SDK internals (`PersistedInstallation.<persistence key>.json` in the files and
+     no-backup folders), so check it on Firebase BoM upgrades.
+  3. The token fetch is retried. If the SDK still holds the old installation in memory, recovery happens on
+     the next process start.
+
+Failures are logged with `Logger.exception`, including whether the local reset deleted a file.
+
 ## API Endpoints
 
 The notification system interacts with the following API endpoints:
