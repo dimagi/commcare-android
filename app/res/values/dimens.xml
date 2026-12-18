@@ -168,6 +168,7 @@
     <dimen name="semi_circle_progress_default_width">240dp</dimen>
     <dimen name="semi_circle_progress_stroke_width">14dp</dimen>
     <dimen name="semi_circle_progress_text_inset">22dp</dimen>
+    <dimen name="semi_circle_progress_text_clearance">4dp</dimen>
     <dimen name="semi_circle_progress_value_text_size">22sp</dimen>
     <dimen name="semi_circle_progress_description_text_size">16sp</dimen>
 

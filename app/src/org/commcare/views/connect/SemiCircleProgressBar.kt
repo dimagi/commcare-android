@@ -1,23 +1,32 @@
 package org.commcare.views.connect
 
 import android.content.Context
+import android.graphics.Rect
+import android.graphics.RectF
+import android.text.Layout
+import android.text.StaticLayout
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.LayoutInflater
+import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
+import androidx.core.view.isGone
+import androidx.core.view.updateLayoutParams
 import com.google.android.material.color.MaterialColors
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ViewSemiCircleProgressBarBinding
 import org.commcare.utils.ProgressUtils
 import org.commcare.views.extensions.bindOptional
+import kotlin.math.hypot
 
 /**
  * Reusable semi-circle (180°) progress indicator.
  *
  * A [SemiCircleArcView] draws the track and progress arcs while two centred text lines sit inside
  * the dome: a large value line formatted as "[current] of [max]" and a smaller description line
- * beneath it.
+ * beneath it. When the text would reach the arc, as with large numbers or a large font size, it
+ * moves below the arc instead.
  *
  * The four colours used by the component ([progressColor], [trackColor], [valueTextColor] and
  * [descriptionTextColor]) are supplied through the [R.style.Widget_CommCare_SemiCircleProgressBar]
@@ -120,6 +129,87 @@ class SemiCircleProgressBar
                     descriptionText = getString(R.styleable.SemiCircleProgressBar_descriptionText)
                     recycle()
                 }
+        }
+
+        private var textBelowArc = false
+
+        override fun onMeasure(
+            widthMeasureSpec: Int,
+            heightMeasureSpec: Int,
+        ) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            val below = !textFitsInsideArc()
+            if (below != textBelowArc) {
+                textBelowArc = below
+                placeText(below)
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            }
+        }
+
+        private fun textFitsInsideArc(): Boolean {
+            val arc = binding.semiCircleArc
+            val textWidth = arc.measuredWidth - 2 * resources.getDimensionPixelSize(R.dimen.semi_circle_progress_text_inset)
+            if (textWidth <= 0) return false
+            val textBlocks =
+                listOf(binding.semiCircleValueText, binding.semiCircleDescriptionText)
+                    .filterNot { it.isGone }
+                    .map { it.layOutAt(textWidth) }
+            val clearance = resources.getDimension(R.dimen.semi_circle_progress_text_clearance)
+            val innerRadius = (arc.measuredWidth - arc.paddingLeft - arc.paddingRight) / 2f - arc.strokeWidth - clearance
+            val centerAboveBottom = arc.paddingBottom + arc.strokeWidth / 2f
+            val blockHeight = textBlocks.sumOf { it.height }
+            var blockTop = 0
+            return textBlocks.all { textBlock ->
+                val fits =
+                    (0 until textBlock.lineCount).all { line ->
+                        val glyphs = textBlock.glyphBoundsOf(line)
+                        val rise = (blockHeight - blockTop - glyphs.top - centerAboveBottom).coerceAtLeast(0f)
+                        val halfWidth = maxOf(textWidth / 2f - glyphs.left, glyphs.right - textWidth / 2f)
+                        hypot(halfWidth, rise) <= innerRadius
+                    }
+                blockTop += textBlock.height
+                fits
+            }
+        }
+
+        private fun TextView.layOutAt(width: Int): StaticLayout =
+            StaticLayout.Builder
+                .obtain(text, 0, text.length, paint, width)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setIncludePad(includeFontPadding)
+                .setLineSpacing(lineSpacingExtra, lineSpacingMultiplier)
+                .setBreakStrategy(breakStrategy)
+                .setHyphenationFrequency(hyphenationFrequency)
+                .build()
+
+        private fun StaticLayout.glyphBoundsOf(line: Int): RectF {
+            val glyphs = Rect()
+            paint.getTextBounds(text.toString(), getLineStart(line), getLineVisibleEnd(line), glyphs)
+            val lineLeft = getLineLeft(line)
+            val baseline = getLineBaseline(line)
+            return RectF(
+                lineLeft + glyphs.left,
+                baseline + glyphs.top.toFloat(),
+                lineLeft + glyphs.right,
+                baseline + glyphs.bottom.toFloat(),
+            )
+        }
+
+        private fun placeText(belowArc: Boolean) {
+            val inset = if (belowArc) 0 else resources.getDimensionPixelSize(R.dimen.semi_circle_progress_text_inset)
+            binding.semiCircleTextContainer.updateLayoutParams<LayoutParams> {
+                marginStart = inset
+                marginEnd = inset
+                if (belowArc) {
+                    bottomToBottom = LayoutParams.UNSET
+                    topToBottom = R.id.semi_circle_arc
+                    topMargin = resources.getDimensionPixelSize(R.dimen.connect_space_sm)
+                } else {
+                    topToBottom = LayoutParams.UNSET
+                    bottomToBottom = R.id.semi_circle_arc
+                    topMargin = 0
+                }
+            }
         }
 
         private fun onValueChanged() {
