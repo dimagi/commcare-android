@@ -119,7 +119,7 @@ org.commcare.personalid
 | `db` | `ConnectJobUtils`, `JobStoreManager`, `ConnectTaskUtils` | `connect.database` |
 | `repository` | All of `connect.repository` (`ConnectRepository`, `ConnectRequestManager`, `ConnectSyncPreferences`, `DataState`, `RefreshPolicy`) | `connect.repository` |
 | `network` (+ `models`, `parser`) | `ConnectNetworkClient`, `ConnectApiService`, `ConnectApiEndpoints`; all response models; all parsers except release toggles | `connect.network.connect` (+ `.models`, `.parser`) |
-| `utils` | `ConnectConstants`, `ConnectAppUtils`, `ConnectMoneyUtils`, `ConnectDateUtils`, `ConnectJobPreferences` | `connect`, `preferences` |
+| `utils` | `ConnectConstants`, `ConnectAppUtils`, `ConnectMoneyUtils`, `ConnectJobPreferences` | `connect`, `preferences` |
 
 ### personalid.signup
 
@@ -185,7 +185,7 @@ it, and it calls PersonalID's messaging API.
 | `network.base` | Everything in `connect.network.base` (`BaseApi`, `BaseApiHandler`, `BaseApiResponseParser`, `PersonalIdOrConnectApiErrorHandler`, `NetworkUtils`, …); `BaseConnectView` | `connect.network.base`, `interfaces.base` |
 | `network.parser` | Everything in `connect.network.personalId.parser`; `ConnectReleaseTogglesParser` | `connect.network.personalId.parser`, `connect.network.connect.parser` |
 | `workers` | `ConnectHeartbeatWorker`, `ConnectReleaseTogglesWorker`, the new worker migration | `connect.workers` |
-| `utils` | Email (`EmailHelper`, `EmailOfferHelper`); release toggles (`ReleaseToggleHelper`); device and reminders (`PersonalIdDeviceCompatibility`, `PersonalIdBackupCodeReminderHelper`); analytics mappers (`OtpAnalyticsMapper`, `AccountSecurityAnalyticsMapper`); `ConnectActivityCompleteListener`, a generic completion callback used mostly by PersonalID code | `fragments.personalId`, `connect`, `personalId`, `utils` |
+| `utils` | Email (`EmailHelper`, `EmailOfferHelper`); release toggles (`ReleaseToggleHelper`); device and reminders (`PersonalIdDeviceCompatibility`, `PersonalIdBackupCodeReminderHelper`); analytics mappers (`OtpAnalyticsMapper`, `AccountSecurityAnalyticsMapper`); `ConnectActivityCompleteListener`, a generic completion callback used mostly by PersonalID code; `ConnectDateUtils`, date formatting used by Connect screens and by work history and notifications | `fragments.personalId`, `connect`, `personalId`, `utils` |
 
 ### Not moving
 
@@ -346,12 +346,22 @@ stored in notifications, so they need no alias.
   Each move release should list which screens changed.
 - **Some PersonalID → Connect imports remain** after the moves: `ConnectConstants`, `ConnectJobUtils`,
   `ConnectNavHelper`, `ConnectRepository`/`DataState` and `ConnectJobRecord.STATUS`, used mostly by
-  notifications, messaging and work history to route into Connect screens. Removing them needs code
-  changes, so it is a follow-up.
-- **A few `personalid.core` → messaging imports remain:** the notification and channel-key parsers
-  store data through `ConnectMessagingDatabaseHelper`, and `ConnectUserDatabaseUtil` clears messaging
-  downloads and preferences when the user is forgotten. Removing them needs code changes (parsers
-  returning data for the feature to store; a forget-user callback), so it is a follow-up.
+  notifications, messaging and work history to route into Connect screens; `NotificationTaskStack` →
+  `ConnectActivity` and `ConnectOpportunityHomeState`; `PersonalIdSessionManager` →
+  `ConnectSyncPreferences`. Removing them needs code changes, so it is a follow-up.
+- **Some `core` → feature imports remain:**
+  - `personalid.core` → messaging: the notification and channel-key parsers store data through
+    `ConnectMessagingDatabaseHelper`, and `ConnectUserDatabaseUtil` clears messaging downloads and
+    preferences when the user is forgotten;
+  - `personalid.core` → notifications: `PersonalIdSessionManager` uses `NotificationsSyncWorkerManager`
+    and `NotificationPrefs`;
+  - `personalid.core` → signup: `EmailOfferHelper` opens `PersonalIdActivity`;
+  - `connect.core` → opportunity: `ConnectActivity` uses `ConnectOpportunityHomeFragment` and
+    `OpportunityHomeAppActionsMenu`, and `ConnectUnlockFragment` uses `ConnectOpportunityHomeState`.
+
+  Removing them needs code changes (callbacks, or parsers returning data for the feature to store),
+  so it is a follow-up. These lists are meant to be complete, since a dependency check or the
+  follow-up work may be built from them.
 - **Every phase freezes its package briefly.** The `core` phases touch the most callers, so they go
   last and run in quiet windows.
 
