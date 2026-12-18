@@ -258,9 +258,17 @@ fails; a periodic one then never runs again. A migration at app start, with an e
    scheduling paths keep their current policy;
 3. for the attachment download worker only, resets attachments left mid-download (requested or
    downloading) so they aren't stuck on a spinner: with automatic downloads on they resume, and with
-   them off they show the download button again.
+   them off they show the download button again. Cancelling a job doesn't mark its attachment
+   failed, so without this a requested download with automatic downloads off stays on the spinner.
 
-WorkManager tags each job with its worker's class name, so the migration needs no stored flag: it
+Step 3 runs once, on the first app start after the update, and is recorded with a flag set after it
+succeeds. At that point nothing in the new version has queued a download yet, so every requested or
+downloading attachment is left over from a cancelled or failed job. Checking WorkManager can't decide
+this: a job that already failed is no longer unfinished, and cancelled jobs stay listed until
+WorkManager prunes them, so a tag check would either miss a stuck attachment or reset a download the
+user tapped later.
+
+WorkManager tags each job with its worker's class name, so periodic jobs need no stored flag: step 2
 reschedules a periodic job only while that job still carries the old class-name tag. Once
 rescheduled, the job carries the new tag and later app starts do nothing; a reschedule skipped
 because its conditions weren't met is retried on the next start.
@@ -283,7 +291,8 @@ returns them to the download button.
 **Testing.**
 - Unit tests: a job saved under the old name is cancelled; the periodic job is scheduled again under
   the new class, even if the old one already failed; a job already under the new class is left
-  alone; requested and downloading attachments end up queued with automatic downloads on and waiting
+  alone; on the first start, requested and downloading attachments are reset and the flag is set,
+  and on later starts they are left alone; reset attachments end up queued with automatic downloads on and waiting
   with them off.
 - Developer upgrade test, per compat PR, on a device with adb:
   1. Install a debug build of the previous release and sign in to PersonalID.
