@@ -139,6 +139,7 @@ class SemiCircleProgressBar
         }
 
         private var textBelowArc = false
+        private val textInsideArcParams = LayoutParams(binding.semiCircleTextContainer.layoutParams as LayoutParams)
 
         override fun onMeasure(
             widthMeasureSpec: Int,
@@ -155,7 +156,7 @@ class SemiCircleProgressBar
 
         private fun textFitsInsideArc(): Boolean {
             val arc = binding.semiCircleArc
-            val textWidth = arc.measuredWidth - 2 * resources.getDimensionPixelSize(R.dimen.semi_circle_progress_text_inset)
+            val textWidth = arc.measuredWidth - textInsideArcParams.marginStart - textInsideArcParams.marginEnd
             if (textWidth <= 0) return false
             val textBlocks =
                 listOf(binding.semiCircleValueText, binding.semiCircleDescriptionText)
@@ -203,24 +204,20 @@ class SemiCircleProgressBar
         }
 
         private fun placeText(belowArc: Boolean) {
-            binding.semiCircleTextContainer.updateLayoutParams<LayoutParams> {
-                val anchor = if (belowArc) LayoutParams.PARENT_ID else R.id.semi_circle_arc
-                val inset = if (belowArc) 0 else resources.getDimensionPixelSize(R.dimen.semi_circle_progress_text_inset)
-                startToStart = anchor
-                endToEnd = anchor
-                marginStart = inset
-                marginEnd = inset
-                if (belowArc) {
-                    bottomToBottom = LayoutParams.UNSET
-                    topToBottom = R.id.semi_circle_arc
-                    topMargin = resources.getDimensionPixelSize(R.dimen.connect_space_sm)
-                } else {
-                    topToBottom = LayoutParams.UNSET
-                    bottomToBottom = R.id.semi_circle_arc
-                    topMargin = 0
-                }
-            }
+            binding.semiCircleTextContainer.layoutParams =
+                if (belowArc) textBelowArcParams() else LayoutParams(textInsideArcParams)
         }
+
+        private fun textBelowArcParams() =
+            LayoutParams(textInsideArcParams).apply {
+                startToStart = LayoutParams.PARENT_ID
+                endToEnd = LayoutParams.PARENT_ID
+                marginStart = 0
+                marginEnd = 0
+                bottomToBottom = LayoutParams.UNSET
+                topToBottom = R.id.semi_circle_arc
+                topMargin = resources.getDimensionPixelSize(R.dimen.connect_space_sm)
+            }
 
         private fun onValueChanged() {
             binding.semiCircleValueText.text = valueLabel()
