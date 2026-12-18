@@ -1,5 +1,6 @@
 package org.commcare.views.connect
 
+import android.util.AttributeSet
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.View.MeasureSpec
@@ -11,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -23,14 +25,14 @@ class SemiCircleProgressBarTest {
     fun `text sits inside the arc at the default font size`() {
         val bar = layOut(newBar(current = 25, max = 40))
 
-        assertEquals(arc(bar).bottom, textContainer(bar).bottom)
+        assertTextInsideArc(bar)
     }
 
     @Test
     fun `large numbers at the default font size stay inside the arc`() {
         val bar = layOut(newBar(current = 9834, max = 12500))
 
-        assertEquals(arc(bar).bottom, textContainer(bar).bottom)
+        assertTextInsideArc(bar)
     }
 
     @Test
@@ -38,34 +40,55 @@ class SemiCircleProgressBarTest {
         RuntimeEnvironment.setFontScale(2.0f)
         val bar = layOut(newBar(current = 9834, max = 12500))
 
-        assertTrue(textContainer(bar).top >= arc(bar).bottom)
-        assertTrue(bar.height >= textContainer(bar).bottom)
-        assertEquals(bar.width, textContainer(bar).width)
+        assertTextBelowArc(bar)
+        assertEquals("text below the arc should span the whole view", bar.width, textContainer(bar).width)
+    }
+
+    @Test
+    fun `text below an inset arc spans the full width`() {
+        RuntimeEnvironment.setFontScale(2.0f)
+        val bar = layOut(newBar(current = 9834, max = 12500, arcInset = "24dp"))
+        val inset = (24 * bar.resources.displayMetrics.density).toInt()
+
+        assertEquals("arcInset should narrow the arc", bar.width - 2 * inset, arc(bar).width)
+        assertTextBelowArc(bar)
+        assertEquals("text below the arc should span the whole view", bar.width, textContainer(bar).width)
     }
 
     @Test
     fun `text moves back inside the arc when it fits again`() {
         RuntimeEnvironment.setFontScale(2.0f)
         val bar = layOut(newBar(current = 9834, max = 12500))
-        assertTrue(textContainer(bar).top >= arc(bar).bottom)
+        assertTextBelowArc(bar)
 
         bar.max = 40
         bar.current = 25
         bar.descriptionText = null
         layOut(bar)
 
-        assertEquals(arc(bar).bottom, textContainer(bar).bottom)
+        assertTextInsideArc(bar)
     }
 
     private fun newBar(
         current: Int,
         max: Int,
-    ) = SemiCircleProgressBar(
-        ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.ConnectTheme),
-    ).apply {
-        this.max = max
-        this.current = current
-        descriptionText = "total visits completed"
+        arcInset: String? = null,
+    ): SemiCircleProgressBar {
+        val attrs: AttributeSet? =
+            arcInset?.let {
+                Robolectric
+                    .buildAttributeSet()
+                    .addAttribute(R.attr.arcInset, it)
+                    .build()
+            }
+        return SemiCircleProgressBar(
+            ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.ConnectTheme),
+            attrs,
+        ).apply {
+            this.max = max
+            this.current = current
+            descriptionText = "total visits completed"
+        }
     }
 
     private fun layOut(bar: SemiCircleProgressBar): SemiCircleProgressBar {
@@ -76,6 +99,22 @@ class SemiCircleProgressBarTest {
         )
         bar.layout(0, 0, bar.measuredWidth, bar.measuredHeight)
         return bar
+    }
+
+    private fun assertTextInsideArc(bar: View) {
+        assertEquals(
+            "text should sit on the arc's flat edge, inside the arc",
+            arc(bar).bottom,
+            textContainer(bar).bottom,
+        )
+    }
+
+    private fun assertTextBelowArc(bar: View) {
+        assertTrue(
+            "text (top ${textContainer(bar).top}) should start below the arc (bottom ${arc(bar).bottom})",
+            textContainer(bar).top >= arc(bar).bottom,
+        )
+        assertTrue("the view should grow to hold the text below the arc", bar.height >= textContainer(bar).bottom)
     }
 
     private fun arc(bar: View) = bar.findViewById<View>(R.id.semi_circle_arc)
