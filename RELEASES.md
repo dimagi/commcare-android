@@ -27,6 +27,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Audio recordings are now saved with a file extension that matches their format (.m4a, .ogg or .3gpp) instead of always .mp3 or .m4a.
 - Connect payment amounts now show their decimal part (for example 12.46 instead of 12) in the Payment tab, the payment confirmation dialog and the Transferred total.
 - Long notifications in the Notifications list now show in full instead of being cut off at the top.
+- On the Connect delivery dashboard, the Visit Progress numbers no longer overlap the gauge's arc with large visit counts or a large font size; they move below the arc when they would touch it.
 
 #### Internal Release Notes
 
