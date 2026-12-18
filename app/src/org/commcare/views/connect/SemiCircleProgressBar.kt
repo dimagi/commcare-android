@@ -190,6 +190,8 @@ class SemiCircleProgressBar
                 .setLineSpacing(lineSpacingExtra, lineSpacingMultiplier)
                 .setBreakStrategy(breakStrategy)
                 .setHyphenationFrequency(hyphenationFrequency)
+                .setMaxLines(maxLines)
+                .setEllipsize(ellipsize)
                 .build()
 
         private fun StaticLayout.glyphBoundsOf(line: Int): RectF {
