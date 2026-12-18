@@ -26,7 +26,8 @@ import kotlin.math.hypot
  * A [SemiCircleArcView] draws the track and progress arcs while two centred text lines sit inside
  * the dome: a large value line formatted as "[current] of [max]" and a smaller description line
  * beneath it. When the text would reach the arc, as with large numbers or a large font size, it
- * moves below the arc instead.
+ * moves below the arc instead, where it can use the view's full width; set `arcInset` to narrow
+ * the arc without narrowing that.
  *
  * The four colours used by the component ([progressColor], [trackColor], [valueTextColor] and
  * [descriptionTextColor]) are supplied through the [R.style.Widget_CommCare_SemiCircleProgressBar]
@@ -118,6 +119,12 @@ class SemiCircleProgressBar
                             R.styleable.SemiCircleProgressBar_descriptionTextColor,
                             MaterialColors.getColor(this@SemiCircleProgressBar, com.google.android.material.R.attr.colorOnSurface),
                         )
+                    getDimensionPixelSize(R.styleable.SemiCircleProgressBar_arcInset, 0).let { inset ->
+                        binding.semiCircleArc.updateLayoutParams<LayoutParams> {
+                            marginStart = inset
+                            marginEnd = inset
+                        }
+                    }
                     getDimension(R.styleable.SemiCircleProgressBar_valueTextSize, -1f).let {
                         if (it >= 0) binding.semiCircleValueText.setTextSize(TypedValue.COMPLEX_UNIT_PX, it)
                     }
@@ -196,8 +203,11 @@ class SemiCircleProgressBar
         }
 
         private fun placeText(belowArc: Boolean) {
-            val inset = if (belowArc) 0 else resources.getDimensionPixelSize(R.dimen.semi_circle_progress_text_inset)
             binding.semiCircleTextContainer.updateLayoutParams<LayoutParams> {
+                val anchor = if (belowArc) LayoutParams.PARENT_ID else R.id.semi_circle_arc
+                val inset = if (belowArc) 0 else resources.getDimensionPixelSize(R.dimen.semi_circle_progress_text_inset)
+                startToStart = anchor
+                endToEnd = anchor
                 marginStart = inset
                 marginEnd = inset
                 if (belowArc) {

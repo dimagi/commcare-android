@@ -40,6 +40,7 @@ class SemiCircleProgressBarTest {
 
         assertTrue(textContainer(bar).top >= arc(bar).bottom)
         assertTrue(bar.height >= textContainer(bar).bottom)
+        assertEquals(bar.width, textContainer(bar).width)
     }
 
     @Test
