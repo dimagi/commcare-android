@@ -26,8 +26,8 @@ import kotlin.math.hypot
  * A [SemiCircleArcView] draws the track and progress arcs while two centred text lines sit inside
  * the dome: a large value line formatted as "[current] of [max]" and a smaller description line
  * beneath it. When the text would reach the arc, as with large numbers or a large font size, it
- * moves below the arc instead, where it can use the view's full width; set `arcInset` to narrow
- * the arc without narrowing that.
+ * moves below the arc instead, where it can use the view's full width. The `app:arcInset` attribute
+ * narrows only the arc, so text below it keeps that full width.
  *
  * The four colours used by the component ([progressColor], [trackColor], [valueTextColor] and
  * [descriptionTextColor]) are supplied through the [R.style.Widget_CommCare_SemiCircleProgressBar]
@@ -155,6 +155,11 @@ class SemiCircleProgressBar
             }
         }
 
+        /**
+         * Whether each line's ink, not its line box, stays clear of the arc's inner edge when laid out
+         * at the width it has inside the arc. That width is used wherever the text sits now, so the
+         * answer doesn't change once the text has moved below the arc.
+         */
         private fun textFitsInsideArc(): Boolean {
             val arc = binding.semiCircleArc
             val textWidth = arc.measuredWidth - textInsideArcParams.marginStart - textInsideArcParams.marginEnd
