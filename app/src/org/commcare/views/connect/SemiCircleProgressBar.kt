@@ -119,7 +119,8 @@ class SemiCircleProgressBar
                             R.styleable.SemiCircleProgressBar_descriptionTextColor,
                             MaterialColors.getColor(this@SemiCircleProgressBar, com.google.android.material.R.attr.colorOnSurface),
                         )
-                    getDimensionPixelSize(R.styleable.SemiCircleProgressBar_arcInset, 0).let { inset ->
+                    if (hasValue(R.styleable.SemiCircleProgressBar_arcInset)) {
+                        val inset = getDimensionPixelSize(R.styleable.SemiCircleProgressBar_arcInset, 0)
                         binding.semiCircleArc.updateLayoutParams<LayoutParams> {
                             marginStart = inset
                             marginEnd = inset
