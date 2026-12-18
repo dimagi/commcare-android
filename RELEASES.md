@@ -31,6 +31,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 #### Internal Release Notes
 
 - Upgraded Firebase SDKs (BoM 34.19.0) and kotlinx-coroutines (1.9.0).
+- Connect no longer crashes when reopening an opportunity screen whose opportunity was removed while the app was in the background; it now says the opportunity is no longer available and returns to Connect.
 - PersonalID and Connect requests now send the installed app version in an X-CommCare-App-Version header, so the server can record each user's latest app version.
 
 ### QA Notes
@@ -49,6 +50,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Tap Complete Profile and confirm that, after unlocking, the profile edit screen opens.
 - Across the third and fourth prompts (moving the date forward between them), confirm the third shows the delivery warning and the fourth shows the final message with a Dismiss button.
 - Upgrade from the previous build while signed in to PersonalID and confirm the user stays signed in and Connect opens normally.
+- Regression check on restoring Connect: with Developer options → Background process limit set to "No background processes", open an opportunity's Dashboard, switch to another app and back; confirm the opportunity screen reopens as before.
 - Open a Connect delivery app from its opportunity, swipe CommCare away and reopen it; if the PersonalID prompt closes on its own, confirm the screen offers Unlock PersonalID and Not now, and that unlocking opens the opportunity.
 - On that screen, confirm Not now opens the login screen, and that pressing back closes CommCare and reopening it straight away goes to the login screen with no unlock prompt.
 - After Not now, log in to an app that PersonalID doesn't manage, press back to leave CommCare and reopen it; confirm the app's home screen opens, still logged in.
