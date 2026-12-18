@@ -19,6 +19,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - When a Connect learn or delivery app finishes downloading, it now opens straight from the opportunity screen, without a separate "Verifying Multimedia" screen in between.
 - When the PersonalID unlock prompt at startup closes without unlocking, whether the user backed out of it or the system closed it, CommCare now shows Unlock PersonalID and Not now instead of going straight to the login screen. Backing out of that screen closes CommCare, and reopening it skips the prompt until PersonalID is next unlocked, the user logs in, or CommCare restarts.
 - Connect amounts now follow the phone's language: the currency goes before or after the number as that language writes it, and thousands are separated (for example "₹1,500" in English and "1 500 ₹" in French). A currency without a symbol, such as KES, now reads "KES 500" in English.
+- Connect payment units now show the name set for workers, where the opportunity has one, on the delivery dashboard, the Visits tab, visit details and limit warnings.
 
 #### Important Bug Fixes
 
@@ -90,6 +91,8 @@ This file is meant as an easy way for us to collate notes and change logs across
 - From an opportunity, download its learn or delivery app; confirm that once the download finishes, the opportunity screen keeps showing progress until the app opens, with no "Verifying Multimedia" screen in between.
 - Regression check on media validation: in a CommCare app, Advanced → Validate Media still opens the media check screen and reports the result.
 - On an opportunity with an Earned amount, refresh the opportunity list, turn on airplane mode, then open the opportunity; confirm the Payment tab still shows the Earned amount instead of 0.
+- On an opportunity where some payment units have a display name set and others don't, confirm the delivery dashboard, Visits tab, visit detail title and daily/total limit messages show the display name where set and the unit name otherwise.
+- Upgrade from the previous build with a delivering opportunity: confirm its payment units and visit counts still show before syncing, and that display names appear after syncing.
 
 ## CommCare 2.65
 

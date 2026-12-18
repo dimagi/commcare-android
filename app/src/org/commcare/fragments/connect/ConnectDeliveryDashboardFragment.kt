@@ -157,7 +157,7 @@ class ConnectDeliveryDashboardFragment :
                     ?: R.plurals.connect_delivery_completed_today
 
             ConnectProgressCard.State.LinearProgress(
-                label = paymentUnit.name,
+                label = paymentUnit.displayName,
                 current = visitsDoneToday,
                 max = progressBarMax,
                 caption = caption,
@@ -258,7 +258,7 @@ class ConnectDeliveryDashboardFragment :
             val card =
                 halfCard(
                     value = (visitsPerPaymentUnit[unit.unitUUID] ?: 0).toString(),
-                    title = unit.name,
+                    title = unit.displayName,
                     subtitle =
                         getString(
                             R.string.connect_delivery_amount_each,

@@ -835,11 +835,11 @@ public class ConnectJobRecord extends Persisted implements Serializable {
 
             int totalCount = total.containsKey(key) ? total.get(key) : 0;
             if (totalCount >= unit.getMaxTotal()) {
-                totalMaxes.add(unit.getName());
+                totalMaxes.add(unit.getDisplayName());
             } else {
                 int todayCount = today.containsKey(key) ? today.get(key) : 0;
                 if (unit.isDailyLimitReached(todayCount)) {
-                    dailyMaxes.add(unit.getName());
+                    dailyMaxes.add(unit.getDisplayName());
                 }
             }
         }

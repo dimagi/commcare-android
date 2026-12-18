@@ -87,7 +87,7 @@ public class ConnectDeliveryVisitsDetailFragment extends ConnectJobFragment<Frag
     private String getUnitName() {
         for (ConnectPaymentUnitRecord unit : job.getPaymentUnits()) {
             if (unit.getUnitUUID().equals(unitUuid)) {
-                return unit.getName();
+                return unit.getDisplayName();
             }
         }
         return "";
