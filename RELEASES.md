@@ -33,6 +33,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Upgraded Firebase SDKs (BoM 34.19.0) and kotlinx-coroutines (1.9.0).
 - Connect no longer crashes when reopening an opportunity screen whose opportunity was removed while the app was in the background; it now says the opportunity is no longer available and returns to Connect.
 - PersonalID and Connect requests now send the installed app version in an X-CommCare-App-Version header, so the server can record each user's latest app version.
+- Fetching saved forms from a file (a developer option) no longer also submits a quarantine report.
 
 ### QA Notes
 
