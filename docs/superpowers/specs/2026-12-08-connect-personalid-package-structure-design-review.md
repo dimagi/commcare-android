@@ -103,8 +103,8 @@ org.commcare.personalid
 | Screens | `ConnectDeliveryHomeFragment`, `…DashboardFragment`, `…MoreFragment`, `…VisitsFragment`, `…VisitsDetailFragment`, `…PaymentFragment` | `fragments.connect` |
 | View model | `ConnectDeliveryHomeViewModel` | `connect.viewmodel` |
 | Adapters | `ConnectDeliveryPaymentUnitAdapter`, `ConnectProgressJobSummaryAdapter` | `adapters` |
-| Non-persisted models | `ConnectDeliveryDetails`, `ConnectDeliveryPaymentSummaryInfo` | `models.connect`, `android.database.connect.models` |
-| Views | `ConnectInfoHalfCard`, `ConnectTaskCard`, `ConnectTaskPresenter` | `views.connect` |
+| Non-persisted models | `ConnectDeliveryDetails`, `ConnectDeliveryVisitStatusCounts`, `ConnectDeliveryPaymentSummaryInfo` | `models.connect`, `android.database.connect.models` |
+| Views | `ConnectInfoHalfCard`, `ConnectTaskCard`, `ConnectTaskPresenter`, `ConnectSummaryTile` | `views.connect` |
 
 ### connect.core
 
@@ -232,6 +232,10 @@ it, and it calls PersonalID's messaging API.
   edits to the new paths, so the remaining conflicts are import lines.
 - **A check command** fails if old class names remain, if a vacated package gets new files, or if a
   path uses the old `personalId/` casing.
+- **Generating a move PR fails on unmapped classes**, so classes added to master after this spec are
+  caught: every class in a Connect/PersonalID-only source package needs a destination or an explicit
+  "stays" entry. In packages shared with CommCare code (`adapters`, `utils`, `preferences`,
+  `activities`), only classes with a Connect or PersonalID name are checked.
 
 ### Messaging class rename (N)
 
