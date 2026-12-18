@@ -21,6 +21,9 @@ import org.commcare.connect.network.connect.models.ConnectPaymentConfirmationMod
 import org.commcare.connect.network.connect.models.DeliveryAppProgressResponseModel
 import org.commcare.connect.network.connect.models.LearningAppProgressResponseModel
 import org.commcare.connect.network.connect.models.applyToJob
+import org.commcare.google.services.analytics.AnalyticsParamValue.CCC_API_ENDPOINT_DELIVERY_PROGRESS
+import org.commcare.google.services.analytics.AnalyticsParamValue.CCC_API_ENDPOINT_LEARNING_PROGRESS
+import org.commcare.google.services.analytics.AnalyticsParamValue.CCC_API_ENDPOINT_OPPORTUNITIES
 import org.commcare.google.services.analytics.AnalyticsParamValue.FINISH_DELIVERY
 import org.commcare.google.services.analytics.AnalyticsParamValue.PAID_DELIVERY
 import org.commcare.google.services.analytics.AnalyticsParamValue.START_DELIVERY
@@ -62,6 +65,7 @@ class ConnectRepository
         ): Flow<DataState<List<ConnectJobRecord>>> =
             offlineFirstFlow(
                 syncKey = SYNC_KEY_OPPORTUNITIES,
+                analyticsEndpoint = CCC_API_ENDPOINT_OPPORTUNITIES,
                 forceRefresh = forceRefresh,
                 policy = policy,
                 loadCache = {
@@ -85,6 +89,7 @@ class ConnectRepository
         ): Flow<DataState<ConnectJobRecord>> =
             offlineFirstFlow(
                 syncKey = SYNC_KEY_LEARNING_PREFIX + job.jobUUID,
+                analyticsEndpoint = CCC_API_ENDPOINT_LEARNING_PROGRESS,
                 forceRefresh = forceRefresh,
                 policy = policy,
                 loadCache = { getCompositeJob(job.jobUUID) },
@@ -106,6 +111,7 @@ class ConnectRepository
         ): Flow<DataState<ConnectJobRecord>> =
             offlineFirstFlow(
                 syncKey = SYNC_KEY_DELIVERY_PREFIX + job.jobUUID,
+                analyticsEndpoint = CCC_API_ENDPOINT_DELIVERY_PROGRESS,
                 forceRefresh = forceRefresh,
                 policy = policy,
                 loadCache = { getCompositeJob(job.jobUUID) },
@@ -165,6 +171,7 @@ class ConnectRepository
          */
         private fun <C, N> offlineFirstFlow(
             syncKey: String,
+            analyticsEndpoint: String,
             forceRefresh: Boolean,
             policy: RefreshPolicy,
             loadCache: () -> C?,
@@ -187,6 +194,7 @@ class ConnectRepository
                 val result =
                     ConnectRequestManager.executeRequest(syncKey) {
                         networkCall().also { networkResult ->
+                            FirebaseAnalyticsUtil.reportCccApiFetch(analyticsEndpoint, networkResult.isSuccess)
                             networkResult.onSuccess { data ->
                                 onNetworkSuccess(data)
                                 syncPrefs.storeLastSyncTime(syncKey)
