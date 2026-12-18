@@ -162,8 +162,8 @@ class SemiCircleProgressBar
                     .filterNot { it.isGone }
                     .map { it.layOutAt(textWidth) }
             val clearance = resources.getDimension(R.dimen.semi_circle_progress_text_clearance)
-            val innerRadius = (arc.measuredWidth - arc.paddingLeft - arc.paddingRight) / 2f - arc.strokeWidth - clearance
-            val centerAboveBottom = arc.paddingBottom + arc.strokeWidth / 2f
+            val innerRadius = arc.innerRadius - clearance
+            val centerAboveBottom = arc.centerAboveBottom
             val blockHeight = textBlocks.sumOf { it.height }
             var blockTop = 0
             return textBlocks.all { textBlock ->

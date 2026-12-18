@@ -64,6 +64,14 @@ class SemiCircleArcView
                 invalidate()
             }
 
+        /** Radius of the arc's inner edge at the measured width. */
+        val innerRadius: Float
+            get() = arcRadiusFor(measuredWidth) - strokeWidth / 2f
+
+        /** How far the circle's center sits above the view's bottom edge. */
+        val centerAboveBottom: Float
+            get() = paddingBottom + strokeWidth / 2f
+
         init {
             trackPaint.strokeWidth = strokeWidth
             progressPaint.strokeWidth = strokeWidth
@@ -85,7 +93,7 @@ class SemiCircleArcView
 
                     else -> defaultWidth
                 }
-            val radius = (width - paddingLeft - paddingRight - strokeWidth) / 2f
+            val radius = arcRadiusFor(width)
             // Top half of the circle plus the rounded caps and padding.
             val height = (paddingTop + paddingBottom + strokeWidth + radius).toInt()
             setMeasuredDimension(width, resolveSize(height, heightMeasureSpec))
@@ -95,7 +103,7 @@ class SemiCircleArcView
             super.onDraw(canvas)
 
             val contentWidth = width - paddingLeft - paddingRight
-            val radius = (contentWidth - strokeWidth) / 2f
+            val radius = arcRadiusFor(width)
             val centerX = paddingLeft + contentWidth / 2f
             val top = paddingTop + strokeWidth / 2f
             arcBounds.set(centerX - radius, top, centerX + radius, top + 2 * radius)
@@ -105,6 +113,8 @@ class SemiCircleArcView
                 canvas.drawArc(arcBounds, START_ANGLE, SWEEP_ANGLE * progress, false, progressPaint)
             }
         }
+
+        private fun arcRadiusFor(viewWidth: Int) = (viewWidth - paddingLeft - paddingRight - strokeWidth) / 2f
 
         companion object {
             // Sweep clockwise from the left of the circle, over the top, to the right.
