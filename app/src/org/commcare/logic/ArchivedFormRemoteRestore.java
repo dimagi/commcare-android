@@ -81,6 +81,7 @@ public class ArchivedFormRemoteRestore {
                         break;
                     case RECOVERY_FAILURE:
                         Toast.makeText(receiver, Localization.get("sync.fail.recovery.failure"), Toast.LENGTH_LONG).show();
+                        break;
                     case ACTIONABLE_FAILURE:
                         Toast.makeText(receiver, statusAndErrorMessage.errorMessage, Toast.LENGTH_LONG).show();
                         break;
