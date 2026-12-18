@@ -226,7 +226,7 @@ class SemiCircleProgressBar
                 marginEnd = 0
                 bottomToBottom = LayoutParams.UNSET
                 topToBottom = R.id.semi_circle_arc
-                topMargin = resources.getDimensionPixelSize(R.dimen.connect_space_sm)
+                topMargin = resources.getDimensionPixelSize(R.dimen.semi_circle_progress_text_gap_below_arc)
             }
 
         private fun onValueChanged() {
