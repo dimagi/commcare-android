@@ -163,21 +163,23 @@ class SemiCircleProgressBar
                     .filterNot { it.isGone }
                     .map { it.layOutAt(textWidth) }
             val clearance = resources.getDimension(R.dimen.semi_circle_progress_text_clearance)
-            val innerRadius = arc.innerRadius - clearance
-            val centerAboveBottom = arc.centerAboveBottom
-            val blockHeight = textBlocks.sumOf { it.height }
-            var blockTop = 0
-            return textBlocks.all { textBlock ->
-                val fits =
-                    (0 until textBlock.lineCount).all { line ->
-                        val glyphs = textBlock.glyphBoundsOf(line)
-                        val rise = (blockHeight - blockTop - glyphs.top - centerAboveBottom).coerceAtLeast(0f)
-                        val halfWidth = maxOf(textWidth / 2f - glyphs.left, glyphs.right - textWidth / 2f)
-                        hypot(halfWidth, rise) <= innerRadius
-                    }
-                blockTop += textBlock.height
-                fits
+            val maxGlyphRadius = arc.innerRadius - clearance
+            val blockTops = textBlocks.runningFold(0) { top, textBlock -> top + textBlock.height }
+            val arcCenterInBlock = blockTops.last() - arc.centerAboveBottom
+            return textBlocks.zip(blockTops).all { (textBlock, blockTop) ->
+                (0 until textBlock.lineCount).all { line ->
+                    textBlock
+                        .glyphBoundsOf(line)
+                        .apply { offset(-textWidth / 2f, blockTop - arcCenterInBlock) }
+                        .staysWithin(maxGlyphRadius)
+                }
             }
+        }
+
+        private fun RectF.staysWithin(radius: Float): Boolean {
+            val farthestX = maxOf(-left, right)
+            val heightAboveCenter = (-top).coerceAtLeast(0f)
+            return hypot(farthestX, heightAboveCenter) <= radius
         }
 
         private fun TextView.layOutAt(width: Int): StaticLayout =
