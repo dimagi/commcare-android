@@ -44,6 +44,9 @@ class SemiCircleProgressBar
         private val binding =
             ViewSemiCircleProgressBarBinding.inflate(LayoutInflater.from(context), this, true)
 
+        private val textInsideArcParams = LayoutParams(binding.semiCircleTextContainer.layoutParams as LayoutParams)
+        private var textBelowArc = false
+
         var progressColor: Int
             get() = binding.semiCircleArc.progressColor
             set(value) {
@@ -139,31 +142,28 @@ class SemiCircleProgressBar
                 }
         }
 
-        private var textBelowArc = false
-        private val textInsideArcParams = LayoutParams(binding.semiCircleTextContainer.layoutParams as LayoutParams)
-
         override fun onMeasure(
             widthMeasureSpec: Int,
             heightMeasureSpec: Int,
         ) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-            val below = !textFitsInsideArc()
-            if (below != textBelowArc) {
-                textBelowArc = below
-                placeText(below)
+            val belowArc = textReachesArc()
+            if (belowArc != textBelowArc) {
+                textBelowArc = belowArc
+                placeText(belowArc)
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             }
         }
 
         /**
-         * Whether each line's ink, not its line box, stays clear of the arc's inner edge when laid out
+         * Whether any line's ink, not its line box, would reach the arc's inner edge when laid out
          * at the width it has inside the arc. That width is used wherever the text sits now, so the
          * answer doesn't change once the text has moved below the arc.
          */
-        private fun textFitsInsideArc(): Boolean {
+        private fun textReachesArc(): Boolean {
             val arc = binding.semiCircleArc
             val textWidth = arc.measuredWidth - textInsideArcParams.marginStart - textInsideArcParams.marginEnd
-            if (textWidth <= 0) return false
+            if (textWidth <= 0) return true
             val textBlocks =
                 listOf(binding.semiCircleValueText, binding.semiCircleDescriptionText)
                     .filterNot { it.isGone }
@@ -172,9 +172,9 @@ class SemiCircleProgressBar
             val maxGlyphRadius = arc.innerRadius - clearance
             val blockTops = textBlocks.runningFold(0) { top, textBlock -> top + textBlock.height }
             val arcCenterInBlock = blockTops.last() - arc.centerAboveBottom
-            return textBlocks.zip(blockTops).all { (textBlock, blockTop) ->
-                (0 until textBlock.lineCount).all { line ->
-                    textBlock
+            return textBlocks.zip(blockTops).any { (textBlock, blockTop) ->
+                (0 until textBlock.lineCount).any { line ->
+                    !textBlock
                         .glyphBoundsOf(line)
                         .apply { offset(-textWidth / 2f, blockTop - arcCenterInBlock) }
                         .staysWithin(maxGlyphRadius)
