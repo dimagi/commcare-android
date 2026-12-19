@@ -14,7 +14,7 @@ import org.commcare.android.database.connect.models.ConnectReleaseToggleRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.connect.database.ConnectAppDatabaseUtil
 import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.personalid.PersonalIdUserPreferences
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals

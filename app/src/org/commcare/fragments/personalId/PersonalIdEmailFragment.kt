@@ -19,7 +19,7 @@ import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentPersonalidEmailBinding
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalId.PersonalIdRecoveryCompleter
+import org.commcare.personalid.PersonalIdRecoveryCompleter
 import org.commcare.utils.CommCareAttemptCounter
 import org.commcare.utils.KeyboardHelper
 import org.commcare.views.dialogs.StandardAlertDialog

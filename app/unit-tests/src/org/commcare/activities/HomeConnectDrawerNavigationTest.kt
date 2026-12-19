@@ -11,7 +11,7 @@ import org.commcare.android.util.ConnectTestUtils.signInToPersonalId
 import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.navdrawer.BaseDrawerController.NavItemType
-import org.commcare.personalId.PersonalIdUnlocker
+import org.commcare.personalid.PersonalIdUnlocker
 import org.junit.Before
 import org.junit.Test
 

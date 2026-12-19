@@ -10,7 +10,7 @@ import org.commcare.connect.ConnectNavHelper
 import org.commcare.connect.ConnectOpportunityHomeState
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectJobUtils
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.startup.LandingScreen
 import org.commcare.startup.LandingStateProvider
 

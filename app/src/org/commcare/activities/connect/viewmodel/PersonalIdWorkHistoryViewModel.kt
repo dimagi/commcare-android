@@ -15,8 +15,8 @@ import org.commcare.connect.ConnectDateUtils.parseIsoDateForSorting
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.network.base.BaseApiHandler
 import org.commcare.connect.network.personalId.PersonalIdApiHandler
-import org.commcare.personalId.PersonalIdFeatureFlagChecker.Companion.isFeatureEnabled
-import org.commcare.personalId.PersonalIdFeatureFlagChecker.FeatureFlag.Companion.WORK_HISTORY_PENDING_TAB
+import org.commcare.personalid.PersonalIdFeatureFlagChecker.Companion.isFeatureEnabled
+import org.commcare.personalid.PersonalIdFeatureFlagChecker.FeatureFlag.Companion.WORK_HISTORY_PENDING_TAB
 import org.commcare.utils.MultipleAppsUtil
 import java.util.ArrayList
 

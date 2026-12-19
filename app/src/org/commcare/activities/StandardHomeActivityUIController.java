@@ -30,7 +30,7 @@ import org.commcare.connect.database.ConnectJobUtils;
 import org.commcare.connect.database.ConnectTaskUtils;
 import org.commcare.dalvik.R;
 import org.commcare.interfaces.CommCareActivityUIController;
-import org.commcare.personalId.UnlockPolicy;
+import org.commcare.personalid.UnlockPolicy;
 import org.commcare.preferences.DeveloperPreferences;
 import org.commcare.preferences.HiddenPreferences;
 import org.commcare.suite.model.Profile;

@@ -20,7 +20,7 @@ import org.commcare.connect.ConnectConstants;
 import org.commcare.connect.repository.ConnectRepository;
 import org.commcare.connect.ConnectNavHelper;
 import org.commcare.connect.PersonalIdSessionManager;
-import org.commcare.personalId.UnlockPolicy;
+import org.commcare.personalid.UnlockPolicy;
 import org.commcare.connect.database.ConnectJobUtils;
 import org.commcare.connect.database.ConnectUserDatabaseUtil;
 import org.commcare.dalvik.BuildConfig;
