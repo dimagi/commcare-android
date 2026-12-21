@@ -68,7 +68,6 @@ class ConnectLearnModuleSummaryRecordV31 :
             record.moduleIndex = oldRecord.moduleIndex
             record.lastUpdate = oldRecord.lastUpdate
             record.jobUUID = oldRecord.jobUUID
-            // Unknown until the next opportunities sync rewrites the module from the server payload.
             record.moduleId = ConnectLearnModuleSummaryRecord.UNKNOWN_MODULE_ID
             return record
         }
