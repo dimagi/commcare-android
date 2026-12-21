@@ -671,6 +671,45 @@ class PersonalIdBiometricConfigFragmentTest : BasePersonalIdBiometricConfigFragm
         assertFalse(AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY))
     }
 
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.R]) // BiometricManager.Authenticators.DEVICE_CREDENTIAL requires API 30+
+    fun `enrollment failure screen closes once PIN is set up when PIN is enough`() {
+        `when`(mockBiometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG))
+            .thenReturn(BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED)
+        `when`(mockBiometricManager.canAuthenticate(BiometricManager.Authenticators.DEVICE_CREDENTIAL))
+            .thenReturn(BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED)
+        setUpBiometricFragment()
+        callHandleFinishedPinActivity()
+        assertEquals(R.id.personalid_message_display, navController.currentDestination?.id)
+
+        `when`(mockBiometricManager.canAuthenticate(BiometricManager.Authenticators.DEVICE_CREDENTIAL))
+            .thenReturn(BiometricManager.BIOMETRIC_SUCCESS)
+        activityController.pause().resume()
+        ShadowLooper.idleMainLooper()
+
+        assertEquals(R.id.personalid_biometric_config, navController.currentDestination?.id)
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.R]) // BiometricManager.Authenticators.DEVICE_CREDENTIAL requires API 30+
+    fun `returning from settings with only PIN set up shows the enrollment failure when fingerprint is required`() {
+        `when`(mockBiometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG))
+            .thenReturn(BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED)
+        `when`(mockBiometricManager.canAuthenticate(BiometricManager.Authenticators.DEVICE_CREDENTIAL))
+            .thenReturn(BiometricManager.BIOMETRIC_SUCCESS)
+        setUpBiometricFragment(requiredLock = PersonalIdSessionData.BIOMETRIC_TYPE)
+
+        callHandleFinishedPinActivity()
+
+        verifyMessageDisplay(
+            R.string.connect_biometric_enroll_fail_title,
+            R.string.connect_biometric_enroll_fail_message,
+            isCancellable = true,
+            callingClass = ConnectConstants.PERSONALID_BIOMETRIC_ENROLL_FAIL,
+            buttonText = R.string.connect_biometric_enroll_fail_button,
+        )
+    }
+
     private fun simulateOnUiThread(action: () -> Unit) {
         activity.runOnUiThread(action)
         ShadowLooper.idleMainLooper()
