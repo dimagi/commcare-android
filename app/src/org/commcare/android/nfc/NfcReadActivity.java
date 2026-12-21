@@ -11,7 +11,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.Pair;
 
-import org.commcare.android.javarosa.IntentCallout;
+import org.commcare.android.javarosa.AndroidIntentCallout;
 import org.commcare.util.EncryptionUtils;
 
 import java.io.IOException;
@@ -113,13 +113,13 @@ public class NfcReadActivity extends NfcActivity {
     protected void setResultExtrasBundle(Intent i, boolean success) {
         Bundle responses = new Bundle();
         responses.putString("nfc_read_result", success ? "success" : "failure");
-        i.putExtra(IntentCallout.INTENT_RESULT_EXTRAS_BUNDLE, responses);
+        i.putExtra(AndroidIntentCallout.INTENT_RESULT_EXTRAS_BUNDLE, responses);
     }
 
     @Override
     protected void setResultValue(Intent i, boolean success) {
         if (success) {
-            i.putExtra(IntentCallout.INTENT_RESULT_VALUE, this.valueRead);
+            i.putExtra(AndroidIntentCallout.INTENT_RESULT_VALUE, this.valueRead);
         }
     }
 
