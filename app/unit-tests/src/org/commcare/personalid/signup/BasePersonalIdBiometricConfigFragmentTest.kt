@@ -55,11 +55,14 @@ abstract class BasePersonalIdBiometricConfigFragmentTest :
             .thenReturn(mockBiometricManager)
     }
 
-    protected fun setUpBiometricFragment(requiredLock: String = PersonalIdSessionData.PIN) {
+    protected fun setUpBiometricFragment(
+        requiredLock: String = PersonalIdSessionData.PIN,
+        demoUser: Boolean = false,
+    ) {
         val sessionData =
             PersonalIdSessionData(
                 requiredLock = requiredLock,
-                demoUser = false,
+                demoUser = demoUser,
             )
         launchFragmentForTest(sessionData, R.id.personalid_biometric_config) {
             TestablePersonalIdBiometricConfigFragment(it)
@@ -93,20 +96,30 @@ class TestablePersonalIdBiometricConfigFragment(
      * Simulates a successful biometric authentication by directly triggering the authentication callback.
      */
     fun simulateSuccessfulAuthentication() {
-        val callbackField = PersonalIdBiometricConfigFragment::class.java.getDeclaredField("biometricCallback")
-        callbackField.isAccessible = true
-        val callback = callbackField.get(this) as BiometricPrompt.AuthenticationCallback
         val result = Mockito.mock(BiometricPrompt.AuthenticationResult::class.java)
-        callback.onAuthenticationSucceeded(result)
+        getBiometricCallback().onAuthenticationSucceeded(result)
     }
 
     /**
      * Simulates a failed biometric authentication by directly triggering the authentication callback.
      */
     fun simulateFailedAuthentication() {
+        getBiometricCallback().onAuthenticationFailed()
+    }
+
+    /**
+     * Simulates an unrecoverable biometric prompt error by directly triggering the authentication callback.
+     */
+    fun simulateAuthenticationError(
+        errorCode: Int,
+        errorMessage: String,
+    ) {
+        getBiometricCallback().onAuthenticationError(errorCode, errorMessage)
+    }
+
+    private fun getBiometricCallback(): BiometricPrompt.AuthenticationCallback {
         val callbackField = PersonalIdBiometricConfigFragment::class.java.getDeclaredField("biometricCallback")
         callbackField.isAccessible = true
-        val callback = callbackField.get(this) as BiometricPrompt.AuthenticationCallback
-        callback.onAuthenticationFailed()
+        return callbackField.get(this) as BiometricPrompt.AuthenticationCallback
     }
 }
