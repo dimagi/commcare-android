@@ -31,7 +31,8 @@ import org.commcare.views.ViewUtil.showSnackBarWithOk
 import org.javarosa.core.services.Logger
 
 /**
- * Fragment that handles biometric or PIN verification for Connect ID authentication.
+ * PersonalID sign-up step that has the user set up, then confirm, the fingerprint or device PIN
+ * the server requires.
  */
 open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
     private lateinit var biometricManager: BiometricManager
