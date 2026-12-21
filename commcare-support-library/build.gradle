@@ -40,10 +40,10 @@ afterEvaluate {
 
 android {
     namespace "org.commcare.commcaresupportlibrary"
-    compileSdk 36
+    compileSdk 37
     defaultConfig {
         minSdkVersion 23
-        targetSdkVersion 35
+        targetSdk 36
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     buildTypes {
