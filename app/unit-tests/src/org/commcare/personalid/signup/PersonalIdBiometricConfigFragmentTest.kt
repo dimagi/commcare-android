@@ -11,13 +11,17 @@ import androidx.biometric.BiometricPrompt
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.PersonalIdSessionData
+import org.commcare.android.security.AndroidKeyStore
 import org.commcare.connect.ConnectConstants
 import org.commcare.dalvik.R
 import org.commcare.fragments.personalId.PersonalIdWorkflow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.BIOMETRIC_INVALIDATION_KEY
 import org.commcare.utils.BiometricsHelper
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito
@@ -644,6 +648,27 @@ class PersonalIdBiometricConfigFragmentTest : BasePersonalIdBiometricConfigFragm
         ShadowLooper.idleMainLooper()
 
         assertEquals(R.id.personalid_message_display, navController.currentDestination?.id)
+    }
+
+    @Test
+    fun `successful fingerprint authentication stores the biometric invalidation key`() {
+        AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
+
+        setUpAndClickFingerprintButton(true)
+
+        assertTrue(AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY))
+        AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.R]) // BiometricManager.Authenticators.DEVICE_CREDENTIAL requires API 30+
+    fun `successful PIN authentication without fingerprint does not store the biometric invalidation key`() {
+        AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
+
+        setUpAndClickPinButton(true)
+
+        assertEquals(R.id.personalid_otp_page, navController.currentDestination?.id)
+        assertFalse(AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY))
     }
 
     private fun simulateOnUiThread(action: () -> Unit) {
