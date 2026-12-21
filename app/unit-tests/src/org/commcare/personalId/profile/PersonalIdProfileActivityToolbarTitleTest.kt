@@ -3,7 +3,6 @@ package org.commcare.personalId.profile
 import android.app.Activity
 import android.os.Bundle
 import androidx.navigation.NavController
-import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
@@ -15,7 +14,6 @@ import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.dalvik.R
 import org.commcare.fragments.personalId.BackupCodeWorkflow
 import org.commcare.fragments.personalId.EmailWorkFlow
-import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalId.BaseNavGraphToolbarTitleTest
 import org.commcare.personalId.TitledScreen
 import org.junit.After
@@ -39,7 +37,6 @@ class PersonalIdProfileActivityToolbarTitleTest : BaseNavGraphToolbarTitleTest()
         PersonalIdMockApiServer(PersonalIdMockApiServer.CallbackMode.MAIN_LOOPER)
 
     private lateinit var connectUserDatabaseUtilMock: MockedStatic<ConnectUserDatabaseUtil>
-    private lateinit var firebaseAnalyticsUtilMock: MockedStatic<FirebaseAnalyticsUtil>
     private var activityController: ActivityController<PersonalIdProfileActivity>? = null
 
     override val graphRes = R.navigation.nav_graph_personalid_profile
@@ -69,13 +66,6 @@ class PersonalIdProfileActivityToolbarTitleTest : BaseNavGraphToolbarTitleTest()
                     false,
                 ).apply { email = EMAIL },
             )
-        firebaseAnalyticsUtilMock = Mockito.mockStatic(FirebaseAnalyticsUtil::class.java)
-        firebaseAnalyticsUtilMock
-            .`when`<NavController.OnDestinationChangedListener> {
-                FirebaseAnalyticsUtil.getNavControllerPageChangeLoggingListener()
-            }.thenReturn(
-                NavController.OnDestinationChangedListener { _: NavController, _: NavDestination, _: Bundle? -> },
-            )
         mockApiServer.start()
     }
 
@@ -83,7 +73,6 @@ class PersonalIdProfileActivityToolbarTitleTest : BaseNavGraphToolbarTitleTest()
     fun tearDown() {
         destroyActivity()
         connectUserDatabaseUtilMock.close()
-        firebaseAnalyticsUtilMock.close()
         mockApiServer.shutdown()
         ShadowPhoneAuthProvider.reset()
     }

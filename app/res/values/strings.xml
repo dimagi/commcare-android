@@ -64,7 +64,7 @@
 
     <string name="submission_notification_title">Submitting Data</string>
     <string name="submission_logs_title">Submitting CommCare Logs</string>
-    <string name="remote_form_payload_url" />
+    <string name="remote_form_payload_url" translatable="false" />
 
     <string name="about_dialog" formatted="false" cc:translatable="true">%s\n\n_Copyright 2016, Dimagi inc, All rights reserved_ \n\n---------------- \n\n__Acknowledgements:__ \n\n%sSome images in CommCare are graciously used under Creative Commons Licensing from thenounproject.com collection:\n\n* “Door” symbol by Tak Imoto \n* “Pencil” symbol by Creologica \n* “Notebook” symbol by Carlo \n* “Antenna” symbol by Dima \n* “Map Marker” symbol by P.J. Onori \n* "List" by Landan Lloyd \n* broken screen by Sam Martin from the Noun Project \n\n
 
@@ -287,6 +287,7 @@
     <string name="recovery_unable_to_claim_opportunity">Unable to claim the opportunity. Please try again or contact support.</string>
     <string name="connect_opportunity_full_claim_error">No more paid visits available. Contact your administrator.</string>
     <string name="connect_opportunity_ended_claim_error">This opportunity has ended. Contact your administrator.</string>
+    <string name="connect_opportunity_no_longer_available">This opportunity is no longer available</string>
     <string name="notification_channel_errors_description">Notifications for error messages when something breaks say on installing a CommCare app or while syncing forms with server</string>
     <string name="recovery_app_manager" cc:translatable="true">Go to App Manager</string>
     <string name="recovery_retry" cc:translatable="true">Retry Recovery</string>

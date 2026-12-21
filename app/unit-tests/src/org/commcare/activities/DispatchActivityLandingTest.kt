@@ -5,17 +5,14 @@ import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import io.mockk.every
-import io.mockk.mockkStatic
 import org.commcare.CommCareApplication
 import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.util.ActivityAssertions
 import org.commcare.android.util.ConnectTestUtils
 import org.commcare.android.util.TestAppInstaller
 import org.commcare.connect.ConnectConstants
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.dalvik.BuildConfig
 import org.commcare.google.services.analytics.AnalyticsParamValue
-import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalId.PersonalIdUnlocker
 import org.commcare.personalId.PersonalIdUserPreferences
 import org.commcare.recovery.measures.ExecuteRecoveryMeasuresActivity
@@ -24,7 +21,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
 import org.robolectric.Robolectric
 import org.robolectric.Shadows
@@ -34,21 +30,6 @@ import org.robolectric.util.ReflectionHelpers
 
 /** Where [DispatchActivity] opens the app, and that it decides once per launch rather than on every resume. */
 class DispatchActivityLandingTest : BaseHomeScreenActivityTest() {
-    @Before
-    fun stubForgottenAccountReport() {
-        mockkStatic(FirebaseAnalyticsUtil::class)
-        every { FirebaseAnalyticsUtil.reportPersonalIdAccountForgotten(any()) } returns Unit
-    }
-
-    /**
-     * Forgets the PersonalID user while the report is still stubbed. Reporting it from the base teardown
-     * starts Firebase after the app is gone, which leaves Play Services failing for every later test.
-     */
-    @After
-    fun forgetPersonalIdUser() {
-        PersonalIdSessionManager.getInstance().forgetUser("dispatch activity landing test teardown")
-    }
-
     @After
     fun forgetUnlockDecline() {
         PersonalIdUnlocker.forgetDecline()
@@ -348,7 +329,6 @@ class DispatchActivityLandingTest : BaseHomeScreenActivityTest() {
 
     @Test
     fun `a tray notification for a new opportunity opens it above the Opportunity List without the router beneath`() {
-        every { FirebaseAnalyticsUtil.reportNotificationEvent(any(), any(), any(), any()) } returns Unit
         ConnectTestUtils.signInToPersonalId(hasConnectAccess = true)
         val notificationIntent =
             Intent()

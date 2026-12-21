@@ -1,10 +1,8 @@
 package org.commcare.fragments.connect
 
-import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
-import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
 import androidx.test.core.app.ApplicationProvider
 import androidx.viewpager2.widget.ViewPager2
@@ -31,7 +29,6 @@ import org.commcare.connect.opportunityHomeSurface
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.dalvik.R
-import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.junit.After
 import org.junit.Before
 import org.robolectric.Robolectric
@@ -67,17 +64,6 @@ abstract class BaseConnectDeliveryTabTest {
 
         mockkStatic(MessageManager::class)
         every { MessageManager.retrieveMessages(any(), any()) } returns Unit
-
-        mockkStatic(FirebaseAnalyticsUtil::class)
-        every { FirebaseAnalyticsUtil.reportConnectTabChange(any(), any()) } returns Unit
-        every { FirebaseAnalyticsUtil.getNavControllerPageChangeLoggingListener() } returns
-            object : NavController.OnDestinationChangedListener {
-                override fun onDestinationChanged(
-                    controller: NavController,
-                    destination: NavDestination,
-                    arguments: Bundle?,
-                ) = Unit
-            }
 
         mockkStatic(AppUtils::class)
         every { AppUtils.isAppInstalled(any()) } returns false
