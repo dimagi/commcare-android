@@ -16,6 +16,7 @@ This is where you should add any user-visible strings today using following guid
 - All other strings that are used outside the CommCare App sandbox should not define any `cc:translatable` value as it defaults to `false`
 - Please name the strings as per the code area they are used in and group strings together as per the screen they are used in (Eg. `personalid_` and `connect_` prefixes)
 - Any PersonalId and Connect strings should be machine translated in all supported languages in the app. 
+- Translations must keep the same placeholders (`%s`, `%1$s`) as the English. `TranslationPlaceholderTest` checks this for every language
 
 ## Localization screenshots
 

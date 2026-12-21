@@ -17,6 +17,7 @@ import org.commcare.util.LogTypes;
 import org.commcare.utils.FileUtil;
 import org.javarosa.core.model.Constants;
 import org.javarosa.core.model.FormDef;
+import org.javarosa.core.model.IntentCallout;
 import org.javarosa.core.model.condition.EvaluationContext;
 import org.javarosa.core.model.condition.Recalculate;
 import org.javarosa.core.model.data.AnswerDataFactory;
@@ -25,21 +26,11 @@ import org.javarosa.core.model.data.StringData;
 import org.javarosa.core.model.instance.AbstractTreeElement;
 import org.javarosa.core.model.instance.TreeReference;
 import org.javarosa.core.services.Logger;
-import org.javarosa.core.util.externalizable.DeserializationException;
-import org.javarosa.core.util.externalizable.ExtUtil;
-import org.javarosa.core.util.externalizable.ExtWrapList;
-import org.javarosa.core.util.externalizable.ExtWrapMap;
-import org.javarosa.core.util.externalizable.ExtWrapMapPoly;
-import org.javarosa.core.util.externalizable.ExtWrapNullable;
-import org.javarosa.core.util.externalizable.Externalizable;
-import org.javarosa.core.util.externalizable.PrototypeFactory;
 import org.javarosa.xpath.XPathParseTool;
 import org.javarosa.xpath.expr.FunctionUtils;
 import org.javarosa.xpath.expr.XPathExpression;
 import org.javarosa.xpath.parser.XPathSyntaxException;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -49,23 +40,19 @@ import java.util.Hashtable;
 import java.util.Vector;
 
 /**
+ * Builds the Android Intent for an <code>odkx:intent</code> callout and writes its response
+ * into the form. The callout itself is parsed and stored by commcare-core's
+ * {@link IntentCallout}.
+ *
  * @author ctsims
  */
-public class IntentCallout implements Externalizable {
-    private static final String TAG = IntentCallout.class.getSimpleName();
-    private String className;
-    private Hashtable<String, XPathExpression> refs;
+public class AndroidIntentCallout {
+    private static final String TAG = AndroidIntentCallout.class.getSimpleName();
 
-    private Hashtable<String, Vector<TreeReference>> responseToRefMap;
-
-    private FormDef formDef;
-
-    private String type;
-    private String component;
-    private String data;
-    private String buttonLabel;
-    private String updateButtonLabel;
-    private String appearance;
+    private final IntentCallout callout;
+    private final String className;
+    private final Hashtable<String, Vector<TreeReference>> responseToRefMap;
+    private final FormDef formDef;
 
     private static final String OVERRIDE_PLAIN_TEXT_ASSUMPTION_PREFIX = "cc:xpath_key:";
 
@@ -81,35 +68,14 @@ public class IntentCallout implements Externalizable {
      */
     public static final String INTENT_EXTRA_CAN_AGGREGATE = "cc:compound_include";
 
-    public IntentCallout() {
-        // for serialization
+    public AndroidIntentCallout(IntentCallout callout, FormDef formDef) {
+        this.callout = callout;
+        this.className = callout.getClassName();
+        this.responseToRefMap = callout.getResponseToRefMap();
+        this.formDef = formDef;
     }
 
-    /**
-     * @param buttonLabel       Intent callout button text for initially calling the intent.
-     * @param updateButtonLabel Intent callout button text for re-calling the intent to update the answer
-     * @param appearance        if 'quick' then intent is automatically called when question is shown, and advanced when intent answer is received
-     */
-    public IntentCallout(String className, Hashtable<String, XPathExpression> refs,
-                         Hashtable<String, Vector<TreeReference>> responseToRefMap, String type,
-                         String component, String data, String buttonLabel,
-                         String updateButtonLabel, String appearance) {
-        this.className = className;
-        this.refs = refs;
-        this.responseToRefMap = responseToRefMap;
-        this.type = type;
-        this.component = component;
-        this.data = data;
-        this.buttonLabel = buttonLabel;
-        this.updateButtonLabel = updateButtonLabel;
-        this.appearance = appearance;
-    }
-
-    public void attachToForm(FormDef form) {
-        this.formDef = form;
-    }
-
-    private String parseData(EvaluationContext context) {
+    private static String parseData(String data, EvaluationContext context) {
         boolean overridePlainTextAssumption = data.startsWith(OVERRIDE_PLAIN_TEXT_ASSUMPTION_PREFIX);
         String dataString = data.replace(OVERRIDE_PLAIN_TEXT_ASSUMPTION_PREFIX, "");
 
@@ -125,12 +91,17 @@ public class IntentCallout implements Externalizable {
     }
 
     public Intent generate(EvaluationContext ec) {
+        String type = callout.getType();
+        String component = callout.getComponent();
+        String data = callout.getData();
+        Hashtable<String, XPathExpression> refs = callout.getRefs();
+
         Intent i = new Intent();
         if (className != null) {
             i.setAction(className);
         }
         if (data != null) {
-            String dataString = parseData(ec);
+            String dataString = parseData(data, ec);
 
             if (dataString != null && !"".equals(dataString) && type != null) {
                 // Weird hack but this call seems specifically to be needed to play video
@@ -349,42 +320,16 @@ public class IntentCallout implements Externalizable {
         }
     }
 
-    @Override
-    public void readExternal(DataInputStream in, PrototypeFactory pf) throws IOException, DeserializationException {
-        className = ExtUtil.readString(in);
-        refs = (Hashtable<String, XPathExpression>)ExtUtil.read(in, new ExtWrapMapPoly(String.class, true), pf);
-        responseToRefMap = (Hashtable<String, Vector<TreeReference>>)ExtUtil.read(in, new ExtWrapMap(String.class, new ExtWrapList(TreeReference.class)), pf);
-        appearance = (String)ExtUtil.read(in, new ExtWrapNullable(String.class), pf);
-        component = (String)ExtUtil.read(in, new ExtWrapNullable(String.class), pf);
-        buttonLabel = (String)ExtUtil.read(in, new ExtWrapNullable(String.class), pf);
-        updateButtonLabel = (String)ExtUtil.read(in, new ExtWrapNullable(String.class), pf);
-        type = (String)ExtUtil.read(in, new ExtWrapNullable(String.class), pf);
-        data = (String)ExtUtil.read(in, new ExtWrapNullable(String.class), pf);
-    }
-
-    @Override
-    public void writeExternal(DataOutputStream out) throws IOException {
-        ExtUtil.writeString(out, className);
-        ExtUtil.write(out, new ExtWrapMapPoly(refs));
-        ExtUtil.write(out, new ExtWrapMap(responseToRefMap, new ExtWrapList()));
-        ExtUtil.write(out, new ExtWrapNullable(appearance));
-        ExtUtil.write(out, new ExtWrapNullable(component));
-        ExtUtil.write(out, new ExtWrapNullable(buttonLabel));
-        ExtUtil.write(out, new ExtWrapNullable(updateButtonLabel));
-        ExtUtil.write(out, new ExtWrapNullable(type));
-        ExtUtil.write(out, new ExtWrapNullable(data));
-    }
-
     public String getButtonLabel() {
-        return buttonLabel;
+        return callout.getButtonLabel();
     }
 
     public String getUpdateButtonLabel() {
-        return updateButtonLabel;
+        return callout.getUpdateButtonLabel();
     }
 
     public String getAppearance() {
-        return appearance;
+        return callout.getAppearance();
     }
 
     public FormDef getFormDef() {
