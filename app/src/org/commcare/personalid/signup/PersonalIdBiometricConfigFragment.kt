@@ -298,6 +298,10 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
         )
     }
 
+    /**
+     * Called on return from the system's fingerprint or PIN enrollment screen. [resultCode] is
+     * ignored because that screen can report RESULT_CANCELED even after the user enrolls.
+     */
     fun handleFinishedPinActivity(
         requestCode: Int,
         resultCode: Int,
