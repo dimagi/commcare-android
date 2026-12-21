@@ -152,24 +152,16 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
         updateButtonSection(binding.connectVerifyPinContainer, binding.connectVerifyPinButton, pinButtonText)
         binding.connectVerifyOr.root.isInvisible = fingerprintButtonText == null || pinButtonText == null
 
+        if (fingerprintButtonText == null && pinButtonText == null) {
+            showNoBiometricHardwareError()
+            return
+        }
+
         val title =
             when {
-                fingerprintButtonText != null && pinButtonText != null -> {
-                    R.string.connect_verify_title
-                }
-
-                fingerprintButtonText != null -> {
-                    R.string.connect_verify_use_fingerprint_long
-                }
-
-                pinButtonText != null -> {
-                    R.string.connect_verify_use_pin_long
-                }
-
-                else -> {
-                    showNoBiometricHardwareError()
-                    return
-                }
+                fingerprintButtonText == null -> R.string.connect_verify_use_pin_long
+                pinButtonText == null -> R.string.connect_verify_use_fingerprint_long
+                else -> R.string.connect_verify_title
             }
         val message =
             when {
