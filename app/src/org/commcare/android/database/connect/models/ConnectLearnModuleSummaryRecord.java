@@ -9,6 +9,7 @@ import org.json.JSONObject;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.concurrent.TimeUnit;
 
 @Table(ConnectLearnModuleSummaryRecord.STORAGE_KEY)
 public class ConnectLearnModuleSummaryRecord extends Persisted implements Serializable {
@@ -93,7 +94,7 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
         info.name = json.getString(META_NAME);
         info.description = json.getString(META_DESCRIPTION);
         info.timeEstimateHours = json.optInt(META_ESTIMATE);
-        info.timeEstimateMinutes = json.optInt(META_ESTIMATE_MINUTES, info.timeEstimateHours * 60);
+        info.timeEstimateMinutes = json.optInt(META_ESTIMATE_MINUTES, hoursToMinutes(info.timeEstimateHours));
         info.moduleId = json.getInt(SERVER_ID);
         info.lastUpdate = new Date();
 
@@ -109,13 +110,17 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
         record.name = oldRecord.getName();
         record.description = oldRecord.getDescription();
         record.timeEstimateHours = oldRecord.getTimeEstimate();
-        record.timeEstimateMinutes = oldRecord.getTimeEstimate() * 60;
+        record.timeEstimateMinutes = hoursToMinutes(oldRecord.getTimeEstimate());
         record.jobId = oldRecord.getJobId();
         record.moduleIndex = oldRecord.getModuleIndex();
         record.lastUpdate = oldRecord.getLastUpdate();
         record.jobUUID = oldRecord.getJobUUID();
         record.moduleId = oldRecord.getModuleId();
         return record;
+    }
+
+    private static int hoursToMinutes(int hours) {
+        return (int)TimeUnit.HOURS.toMinutes(hours);
     }
 
     public void setJobId(int jobId) {
