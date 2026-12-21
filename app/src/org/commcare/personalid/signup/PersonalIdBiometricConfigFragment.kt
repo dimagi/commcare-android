@@ -107,21 +107,21 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
         val isBiometricErrMessageShowing =
             currentEntry?.destination?.id == R.id.personalid_message_display &&
                 currentEntry?.arguments?.getInt("callingClass") == ConnectConstants.PERSONALID_BIOMETRIC_ENROLL_FAIL
-        val isAnyBiometricConfigured = BiometricsHelper.isAnyBiometricConfigured(requireContext(), biometricManager)
-        val isFingerprintConfigured = BiometricsHelper.isFingerprintConfigured(requireContext(), biometricManager)
-
-        val shouldCloseErrorScreen =
-            isBiometricErrMessageShowing &&
-                isAnyBiometricConfigured &&
-                (requiredLock == PIN || (requiredLock == BIOMETRIC_TYPE && isFingerprintConfigured))
-        val shouldOpenErrorScreen =
-            fromBiometricSettingsActivity &&
-                !isBiometricErrMessageShowing &&
-                (!isAnyBiometricConfigured || (requiredLock == BIOMETRIC_TYPE && !isFingerprintConfigured))
+        val isRequiredLockConfigured =
+            if (requiredLock == PIN) {
+                BiometricsHelper.isAnyBiometricConfigured(requireContext(), biometricManager)
+            } else {
+                BiometricsHelper.isFingerprintConfigured(requireContext(), biometricManager)
+            }
 
         when {
-            shouldCloseErrorScreen -> navController.navigateUp()
-            shouldOpenErrorScreen -> showEnrollmentFailure()
+            isBiometricErrMessageShowing && isRequiredLockConfigured -> {
+                navController.navigateUp()
+            }
+
+            fromBiometricSettingsActivity && !isBiometricErrMessageShowing && !isRequiredLockConfigured -> {
+                showEnrollmentFailure()
+            }
         }
     }
 
