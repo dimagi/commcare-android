@@ -484,10 +484,16 @@
         <item quantity="one">Læringsmodul</item>
         <item quantity="other">Læringsmoduler</item>
     </plurals>
-    <plurals name="connect_opportunity_estimated_hours">
-        <item quantity="one">Estimert tid: %d time</item>
-        <item quantity="other">Estimert tid: %d timer</item>
+    <string name="connect_opportunity_estimated_time">Estimert tid: %s</string>
+    <plurals name="connect_learn_duration_hours">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d timer</item>
     </plurals>
+    <plurals name="connect_learn_duration_minutes">
+        <item quantity="one">%d minutt</item>
+        <item quantity="other">%d minutter</item>
+    </plurals>
+    <string name="connect_learn_duration_hours_minutes">%1$s og %2$s</string>
     <string name="connect_opportunity_delivery_section_title">Levering</string>
     <string name="connect_opportunity_delivery_section_subtitle">Fullfør besøk og send inn skjemaer for å motta betaling</string>
     <string name="connect_opportunity_max_visits_label">Totalt antall besøk</string>

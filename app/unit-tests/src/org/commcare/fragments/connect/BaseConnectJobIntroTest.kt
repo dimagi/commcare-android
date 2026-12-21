@@ -207,14 +207,15 @@ abstract class BaseConnectJobIntroTest {
 
     private fun modulesJson(): JSONArray =
         JSONArray().apply {
-            put(moduleJson(4882, "Infant Vaccination", 1))
-            put(moduleJson(4883, "Barriers to Vaccination", 1))
+            put(moduleJson(4882, "Infant Vaccination", 1, 50))
+            put(moduleJson(4883, "Barriers to Vaccination", 1, 15))
         }
 
     private fun moduleJson(
         id: Int,
         name: String,
         hours: Int,
+        minutes: Int,
     ): JSONObject =
         JSONObject().apply {
             put("id", id)
@@ -222,5 +223,6 @@ abstract class BaseConnectJobIntroTest {
             put("name", name)
             put("description", "Description of $name")
             put("time_estimate", hours)
+            put("time_estimate_minutes", minutes)
         }
 }

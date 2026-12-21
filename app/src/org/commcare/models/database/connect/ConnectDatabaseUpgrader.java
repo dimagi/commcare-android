@@ -25,6 +25,7 @@ import org.commcare.android.database.connect.models.ConnectJobRecordV7;
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecord;
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecordV21;
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecordV28;
+import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecordV31;
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecord;
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecordV3;
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecordV8;
@@ -214,6 +215,11 @@ public class ConnectDatabaseUpgrader {
         if (oldVersion == 30) {
             upgradeThirtyThirtyOne(db);
             oldVersion = 31;
+        }
+
+        if (oldVersion == 31) {
+            upgradeThirtyOneThirtyTwo(db);
+            oldVersion = 32;
         }
     }
 
@@ -1182,14 +1188,14 @@ public class ConnectDatabaseUpgrader {
                     ConnectLearnModuleSummaryRecordV28.class,
                     new ConcreteAndroidDbHelper(c, db));
 
-            SqlStorage<ConnectLearnModuleSummaryRecord> newStorage = new SqlStorage<>(
-                    ConnectLearnModuleSummaryRecord.STORAGE_KEY,
-                    ConnectLearnModuleSummaryRecord.class,
+            SqlStorage<ConnectLearnModuleSummaryRecordV31> newStorage = new SqlStorage<>(
+                    ConnectLearnModuleSummaryRecordV31.STORAGE_KEY,
+                    ConnectLearnModuleSummaryRecordV31.class,
                     new ConcreteAndroidDbHelper(c, db));
 
             for (ConnectLearnModuleSummaryRecordV28 oldRecord : oldStorage) {
-                ConnectLearnModuleSummaryRecord newRecord =
-                        ConnectLearnModuleSummaryRecord.fromV28(oldRecord);
+                ConnectLearnModuleSummaryRecordV31 newRecord =
+                        ConnectLearnModuleSummaryRecordV31.Companion.fromV28(oldRecord);
                 newRecord.setID(oldRecord.getID());
                 newStorage.write(newRecord);
             }
@@ -1243,6 +1249,30 @@ public class ConnectDatabaseUpgrader {
 
             for (ConnectUserRecordV30 oldRecord : oldStorage) {
                 ConnectUserRecord newRecord = ConnectUserRecord.fromV30(oldRecord);
+                newRecord.setID(oldRecord.getID());
+                newStorage.write(newRecord);
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private void upgradeThirtyOneThirtyTwo(IDatabase db) {
+        db.beginTransaction();
+        try {
+            SqlStorage<ConnectLearnModuleSummaryRecordV31> oldStorage = new SqlStorage<>(
+                    ConnectLearnModuleSummaryRecordV31.STORAGE_KEY,
+                    ConnectLearnModuleSummaryRecordV31.class,
+                    new ConcreteAndroidDbHelper(c, db));
+
+            SqlStorage<ConnectLearnModuleSummaryRecord> newStorage = new SqlStorage<>(
+                    ConnectLearnModuleSummaryRecord.STORAGE_KEY,
+                    ConnectLearnModuleSummaryRecord.class,
+                    new ConcreteAndroidDbHelper(c, db));
+
+            for (ConnectLearnModuleSummaryRecordV31 oldRecord : oldStorage) {
+                ConnectLearnModuleSummaryRecord newRecord = ConnectLearnModuleSummaryRecord.fromV31(oldRecord);
                 newRecord.setID(oldRecord.getID());
                 newStorage.write(newRecord);
             }

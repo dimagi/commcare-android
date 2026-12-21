@@ -431,6 +431,7 @@ public class FormStorageTest {
             "org.commcare.android.database.connect.models.ConnectMessagingMessageRecordV29",
             "org.commcare.android.database.connect.models.ConnectMessagingAttachmentRecord",
             "org.commcare.android.database.connect.models.ConnectUserRecordV30",
+            "org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecordV31",
             "org.javarosa.xpath.expr.XPathJsonArrayFunc",
             "org.javarosa.xpath.expr.XPathJsonObjectFunc",
             "org.javarosa.xpath.expr.XPathJsonStringifyFunc",

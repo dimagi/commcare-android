@@ -803,10 +803,16 @@
         <item quantity="one">Módulo de aprendizagem</item>
         <item quantity="other">Módulos de aprendizagem</item>
     </plurals>
-    <plurals name="connect_opportunity_estimated_hours">
-        <item quantity="one">Tempo estimado: %d hora</item>
-        <item quantity="other">Tempo estimado: %d horas</item>
+    <string name="connect_opportunity_estimated_time">Tempo estimado: %s</string>
+    <plurals name="connect_learn_duration_hours">
+        <item quantity="one">%d hora</item>
+        <item quantity="other">%d horas</item>
     </plurals>
+    <plurals name="connect_learn_duration_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <string name="connect_learn_duration_hours_minutes">%1$s e %2$s</string>
     <string name="connect_opportunity_delivery_section_title">Entrega</string>
     <string name="connect_opportunity_delivery_section_subtitle">Conclua as visitas e envie formulários para receber o pagamento</string>
     <string name="connect_opportunity_max_visits_label">Total de visitas</string>

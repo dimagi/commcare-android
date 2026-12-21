@@ -8,6 +8,7 @@ import org.commcare.AppUtils
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecord
 import org.commcare.connect.ConnectDateUtils
+import org.commcare.connect.learn.LearnTimeEstimateFormatter
 import org.commcare.connect.viewmodel.AppInstallState
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ViewConnectLearnProgressBinding
@@ -134,11 +135,7 @@ class ConnectLearnProgressView
                     ),
                 title = "${modules.indexOf(module) + 1}. ${module.name}",
                 subtitle =
-                    resources.getQuantityString(
-                        R.plurals.connect_opportunity_estimated_hours,
-                        module.timeEstimate,
-                        module.timeEstimate,
-                    ),
+                    LearnTimeEstimateFormatter.formatEstimatedTime(resources, module.timeEstimateMinutes),
             )
         }
 

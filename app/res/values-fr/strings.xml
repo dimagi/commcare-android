@@ -801,10 +801,16 @@ License.
         <item quantity="one">Module d\'apprentissage</item>
         <item quantity="other">Modules d\'apprentissage</item>
     </plurals>
-    <plurals name="connect_opportunity_estimated_hours">
-        <item quantity="one">Temps estimé : %d heure</item>
-        <item quantity="other">Temps estimé : %d heures</item>
+    <string name="connect_opportunity_estimated_time">Temps estimé : %s</string>
+    <plurals name="connect_learn_duration_hours">
+        <item quantity="one">%d heure</item>
+        <item quantity="other">%d heures</item>
     </plurals>
+    <plurals name="connect_learn_duration_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="connect_learn_duration_hours_minutes">%1$s %2$s</string>
     <string name="connect_opportunity_delivery_section_title">Prestation</string>
     <string name="connect_opportunity_delivery_section_subtitle">Effectuez les visites et soumettez les formulaires pour recevoir le paiement</string>
     <string name="connect_opportunity_max_visits_label">Visites totales</string>

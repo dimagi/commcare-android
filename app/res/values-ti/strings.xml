@@ -785,10 +785,16 @@
         <item quantity="one">ናይ ትምህርቲ ሞጁል</item>
         <item quantity="other">ናይ ትምህርቲ ሞጁላት</item>
     </plurals>
-    <plurals name="connect_opportunity_estimated_hours">
-        <item quantity="one">ግምታዊ ግዜ፦ %d ሰዓት</item>
-        <item quantity="other">ግምታዊ ግዜ፦ %d ሰዓታት</item>
+    <string name="connect_opportunity_estimated_time">ግምታዊ ግዜ፦ %s</string>
+    <plurals name="connect_learn_duration_hours">
+        <item quantity="one">%d ሰዓት</item>
+        <item quantity="other">%d ሰዓታት</item>
     </plurals>
+    <plurals name="connect_learn_duration_minutes">
+        <item quantity="one">%d ደቒቕ</item>
+        <item quantity="other">%d ደቓይቕ</item>
+    </plurals>
+    <string name="connect_learn_duration_hours_minutes">%1$s %2$s</string>
     <string name="connect_opportunity_delivery_section_title">ኣገልግሎት</string>
     <string name="connect_opportunity_delivery_section_subtitle">ምብጻሓት ወድእ እሞ ክፍሊት ንምርካብ ቅጥዕታት ኣቕርብ</string>
     <string name="connect_opportunity_max_visits_label">ጠቅላላ ምብጻሕ</string>

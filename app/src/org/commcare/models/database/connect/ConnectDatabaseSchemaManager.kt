@@ -59,8 +59,9 @@ object ConnectDatabaseSchemaManager {
      *         connect_messaging_attachment table (ConnectMessagingAttachmentRecord)
      * V.31 - Added demographic fields (gender, dateOfBirth, languages, education, chwExperience,
      *         techProficiency) to ConnectUserRecord
+     * V.32 - Added timeEstimateMinutes to ConnectLearnModuleSummaryRecord
      */
-    const val DB_VERSION_CONNECT = 31
+    const val DB_VERSION_CONNECT = 32
 
     @JvmStatic
     fun initializeSchema(database: IDatabase) {

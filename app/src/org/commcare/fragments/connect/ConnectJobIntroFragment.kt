@@ -17,6 +17,7 @@ import org.commcare.connect.ConnectOpportunityHomeFragmentDirections
 import org.commcare.connect.ConnectOpportunityNavigator
 import org.commcare.connect.ConnectOpportunitySurface
 import org.commcare.connect.database.ConnectJobUtils
+import org.commcare.connect.learn.LearnTimeEstimateFormatter
 import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.connect.repository.DataState
 import org.commcare.connect.viewmodel.AppInstallState
@@ -164,7 +165,7 @@ class ConnectJobIntroFragment :
 
     private fun populateLearnCard() {
         val modules = job.learnAppInfo.learnModules
-        val totalHours = modules.sumOf { it.timeEstimate }
+        val totalMinutes = modules.sumOf { it.timeEstimateMinutes }
 
         binding.cardLearnModules.valueText = modules.size.toString()
         binding.cardLearnModules.titleText =
@@ -173,11 +174,7 @@ class ConnectJobIntroFragment :
                 modules.size,
             )
         binding.cardLearnModules.subtitleText =
-            resources.getQuantityString(
-                R.plurals.connect_opportunity_estimated_hours,
-                totalHours,
-                totalHours,
-            )
+            LearnTimeEstimateFormatter.formatEstimatedTime(resources, totalMinutes)
         binding.cardLearnModules.onCardClick = {
             navigateFromOpportunityHost(
                 ConnectOpportunityHomeFragmentDirections

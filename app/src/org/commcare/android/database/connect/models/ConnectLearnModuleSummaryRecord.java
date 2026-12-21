@@ -22,6 +22,7 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
     public static final String META_NAME = "name";
     public static final String META_DESCRIPTION = "description";
     public static final String META_ESTIMATE = "time_estimate";
+    public static final String META_ESTIMATE_MINUTES = "time_estimate_minutes";
     public static final String META_JOB_ID = "job_id";
     public static final String META_INDEX = "module_index";
 
@@ -78,6 +79,9 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
     @MetaField(META_MODULE_ID)
     private int moduleId;
 
+    @Persisting(10)
+    private int timeEstimateMinutes;
+
     public ConnectLearnModuleSummaryRecord() {
 
     }
@@ -89,6 +93,7 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
         info.name = json.getString(META_NAME);
         info.description = json.getString(META_DESCRIPTION);
         info.timeEstimate = json.getInt(META_ESTIMATE);
+        info.timeEstimateMinutes = json.optInt(META_ESTIMATE_MINUTES, info.timeEstimate * 60);
         info.moduleId = json.getInt(SERVER_ID);
         info.lastUpdate = new Date();
 
@@ -98,18 +103,18 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
         return info;
     }
 
-    public static ConnectLearnModuleSummaryRecord fromV28(ConnectLearnModuleSummaryRecordV28 oldRecord) {
+    public static ConnectLearnModuleSummaryRecord fromV31(ConnectLearnModuleSummaryRecordV31 oldRecord) {
         ConnectLearnModuleSummaryRecord record = new ConnectLearnModuleSummaryRecord();
         record.slug = oldRecord.getSlug();
         record.name = oldRecord.getName();
         record.description = oldRecord.getDescription();
         record.timeEstimate = oldRecord.getTimeEstimate();
+        record.timeEstimateMinutes = oldRecord.getTimeEstimate() * 60;
         record.jobId = oldRecord.getJobId();
         record.moduleIndex = oldRecord.getModuleIndex();
         record.lastUpdate = oldRecord.getLastUpdate();
         record.jobUUID = oldRecord.getJobUUID();
-        // Unknown until the next opportunities sync rewrites the module from the server payload.
-        record.moduleId = UNKNOWN_MODULE_ID;
+        record.moduleId = oldRecord.getModuleId();
         return record;
     }
 
@@ -135,6 +140,10 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
 
     public int getTimeEstimate() {
         return timeEstimate;
+    }
+
+    public int getTimeEstimateMinutes() {
+        return timeEstimateMinutes;
     }
 
     public void setLastUpdate(Date lastUpdate) {
