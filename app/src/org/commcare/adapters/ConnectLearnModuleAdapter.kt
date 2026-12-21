@@ -4,7 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecord
-import org.commcare.connect.learn.LearnTimeEstimateFormatter
+import org.commcare.connect.ConnectDateUtils
 import org.commcare.dalvik.databinding.ItemConnectLearnModuleBinding
 
 class ConnectLearnModuleAdapter(
@@ -36,7 +36,7 @@ class ConnectLearnModuleAdapter(
         with(holder.binding) {
             tvModuleName.text = "${position + 1}. ${module.name}"
             tvModuleEstimate.text =
-                LearnTimeEstimateFormatter.formatEstimatedTime(context.resources, module.timeEstimateMinutes)
+                ConnectDateUtils.formatEstimatedTime(context.resources, module.timeEstimateMinutes)
         }
     }
 

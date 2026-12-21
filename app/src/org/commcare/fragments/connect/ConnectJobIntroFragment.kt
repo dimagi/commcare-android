@@ -17,7 +17,6 @@ import org.commcare.connect.ConnectOpportunityHomeFragmentDirections
 import org.commcare.connect.ConnectOpportunityNavigator
 import org.commcare.connect.ConnectOpportunitySurface
 import org.commcare.connect.database.ConnectJobUtils
-import org.commcare.connect.learn.LearnTimeEstimateFormatter
 import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.connect.repository.DataState
 import org.commcare.connect.viewmodel.AppInstallState
@@ -174,7 +173,7 @@ class ConnectJobIntroFragment :
                 modules.size,
             )
         binding.cardLearnModules.subtitleText =
-            LearnTimeEstimateFormatter.formatEstimatedTime(resources, totalMinutes)
+            ConnectDateUtils.formatEstimatedTime(resources, totalMinutes)
         binding.cardLearnModules.onCardClick = {
             navigateFromOpportunityHost(
                 ConnectOpportunityHomeFragmentDirections
