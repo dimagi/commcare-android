@@ -16,6 +16,8 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.RecordedRequest
 import org.commcare.CommCareTestApplication
 import org.commcare.dalvik.R
+import org.commcare.google.services.analytics.AnalyticsParamValue
+import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.views.BottomSheetListPicker
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -26,6 +28,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.Mockito
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.util.ReflectionHelpers
@@ -283,6 +286,55 @@ class PersonalIdProfileEditFragmentDemographicsTest : BasePersonalIdProfileTest(
         assertNull(user.gender)
         assertEquals(R.id.personalid_profile_edit_fragment, currentDestinationId())
         assertTrue(saveButton().isEnabled)
+    }
+
+    @Test
+    fun `a successful save reports demographics updated with the filled field count`() {
+        chooseOption(R.id.profile_gender_dropdown, 0)
+        chooseOption(R.id.profile_education_dropdown, 1)
+
+        saveWithResponse(200)
+
+        firebaseAnalyticsUtilMock.verify {
+            FirebaseAnalyticsUtil.reportPersonalIdProfileAction(
+                AnalyticsParamValue.MANAGE_PROFILE_ACTION_DEMOGRAPHICS_UPDATED,
+                AnalyticsParamValue.MANAGE_PROFILE_OUTCOME_SUCCESS,
+                2,
+            )
+        }
+    }
+
+    @Test
+    fun `a failed save reports demographics updated without a count`() {
+        chooseOption(R.id.profile_gender_dropdown, 0)
+
+        saveWithResponse(500)
+
+        firebaseAnalyticsUtilMock.verify {
+            FirebaseAnalyticsUtil.reportPersonalIdProfileAction(
+                AnalyticsParamValue.MANAGE_PROFILE_ACTION_DEMOGRAPHICS_UPDATED,
+                AnalyticsParamValue.MANAGE_PROFILE_OUTCOME_FAILURE,
+                null,
+            )
+        }
+    }
+
+    @Test
+    fun `saving only a name change does not report demographics updated`() {
+        onUiThread { view<TextInputEditText>(R.id.profile_name_edit_text).setText("Grace Hopper") }
+
+        saveWithResponse(200)
+
+        firebaseAnalyticsUtilMock.verify(
+            {
+                FirebaseAnalyticsUtil.reportPersonalIdProfileAction(
+                    Mockito.eq(AnalyticsParamValue.MANAGE_PROFILE_ACTION_DEMOGRAPHICS_UPDATED),
+                    Mockito.anyString(),
+                    Mockito.any(),
+                )
+            },
+            Mockito.never(),
+        )
     }
 
     @Test

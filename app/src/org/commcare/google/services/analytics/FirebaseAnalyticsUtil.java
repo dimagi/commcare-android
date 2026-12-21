@@ -1,5 +1,6 @@
 package org.commcare.google.services.analytics;
 
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.text.TextUtils;
@@ -684,11 +685,15 @@ public class FirebaseAnalyticsUtil {
         reportEvent(CCAnalyticsEvent.PERSONAL_ID_ACCOUNT_FORGOTTEN, b);
     }
 
-    public static void reportPersonalIdProfileAction(String action, @Nullable String outcome) {
+    public static void reportPersonalIdProfileAction(String action, @Nullable String outcome,
+            @Nullable Integer filledDemographicFieldCount) {
         Bundle params = new Bundle();
         params.putString(CCAnalyticsParam.MANAGE_PROFILE_ACTION, action);
         if (outcome != null) {
             params.putString(CCAnalyticsParam.MANAGE_PROFILE_OUTCOME, outcome);
+        }
+        if (filledDemographicFieldCount != null) {
+            params.putLong(CCAnalyticsParam.MANAGE_PROFILE_DEMOGRAPHIC_FIELDS_FILLED, filledDemographicFieldCount);
         }
         reportEvent(CCAnalyticsEvent.PERSONAL_ID_MANAGE_PROFILE_ACTION, params);
     }
@@ -733,12 +738,66 @@ public class FirebaseAnalyticsUtil {
         reportEvent(CCAnalyticsEvent.PERSONAL_ID_ACCOUNT_SECURITY_ACTION, params);
     }
 
+    /**
+     * Whether this device's WebView supports profiles and can show message cards, reported once per
+     * device (see ConnectMessageCardSupportReport).
+     */
+    public static void reportMessageCardDeviceSupport(boolean multiProfile, boolean cardsSupported,
+                                                      String webViewProvider, String webViewMajorVersion) {
+        Bundle params = new Bundle();
+        params.putString(CCAnalyticsParam.WEBVIEW_MULTI_PROFILE, String.valueOf(multiProfile));
+        params.putString(CCAnalyticsParam.MESSAGE_CARDS_SUPPORTED, String.valueOf(cardsSupported));
+        params.putString(CCAnalyticsParam.WEBVIEW_PROVIDER, webViewProvider);
+        params.putString(CCAnalyticsParam.WEBVIEW_MAJOR_VERSION, webViewMajorVersion);
+        params.putString(CCAnalyticsParam.ANDROID_SDK, String.valueOf(Build.VERSION.SDK_INT));
+        reportEvent(CCAnalyticsEvent.MESSAGE_CARD_DEVICE_SUPPORT, params);
+    }
+
     public static void reportUserPromptEvent(String type, String action, String info) {
         Bundle params = new Bundle();
         params.putString(CCAnalyticsParam.USER_PROMPT_TYPE, type);
         params.putString(CCAnalyticsParam.USER_PROMPT_ACTION, action);
         params.putString(CCAnalyticsParam.USER_PROMPT_INFO, info);
         reportEvent(CCAnalyticsEvent.USER_PROMPT, params);
+    }
+
+    public static void reportDemographicPromptShown(String stage) {
+        reportUserPromptEvent(AnalyticsParamValue.USER_PROMPT_TYPE_DEMOGRAPHIC_PROFILE,
+                AnalyticsParamValue.USER_PROMPT_ACTION_SHOWN, stage);
+    }
+
+    public static void reportDemographicPromptDeclined(String stage) {
+        reportUserPromptEvent(AnalyticsParamValue.USER_PROMPT_TYPE_DEMOGRAPHIC_PROFILE,
+                AnalyticsParamValue.USER_PROMPT_ACTION_SKIP, stage);
+    }
+
+    public static void reportDemographicPromptCompleteTapped(String stage) {
+        reportUserPromptEvent(AnalyticsParamValue.USER_PROMPT_TYPE_DEMOGRAPHIC_PROFILE,
+                AnalyticsParamValue.USER_PROMPT_ACTION_ACCEPT, stage);
+    }
+
+    /**
+     * Reports how one PersonalID unlock prompt ended, with the time it was open.
+     * {@code failureReason} is null when the unlock succeeded.
+     */
+    public static void reportPersonalIdUnlockResult(
+            String source,
+            @Nullable String failureReason,
+            long durationMs
+    ) {
+        Bundle params = new Bundle();
+        params.putString(CCAnalyticsParam.UNLOCK_SOURCE, source);
+        params.putString(
+                CCAnalyticsParam.UNLOCK_OUTCOME,
+                failureReason == null
+                        ? AnalyticsParamValue.UNLOCK_OUTCOME_SUCCESS
+                        : AnalyticsParamValue.UNLOCK_OUTCOME_FAILURE
+        );
+        if (failureReason != null) {
+            params.putString(CCAnalyticsParam.REASON, failureReason);
+        }
+        params.putLong(CCAnalyticsParam.UNLOCK_DURATION_MS, durationMs);
+        reportEvent(CCAnalyticsEvent.PERSONAL_ID_UNLOCK_RESULT, params);
     }
 
     public static void reportPersonalIDMessageSent() {

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Height probe</title>
+</head>
+<body style="margin: 0">
+<!-- Exactly 300 CSS pixels tall, so the app's first height report is known in advance -->
+<div style="height: 300px; background: #e0f2fe"></div>
+<script>
+"use strict";
+window.__probe = { done: true, height: document.documentElement.getBoundingClientRect().height };
+</script>
+</body>
+</html>

@@ -80,6 +80,13 @@ class ConnectMessagingChannelPreviewTest {
         assertEquals(context.getString(R.string.connect_messaging_preview_update_app), previewText())
     }
 
+    @Test
+    fun `message in a format this app does not know is previewed as needing an update`() {
+        storeRichMessage(content = "Placeholder from the server", richText = null, format = "card-quiz")
+
+        assertEquals(context.getString(R.string.connect_messaging_preview_update_app), previewText())
+    }
+
     private fun previewText() =
         ConnectMessagingDatabaseHelper
             .getMessagingChannels(context)
@@ -91,6 +98,7 @@ class ConnectMessagingChannelPreviewTest {
         content: String,
         richText: String?,
         version: Int = 2,
+        format: String? = null,
     ) {
         val json =
             JSONObject(
@@ -101,6 +109,7 @@ class ConnectMessagingChannelPreviewTest {
                     content = content,
                     version = version,
                     richText = richText,
+                    format = format,
                 ),
             )
         val message = ConnectMessagingMessageRecord.fromJson(json, listOf(channel))!!

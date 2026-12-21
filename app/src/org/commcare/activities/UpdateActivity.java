@@ -12,9 +12,6 @@ import android.widget.Toast;
 
 import org.commcare.CommCareApplication;
 import org.commcare.android.logging.ReportingUtils;
-import org.commcare.android.nsd.MicroNode;
-import org.commcare.android.nsd.NSDDiscoveryTools;
-import org.commcare.android.nsd.NsdServiceListener;
 import org.commcare.dalvik.BuildConfig;
 import org.commcare.dalvik.R;
 import org.commcare.engine.resource.AppInstallStatus;
@@ -66,7 +63,7 @@ import androidx.work.WorkManager;
  * @author Phillip Mates (pmates@dimagi.com)
  */
 public class UpdateActivity extends CommCareActivity<UpdateActivity>
-        implements TaskListener<Integer, ResultAndError<AppInstallStatus>>, WithUIController, NsdServiceListener {
+        implements TaskListener<Integer, ResultAndError<AppInstallStatus>>, WithUIController {
 
     public static final String KEY_PROCEED_AUTOMATICALLY = "proceed-automatically";
     public static final String KEY_PRE_UPDATE_SYNC_SUCCEED = "pre-update-sync-succeed";
@@ -74,7 +71,6 @@ public class UpdateActivity extends CommCareActivity<UpdateActivity>
     // Options menu codes
     public static final int MENU_UPDATE_TARGET_OPTIONS = Menu.FIRST;
     public static final int MENU_UPDATE_FROM_CCZ = Menu.FIRST + 1;
-    public static final int MENU_UPDATE_FROM_HUB = Menu.FIRST + 2;
 
     // Activity request codes
     private static final int OFFLINE_UPDATE = 0;
@@ -96,8 +92,6 @@ public class UpdateActivity extends CommCareActivity<UpdateActivity>
     private boolean proceedAutomatically;
     private boolean isLocalUpdate;
     private String offlineUpdateRef;
-
-    private MicroNode.AppManifest hubAppRecord;
 
     public static boolean sBlockedUpdateWorkflowInProgress = false;
 
@@ -204,8 +198,6 @@ public class UpdateActivity extends CommCareActivity<UpdateActivity>
     protected void onResume() {
         super.onResume();
 
-        NSDDiscoveryTools.registerForNsdServices(this, this);
-
         if (!ConnectivityStatus.isNetworkAvailable(this)) {
             // If we've already downloaded an update but the network isn't available, show the update to user.
             if (ResourceInstallUtils.isUpdateReadyToInstall()) {
@@ -222,12 +214,6 @@ public class UpdateActivity extends CommCareActivity<UpdateActivity>
         } else {
             setUiFromTask();
         }
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        NSDDiscoveryTools.unregisterForNsdServices(this);
     }
 
     private void setUiFromTask() {
@@ -397,10 +383,6 @@ public class UpdateActivity extends CommCareActivity<UpdateActivity>
         }
 
         String profileRef;
-        if (hubAppRecord != null && offlineUpdateRef != null) {
-            updateTask.setLocalAuthority();
-        }
-
         if (offlineUpdateRef != null) {
             profileRef = offlineUpdateRef;
             offlineUpdateRef = null;
@@ -604,7 +586,6 @@ public class UpdateActivity extends CommCareActivity<UpdateActivity>
         super.onCreateOptionsMenu(menu);
         menu.add(0, MENU_UPDATE_TARGET_OPTIONS, 0, Localization.get("menu.update.options"));
         menu.add(0, MENU_UPDATE_FROM_CCZ, 1, Localization.get("menu.update.from.ccz"));
-        menu.add(0, MENU_UPDATE_FROM_HUB, 2, Localization.get("menu.update.from.hub"));
         return true;
     }
 
@@ -615,7 +596,6 @@ public class UpdateActivity extends CommCareActivity<UpdateActivity>
                 DeveloperPreferences.shouldShowUpdateOptionsSetting());
         menu.findItem(MENU_UPDATE_FROM_CCZ).setVisible(BuildConfig.DEBUG ||
                 !getIntent().getBooleanExtra(AppManagerActivity.KEY_LAUNCH_FROM_MANAGER, false));
-        menu.findItem(MENU_UPDATE_FROM_HUB).setVisible(hubAppRecord != null);
         return true;
     }
 
@@ -628,18 +608,10 @@ public class UpdateActivity extends CommCareActivity<UpdateActivity>
                 i.putExtra(InstallArchiveActivity.FROM_UPDATE, true);
                 startActivityForResult(i, OFFLINE_UPDATE);
                 return true;
-            case MENU_UPDATE_FROM_HUB:
-                triggerLocalHubUpdate();
-                return true;
             case MENU_UPDATE_TARGET_OPTIONS:
                 showUpdateTargetChoiceDialog();
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    private void triggerLocalHubUpdate() {
-        offlineUpdateRef = hubAppRecord.getLocalUrl();
-        this.startUpdateCheck();
     }
 
     private void showUpdateTargetChoiceDialog() {
@@ -688,30 +660,6 @@ public class UpdateActivity extends CommCareActivity<UpdateActivity>
                     }
                 }
                 break;
-        }
-    }
-
-
-    private void notifyLocalUpdatePathAvailable(MicroNode.AppManifest hubAppRecord) {
-        this.hubAppRecord = hubAppRecord;
-        this.rebuildOptionsMenu();
-    }
-
-
-    @Override
-    public synchronized void onMicronodeDiscovery() {
-        //If we aren't staged, don't go down this road
-        if (CommCareApplication.instance().getCurrentApp() == null) {
-            return;
-        }
-
-        String appId = CommCareApplication.instance().getCurrentApp().getUniqueId();
-
-        for (MicroNode node : NSDDiscoveryTools.getAvailableMicronodes()) {
-            final MicroNode.AppManifest appManifest = node.getManifestForAppId(appId);
-            if (appManifest != null) {
-                runOnUiThread(() -> notifyLocalUpdatePathAvailable(appManifest));
-            }
         }
     }
 

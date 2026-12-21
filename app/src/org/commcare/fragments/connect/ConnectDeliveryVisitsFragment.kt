@@ -11,6 +11,7 @@ import org.commcare.connect.ConnectOpportunityNavigator
 import org.commcare.dalvik.databinding.FragmentConnectDeliveryVisitsBinding
 import org.commcare.fragments.RefreshableTab
 import org.commcare.models.connect.ConnectDeliveryDetails
+import org.commcare.models.connect.ConnectDeliveryVisitStatusCounts
 
 /**
  * Visits tab of a delivery opportunity: one card per payment unit, each opening that unit's visit
@@ -39,22 +40,17 @@ class ConnectDeliveryVisitsFragment :
     }
 
     private fun deliveryProgress(): List<ConnectDeliveryDetails> {
-        val approvedCounts =
-            job.deliveries
-                .filter { APPROVED_STATUS.equals(it.status, ignoreCase = true) }
-                .groupingBy { it.slugUUID }
-                .eachCount()
+        val deliveriesByPaymentUnit = job.deliveries.groupBy { it.slugUUID }
+        val paymentUnitsAtLimit = job.paymentUnitsAtLimit
 
         return job.paymentUnitsByMostRecentVisit.map { unit ->
-            val approved = approvedCounts[unit.unitUUID] ?: 0
+            val deliveries = deliveriesByPaymentUnit[unit.unitUUID].orEmpty()
             ConnectDeliveryDetails(
                 unitUUID = unit.unitUUID,
                 deliveryName = unit.name,
-                approvedCount = approved,
-                pendingCount = unit.maxTotal - approved,
-                totalAmount = job.getMoneyString(approved * unit.amount),
-                remainingDays = job.daysRemaining,
-                approvedPercentage = if (unit.maxTotal > 0) approved.toDouble() / unit.maxTotal * 100 else 0.0,
+                visitCounts = ConnectDeliveryVisitStatusCounts.countVisits(deliveries),
+                maxTotal = unit.maxTotal,
+                isLimitReached = unit.unitUUID in paymentUnitsAtLimit,
             )
         }
     }
@@ -73,8 +69,6 @@ class ConnectDeliveryVisitsFragment :
     ): FragmentConnectDeliveryVisitsBinding = FragmentConnectDeliveryVisitsBinding.inflate(inflater, container, false)
 
     companion object {
-        private const val APPROVED_STATUS = "approved"
-
         fun newInstance() = ConnectDeliveryVisitsFragment()
     }
 }

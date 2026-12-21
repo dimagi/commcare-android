@@ -3,9 +3,10 @@ package org.commcare.models.connect
 data class ConnectDeliveryDetails(
     val unitUUID: String,
     val deliveryName: String,
-    val approvedCount: Int,
-    val pendingCount: Int,
-    val totalAmount: String,
-    val remainingDays: Int,
-    val approvedPercentage: Double,
-)
+    val visitCounts: ConnectDeliveryVisitStatusCounts,
+    val maxTotal: Int,
+    val isLimitReached: Boolean,
+) {
+    val hasLimit: Boolean
+        get() = maxTotal > 0
+}

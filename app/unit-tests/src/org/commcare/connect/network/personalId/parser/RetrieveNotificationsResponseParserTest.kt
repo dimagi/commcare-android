@@ -362,6 +362,19 @@ class RetrieveNotificationsResponseParserTest {
     }
 
     @Test
+    fun `version 2 message with a null format is stored with no format`() {
+        val notification =
+            JSONObject(
+                NotificationTestUtil.createRichMessagingNotification("msg_001", "message_001", "channel_001", content = "Plain text"),
+            ).put("format", JSONObject.NULL)
+
+        val message = parseMessages(notification.toString()).messages.single()
+
+        assertNull(message.format)
+        assertFalse(message.needsAppUpdate())
+    }
+
+    @Test
     fun `version 2 message with an empty rich text field shows no text rather than its content`() {
         val notification =
             JSONObject(

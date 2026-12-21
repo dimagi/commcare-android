@@ -47,7 +47,7 @@ public class ConnectMessagingDatabaseHelper {
 
             if (lastMessage != null && channel.getConsented()) {
                 String trimmed;
-                if (lastMessage.isUnsupportedVersion()) {
+                if (lastMessage.needsAppUpdate()) {
                     trimmed = context.getString(R.string.connect_messaging_preview_update_app);
                 } else if (isAwaitingDownload(lastMessage)) {
                     trimmed = context.getString(R.string.connect_messaging_preview_pending_download);

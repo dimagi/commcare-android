@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Endless loop</title>
+<style>
+  :root { color-scheme: light; font: 15px/1.4 system-ui, -apple-system, Roboto, sans-serif; color: #1f2933; }
+  body { margin: 0; }
+  .card { background: #fff; border-radius: 10px; padding: 12px; }
+  h1 { font-size: 1.05rem; margin: 0; }
+  .countdown { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: #fef3c7; font-weight: 600; }
+  .sub { color: #52606d; font-size: 0.85rem; margin: 0; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Endless loop</h1>
+  <p class="countdown" id="countdown">This card stops responding in 2 seconds.</p>
+  <p class="sub">Android 10 or later: the app should replace it with "This content stopped working", keep running, and not
+    load it again until the app restarts. Android 8 and 9 have no hook for this: the card freezes, along with any other
+    WebView in the app.</p>
+</div>
+<script>
+"use strict";
+(() => {
+  const countdown = document.getElementById("countdown");
+  let seconds = 2;
+  const tick = setInterval(() => {
+    seconds -= 1;
+    if (seconds > 0) {
+      countdown.textContent = "This card stops responding in " + seconds + " second" + (seconds === 1 ? "" : "s") + ".";
+      return;
+    }
+    clearInterval(tick);
+    countdown.textContent = "Not responding now.";
+    // Let that text paint before the loop starts
+    requestAnimationFrame(() => setTimeout(() => { for (;;) { /* never returns */ } }, 50));
+  }, 1000);
+})();
+</script>
+</body>
+</html>

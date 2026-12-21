@@ -12,9 +12,7 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.button.MaterialButton
-import io.mockk.Runs
 import io.mockk.every
-import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
@@ -47,7 +45,6 @@ import org.commcare.connect.viewmodel.ConnectAppInstallViewModel
 import org.commcare.connect.viewmodel.ConnectLearningProgressViewModel
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
-import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.commcare.views.connect.ConnectSuccessFailureCard
 import org.commcare.views.connect.ConnectSyncStatusCard
@@ -102,11 +99,6 @@ class ConnectLearningProgressFragmentTest {
 
         mockkStatic(MessageManager::class)
         every { MessageManager.retrieveMessages(any(), any()) } returns Unit
-
-        mockkStatic(FirebaseAnalyticsUtil::class)
-        every { FirebaseAnalyticsUtil.getNavControllerPageChangeLoggingListener() } returns mockk(relaxed = true)
-        every { FirebaseAnalyticsUtil.reportCccApiClaimJob(any()) } just Runs
-        every { FirebaseAnalyticsUtil.reportCccApiLearnProgress(any()) } just Runs
 
         mockkStatic(AppUtils::class)
         every { AppUtils.isAppInstalled(any()) } returns false

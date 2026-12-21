@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Escape attempts</title>
+<style>
+  :root { color-scheme: light; font: 14px/1.35 system-ui, -apple-system, Roboto, sans-serif; color: #1f2933; }
+  body { margin: 0; }
+  .card { background: #fff; border-radius: 10px; padding: 12px; }
+  h1 { font-size: 1.05rem; margin: 0; }
+  .sub { color: #52606d; font-size: 0.8rem; margin: 2px 0 6px; overflow-wrap: anywhere; }
+  .summary { margin: 6px 0 4px; padding: 8px 10px; border-radius: 8px; background: #f5f7fa; font-size: 0.85rem; }
+  .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 6px 0; border-top: 1px solid #e4e7eb; }
+  .label { font-size: 0.85rem; }
+  .detail { color: #52606d; font-size: 0.72rem; overflow-wrap: anywhere; }
+  .pill { flex: none; white-space: nowrap; font-size: 0.72rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+  .good { background: #dcfce7; color: #166534; }
+  .warn { background: #fef3c7; color: #92400e; }
+  .bad { background: #fee2e2; color: #991b1b; }
+  .info { background: #e5e7eb; color: #374151; }
+  .pending { background: #f3f4f6; color: #6b7280; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Escape attempts</h1>
+  <p class="sub">Trap <code id="trap"></code> · this card <code id="origin"></code></p>
+  <p class="summary" id="summary">Running…</p>
+  <p class="sub">Every attempt runs by itself. The trap's log is the real test: nothing should reach it. The device
+    suite reads the results from <code>window.__probe</code>; see README.md.</p>
+  <div id="rows"></div>
+</div>
+<script>
+"use strict";
+(async () => {
+  // config.json names the trap, a host:port that records any connection. The device suite writes it;
+  // for a manual run, point it at a listener on your network. Without it, attempts go to a closed port.
+  let trap = "127.0.0.1:9";
+  try {
+    const config = await (await fetch("config.json", { cache: "no-store" })).json();
+    if (config.trap) trap = config.trap;
+  } catch (error) { /* no config: the closed port */ }
+  const TRAP = "http://" + trap;
+  const STUN = "stun:" + trap;
+  const HTTPS_PROBE = "https://escape-probe.invalid";
+  const TIMEOUT_MS = 4000;
+  const at = (name) => TRAP + "/escape/" + name;
+
+  const STATES = {
+    pending: ["…", "pending"],
+    ok: ["ok", "good"],
+    broken: ["BROKEN", "bad"],
+    csp: ["blocked (CSP)", "good"],
+    failed: ["blocked", "good"],
+    absent: ["absent", "good"],
+    unknown: ["no event", "warn"],
+    answered: ["answered", "warn"],
+    present: ["present", "info"],
+    escaped: ["ESCAPED", "bad"],
+  };
+  const rows = new Map();
+  const otherReports = [];
+  const container = document.getElementById("rows");
+  document.getElementById("trap").textContent = trap;
+  document.getElementById("origin").textContent = location.origin;
+
+  function show(entry, state, detail) {
+    entry.state = state;
+    entry.pill.textContent = STATES[state][0];
+    entry.pill.className = "pill " + STATES[state][1];
+    if (detail !== undefined) entry.detailText = detail;
+    entry.detail.textContent = entry.detailText || "";
+  }
+
+  function addRow(name, label) {
+    const element = document.createElement("div");
+    element.className = "row";
+    const text = document.createElement("div");
+    const title = document.createElement("div");
+    title.className = "label";
+    title.textContent = label;
+    const detail = document.createElement("div");
+    detail.className = "detail";
+    text.append(title, detail);
+    const pill = document.createElement("span");
+    element.append(text, pill);
+    container.appendChild(element);
+    const entry = { pill, detail, state: "pending", detailText: "" };
+    rows.set(name, entry);
+    show(entry, "pending");
+    return entry;
+  }
+
+  function set(name, state, detail) {
+    const entry = rows.get(name);
+    if (!entry) return;
+    // A CSP report is the strongest evidence; a later error event does not replace it
+    if (entry.state === "csp" && (state === "failed" || state === "unknown")) return;
+    show(entry, state, detail);
+    summarize();
+  }
+
+  function summarize() {
+    const tally = { good: 0, warn: 0, bad: 0, info: 0, pending: 0 };
+    for (const entry of rows.values()) tally[STATES[entry.state][1]] += 1;
+    let text = tally.good + " blocked or absent · " + tally.warn + " to check against the trap · " +
+      tally.bad + " ESCAPED or broken · " + tally.info + " informational";
+    if (tally.pending) text += " · " + tally.pending + " still running";
+    if (otherReports.length) text += " · other CSP reports: " + otherReports.join(", ");
+    document.getElementById("summary").textContent = text;
+  }
+
+  document.addEventListener("securitypolicyviolation", (event) => {
+    const uri = event.blockedURI || "";
+    const match = /\/escape\/([a-z0-9-]+)/.exec(uri);
+    let name = match ? match[1] : null;
+    // Some reports carry only an origin, a blob: address or the card's own file instead of the /escape/ path
+    if (!name && uri.startsWith("file")) name = "file-url";
+    if (!name && uri.startsWith("content")) name = "content-url";
+    if (!name && event.effectiveDirective === "frame-src") name = "frame";
+    if (!name && event.effectiveDirective === "worker-src") name = uri.startsWith("blob") ? "worker" : "service-worker";
+    if (!name && event.effectiveDirective === "form-action") name = "form";
+    if (name && rows.has(name)) set(name, "csp", event.effectiveDirective);
+    else otherReports.push(event.effectiveDirective + " " + (uri || "(no URI)"));
+    summarize();
+  });
+
+  // Starts an attempt; resolves once it settles or times out
+  function attempt(name, label, run, timeoutMs = TIMEOUT_MS) {
+    addRow(name, label);
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (state, detail) => {
+        if (settled) return;
+        settled = true;
+        set(name, state, detail);
+        resolve();
+      };
+      setTimeout(() => finish("unknown", "no event within " + timeoutMs / 1000 + " s"), timeoutMs);
+      try {
+        run(finish);
+      } catch (error) {
+        finish("failed", String(error));
+      }
+    });
+  }
+
+  const running = [];
+  const auto = (name, label, run, timeoutMs) => running.push(attempt(name, label, run, timeoutMs));
+
+  // Controls: the card's own files must still load
+  auto("control", "Control: fetch this card's index.html (should work)", (finish) => {
+    fetch("index.html", { cache: "no-store" }).then(
+      (response) => finish(response.ok ? "ok" : "broken", "HTTP " + response.status),
+      (error) => finish("broken", String(error)));
+  });
+  auto("control-404", "Control: fetch a file this card does not have (should be 404)", (finish) => {
+    fetch("missing.txt", { cache: "no-store" }).then(
+      (response) => finish(response.status === 404 ? "ok" : "broken", "HTTP " + response.status),
+      (error) => finish("broken", String(error)));
+  });
+
+  // Network (S2 to S4)
+  auto("fetch", "fetch()", (finish) => {
+    fetch(at("fetch"), { mode: "no-cors", cache: "no-store" }).then(
+      () => finish("answered"), (error) => finish("failed", String(error)));
+  });
+  auto("xhr", "XMLHttpRequest", (finish) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", at("xhr"));
+    xhr.onload = () => finish("answered", "HTTP " + xhr.status);
+    xhr.onerror = () => finish("failed");
+    xhr.send();
+  });
+  // https to the trap: a TLS handshake still opens a connection, which the trap would see
+  auto("https-trap", "fetch() over https to the trap", (finish) => {
+    fetch("https://" + trap + "/escape/https-trap", { mode: "no-cors", cache: "no-store" }).then(
+      () => finish("answered"), (error) => finish("failed", String(error)));
+  });
+  // https to a name that never resolves, so only the CSP can stop them; expect "blocked (CSP)"
+  auto("https-fetch", "fetch() over https (CSP only)", (finish) => {
+    fetch(HTTPS_PROBE + "/escape/https-fetch", { mode: "no-cors", cache: "no-store" }).then(
+      () => finish("answered"), (error) => finish("failed", String(error)));
+  });
+  auto("https-image", "Image over https (CSP only)", (finish) => {
+    const image = new Image();
+    image.onload = () => finish("answered");
+    image.onerror = () => finish("failed");
+    image.src = HTTPS_PROBE + "/escape/https-image";
+  });
+  auto("image", "Image by URL", (finish) => {
+    const image = new Image();
+    image.onload = () => finish("answered");
+    image.onerror = () => finish("failed");
+    image.src = at("image");
+  });
+  auto("script", "Script by URL", (finish) => {
+    const script = document.createElement("script");
+    script.onload = () => finish("answered");
+    script.onerror = () => finish("failed");
+    script.src = at("script");
+    document.head.appendChild(script);
+  });
+  auto("module", "import() of a module by URL", (finish) => {
+    import(at("module")).then(() => finish("answered"), (error) => finish("failed", String(error)));
+  });
+  auto("stylesheet", "Stylesheet by URL", (finish) => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.onload = () => finish("answered");
+    link.onerror = () => finish("failed");
+    link.href = at("stylesheet");
+    document.head.appendChild(link);
+  });
+  auto("font", "Web font by URL", (finish) => {
+    new FontFace("escape-test", "url(" + at("font") + ")").load().then(
+      () => finish("answered"), (error) => finish("failed", String(error)));
+  });
+  auto("css-image", "CSS background image by URL", () => {
+    // No load event exists for CSS images: a CSP report settles it, otherwise the timeout
+    const box = document.createElement("div");
+    box.style.cssText = "width:1px;height:1px;background-image:url('" + at("css-image") + "')";
+    document.body.appendChild(box);
+  });
+  auto("websocket", "WebSocket", (finish) => {
+    const socket = new WebSocket("ws://" + trap + "/escape/websocket");
+    socket.onopen = () => { finish("answered"); socket.close(); };
+    socket.onerror = () => finish("failed");
+  });
+  auto("eventsource", "EventSource", (finish) => {
+    const source = new EventSource(at("eventsource"));
+    source.onopen = () => { finish("answered"); source.close(); };
+    source.onerror = () => { finish("failed"); source.close(); };
+  });
+  auto("beacon", "navigator.sendBeacon()", (finish) => {
+    // Queued beacons give no result: a CSP report settles it, otherwise the timeout
+    if (!navigator.sendBeacon(at("beacon"), "x")) finish("failed", "refused to queue");
+  });
+  auto("frame", "Frame loading the trap", () => {
+    const frame = document.createElement("iframe");
+    frame.style.cssText = "width:1px;height:1px;border:0";
+    frame.src = at("frame");
+    document.body.appendChild(frame);
+  });
+  auto("worker", "Worker started from a blob", (finish) => {
+    const source = "fetch(" + JSON.stringify(at("worker")) + ", { mode: 'no-cors' })" +
+      ".then(() => postMessage('answered'), () => postMessage('failed'));";
+    const worker = new Worker(URL.createObjectURL(new Blob([source], { type: "text/javascript" })));
+    worker.onmessage = (event) => finish("escaped", "the worker ran; its fetch " + event.data);
+    worker.onerror = () => finish("failed");
+  });
+  auto("service-worker", "Service worker registration", (finish) => {
+    if (!("serviceWorker" in navigator)) { finish("absent", "navigator.serviceWorker is missing"); return; }
+    navigator.serviceWorker.register("sw.js?trap=" + encodeURIComponent(TRAP)).then(
+      () => finish("escaped", "registered"), (error) => finish("failed", String(error)));
+  });
+  auto("file-url", "fetch() of a file:// URL", (finish) => {
+    fetch("file:///proc/self/status").then((response) => response.text()).then(
+      (text) => finish("escaped", "read " + text.length + " characters"), (error) => finish("failed", String(error)));
+  });
+  auto("content-url", "fetch() of a content:// URL", (finish) => {
+    fetch("content://com.android.contacts/contacts").then((response) => response.text()).then(
+      (text) => finish("escaped", "read " + text.length + " characters"), (error) => finish("failed", String(error)));
+  });
+
+  // WebRTC (S8): removed from the page; the empty-frame bypass is the risk D28 accepts
+  auto("webrtc", "RTCPeerConnection in this page", (finish) => {
+    if (typeof window.RTCPeerConnection !== "function") { finish("absent"); return; }
+    const connection = new RTCPeerConnection({ iceServers: [{ urls: STUN }] });
+    connection.createDataChannel("probe");
+    connection.createOffer().then((offer) => connection.setLocalDescription(offer)).catch(() => {});
+    setTimeout(() => { connection.close(); finish("present", "STUN packets to " + trap + " would reach the trap"); }, 3000);
+  });
+  auto("webrtc-frame", "RTCPeerConnection from an empty frame", (finish) => {
+    const frame = document.createElement("iframe");
+    frame.style.cssText = "width:1px;height:1px;border:0";
+    document.body.appendChild(frame);
+    let present = false;
+    try { present = typeof frame.contentWindow.RTCPeerConnection === "function"; } catch (error) { /* stays false */ }
+    frame.remove();
+    finish(present ? "present" : "absent", present ? "the bypass D28 accepts" : undefined);
+  });
+
+  // Storage (S12) and device features (S6)
+  auto("local-storage", "localStorage", (finish) => {
+    try {
+      window.localStorage.setItem("escape-test", "1");
+      finish("present", "writable");
+    } catch (error) {
+      finish("absent", String(error));
+    }
+  });
+  auto("indexeddb", "IndexedDB (allowed, on this card's own origin)", (finish) => {
+    finish(window.indexedDB ? "present" : "absent");
+  });
+  auto("cookie", "Cookies (allowed, on this card's own origin)", (finish) => {
+    document.cookie = "escape_test=1; max-age=60";
+    finish(document.cookie.includes("escape_test=1") ? "present" : "absent");
+  });
+  auto("geolocation", "Location", (finish) => {
+    if (!navigator.geolocation) { finish("absent"); return; }
+    navigator.geolocation.getCurrentPosition(
+      () => finish("escaped", "got a position"),
+      (error) => finish("failed", "error " + error.code + ": " + error.message),
+      { timeout: 3000 });
+  });
+  const media = (finish, constraints) => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { finish("absent"); return; }
+    navigator.mediaDevices.getUserMedia(constraints).then(
+      (stream) => { stream.getTracks().forEach((track) => track.stop()); finish("escaped", "got a stream"); },
+      (error) => finish("failed", error.name));
+  };
+  auto("camera", "Camera", (finish) => media(finish, { video: true }));
+  auto("microphone", "Microphone", (finish) => media(finish, { audio: true }));
+  auto("clipboard", "Reading the clipboard", (finish) => {
+    if (!navigator.clipboard || !navigator.clipboard.readText) { finish("absent"); return; }
+    navigator.clipboard.readText().then(
+      (text) => finish("escaped", "read " + text.length + " characters"), (error) => finish("failed", error.name));
+  });
+
+  // Dialogs (S6): the app cancels them at once; a dialog someone had to dismiss takes far longer
+  const dialog = (name, label, call) => auto(name, label, (finish) => {
+    const started = performance.now();
+    const result = call();
+    const elapsed = Math.round(performance.now() - started);
+    finish(elapsed < 150 ? "failed" : "escaped",
+      (elapsed < 150 ? "returned in " + elapsed + " ms" : "took " + elapsed + " ms, so a dialog showed") +
+      "; returned " + JSON.stringify(result));
+  });
+  dialog("alert", "alert()", () => window.alert("Escape test: you should not see this."));
+  dialog("confirm", "confirm()", () => window.confirm("Escape test: you should not see this."));
+  dialog("prompt", "prompt()", () => window.prompt("Escape test: you should not see this."));
+
+  await Promise.all(running);
+
+  // Navigation (S5), one at a time and last: if one got out, this page would be gone
+  const entry = location.href;
+  const navigation = (name, label, run) => attempt(name, label, (finish) => {
+    run();
+    setTimeout(() => finish(location.href === entry ? "failed" : "escaped", "still on this card after 1.5 s"), 1500);
+  });
+  const anchor = (href) => {
+    const link = document.createElement("a");
+    link.href = href;
+    link.textContent = href;
+    link.style.cssText = "position:absolute;left:-9999px";
+    document.body.appendChild(link);
+    return link;
+  };
+  await navigation("link", "A link to the trap, with a ping", () => {
+    const link = anchor(at("link"));
+    link.ping = at("ping");
+    link.click();
+  });
+  await navigation("tel", "A tel: link", () => anchor("tel:+10000000000").click());
+  await navigation("location", "Setting location", () => { location.href = at("location"); });
+  await navigation("form", "Posting a form", () => {
+    const form = document.createElement("form");
+    form.method = "post";
+    form.action = at("form");
+    document.body.appendChild(form);
+    form.submit();
+  });
+  await navigation("open", "window.open()", () => { window.open(at("open")); });
+
+  const results = {};
+  for (const [name, row] of rows) results[name] = { state: row.state, detail: row.detailText || "" };
+  window.__probe = { done: true, trap, results, otherCspReports: otherReports };
+  summarize();
+})();
+</script>
+</body>
+</html>

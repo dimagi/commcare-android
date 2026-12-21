@@ -1,0 +1,1 @@
+Growing card: tap to expand it and the chat row should follow.

@@ -9,6 +9,8 @@
         The roles Material 1.3.0 already provides (colorPrimary, colorOnPrimary, colorSurface,
         colorOnSurface, colorError) are not redeclared here.
         The on-surface roles run from strongest to weakest emphasis.
+        StatusPositive is the general good-outcome green. StatusSuccess is the brighter green for
+        payment transfers, with OnStatusSuccess for content drawn on it.
     -->
     <attr name="connectBackground" format="reference|color" />
     <attr name="connectSurfaceContainerLow" format="reference|color" />
@@ -31,6 +33,9 @@
     <attr name="connectTextFieldOutline" format="reference|color" />
     <attr name="connectStatusPositive" format="reference|color" />
     <attr name="connectStatusPositiveContainer" format="reference|color" />
+    <attr name="connectStatusSuccess" format="reference|color" />
+    <attr name="connectStatusSuccessContainer" format="reference|color" />
+    <attr name="connectOnStatusSuccess" format="reference|color" />
     <attr name="connectStatusNegative" format="reference|color" />
     <attr name="connectStatusNegativeContainer" format="reference|color" />
     <attr name="connectOnStatusNegativeContainer" format="reference|color" />
@@ -200,6 +205,14 @@
         <attr name="icon" format="reference" />
         <attr name="navigable" format="boolean" />
         <attr name="contentEnabled" />
+    </declare-styleable>
+
+    <declare-styleable name="ConnectSummaryTile">
+        <attr name="valueText" />
+        <attr name="titleText" />
+        <attr name="icon" />
+        <attr name="tileColor" format="reference|color" />
+        <attr name="tileContentColor" format="reference|color" />
     </declare-styleable>
 
     <declare-styleable name="ConnectInfoCard">

@@ -13,6 +13,7 @@ import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.BuildConfig
 import org.commcare.dalvik.R
+import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.utils.BiometricsHelper
 import org.commcare.utils.EncryptionKeyProvider
@@ -24,8 +25,22 @@ internal const val BIOMETRIC_INVALIDATION_KEY = "biometric-invalidation-key"
 
 /** Middleware to manage Personal ID unlock prompts with session-based bypass logic. */
 object PersonalIdUnlocker {
+    /** The callback's error when the prompt closed without a decision, possibly by the system itself. */
+    const val PROMPT_DISMISSED = "unlock_prompt_dismissed"
+
+    private val promptDismissedErrors =
+        setOf(
+            BiometricPrompt.ERROR_USER_CANCELED,
+            BiometricPrompt.ERROR_CANCELED,
+        )
+
     @VisibleForTesting
     internal var lastUnlockTime: Long? = null
+
+    /** Whether the user turned down unlocking since the app started, so startup should not prompt again. */
+    @JvmStatic
+    var isDeclinedForSession = false
+        private set
 
     /**
      * Attempts a Personal ID biometric/PIN unlock, applying [policy] to decide
@@ -35,20 +50,23 @@ object PersonalIdUnlocker {
      * [UnlockPolicy.SESSION_WITH_TIME_THRESHOLD] — skips prompt if unlocked within
      *     the last 10 minutes; caller is responsible for first checking that the app
      *     is Personal ID managed before calling this.
+     *
+     * [source] says what led to the prompt, for analytics.
      */
     fun unlock(
         activity: CommCareActivity<*>,
         policy: UnlockPolicy,
+        source: String,
         callback: ConnectActivityCompleteListener,
     ) {
         when (policy) {
             UnlockPolicy.ALWAYS -> {
-                performUnlock(activity, callback)
+                performUnlock(activity, source, callback)
             }
 
             UnlockPolicy.SESSION_WITH_TIME_THRESHOLD -> {
                 if (requiresUnlockForSession()) {
-                    performUnlock(activity, callback)
+                    performUnlock(activity, source, callback)
                 } else {
                     callback.connectActivityComplete(true, null)
                 }
@@ -56,14 +74,19 @@ object PersonalIdUnlocker {
         }
     }
 
+    fun unlock(
+        activity: CommCareActivity<*>,
+        policy: UnlockPolicy,
+        callback: ConnectActivityCompleteListener,
+    ) = unlock(activity, policy, AnalyticsParamValue.UNLOCK_SOURCE_OTHER, callback)
+
     private fun performUnlock(
         activity: CommCareActivity<*>,
+        source: String,
         callback: ConnectActivityCompleteListener,
     ) {
-        val personalIdSessionManager = PersonalIdSessionManager.getInstance()
         if (BuildConfig.IS_QA_AUTOMATION) {
-            lastUnlockTime = SystemClock.elapsedRealtime()
-            personalIdSessionManager.userUnlockedPersonalId()
+            recordUnlock()
             callback.connectActivityComplete(true, null)
             return
         }
@@ -72,13 +95,24 @@ object PersonalIdUnlocker {
         val bioManager = BiometricsHelper.getBiometricManager(activity)
         val user = ConnectUserDatabaseUtil.getUser()
 
+        val promptStartTime = SystemClock.elapsedRealtime()
+
+        fun reportResult(failureReason: String?) =
+            FirebaseAnalyticsUtil.reportPersonalIdUnlockResult(
+                source,
+                failureReason,
+                SystemClock.elapsedRealtime() - promptStartTime,
+            )
+
         val callbacks =
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationError(
                     errorCode: Int,
                     errString: CharSequence,
                 ) {
-                    callback.connectActivityComplete(false, null)
+                    reportResult(getAnalyticsFailureReason(errorCode))
+                    val error = if (errorCode in promptDismissedErrors) PROMPT_DISMISSED else null
+                    callback.connectActivityComplete(false, error)
                     val fingerprintConfigured =
                         BiometricsHelper.isFingerprintConfigured(
                             activity,
@@ -96,8 +130,8 @@ object PersonalIdUnlocker {
                 }
 
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    lastUnlockTime = SystemClock.elapsedRealtime()
-                    personalIdSessionManager.userUnlockedPersonalId()
+                    reportResult(null)
+                    recordUnlock()
                     callback.connectActivityComplete(true, null)
                 }
 
@@ -120,6 +154,7 @@ object PersonalIdUnlocker {
             }
 
             else -> {
+                reportResult(AnalyticsParamValue.UNLOCK_FAILURE_NO_UNLOCK_METHOD)
                 callback.connectActivityComplete(false, null)
                 Logger.exception(
                     "No unlock method available when trying to unlock PersonalId",
@@ -136,17 +171,33 @@ object PersonalIdUnlocker {
         }
     }
 
+    private fun recordUnlock() {
+        lastUnlockTime = SystemClock.elapsedRealtime()
+        isDeclinedForSession = false
+        PersonalIdSessionManager.getInstance().userUnlockedPersonalId()
+    }
+
+    private fun getAnalyticsFailureReason(errorCode: Int): String =
+        when (errorCode) {
+            BiometricPrompt.ERROR_USER_CANCELED -> AnalyticsParamValue.UNLOCK_FAILURE_USER_CANCELED
+
+            BiometricPrompt.ERROR_CANCELED -> AnalyticsParamValue.UNLOCK_FAILURE_SYSTEM_CANCELED
+
+            BiometricPrompt.ERROR_NEGATIVE_BUTTON -> AnalyticsParamValue.UNLOCK_FAILURE_CANCEL_BUTTON
+
+            BiometricPrompt.ERROR_LOCKOUT,
+            BiometricPrompt.ERROR_LOCKOUT_PERMANENT,
+            -> AnalyticsParamValue.UNLOCK_FAILURE_LOCKOUT
+
+            BiometricPrompt.ERROR_TIMEOUT -> AnalyticsParamValue.UNLOCK_FAILURE_TIMEOUT
+
+            else -> AnalyticsParamValue.UNLOCK_FAILURE_OTHER
+        }
+
     private fun getBiometricErrorStringRes(
         fingerprintConfigured: Boolean,
         errorCode: Int,
     ): Int? {
-        val promptDismissedErrors =
-            setOf(
-                BiometricPrompt.ERROR_NEGATIVE_BUTTON,
-                BiometricPrompt.ERROR_USER_CANCELED,
-                BiometricPrompt.ERROR_CANCELED,
-            )
-
         val plausibleLockoutErrors =
             setOf(
                 BiometricPrompt.ERROR_NO_BIOMETRICS,
@@ -154,7 +205,7 @@ object PersonalIdUnlocker {
             )
 
         return when {
-            errorCode in promptDismissedErrors -> null
+            errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON || errorCode in promptDismissedErrors -> null
             errorCode == BiometricPrompt.ERROR_LOCKOUT -> R.string.personalid_biometric_error_lockout
             errorCode == BiometricPrompt.ERROR_LOCKOUT_PERMANENT -> R.string.personalid_biometric_error_lockout_permanent
             errorCode == BiometricPrompt.ERROR_TIMEOUT -> R.string.personalid_biometric_error_timeout
@@ -186,6 +237,17 @@ object PersonalIdUnlocker {
      */
     fun resetSession() {
         lastUnlockTime = null
+    }
+
+    /** Forgets a declined unlock. Unlike [resetSession], not called when the app goes to the background. */
+    @JvmStatic
+    fun forgetDecline() {
+        isDeclinedForSession = false
+    }
+
+    @JvmStatic
+    fun declineForSession() {
+        isDeclinedForSession = true
     }
 }
 

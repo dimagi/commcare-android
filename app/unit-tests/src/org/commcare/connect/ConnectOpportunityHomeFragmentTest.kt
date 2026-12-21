@@ -1,6 +1,5 @@
 package org.commcare.connect
 
-import android.app.Activity
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
@@ -14,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.button.MaterialButton
 import io.mockk.clearMocks
 import io.mockk.every
+import io.mockk.mockk
 import io.mockk.mockkConstructor
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
@@ -23,16 +23,21 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.commcare.AppUtils
+import org.commcare.CommCareApp
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
+import org.commcare.android.database.global.models.ApplicationRecord
 import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.DataState
 import org.commcare.connect.repository.RefreshPolicy
+import org.commcare.connect.viewmodel.AppInstallFailureRecovery
 import org.commcare.connect.viewmodel.AppInstallState
 import org.commcare.connect.viewmodel.AppInstallTarget
 import org.commcare.connect.viewmodel.ConnectAppInstallViewModel
+import org.commcare.connect.viewmodel.missingMedia
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
 import org.commcare.fragments.connect.BaseConnectJobIntroTest
@@ -42,7 +47,11 @@ import org.commcare.fragments.connect.ConnectJobIntroFragment
 import org.commcare.fragments.connect.ConnectLearningProgressFragment
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.resources.model.MissingMediaException
+import org.commcare.tasks.VerificationTask
+import org.commcare.utils.coroutines.DispatcherProvider
 import org.commcare.views.connect.SemiCircleProgressBar
+import org.javarosa.core.util.SizeBoundUniqueVector
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -63,11 +72,13 @@ import java.util.concurrent.TimeUnit
 @RunWith(AndroidJUnit4::class)
 class ConnectOpportunityHomeFragmentTest : BaseConnectJobIntroTest() {
     private lateinit var repository: ConnectRepository
+    private val verificationDispatcher = StandardTestDispatcher()
 
     @Before
     override fun setUp() {
         super.setUp()
         repository = ConnectRepository.getInstance()
+        stubMediaVerification(null)
         every { repository.getLearningProgress(any(), any(), any()) } returns emptyFlow()
         every { repository.getDeliveryProgress(any(), any(), any()) } returns emptyFlow()
         every { repository.shouldRefreshOpportunities(any()) } returns true
@@ -322,6 +333,55 @@ class ConnectOpportunityHomeFragmentTest : BaseConnectJobIntroTest() {
 
         assertSame(introFragment, navHostFragment.opportunityHomeSurface<ConnectJobIntroFragment>())
         assertEquals(AppInstallState.Verifying, installViewModel().installState.value)
+        assertNull(shadowOf(activity).nextStartedActivity)
+    }
+
+    @Test
+    fun `missing media fails the install on the page that started it`() {
+        stubMediaVerification(missingMedia())
+        val introFragment = startLearnAppDownloadFromIntro()
+
+        activity.runOnUiThread { installViewModel().reportSuccess(true) }
+        finishMediaVerification()
+
+        assertSame(introFragment, navHostFragment.opportunityHomeSurface<ConnectJobIntroFragment>())
+        assertEquals(
+            AppInstallState.Failed(
+                activity.getString(R.string.connect_app_media_missing),
+                AppInstallFailureRecovery.None,
+            ),
+            installViewModel().installState.value,
+        )
+        assertNull(shadowOf(activity).nextStartedActivity)
+        assertFalse(installViewModel().isInstalling)
+    }
+
+    @Test
+    fun `tapping start on an installed app whose media never checked out checks it again before launching`() {
+        mockkStatic(AppUtils::class)
+        every { AppUtils.isAppInstalled(any()) } returns true
+        every { AppUtils.getAppById(job.learnAppInfo.appId) } returns
+            mockk<ApplicationRecord> { every { resourcesValidated() } returns false }
+        mockkConstructor(ConnectAppLauncher::class)
+        every { anyConstructed<ConnectAppLauncher>().start(any(), any(), any(), any(), any(), any()) } returns Job()
+        every { repository.startLearning(any()) } returns flowOf(DataState.Success(Unit))
+        job.status = ConnectJobRecord.STATUS_AVAILABLE
+        openPage()
+
+        val cta =
+            navHostFragment.opportunityHomeSurface<ConnectJobIntroFragment>().requireView().findViewById<MaterialButton>(
+                R.id.cta_button,
+            )
+        activity.runOnUiThread { cta.performClick() }
+        ShadowLooper.idleMainLooper()
+
+        assertEquals(AppInstallState.Verifying, installViewModel().installState.value)
+        verify(exactly = 0) { anyConstructed<ConnectAppLauncher>().start(any(), any(), any(), any(), any(), any()) }
+
+        finishMediaVerification()
+
+        assertEquals(AppInstallState.Launching, installViewModel().installState.value)
+        verify(exactly = 1) { anyConstructed<ConnectAppLauncher>().start(any(), any(), any(), any(), any(), any()) }
     }
 
     @Test
@@ -378,9 +438,7 @@ class ConnectOpportunityHomeFragmentTest : BaseConnectJobIntroTest() {
         assertEquals(R.drawable.ic_connect_close, shadowOf(getNavigationIcon()).createdFromResId)
         assertEquals(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, getDrawerLockMode())
 
-        val verificationIntent = shadowOf(activity).nextStartedActivity
-        activity.runOnUiThread { shadowOf(activity).receiveResult(verificationIntent, Activity.RESULT_OK, null) }
-        ShadowLooper.idleMainLooper()
+        finishMediaVerification()
         leaveAndReturnToScreen()
 
         navHostFragment.opportunityHomeSurface<ConnectLearningProgressFragment>()
@@ -642,6 +700,21 @@ class ConnectOpportunityHomeFragmentTest : BaseConnectJobIntroTest() {
         activity.runOnUiThread { startLearningButton.performClick() }
         ShadowLooper.idleMainLooper()
         return introFragment
+    }
+
+    /** Holds media verification on [verificationDispatcher] until [finishMediaVerification], then answers [problems]. */
+    private fun stubMediaVerification(problems: SizeBoundUniqueVector<MissingMediaException>?) {
+        mockkObject(DispatcherProvider)
+        every { DispatcherProvider.io() } returns verificationDispatcher
+        mockkStatic(VerificationTask::class)
+        every { VerificationTask.findMissingMedia(null, null) } returns problems
+        val learnApp = mockk<CommCareApp>(relaxed = true) { every { uniqueId } returns job.learnAppInfo.appId }
+        installViewModel().seatedApp = { learnApp }
+    }
+
+    private fun finishMediaVerification() {
+        verificationDispatcher.scheduler.advanceUntilIdle()
+        ShadowLooper.idleMainLooper()
     }
 
     private fun leaveAndReturnToScreen() {

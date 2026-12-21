@@ -8,12 +8,17 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
 import org.commcare.activities.connect.ConnectMessagingActivity
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord
 import org.commcare.android.util.ConnectTestUtils.signInToPersonalId
+import org.commcare.android.util.runTeardownSteps
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectMessagingDatabaseHelper
@@ -21,7 +26,9 @@ import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.connect.network.personalId.parser.NotificationTestUtil
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ItemChatLeftRichViewBinding
+import org.commcare.dalvik.databinding.ItemChatLeftViewBinding
 import org.commcare.dalvik.databinding.ViewConnectMessageAttachmentPendingBinding
+import org.commcare.utils.coroutines.DispatcherProvider
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -46,6 +53,8 @@ class ConnectMessageUnsupportedVersionTest {
 
     @Before
     fun setUp() {
+        mockkObject(DispatcherProvider)
+        every { DispatcherProvider.io() } returns UnconfinedTestDispatcher()
         mockApi.start()
         repeat(SYNC_RESPONSES) {
             mockApi.server.enqueue(MockResponse().setBody("""{"notifications": [], "channels": []}"""))
@@ -67,10 +76,13 @@ class ConnectMessageUnsupportedVersionTest {
 
     @After
     fun tearDown() {
-        activityController?.pause()?.stop()?.destroy()
-        mockApi.shutdown()
-        ConnectDatabaseHelper.teardown()
-        PersonalIdSessionManager.getInstance().status = savedPersonalIdStatus
+        runTeardownSteps(
+            { activityController?.pause()?.stop()?.destroy() },
+            { mockApi.shutdown() },
+            { ConnectDatabaseHelper.teardown() },
+            { PersonalIdSessionManager.getInstance().status = savedPersonalIdStatus },
+            { unmockkObject(DispatcherProvider) },
+        )
     }
 
     @Test
@@ -87,6 +99,30 @@ class ConnectMessageUnsupportedVersionTest {
     }
 
     @Test
+    fun `message in a format this app does not know shows the update placeholder and banner`() {
+        storeMessage(version = 2, format = "card-quiz")
+
+        openChat()
+
+        assertEquals(View.VISIBLE, activity.findViewById<TextView>(R.id.tvUpdateBanner).visibility)
+        val row = ItemChatLeftRichViewBinding.bind(chatRow(0))
+        assertEquals(View.GONE, row.tvChatMessage.visibility)
+        val tile = ViewConnectMessageAttachmentPendingBinding.bind(row.llAttachments.getChildAt(0))
+        assertEquals(context.getString(R.string.connect_messaging_update_app_notice), tile.tvLabel.text.toString())
+    }
+
+    @Test
+    fun `message in an unknown media format is shown rather than gated`() {
+        storeMessage(version = 2, format = "media-carousel")
+
+        openChat()
+
+        assertEquals(View.GONE, activity.findViewById<TextView>(R.id.tvUpdateBanner).visibility)
+        val row = ItemChatLeftViewBinding.bind(chatRow(0))
+        assertEquals("Placeholder from the server", row.tvChatMessage.text.toString())
+    }
+
+    @Test
     fun `channel with only supported messages shows no update banner`() {
         storeMessage(version = 2)
 
@@ -95,7 +131,10 @@ class ConnectMessageUnsupportedVersionTest {
         assertEquals(View.GONE, activity.findViewById<TextView>(R.id.tvUpdateBanner).visibility)
     }
 
-    private fun storeMessage(version: Int) {
+    private fun storeMessage(
+        version: Int,
+        format: String? = null,
+    ) {
         val json =
             JSONObject(
                 NotificationTestUtil.createRichMessagingNotification(
@@ -104,6 +143,7 @@ class ConnectMessageUnsupportedVersionTest {
                     CHANNEL_ID,
                     content = "Placeholder from the server",
                     version = version,
+                    format = format,
                 ),
             )
         ConnectMessagingDatabaseHelper.storeMessagingMessages(

@@ -54,7 +54,6 @@
     <string name="session_expire_notification">Login do CommCare expirou</string>
     <string name="submission_notification_title">Envio de dados</string>
     <string name="submission_logs_title">Envio de registros do CommCare</string>
-    <string name="remote_form_payload_url"></string>
     <string name="about_dialog">%s\n\n_Copyright 2016, Dimagi inc, Todos os direitos reservados_ \n\n---------------- \n\n__Agradecimentos:__ \n\n%sAlgumas imagens no CommCare são gentilmente usado sob licença Creative Commons da coleção thenounproject.com:\n\n* Símbolo “Porta” por Tak Imoto \n* Símbolo “Lápis” por Creologica \n* Símbolo “Caderno” por Carlo \n* Símbolo de “Antena” de Dima \n* Símbolo de “Map Marker” de P.J. Onori \n* List" de Landan Lloyd \n* tela quebrada de Sam Martin do Noun Project \n\n\n\n"</string>
     <string name="hello_world">Insira seus problemas abaixo</string>
     <string name="menu_settings">Configurações</string>
@@ -182,6 +181,7 @@
     <string name="recovery_unable_to_claim_opportunity">Não é possível reivindicar a oportunidade. Tente novamente ou entre em contato com o suporte.</string>
     <string name="connect_opportunity_full_claim_error">Não há mais visitas pagas disponíveis. Entre em contato com o seu administrador.</string>
     <string name="connect_opportunity_ended_claim_error">Esta oportunidade foi encerrada. Entre em contato com o seu administrador.</string>
+    <string name="connect_opportunity_no_longer_available">Esta oportunidade não está mais disponível</string>
     <string name="recovery_network_outdated">Este aplicativo está desatualizado. Atualize o aplicativo na Google Play Store para continuar.</string>
     <string name="personalid_token_unavailable">Ocorreu um problema de rede. Por favor, tente novamente.</string>
     <string name="personalid_token_request_rejected">A configuração do seu PersonalID com o servidor foi perdida. Recupere a sua conta de PersonalID e tente novamente.</string>
@@ -254,7 +254,7 @@
     <string name="connect_app_install_setting_up">Configurando o aplicativo…</string>
     <string name="connect_app_finishing_install">Concluindo a instalação…</string>
     <string name="connect_app_launching">Download concluído, abrindo o aplicativo…</string>
-    <string name="connect_button_logged_in">Vá para o Conectar menu</string>
+    <string name="connect_button_logged_in">Vá para o menu Connect</string>
     <string name="entity_map_error_message">Ocorreu um erro na configuração da aplicação, o que fez com que nem todos os marcadores no mapa fossem carregados corretamente</string>
     <string name="personalid_generic_error">Ocorreu um problema. Configure sua conta PersonalID novamente.</string>
     <string name="connect_registration_title">Comece a usar o PersonalID</string>
@@ -318,6 +318,7 @@
     <string name="connect_unlock_title">Desbloquear PersonalId</string>
     <string name="connect_unlock_message">Por favor, desbloqueie para continuar</string>
     <string name="connect_unlock_unavailable">Por favor configure um mecanismo de desbloqueio de tela</string>
+    <string name="connect_unlock_not_now">Agora não</string>
     <string name="connect_biometric_enroll_fail_title">Questão biométrica</string>
     <string name="connect_biometric_enroll_fail_message">O PersonalID requer que a biometria esteja ativada. Por favor, configure a biometria nas Definições do sistema Android antes de prosseguir.</string>
     <string name="connect_biometric_enroll_fail_button">Vá para Configurações</string>
@@ -391,12 +392,6 @@
     <string name="connect_results_summary_earned">Ganhos</string>
     <string name="connect_results_summary_transferred">Transferido</string>
     <string name="connect_results_summary_all">Todos</string>
-    <string name="connect_results_summary_remaining">Restante</string>
-    <string name="connect_results_summary_remaining_days">%d em %d dias</string>
-    <string name="connect_results_summary_remaining_tomorrow">%d até Amanhã</string>
-    <string name="connect_results_summary_remaining_today">%d até Hoje</string>
-    <string name="connect_results_summary_visits_done">Todas as Visitas Realizadas</string>
-    <string name="connect_results_summary_days_over">Dias Acima</string>
     <string name="personalid_login_with">Iniciar sessão com o PersonalId</string>
     <string name="personalid_link_app_title">Link para PersonalId?</string>
     <string name="personalid_link_app_message">Deseja vincular este login à sua conta PersonalId? Você não precisará digitar sua senha no futuro.</string>
@@ -407,6 +402,7 @@
     <string name="personalid_signup">Inscreva-se no PersonalId</string>
     <string name="connect_refresh_opportunities">Atualizar Oportunidades</string>
     <string name="connect_app_install_unknown_error">Falha na instalação do aplicativo devido a um erro desconhecido</string>
+    <string name="connect_app_media_missing">Faltam alguns arquivos de mídia deste aplicativo. Tente novamente.</string>
     <string name="connect_app_installed">Aplicação instalada</string>
     <string name="app_with_id_not_found">O aplicativo CommCare necessário não está instalado no dispositivo</string>
     <string name="user_suspended">O usuário está suspenso. Entre em contato com admin.</string>
@@ -518,7 +514,6 @@
     <string name="connect_payment_dialog_no">Não</string>
     <string name="connect_payment_dialog_yes">Sim</string>
     <string name="connect_payment_revert">Reverter</string>
-    <string name="connect_deactivate_account">Desativar conta</string>
     <string name="connect_job_tile_daily_limit_description">Limite diário atingido. Nenhum pagamento pelo envio de formulários</string>
     <string name="connect_in_progress">Em andamento</string>
     <string name="connect_new_opportunities">Novas oportunidades</string>
@@ -685,6 +680,7 @@
     <string name="connect_delivery_tasks_empty">Não há tarefas pendentes neste momento. Avisaremos quando uma nova tarefa estiver disponível.</string>
     <string name="connect_delivery_visits_empty">Ainda não há visitas. Suas visitas concluídas aparecerão aqui.</string>
     <string name="connect_delivery_visits_filter_empty">Nenhuma visita corresponde a este filtro.</string>
+    <string name="connect_delivery_visits_view_details">Ver detalhes</string>
     <string name="connect_delivery_revisit_learning_title">Revisitar a formação</string>
     <string name="connect_delivery_revisit_learning_completed">Concluído em %1$s</string>
     <string name="connect_delivery_revisit_learning_unsynced">O certificado ficará disponível após a próxima sincronização</string>
@@ -710,7 +706,6 @@
     <string name="install_get_started_message">Instale seu primeiro aplicativo para começar.</string>
     <string name="install_via_qr_code">Instalar via código QR</string>
     <string name="install_via_app_code">Instalar via código do aplicativo</string>
-    <string name="install_from_local">Instalar pela rede local</string>
     <string name="install_keep_trying">Continue tentando se a conexão for interrompida</string>
     <string name="install_manual">Por favor, insira a URL</string>
     <string name="install_ready_top">Quase lá!</string>
@@ -726,7 +721,6 @@
     <string name="install_code_hint">Insira o código aqui</string>
     <string name="install_perms_rationale_message">O CommCare requer pelo menos permissões de leitura e escrita no armazenamento externo para guardar os envios de formulários.</string>
     <string name="install_perms_denied_message">Permissões cruciais negadas %1$s vezes.\n\n Se solicitar permissões aqui falhar, por favor, ative as permissões nas configurações do Android.</string>
-    <string name="install_choose_local_app">Aplicativos Disponíveis</string>
     <string name="install_wrong_code">O código do aplicativo que você inseriu está incorreto. Por favor, tente escanear o código de barras ou inserir o código correto.</string>
     <string name="install_invalid_launch">Inicialização do CommCare inválida. Aplicativos externos devem usar uma ação VIEW para iniciar o CommCare.</string>
     <string name="menu_archive">Instalação Offline</string>
@@ -844,6 +838,11 @@
     <string name="connect_messaging_attachment_tap_to_retry">Toque para tentar novamente</string>
     <string name="connect_messaging_attachment_expired">Não está mais disponível</string>
     <string name="connect_messaging_attachment_open_failed">Nenhum aplicativo neste telefone pode abrir este arquivo</string>
+    <string name="connect_messaging_attachment_cannot_open">Não é possível abrir este arquivo</string>
+    <string name="connect_messaging_card_open">Abrir</string>
+    <string name="connect_messaging_card_unsupported_device">Este conteúdo não pode ser exibido neste dispositivo</string>
+    <string name="connect_messaging_card_missing_entry">Este conteúdo não pode ser exibido</string>
+    <string name="connect_messaging_card_stopped">Este conteúdo parou de funcionar</string>
     <string name="connect_messaging_audio_play">Reproduzir áudio</string>
     <string name="connect_messaging_audio_pause">Pausar áudio</string>
     <string name="connect_messaging_audio_play_failed">Não foi possível reproduzir este áudio</string>

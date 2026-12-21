@@ -1,0 +1,32 @@
+{
+  "note": "Illustrative test data. The reference values approximate the WHO weight-for-age standard for girls; not for clinical use.",
+  "child": {
+    "name": "Amina",
+    "sex": "girl"
+  },
+  "unit": "kg",
+  "reference": [
+    {"month": 0, "minus2": 2.4, "median": 3.2, "plus2": 4.2},
+    {"month": 1, "minus2": 3.2, "median": 4.2, "plus2": 5.5},
+    {"month": 2, "minus2": 3.9, "median": 5.1, "plus2": 6.6},
+    {"month": 3, "minus2": 4.5, "median": 5.8, "plus2": 7.5},
+    {"month": 4, "minus2": 5.0, "median": 6.4, "plus2": 8.2},
+    {"month": 5, "minus2": 5.4, "median": 6.9, "plus2": 8.8},
+    {"month": 6, "minus2": 5.7, "median": 7.3, "plus2": 9.3},
+    {"month": 7, "minus2": 6.0, "median": 7.6, "plus2": 9.8},
+    {"month": 8, "minus2": 6.3, "median": 7.9, "plus2": 10.2},
+    {"month": 9, "minus2": 6.5, "median": 8.2, "plus2": 10.5},
+    {"month": 10, "minus2": 6.7, "median": 8.5, "plus2": 10.9},
+    {"month": 11, "minus2": 6.9, "median": 8.7, "plus2": 11.2},
+    {"month": 12, "minus2": 7.0, "median": 8.9, "plus2": 11.5}
+  ],
+  "measurements": [
+    {"month": 0, "kg": 3.1, "date": "2025-11-03"},
+    {"month": 1, "kg": 4.0, "date": "2025-12-04"},
+    {"month": 2, "kg": 4.8, "date": "2026-01-05"},
+    {"month": 4, "kg": 5.9, "date": "2026-03-03"},
+    {"month": 6, "kg": 6.9, "date": "2026-05-04"},
+    {"month": 9, "kg": 8.0, "date": "2026-08-03"},
+    {"month": 12, "kg": 9.2, "date": "2026-11-03"}
+  ]
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Growing card</title>
+<style>
+  :root { color-scheme: light; font: 15px/1.4 system-ui, -apple-system, Roboto, sans-serif; color: #1f2933; }
+  body { margin: 0; }
+  .card { background: #fff; border-radius: 10px; padding: 12px; }
+  h1 { font-size: 1.05rem; margin: 0; }
+  .sub { color: #52606d; font-size: 0.85rem; margin: 2px 0 10px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font: inherit; font-size: 0.9rem; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd2d9; background: #f5f7fa; color: #1f2933; }
+  .details { margin-top: 10px; padding: 10px; border-radius: 8px; background: #eff6ff; }
+  .details p { margin: 0 0 8px; }
+  .details svg { display: block; width: 100%; height: auto; }
+  .late { margin-top: 10px; padding: 10px; border-radius: 8px; background: #fef3c7; }
+  ol { margin: 10px 0 0; padding-left: 1.4em; }
+  li { padding: 6px 0; border-bottom: 1px solid #e4e7eb; }
+  .height { margin: 10px 0 0; color: #52606d; font-size: 0.75rem; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Growing card</h1>
+  <p class="sub">The chat row should follow this card as it grows and shrinks, without the list jumping.</p>
+  <div class="controls">
+    <button type="button" id="toggle" aria-expanded="false">Show details</button>
+    <button type="button" id="add">Add a row</button>
+    <button type="button" id="remove">Remove a row</button>
+  </div>
+  <div class="details" id="details" hidden>
+    <p>These details add about 250 pixels. Tap "Hide details" and the row should shrink back.</p>
+    <svg viewBox="0 0 320 160" role="img" aria-label="A 2:1 block">
+      <rect width="320" height="160" rx="8" fill="#93c5fd"/>
+      <text x="160" y="86" text-anchor="middle" font-size="18" fill="#1e3a8a">320 × 160 (2:1)</text>
+    </svg>
+  </div>
+  <ol id="rows"></ol>
+  <p class="height" id="height"></p>
+</div>
+<script>
+"use strict";
+(() => {
+  const details = document.getElementById("details");
+  const toggle = document.getElementById("toggle");
+  const rows = document.getElementById("rows");
+
+  toggle.addEventListener("click", () => {
+    details.hidden = !details.hidden;
+    toggle.textContent = details.hidden ? "Show details" : "Hide details";
+    toggle.setAttribute("aria-expanded", String(!details.hidden));
+  });
+  document.getElementById("add").addEventListener("click", () => {
+    const row = document.createElement("li");
+    row.textContent = "Row added at " + new Date().toLocaleTimeString();
+    rows.appendChild(row);
+  });
+  document.getElementById("remove").addEventListener("click", () => {
+    if (rows.lastElementChild) rows.lastElementChild.remove();
+  });
+
+  // Content that arrives late with no tap, like an image finishing loading
+  setTimeout(() => {
+    const late = document.createElement("div");
+    late.className = "late";
+    late.textContent = "This block appeared 3 seconds after loading. The row should have grown to fit it.";
+    rows.before(late);
+  }, 3000);
+
+  // Shows the height the page itself measures, to compare with the row
+  const label = document.getElementById("height");
+  new ResizeObserver(() => {
+    label.textContent = "Page height: " + Math.ceil(document.documentElement.getBoundingClientRect().height) + " CSS px";
+  }).observe(document.documentElement);
+})();
+</script>
+</body>
+</html>

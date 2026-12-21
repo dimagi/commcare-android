@@ -1,10 +1,20 @@
 package org.commcare.utils
 
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.mockkStatic
+import io.mockk.unmockkAll
+import io.mockk.verify
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.PushNotificationRecord
 import org.commcare.android.database.connect.models.PushNotificationRecord.Companion.META_REQUIRE_APP_SYNC
 import org.commcare.android.database.connect.models.PushNotificationRecord.Companion.META_SESSION_ENDPOINT_ID
+import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.ConnectConstants.NOTIFICATION_BODY
 import org.commcare.connect.ConnectConstants.NOTIFICATION_CHANNEL_ID
 import org.commcare.connect.ConnectConstants.NOTIFICATION_ID
@@ -19,6 +29,9 @@ import org.commcare.connect.ConnectConstants.OPPORTUNITY_UUID
 import org.commcare.connect.ConnectConstants.PAYMENT_ID
 import org.commcare.connect.ConnectConstants.PAYMENT_UUID
 import org.commcare.connect.ConnectConstants.REDIRECT_ACTION
+import org.commcare.connect.database.ConnectUserDatabaseUtil
+import org.commcare.utils.coroutines.DispatcherProvider
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,6 +42,32 @@ import java.util.Date
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
 class PushNotificationApiHelperTest {
+    @After
+    fun tearDown() {
+        unmockkAll()
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `a cancelled retrieval never reaches the database`() {
+        val io = StandardTestDispatcher()
+        mockkObject(DispatcherProvider)
+        every { DispatcherProvider.io() } returns io
+        mockkStatic(ConnectUserDatabaseUtil::class)
+        every { ConnectUserDatabaseUtil.getUser() } throws IllegalStateException("connection pool has been closed")
+        val listener = mockk<ConnectActivityCompleteListener>(relaxed = true)
+
+        PushNotificationApiHelper.retrieveLatestPushNotificationsWithCallback(
+            ApplicationProvider.getApplicationContext(),
+            listener,
+        )
+        PushNotificationApiHelper.cancelPendingRetrievals(0)
+        io.scheduler.advanceUntilIdle()
+
+        verify(exactly = 0) { ConnectUserDatabaseUtil.getUser() }
+        verify(exactly = 0) { listener.connectActivityComplete(any(), any()) }
+    }
+
     private fun buildRecord(): PushNotificationRecord =
         PushNotificationRecord().apply {
             action = "ccc_opportunity_summary_page"

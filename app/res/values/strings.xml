@@ -64,7 +64,7 @@
 
     <string name="submission_notification_title">Submitting Data</string>
     <string name="submission_logs_title">Submitting CommCare Logs</string>
-    <string name="remote_form_payload_url" />
+    <string name="remote_form_payload_url" translatable="false" />
 
     <string name="about_dialog" formatted="false" cc:translatable="true">%s\n\n_Copyright 2016, Dimagi inc, All rights reserved_ \n\n---------------- \n\n__Acknowledgements:__ \n\n%sSome images in CommCare are graciously used under Creative Commons Licensing from thenounproject.com collection:\n\n* “Door” symbol by Tak Imoto \n* “Pencil” symbol by Creologica \n* “Notebook” symbol by Carlo \n* “Antenna” symbol by Dima \n* “Map Marker” symbol by P.J. Onori \n* "List" by Landan Lloyd \n* broken screen by Sam Martin from the Noun Project \n\n
 
@@ -101,7 +101,6 @@
     <string name="install_get_started_message">Install your first app to begin.</string>
     <string name="install_via_qr_code">Install via QR Code</string>
     <string name="install_via_app_code">Install via App Code</string>
-    <string name="install_from_local">Install From Local</string>
 
     <string name="install_keep_trying">Keep trying if connection is interrupted</string>
     <string name="install_manual">Please enter the URL</string>
@@ -118,7 +117,6 @@
     <string name="install_code_hint">Enter code here</string>
     <string name="install_perms_rationale_message">CommCare requires at least external storage read &amp; write permissions in order to store form submissions.</string>
     <string name="install_perms_denied_message">Crucial permissions denied %1$s times.\n\n If requesting permissions here fails, please enable permissions under Android\'s settings.</string>
-    <string name="install_choose_local_app">Available Apps</string>
     <string name="install_wrong_code">The app code you have entered is incorrect. Please try scanning barcode or entering correct code.</string>
     <string name="install_invalid_launch">Invalid CommCare launch, External applications should use a VIEW action to launch CommCare.</string>
     <string name="menu_archive">Offline Install</string>
@@ -289,6 +287,7 @@
     <string name="recovery_unable_to_claim_opportunity">Unable to claim the opportunity. Please try again or contact support.</string>
     <string name="connect_opportunity_full_claim_error">No more paid visits available. Contact your administrator.</string>
     <string name="connect_opportunity_ended_claim_error">This opportunity has ended. Contact your administrator.</string>
+    <string name="connect_opportunity_no_longer_available">This opportunity is no longer available</string>
     <string name="notification_channel_errors_description">Notifications for error messages when something breaks say on installing a CommCare app or while syncing forms with server</string>
     <string name="recovery_app_manager" cc:translatable="true">Go to App Manager</string>
     <string name="recovery_retry" cc:translatable="true">Retry Recovery</string>
@@ -445,6 +444,7 @@
     <string name="connect_unlock_title">Unlock PersonalID</string>
     <string name="connect_unlock_message">Please unlock to continue</string>
     <string name="connect_unlock_unavailable">Please configure a screen unlock mechanism</string>
+    <string name="connect_unlock_not_now">Not now</string>
 
     <string name="connect_biometric_enroll_fail_title">Biometric Issue</string>
     <string name="connect_biometric_enroll_fail_message">PersonalID requires biometrics to be enabled. Please configure biometrics in the Android System Settings before proceeding.</string>
@@ -513,6 +513,11 @@
     <string name="connect_messaging_attachment_expired">No longer available</string>
     <string name="connect_messaging_preview_pending_download">[Media message to download]</string>
     <string name="connect_messaging_attachment_open_failed">No app on this phone can open this file</string>
+    <string name="connect_messaging_attachment_cannot_open">This file can\'t be opened</string>
+    <string name="connect_messaging_card_open">Open</string>
+    <string name="connect_messaging_card_unsupported_device">This content can\'t be shown on this device</string>
+    <string name="connect_messaging_card_missing_entry">This content can\'t be shown</string>
+    <string name="connect_messaging_card_stopped">This content stopped working</string>
     <string name="connect_messaging_audio_play">Play audio</string>
     <string name="connect_messaging_audio_pause">Pause audio</string>
     <string name="connect_messaging_audio_play_failed">This audio could not be played</string>
@@ -624,12 +629,6 @@
     <string name="connect_results_summary_rejected">Rejected</string>
     <string name="connect_results_summary_approved">Approved</string>
     <string name="connect_results_summary_earned">Earned</string>
-    <string name="connect_results_summary_remaining">Remaining</string>
-    <string name="connect_results_summary_remaining_days">%d in %d days</string>
-    <string name="connect_results_summary_remaining_tomorrow">%d by tomorrow</string>
-    <string name="connect_results_summary_remaining_today">%d by today</string>
-    <string name="connect_results_summary_visits_done">All Visits Done</string>
-    <string name="connect_results_summary_days_over">Days Over</string>
 
     <string name="connect_results_summary_transferred">Transferred</string>
     <string name="personalid_login_with">Login with PersonalId</string>
@@ -644,6 +643,7 @@
     <string name="connect_refresh_opportunities">Refresh Opportunities</string>
 
     <string name="connect_app_install_unknown_error">App install failed due to an unknown error</string>
+    <string name="connect_app_media_missing">Some of this app\'s media files are missing. Please try again.</string>
     <string name="connect_app_installed">App installed</string>
 
     <string name="app_with_id_not_found">Required CommCare App is not installed on device</string>
@@ -842,6 +842,8 @@
     <string name="connect_delivery_tasks_empty">No pending tasks available at the moment. We\'ll notify you when a new task is available.</string>
     <string name="connect_delivery_visits_empty">No visits yet. Your completed visits will appear here.</string>
     <string name="connect_delivery_visits_filter_empty">No visits match this filter.</string>
+    <string name="connect_delivery_visits_view_details">View Details</string>
+    <string name="connect_delivery_count_of_max" translatable="false">%1$d/%2$d</string>
     <string name="connect_delivery_revisit_learning_title">Revisit Learning</string>
     <string name="connect_delivery_revisit_learning_completed">Completed %1$s</string>
     <string name="connect_delivery_revisit_learning_unsynced">Certificate available after your next sync</string>
@@ -873,7 +875,6 @@
     <string name="connect_payment_dialog_yes">Yes</string>
     <string name="connect_payment_revert">Revert</string>
 
-    <string name="connect_deactivate_account">Deactivate Account</string>
 
     <string name="connect_job_tile_daily_limit_description">Daily Limit reached. No Payment for submitting forms</string>
     <string name="connect_job_tile_daily_visits">Daily Visits</string>

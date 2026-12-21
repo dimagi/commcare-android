@@ -155,38 +155,6 @@
                                     android:textSize="@dimen/text_caption" />
                             </LinearLayout>
                         </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/btn_fetch_hub"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/standard_spacer_large"
-                            android:background="?attr/selectableItemBackground"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:gravity="center_horizontal"
-                            android:orientation="vertical"
-                            android:visibility="gone">
-
-                            <ImageView
-                                android:layout_width="@dimen/install_option_tile_size"
-                                android:layout_height="@dimen/install_option_tile_size"
-                                android:background="@drawable/install_option_tile_background"
-                                android:importantForAccessibility="no"
-                                android:padding="@dimen/standard_spacer_double"
-                                app:srcCompat="@drawable/startup_micronode"
-                                app:tint="?attr/connectOnSurfaceBrand" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/connect_space_sm"
-                                android:gravity="center"
-                                android:lineSpacingExtra="4sp"
-                                android:text="@string/install_from_local"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="@dimen/text_caption" />
-                        </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>

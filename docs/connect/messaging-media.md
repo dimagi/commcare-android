@@ -36,6 +36,15 @@ messages behave as before. Visual design: https://claude.ai/artifact/QvRs3amdJSE
    "[Media message to download]". Every state change sends `com.dimagi.messaging.update`; only
    the owning row redraws.
 
+## Formats
+
+`ConnectMessagingFormat` decides which `format` values the app can show. No format,
+`media-gallery`, its older names `gallery` and `attachment` (PersonalID's default when a sender
+attaches files and names none), and any other `media-` value use the layout below; `card-html` is
+an HTML card (`messaging-cards.md`). Any other format is treated like an unsupported version: the
+"needs to be updated" tile, preview and banner, with the text hidden. The message is still
+stored, acked and downloaded, so it shows once the app is updated.
+
 ## Automatic download setting
 
 Messaging home › ⋮ › Settings › "Download attachments automatically", stored in
@@ -108,7 +117,7 @@ Dimensions, styles and icons are prefixed `connect_message_` / `ConnectMessage` 
 
 ## Not built yet
 
-- `format` is stored but every value uses the default layout (no gallery strip).
+- Every `media-` format uses the same attachment list (no gallery strip yet).
 - Download progress is indeterminate; cancelling isn't possible.
 - The lightbox shows one image; there's no swiping between a message's images.
 

@@ -1,0 +1,1 @@
+No-index test: this card has files but no index.html. Expect this text, a notice that the content can't be shown, and no list of files.

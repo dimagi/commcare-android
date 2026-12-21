@@ -178,6 +178,7 @@ License.
     <string name="recovery_unable_to_claim_opportunity">अवसर का दावा करने में असमर्थ। कृपया पुनः प्रयास करें या सहायता से संपर्क करें।</string>
     <string name="connect_opportunity_full_claim_error">कोई और भुगतान वाली विज़िट उपलब्ध नहीं है। अपने व्यवस्थापक से संपर्क करें।</string>
     <string name="connect_opportunity_ended_claim_error">यह अवसर समाप्त हो गया है। अपने व्यवस्थापक से संपर्क करें।</string>
+    <string name="connect_opportunity_no_longer_available">यह अवसर अब उपलब्ध नहीं है</string>
     <string name="recovery_forms_send_error">फॉर्म भेजते समय त्रुटि</string>
     <string name="recovery_forms_state_unavailable">फॉर्म उपलब्ध नहीं हैं। जांचें कि आपके फ़ोन का संग्रहण स्थान उपलब्ध है।</string>
     <string name="recovery_network_unavailable">कोई नेटवर्क कनेक्शन नहीं। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।</string>
@@ -251,7 +252,7 @@ License.
     <string name="connect_app_install_setting_up">ऐप सेट किया जा रहा है…</string>
     <string name="connect_app_finishing_install">इंस्टॉलेशन पूरा किया जा रहा है…</string>
     <string name="connect_app_launching">डाउनलोड पूरा, ऐप खोला जा रहा है…</string>
-    <string name="connect_button_logged_in">कनेक्ट मेनू पर जाएं</string>
+    <string name="connect_button_logged_in">Connect मेनू पर जाएं</string>
     <string name="entity_map_error_message">ऐप कॉन्फ़िगरेशन में एक गड़बड़ी थी, जिसकी वजह से मैप पर सभी मार्कर ठीक से लोड नहीं हो रहे हैं।</string>
     <string name="personalid_generic_error">डेटाबेस के साथ कोई समस्या हुई है, कृपया अपना खाता पुनर्प्राप्त करें।</string>
     <string name="connect_registration_title">पर्सनलआईडी के साथ शुरुआत करें</string>
@@ -312,6 +313,7 @@ License.
     <string name="connect_recovery_success_message">आपका खाता पुनर्प्राप्त कर लिया गया है! आप PersonalID का उपयोग फिर से शुरू कर सकते हैं।</string>
     <string name="connect_unlock_title">PersonalId अनलॉक करें</string>
     <string name="connect_unlock_message">जारी रखने के लिए कृपया अनलॉक करें</string>
+    <string name="connect_unlock_not_now">अभी नहीं</string>
     <string name="connect_biometric_enroll_fail_title">बायोमेट्रिक समस्या</string>
     <string name="connect_biometric_enroll_fail_message">PersonalID के लिए बॉयोमीट्रिक्स का सक्षम होना आवश्यक है। कृपया आगे बढ़ने से पहले एंड्रॉइड सिस्टम सेटिंग्स में बॉयोमीट्रिक्स कॉन्फ़िगर करें।</string>
     <string name="connect_biometric_enroll_fail_button">सेटिंग्स पर जाएं</string>
@@ -391,6 +393,7 @@ License.
     <string name="personalid_signup">PersonalId के लिए साइन अप करें</string>
     <string name="connect_refresh_opportunities">अवसर रीफ्रेश करें</string>
     <string name="connect_app_install_unknown_error">अज्ञात त्रुटि के कारण एप्लिकेशन इंस्टॉल करने में विफल रहा</string>
+    <string name="connect_app_media_missing">इस एप्लिकेशन की कुछ मीडिया फ़ाइलें मौजूद नहीं हैं। कृपया फिर से प्रयास करें।</string>
     <string name="connect_app_installed">एप्लिकेशन इंस्टॉल किया गया</string>
     <string name="app_with_id_not_found">आवश्यक CommCare एप्लिकेशन डिवाइस पर इंस्टॉल नहीं है</string>
     <string name="user_suspended">उपयोगकर्ता निलंबित है। कृपया व्यवस्थापक से संपर्क करें।</string>
@@ -499,7 +502,6 @@ License.
     <string name="connect_payment_dialog_no">नहीं</string>
     <string name="connect_payment_dialog_yes">हाँ</string>
     <string name="connect_payment_revert">वापस करें</string>
-    <string name="connect_deactivate_account">खाता निष्क्रिय करें</string>
     <string name="connect_job_tile_daily_limit_description">दैनिक सीमा पूरी हो गई। फॉर्म जमा करने पर कोई भुगतान नहीं।</string>
     <string name="connect_in_progress">प्रगति में</string>
     <string name="connect_new_opportunities">नए अवसर</string>
@@ -519,8 +521,6 @@ License.
     <string name="connect_results_summary_pending">लंबित</string>
     <string name="connect_results_summary_rejected">अस्वीकृत</string>
     <string name="connect_results_summary_approved">अनुमोदित</string>
-    <string name="connect_results_summary_remaining">शेष</string>
-    <string name="connect_results_summary_remaining_days">%d दिनों में %d</string>
     <string name="back">वापस</string>
     <string name="connect_job_info_delivery_hours">वितरण घंटे</string>
     <string name="connect_job_info_view_more">और देखें</string>
@@ -675,6 +675,7 @@ License.
     <string name="connect_delivery_tasks_empty">इस समय कोई लंबित कार्य उपलब्ध नहीं है। नया कार्य उपलब्ध होने पर हम आपको सूचित करेंगे।</string>
     <string name="connect_delivery_visits_empty">अभी तक कोई विज़िट नहीं। आपकी पूरी की गई विज़िट यहाँ दिखाई देंगी।</string>
     <string name="connect_delivery_visits_filter_empty">इस फ़िल्टर से कोई विज़िट मेल नहीं खाती।</string>
+    <string name="connect_delivery_visits_view_details">विवरण देखें</string>
     <string name="connect_delivery_revisit_learning_title">प्रशिक्षण दोबारा देखें</string>
     <string name="connect_delivery_revisit_learning_completed">%1$s को पूरा किया</string>
     <string name="connect_delivery_revisit_learning_unsynced">प्रमाणपत्र आपके अगले सिंक के बाद उपलब्ध होगा</string>
@@ -700,7 +701,6 @@ License.
     <string name="install_get_started_message">शुरू करने के लिए अपना पहला ऐप इंस्टॉल करें।</string>
     <string name="install_via_qr_code">QR कोड से इंस्टॉल करें</string>
     <string name="install_via_app_code">ऐप कोड से इंस्टॉल करें</string>
-    <string name="install_from_local">स्थानीय नेटवर्क से इंस्टॉल करें</string>
     <string name="install_keep_trying">यदि कनेक्शन बाधित हो तो प्रयास करते रहें</string>
     <string name="install_manual">कृपया URL दर्ज करें</string>
     <string name="install_ready_top">लगभग हो गया!</string>
@@ -716,7 +716,6 @@ License.
     <string name="install_code_hint">यहाँ कोड दर्ज करें</string>
     <string name="install_perms_rationale_message">CommCare को फॉर्म सबमिशन संग्रहीत करने के लिए कम से कम बाहरी संग्रहण पढ़ने और लिखने की अनुमतियों की आवश्यकता है।</string>
     <string name="install_perms_denied_message">महत्वपूर्ण अनुमतियाँ %1$s बार अस्वीकृत हुईं।\n\n यदि यहाँ अनुमतियाँ माँगने में विफल हो, तो कृपया Android की सेटिंग्स के अंतर्गत अनुमतियाँ सक्षम करें।</string>
-    <string name="install_choose_local_app">उपलब्ध ऐप्स</string>
     <string name="install_wrong_code">आपने जो ऐप कोड दर्ज किया है वह गलत है। कृपया बारकोड स्कैन करने या सही कोड दर्ज करने का प्रयास करें।</string>
     <string name="install_invalid_launch">अमान्य CommCare लॉन्च। बाहरी एप्लिकेशन को CommCare लॉन्च करने के लिए VIEW क्रिया का उपयोग करना चाहिए।</string>
     <string name="menu_archive">ऑफ़लाइन इंस्टॉल</string>
@@ -834,6 +833,11 @@ License.
     <string name="connect_messaging_attachment_tap_to_retry">फिर से कोशिश करने के लिए टैप करें</string>
     <string name="connect_messaging_attachment_expired">अब उपलब्ध नहीं है</string>
     <string name="connect_messaging_attachment_open_failed">इस फ़ोन पर कोई भी ऐप यह फ़ाइल नहीं खोल सकता</string>
+    <string name="connect_messaging_attachment_cannot_open">यह फ़ाइल नहीं खोली जा सकती</string>
+    <string name="connect_messaging_card_open">खोलें</string>
+    <string name="connect_messaging_card_unsupported_device">यह सामग्री इस डिवाइस पर नहीं दिखाई जा सकती</string>
+    <string name="connect_messaging_card_missing_entry">यह सामग्री नहीं दिखाई जा सकती</string>
+    <string name="connect_messaging_card_stopped">इस सामग्री ने काम करना बंद कर दिया</string>
     <string name="connect_messaging_audio_play">ऑडियो चलाएं</string>
     <string name="connect_messaging_audio_pause">ऑडियो रोकें</string>
     <string name="connect_messaging_audio_play_failed">यह ऑडियो नहीं चलाया जा सका</string>

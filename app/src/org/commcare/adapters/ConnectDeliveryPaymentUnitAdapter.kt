@@ -2,12 +2,14 @@ package org.commcare.adapters
 
 import android.content.Context
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.color.MaterialColors
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ConnectDeliveryProgressItemBinding
 import org.commcare.models.connect.ConnectDeliveryDetails
+import androidx.appcompat.R as AppCompatR
 
 class ConnectDeliveryPaymentUnitAdapter(
     private val onPaymentUnitClicked: (ConnectDeliveryDetails) -> Unit,
@@ -36,47 +38,32 @@ class ConnectDeliveryPaymentUnitAdapter(
         position: Int,
     ) {
         val details = paymentUnits[position]
-        val context = holder.itemView.context
+        val countColorAttr = if (details.isLimitReached) R.attr.connectOnSurfaceVariant else AppCompatR.attr.colorPrimary
         with(holder.binding) {
-            linearProgressBar.setProgress(details.approvedPercentage.toFloat())
-            linearProgressBar.setProgressColor(
-                MaterialColors.getColor(holder.itemView, R.attr.connectStatusPositive),
-            )
             tvDeliveryTitle.text = details.deliveryName
-            tvApproved.text = details.approvedCount.toString()
-            tvDeliveryTotalAmount.text = details.totalAmount
-            tvRemaining.text = remainingText(context, details)
-            rootView.setOnClickListener { onPaymentUnitClicked(details) }
+            tvDeliveryCount.text = formatDeliveryCount(root.context, details)
+            tvDeliveryCount.setTextColor(MaterialColors.getColor(root, countColorAttr))
+
+            val visitCounts = details.visitCounts
+            tvApprovedCount.text = visitCounts.approvedCount.toString()
+            tvPendingCount.text = visitCounts.pendingCount.toString()
+            tvRejectedCount.text = visitCounts.rejectedCount.toString()
+
+            val openPaymentUnitVisits = View.OnClickListener { onPaymentUnitClicked(details) }
+            root.setOnClickListener(openPaymentUnitVisits)
+            btnViewDetails.setOnClickListener(openPaymentUnitVisits)
         }
     }
 
-    private fun remainingText(
+    private fun formatDeliveryCount(
         context: Context,
         details: ConnectDeliveryDetails,
     ): String {
-        if (details.pendingCount <= 0) {
-            return context.getString(R.string.connect_results_summary_visits_done)
-        }
-        return when (details.remainingDays) {
-            0 -> {
-                context.getString(R.string.connect_results_summary_days_over)
-            }
-
-            1 -> {
-                context.getString(R.string.connect_results_summary_remaining_today, details.pendingCount)
-            }
-
-            2 -> {
-                context.getString(R.string.connect_results_summary_remaining_tomorrow, details.pendingCount)
-            }
-
-            else -> {
-                context.getString(
-                    R.string.connect_results_summary_remaining_days,
-                    details.pendingCount,
-                    details.remainingDays,
-                )
-            }
+        val approvedCount = details.visitCounts.approvedCount
+        return if (details.hasLimit) {
+            context.getString(R.string.connect_delivery_count_of_max, approvedCount, details.maxTotal)
+        } else {
+            approvedCount.toString()
         }
     }
 

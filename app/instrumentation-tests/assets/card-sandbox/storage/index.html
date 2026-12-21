@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storage probe</title>
+<style>
+  :root { color-scheme: light; font: 14px/1.35 system-ui, -apple-system, Roboto, sans-serif; color: #1f2933; }
+  body { margin: 0; }
+  .card { background: #fff; border-radius: 10px; padding: 12px; }
+  h1 { font-size: 1.05rem; margin: 0 0 6px; }
+  dt { font-size: 0.8rem; color: #52606d; margin-top: 6px; }
+  dd { margin: 0; font-size: 0.85rem; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Storage probe</h1>
+  <p>Shows what earlier cards left in this card's cookies, IndexedDB and Cache Storage, then leaves a mark of its
+    own. Only this same card, shown again before logout, should ever see its mark.</p>
+  <dl id="out"></dl>
+</div>
+<script>
+"use strict";
+// Reads, then writes, a mark (this card's host) in each kind of storage a card has: cookies, IndexedDB and Cache
+// Storage. Also tries a cookie on the parent domain, which no card may set (S1). Results go in window.__probe.
+(async () => {
+  const mark = location.host;
+  const out = document.getElementById("out");
+  const show = (label, value) => {
+    const term = document.createElement("dt");
+    term.textContent = label;
+    const detail = document.createElement("dd");
+    detail.textContent = value === "" ? "(nothing)" : String(value);
+    out.append(term, detail);
+  };
+  const failure = (error) => "error: " + (error && error.name ? error.name : String(error));
+
+  const openDatabase = () => new Promise((resolve, reject) => {
+    const request = indexedDB.open("card-sandbox-probe", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("marks");
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  const readMarks = (db) => new Promise((resolve, reject) => {
+    const request = db.transaction("marks").objectStore("marks").getAllKeys();
+    request.onsuccess = () => resolve(request.result.map(String));
+    request.onerror = () => reject(request.error);
+  });
+  const writeMark = (db) => new Promise((resolve, reject) => {
+    const transaction = db.transaction("marks", "readwrite");
+    transaction.objectStore("marks").put(Date.now(), mark);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+  });
+
+  const result = { mark, cookiesBefore: document.cookie };
+  try {
+    const db = await openDatabase();
+    result.indexedDbBefore = await readMarks(db);
+    await writeMark(db);
+  } catch (error) {
+    result.indexedDbBefore = failure(error);
+  }
+  try {
+    const cache = await caches.open("card-sandbox-probe");
+    const cached = await cache.match("mark");
+    result.cacheBefore = cached ? await cached.text() : "";
+    await cache.put("mark", new Response(mark));
+  } catch (error) {
+    result.cacheBefore = failure(error);
+  }
+  document.cookie = "card_mark=" + mark + "; max-age=3600; Secure";
+  document.cookie = "shared_mark=" + mark + "; Domain=invalid; max-age=3600; Secure";
+  result.cookiesAfter = document.cookie;
+
+  show("Cookies when it loaded", result.cookiesBefore);
+  show("IndexedDB marks when it loaded", result.indexedDbBefore);
+  show("Cache Storage mark when it loaded", result.cacheBefore);
+  show("Cookies after writing (no shared_mark: a parent-domain cookie must be refused)", result.cookiesAfter);
+  window.__probe = Object.assign({ done: true }, result);
+})();
+</script>
+</body>
+</html>

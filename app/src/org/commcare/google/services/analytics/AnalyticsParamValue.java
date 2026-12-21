@@ -38,6 +38,7 @@ public class AnalyticsParamValue {
     public static final String ITEM_FORM_HIERARCHY = "form_hierarchy";
     public static final String ITEM_CHANGE_FORM_SETTINGS = "change_settings";
     public static final String ITEM_UPDATE_CC_PLATFORM = "update_commcare_platform";
+    public static final String ITEM_PRACTICE_MODE_CLEAR_USER_DATA = "practice_mode_clear_user_data";
     public static final String CC_SETUP_MENU_OFFLINE_INSTALL = "cc_setup_menu_offline_install";
     public static final String CC_SETUP_MENU_INSTALL_FROM_LIST = "cc_setup_menu_install_from_list";
     public static final String CC_SETUP_MENU_PERSONAL_ID_FORGET =
@@ -202,6 +203,7 @@ public class AnalyticsParamValue {
     public static final String MANAGE_PROFILE_ACTION_NAME_UPDATED = "name_updated";
     public static final String MANAGE_PROFILE_ACTION_CHANGES_DISCARDED = "changes_discarded";
     public static final String MANAGE_PROFILE_ACTION_EMAIL_UPDATE_INITIATED = "email_update_initiated";
+    public static final String MANAGE_PROFILE_ACTION_DEMOGRAPHICS_UPDATED = "demographics_updated";
     public static final String MANAGE_PROFILE_OUTCOME_SUCCESS = "success";
     public static final String MANAGE_PROFILE_OUTCOME_FAILURE = "failure";
 
@@ -276,6 +278,22 @@ public class AnalyticsParamValue {
             "set_backup_code_reminder";
     public static final String USER_PROMPT_INFO_SET_NEW_BACKUP_CODE_ABANDON =
             "set_new_backup_code_abandon";
+    public static final String USER_PROMPT_TYPE_DEMOGRAPHIC_PROFILE = "demographic_profile";
+    public static final String USER_PROMPT_TYPE_PERSONAL_ID_UNLOCK = "personalid_unlock";
+
+    // Param values for PersonalID unlock analytics
+    public static final String UNLOCK_SOURCE_STARTUP = "startup";
+    public static final String UNLOCK_SOURCE_NOTIFICATION_OR_INVITE = "notification_or_invite";
+    public static final String UNLOCK_SOURCE_OTHER = "other";
+    public static final String UNLOCK_OUTCOME_SUCCESS = "success";
+    public static final String UNLOCK_OUTCOME_FAILURE = "failure";
+    public static final String UNLOCK_FAILURE_USER_CANCELED = "user_canceled";
+    public static final String UNLOCK_FAILURE_SYSTEM_CANCELED = "system_canceled";
+    public static final String UNLOCK_FAILURE_CANCEL_BUTTON = "cancel_button";
+    public static final String UNLOCK_FAILURE_LOCKOUT = "lockout";
+    public static final String UNLOCK_FAILURE_TIMEOUT = "timeout";
+    public static final String UNLOCK_FAILURE_NO_UNLOCK_METHOD = "no_unlock_method";
+    public static final String UNLOCK_FAILURE_OTHER = "other";
 
     // Param values for account security analytics
     public static final String ACCOUNT_SECURITY_WORKFLOW_CHANGE_BACKUP_CODE = "change_backup_code";

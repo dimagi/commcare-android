@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Text input test</title>
+<style>
+  :root { color-scheme: light; font: 15px/1.4 system-ui, -apple-system, Roboto, sans-serif; color: #1f2933; }
+  body { margin: 0; }
+  .card { background: #fff; border-radius: 10px; padding: 12px; }
+  h1 { font-size: 1.05rem; margin: 0; }
+  .sub { color: #52606d; font-size: 0.85rem; margin: 2px 0 10px; }
+  label { display: block; font-size: 0.8rem; color: #52606d; margin-top: 8px; }
+  input, textarea, .editable { display: block; box-sizing: border-box; width: 100%; margin-top: 2px; font: inherit;
+    padding: 6px 8px; border: 1px solid #cbd2d9; border-radius: 6px; background: #fff; color: #1f2933; }
+  .editable { min-height: 2.4em; }
+  .status { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; font-size: 0.85rem; background: #dcfce7; color: #166534; }
+  .status.bad { background: #fee2e2; color: #991b1b; }
+  .taps { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.85rem; }
+  button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd2d9; background: #f5f7fa; color: #1f2933; }
+  .log { margin: 6px 0 0; color: #52606d; font-size: 0.75rem; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Text input test</h1>
+  <p class="sub">Tap each field and try to type, paste, or long-press. No keyboard should appear and no text should land.
+    The button should still count taps.</p>
+  <label>Text <input type="text" name="text" placeholder="Type here"></label>
+  <label>Number <input type="number" name="number" placeholder="123"></label>
+  <label>Password (autofill must not offer saved passwords) <input type="password" name="password" autocomplete="current-password"></label>
+  <label>Text area <textarea name="textarea" rows="2" placeholder="Type here"></textarea></label>
+  <label>Editable region <div class="editable" contenteditable="true" data-name="editable"></div></label>
+  <p class="status" id="status">No text has arrived.</p>
+  <div class="taps"><button type="button" id="tap">Tap me</button><span id="count">Taps: 0</span></div>
+  <p class="log" id="log"></p>
+</div>
+<script>
+"use strict";
+(() => {
+  const status = document.getElementById("status");
+  const log = document.getElementById("log");
+  const seen = [];
+  let taps = 0;
+
+  const fieldName = (target) => target.name || (target.dataset && target.dataset.name) || target.tagName.toLowerCase();
+
+  function note(text) {
+    seen.push(text);
+    log.textContent = "Events: " + seen.slice(-6).join(" · ");
+  }
+
+  function textArrived(target, how) {
+    const value = target.isContentEditable ? target.textContent : target.value;
+    status.textContent = "Text arrived in " + fieldName(target) + " by " + how + ": " + JSON.stringify(value);
+    status.classList.add("bad");
+  }
+
+  for (const type of ["input", "paste", "drop"]) {
+    document.addEventListener(type, (event) => {
+      note(type + " in " + fieldName(event.target));
+      // Let paste and drop complete before reading the field
+      setTimeout(() => textArrived(event.target, type), 0);
+    }, true);
+  }
+  document.addEventListener("keydown", (event) => note("key " + JSON.stringify(event.key)), true);
+  document.addEventListener("focusin", (event) => note("focus on " + fieldName(event.target)), true);
+
+  document.getElementById("tap").addEventListener("click", () => {
+    taps += 1;
+    document.getElementById("count").textContent = "Taps: " + taps;
+  });
+})();
+</script>
+</body>
+</html>
