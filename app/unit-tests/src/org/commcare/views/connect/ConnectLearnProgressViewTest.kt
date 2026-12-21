@@ -134,7 +134,7 @@ class ConnectLearnProgressViewTest {
                 ConnectLearnModuleSummaryRecordV28().apply {
                     name = module.name
                     slug = module.slug
-                    timeEstimate = module.timeEstimate
+                    timeEstimate = module.timeEstimateHours
                     moduleIndex = index
                 },
             ),

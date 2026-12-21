@@ -54,7 +54,7 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
 
     @Persisting(4)
     @MetaField(META_ESTIMATE)
-    private int timeEstimate;
+    private int timeEstimateHours;
 
     @Persisting(5)
     @MetaField(META_JOB_ID)
@@ -92,8 +92,8 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
         info.slug = json.getString(META_SLUG);
         info.name = json.getString(META_NAME);
         info.description = json.getString(META_DESCRIPTION);
-        info.timeEstimate = json.getInt(META_ESTIMATE);
-        info.timeEstimateMinutes = json.optInt(META_ESTIMATE_MINUTES, info.timeEstimate * 60);
+        info.timeEstimateHours = json.optInt(META_ESTIMATE);
+        info.timeEstimateMinutes = json.optInt(META_ESTIMATE_MINUTES, info.timeEstimateHours * 60);
         info.moduleId = json.getInt(SERVER_ID);
         info.lastUpdate = new Date();
 
@@ -108,7 +108,7 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
         record.slug = oldRecord.getSlug();
         record.name = oldRecord.getName();
         record.description = oldRecord.getDescription();
-        record.timeEstimate = oldRecord.getTimeEstimate();
+        record.timeEstimateHours = oldRecord.getTimeEstimate();
         record.timeEstimateMinutes = oldRecord.getTimeEstimate() * 60;
         record.jobId = oldRecord.getJobId();
         record.moduleIndex = oldRecord.getModuleIndex();
@@ -138,8 +138,8 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
         return name;
     }
 
-    public int getTimeEstimate() {
-        return timeEstimate;
+    public int getTimeEstimateHours() {
+        return timeEstimateHours;
     }
 
     public int getTimeEstimateMinutes() {

@@ -55,7 +55,7 @@ class ConnectLearnModuleSummaryRecordTest {
         val record = ConnectLearnModuleSummaryRecord.fromV31(oldRecord)
 
         assertEquals(120, record.timeEstimateMinutes)
-        assertEquals(2, record.timeEstimate)
+        assertEquals(2, record.timeEstimateHours)
         assertEquals("module-1", record.slug)
         assertEquals("Module 1", record.name)
         assertEquals(4, record.moduleIndex)
