@@ -16,8 +16,6 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobLearningRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecord
-import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecordV28
-import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecordV31
 import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.ConnectJobTestData
 import org.commcare.dalvik.R
@@ -125,19 +123,20 @@ class ConnectLearnProgressViewTest {
                 }
         }
 
-    private fun idless(
+    private fun ConnectJobRecord.idless(
         module: ConnectLearnModuleSummaryRecord,
         index: Int,
     ): ConnectLearnModuleSummaryRecord =
-        ConnectLearnModuleSummaryRecord.fromV31(
-            ConnectLearnModuleSummaryRecordV31.fromV28(
-                ConnectLearnModuleSummaryRecordV28().apply {
-                    name = module.name
-                    slug = module.slug
-                    timeEstimate = module.timeEstimateHours
-                    moduleIndex = index
-                },
-            ),
+        ConnectLearnModuleSummaryRecord.fromJson(
+            JSONObject().apply {
+                put("id", ConnectLearnModuleSummaryRecord.UNKNOWN_MODULE_ID)
+                put("slug", module.slug)
+                put("name", module.name)
+                put("description", "")
+                put("time_estimate_minutes", module.timeEstimateMinutes)
+            },
+            index,
+            this,
         )
 
     // endregion
