@@ -6,14 +6,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
-import androidx.navigation.NavDirections
 import androidx.navigation.findNavController
-import org.commcare.activities.CommCareActivity
 import org.commcare.android.database.connect.models.PersonalIdSessionData.Companion.BIOMETRIC_TYPE
 import org.commcare.android.database.connect.models.PersonalIdSessionData.Companion.PIN
 import org.commcare.connect.ConnectConstants
@@ -30,7 +29,6 @@ import org.commcare.utils.BiometricsHelper.ConfigurationStatus
 import org.commcare.utils.EncryptionKeyProvider
 import org.commcare.views.ViewUtil.showSnackBarWithOk
 import org.javarosa.core.services.Logger
-import java.util.Locale
 
 /**
  * Fragment that handles biometric or PIN verification for Connect ID authentication.
@@ -41,11 +39,14 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
     private lateinit var binding: ScreenPersonalidVerifyBinding
     private lateinit var personalIdSessionDataViewModel: PersonalIdSessionDataViewModel
 
+    private val requiredLock: String?
+        get() = personalIdSessionDataViewModel.personalIdSessionData.requiredLock
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         personalIdSessionDataViewModel =
             ViewModelProvider(requireActivity())[PersonalIdSessionDataViewModel::class.java]
-        BiometricsHelper.checkForValidSecurityType(getRequiredLock())
+        BiometricsHelper.checkForValidSecurityType(requiredLock)
     }
 
     override fun onCreateView(
@@ -68,8 +69,6 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
         updateUiBasedOnMinSecurityRequired()
     }
 
-    private fun getRequiredLock(): String? = personalIdSessionDataViewModel.personalIdSessionData.requiredLock
-
     private fun createBiometricCallback() =
         object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationError(
@@ -79,14 +78,7 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
                 super.onAuthenticationError(errorCode, errString)
                 Logger.exception(
                     "Biometric error",
-                    Exception(
-                        String.format(
-                            Locale.getDefault(),
-                            "Biometric error without PIN fallback: %s (%d)",
-                            errString,
-                            errorCode,
-                        ),
-                    ),
+                    Exception("Biometric error without PIN fallback: $errString ($errorCode)"),
                 )
                 binding.errorTextView.isVisible = true
                 binding.errorTextView.text = BiometricsHelper.getBiometricError(errorCode, requireContext())
@@ -94,19 +86,14 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
 
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                 super.onAuthenticationSucceeded(result)
-                navigateForward(false)
+                continueAfterAuthentication()
                 binding.errorTextView.isVisible = false
             }
 
             override fun onAuthenticationFailed() {
                 super.onAuthenticationFailed()
                 binding.errorTextView.isVisible = false
-                Toast
-                    .makeText(
-                        requireActivity(),
-                        getString(R.string.personalid_authentication_failed),
-                        Toast.LENGTH_SHORT,
-                    ).show()
+                Toast.makeText(requireActivity(), R.string.personalid_authentication_failed, Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -118,23 +105,23 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
         val navController = getNavController()
         val currentEntry = navController.currentBackStackEntry
         val isBiometricErrMessageShowing =
-            currentEntry != null &&
-                currentEntry.destination.id == R.id.personalid_message_display &&
-                currentEntry.arguments?.getInt("callingClass") == ConnectConstants.PERSONALID_BIOMETRIC_ENROLL_FAIL
+            currentEntry?.destination?.id == R.id.personalid_message_display &&
+                currentEntry?.arguments?.getInt("callingClass") == ConnectConstants.PERSONALID_BIOMETRIC_ENROLL_FAIL
         val isAnyBiometricConfigured = BiometricsHelper.isAnyBiometricConfigured(requireContext(), biometricManager)
-        val requiredLock = getRequiredLock()
         val isFingerprintConfigured = BiometricsHelper.isFingerprintConfigured(requireContext(), biometricManager)
 
-        if (isAnyBiometricConfigured &&
+        val shouldCloseErrorScreen =
             isBiometricErrMessageShowing &&
-            (PIN == requiredLock || (BIOMETRIC_TYPE == requiredLock && isFingerprintConfigured))
-        ) {
-            navController.navigateUp()
-        } else if (fromBiometricSettingsActivity &&
-            !isBiometricErrMessageShowing &&
-            (!isAnyBiometricConfigured || (BIOMETRIC_TYPE == requiredLock && !isFingerprintConfigured))
-        ) {
-            navigateForward(true)
+                isAnyBiometricConfigured &&
+                (requiredLock == PIN || (requiredLock == BIOMETRIC_TYPE && isFingerprintConfigured))
+        val shouldOpenErrorScreen =
+            fromBiometricSettingsActivity &&
+                !isBiometricErrMessageShowing &&
+                (!isAnyBiometricConfigured || (requiredLock == BIOMETRIC_TYPE && !isFingerprintConfigured))
+
+        when {
+            shouldCloseErrorScreen -> navController.navigateUp()
+            shouldOpenErrorScreen -> showEnrollmentFailure()
         }
     }
 
@@ -143,53 +130,40 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
 
         val fingerprintStatus = BiometricsHelper.checkFingerprintStatus(requireContext(), biometricManager)
         val pinStatus = BiometricsHelper.checkPinStatus(requireContext(), biometricManager)
+        val isFingerprintConfigured = fingerprintStatus == ConfigurationStatus.Configured
         val hasFingerprintHardware = fingerprintStatus != ConfigurationStatus.NoHardware
+        // A configured fingerprint satisfies both PIN and BIOMETRIC_TYPE, so PIN is only offered without one
+        val offerPin = !isFingerprintConfigured && requiredLock == PIN
 
-        var message = ""
-        var fingerprintButton: String? = null
-        var pinButton: String? = null
-
-        if (fingerprintStatus == ConfigurationStatus.Configured) {
-            // Fingerprint is configured, so it satisfies both PIN and BIOMETRIC_TYPE
-            message = getString(R.string.connect_verify_fingerprint_configured)
-            fingerprintButton = getString(R.string.connect_verify_agree)
-        } else {
-            if (hasFingerprintHardware) {
-                message = getString(R.string.connect_verify_message_fingerprint)
-                fingerprintButton = getString(R.string.connect_verify_configure_fingerprint)
+        val fingerprintButtonText =
+            when {
+                isFingerprintConfigured -> R.string.connect_verify_agree
+                hasFingerprintHardware -> R.string.connect_verify_configure_fingerprint
+                else -> null
             }
-            if (PIN == getRequiredLock()) {
-                message =
-                    getString(
-                        if (hasFingerprintHardware) R.string.connect_verify_message else R.string.connect_verify_message_pin,
-                    )
-                pinButton =
-                    getString(
-                        if (pinStatus == ConfigurationStatus.Configured) {
-                            R.string.connect_verify_agree
-                        } else {
-                            R.string.connect_verify_configure_pin
-                        },
-                    )
+        val pinButtonText =
+            when {
+                !offerPin -> null
+                pinStatus == ConfigurationStatus.Configured -> R.string.connect_verify_agree
+                else -> R.string.connect_verify_configure_pin
             }
-        }
 
-        updateButtonSection(binding.connectVerifyFingerprintContainer, binding.connectVerifyFingerprintButton, fingerprintButton)
-        updateButtonSection(binding.connectVerifyPinContainer, binding.connectVerifyPinButton, pinButton)
-        binding.connectVerifyOr.root.isInvisible = fingerprintButton == null || pinButton == null
+        updateButtonSection(binding.connectVerifyFingerprintContainer, binding.connectVerifyFingerprintButton, fingerprintButtonText)
+        updateButtonSection(binding.connectVerifyPinContainer, binding.connectVerifyPinButton, pinButtonText)
+        binding.connectVerifyOr.root.isInvisible = fingerprintButtonText == null || pinButtonText == null
 
         val title =
             when {
-                fingerprintButton != null && pinButton != null -> {
-                    getString(R.string.connect_verify_title)
+                fingerprintButtonText != null && pinButtonText != null -> {
+                    R.string.connect_verify_title
                 }
 
-                fingerprintButton != null -> {
-                    getString(R.string.connect_verify_use_fingerprint_long)
+                fingerprintButtonText != null -> {
+                    R.string.connect_verify_use_fingerprint_long
                 }
 
-                pinButton != null -> {
-                    getString(R.string.connect_verify_use_pin_long)
+                pinButtonText != null -> {
+                    R.string.connect_verify_use_pin_long
                 }
 
                 else -> {
@@ -197,20 +171,25 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
                     return
                 }
             }
+        val message =
+            when {
+                isFingerprintConfigured -> R.string.connect_verify_fingerprint_configured
+                offerPin && hasFingerprintHardware -> R.string.connect_verify_message
+                offerPin -> R.string.connect_verify_message_pin
+                else -> R.string.connect_verify_message_fingerprint
+            }
 
-        binding.connectVerifyTitle.text = title
-        binding.connectVerifyMessage.text = message
+        binding.connectVerifyTitle.setText(title)
+        binding.connectVerifyMessage.setText(message)
     }
 
     private fun updateButtonSection(
         container: View,
         button: Button,
-        buttonText: String?,
+        @StringRes buttonText: Int?,
     ) {
         container.isVisible = buttonText != null
-        if (buttonText != null) {
-            button.text = buttonText
-        }
+        buttonText?.let { button.setText(it) }
     }
 
     private fun onFingerprintButtonClicked() {
@@ -221,57 +200,40 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
         )
         when (BiometricsHelper.checkFingerprintStatus(activity, biometricManager)) {
             ConfigurationStatus.NotAvailable -> {
-                showBiometricNotAvailableError()
+                reportConfigurationFailure(
+                    AnalyticsParamValue.MIN_BIOMETRIC_HARDWARE_UNAVAILABLE,
+                    "Biometric not available during biometric configuration",
+                    BiometricsHelper.getBiometricHardwareUnavailableError(requireActivity()),
+                    allowRetry = true,
+                )
             }
 
             ConfigurationStatus.NeedsUpdate -> {
-                showBiometricNeedsUpdateError()
+                reportConfigurationFailure(
+                    AnalyticsParamValue.MIN_BIOMETRIC_NEEDS_UPDATE,
+                    "Biometric requires update during biometric configuration",
+                    BiometricsHelper.getBiometricNeedsUpdateError(requireActivity()),
+                    allowRetry = true,
+                )
             }
 
             ConfigurationStatus.Configured -> {
-                initiateBiometricAuthentication()
+                BiometricsHelper.authenticateFingerprint(
+                    requireActivity(),
+                    biometricManager,
+                    biometricCallback,
+                    requiredLock != BIOMETRIC_TYPE,
+                )
             }
 
             ConfigurationStatus.NotConfigured -> {
                 if (!BiometricsHelper.configureFingerprint(activity)) {
-                    navigateForward(true)
+                    showEnrollmentFailure()
                 }
             }
 
-            ConfigurationStatus.NoHardware -> {
-                Unit
-            }
+            ConfigurationStatus.NoHardware -> {}
         }
-    }
-
-    private fun showNoBiometricHardwareError() {
-        val message = BiometricsHelper.getNoBiometricHardwareError(requireActivity())
-        FirebaseAnalyticsUtil.reportPersonalIdConfigurationFailure(AnalyticsParamValue.MIN_BIOMETRIC_HARDWARE_ABSENT)
-        Logger.log(LogTypes.TYPE_MAINTENANCE, "No biometric hardware during biometric configuration")
-        navigateToMessageDisplayForSecurityConfigurationFailure(message, false)
-    }
-
-    private fun showBiometricNotAvailableError() {
-        val message = BiometricsHelper.getBiometricHardwareUnavailableError(requireActivity())
-        FirebaseAnalyticsUtil.reportPersonalIdConfigurationFailure(AnalyticsParamValue.MIN_BIOMETRIC_HARDWARE_UNAVAILABLE)
-        Logger.log(LogTypes.TYPE_MAINTENANCE, "Biometric not available during biometric configuration")
-        navigateToMessageDisplayForSecurityConfigurationFailure(message, true)
-    }
-
-    private fun showBiometricNeedsUpdateError() {
-        val message = BiometricsHelper.getBiometricNeedsUpdateError(requireActivity())
-        FirebaseAnalyticsUtil.reportPersonalIdConfigurationFailure(AnalyticsParamValue.MIN_BIOMETRIC_NEEDS_UPDATE)
-        Logger.log(LogTypes.TYPE_MAINTENANCE, "Biometric requires update during biometric configuration")
-        navigateToMessageDisplayForSecurityConfigurationFailure(message, true)
-    }
-
-    private fun initiateBiometricAuthentication() {
-        BiometricsHelper.authenticateFingerprint(
-            requireActivity(),
-            biometricManager,
-            biometricCallback,
-            BIOMETRIC_TYPE != getRequiredLock(),
-        )
     }
 
     private fun onPinButtonClicked() {
@@ -282,45 +244,65 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
         )
         when (BiometricsHelper.checkPinStatus(activity, biometricManager)) {
             ConfigurationStatus.NotAvailable -> {
-                showPinNotAvailableError()
+                reportConfigurationFailure(
+                    AnalyticsParamValue.MIN_BIOMETRIC_HARDWARE_ABSENT,
+                    "PIN not available during biometric configuration",
+                    BiometricsHelper.getPinHardwareUnavailableError(requireActivity()),
+                    allowRetry = true,
+                )
             }
 
             ConfigurationStatus.NeedsUpdate -> {
-                showPinNeedsUpdateError()
+                reportConfigurationFailure(
+                    AnalyticsParamValue.MIN_BIOMETRIC_PIN_NEEDS_UPDATE,
+                    "PIN requires update during biometric configuration",
+                    BiometricsHelper.getPinNeedsUpdateError(requireActivity()),
+                    allowRetry = true,
+                )
             }
 
             ConfigurationStatus.Configured -> {
-                initiatePinAuthentication()
+                BiometricsHelper.authenticatePin(requireActivity(), biometricManager, biometricCallback)
             }
 
             ConfigurationStatus.NotConfigured -> {
                 if (!BiometricsHelper.configurePin(activity)) {
-                    navigateForward(true)
+                    showEnrollmentFailure()
                 }
             }
 
-            ConfigurationStatus.NoHardware -> {
-                Unit
-            }
+            ConfigurationStatus.NoHardware -> {}
         }
     }
 
-    private fun showPinNotAvailableError() {
-        val message = BiometricsHelper.getPinHardwareUnavailableError(requireActivity())
-        FirebaseAnalyticsUtil.reportPersonalIdConfigurationFailure(AnalyticsParamValue.MIN_BIOMETRIC_HARDWARE_ABSENT)
-        Logger.log(LogTypes.TYPE_MAINTENANCE, "PIN not available during biometric configuration")
-        navigateToMessageDisplayForSecurityConfigurationFailure(message, true)
+    private fun showNoBiometricHardwareError() {
+        reportConfigurationFailure(
+            AnalyticsParamValue.MIN_BIOMETRIC_HARDWARE_ABSENT,
+            "No biometric hardware during biometric configuration",
+            BiometricsHelper.getNoBiometricHardwareError(requireActivity()),
+            allowRetry = false,
+        )
     }
 
-    private fun showPinNeedsUpdateError() {
-        val message = BiometricsHelper.getPinNeedsUpdateError(requireActivity())
-        FirebaseAnalyticsUtil.reportPersonalIdConfigurationFailure(AnalyticsParamValue.MIN_BIOMETRIC_PIN_NEEDS_UPDATE)
-        Logger.log(LogTypes.TYPE_MAINTENANCE, "PIN requires update during biometric configuration")
-        navigateToMessageDisplayForSecurityConfigurationFailure(message, true)
-    }
-
-    private fun initiatePinAuthentication() {
-        BiometricsHelper.authenticatePin(requireActivity(), biometricManager, biometricCallback)
+    private fun reportConfigurationFailure(
+        failureCause: String,
+        logMessage: String,
+        errorMessage: String,
+        allowRetry: Boolean,
+    ) {
+        FirebaseAnalyticsUtil.reportPersonalIdConfigurationFailure(failureCause)
+        Logger.log(LogTypes.TYPE_MAINTENANCE, logMessage)
+        navigateToMessageDisplay(
+            getString(R.string.personalid_configuration_process_failed_title),
+            errorMessage,
+            false,
+            if (allowRetry) {
+                ConnectConstants.PERSONALID_DEVICE_CONFIGURATION_ISSUE_WARNING
+            } else {
+                ConnectConstants.PERSONALID_DEVICE_CONFIGURATION_FAILED
+            },
+            R.string.ok,
+        )
     }
 
     fun handleFinishedPinActivity(
@@ -332,41 +314,8 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
         }
     }
 
-    private fun navigateForward(enrollmentFailed: Boolean) {
-        if (enrollmentFailed) {
-            FirebaseAnalyticsUtil.reportPersonalIdConfigurationFailure(AnalyticsParamValue.BIOMETRIC_ENROLLMENT_FAILED)
-            navigateToBiometricEnrollmentFailed()
-            return
-        }
-
-        val isConfigured =
-            BiometricsHelper.checkFingerprintStatus(activity, biometricManager) == ConfigurationStatus.Configured ||
-                BiometricsHelper.checkPinStatus(activity, biometricManager) == ConfigurationStatus.Configured
-        if (!isConfigured) return
-
-        storeBiometricInvalidationKey()
-        if (!personalIdSessionDataViewModel.personalIdSessionData.demoUser) {
-            getNavController().navigate(navigateToOtpScreen())
-        } else {
-            view?.let {
-                showSnackBarWithOk(it, getString(R.string.connect_verify_skip_phone_number)) {
-                    getNavController().navigate(navigateToNameScreen())
-                }
-            }
-        }
-    }
-
-    /**
-     * Generates a biometric linked key in Android Key Store if not already there
-     */
-    private fun storeBiometricInvalidationKey() {
-        val activity = requireActivity() as CommCareActivity<*>
-        if (BiometricsHelper.isFingerprintConfigured(activity, biometricManager)) {
-            EncryptionKeyProvider(requireContext(), true, BIOMETRIC_INVALIDATION_KEY).getKeyForEncryption()
-        }
-    }
-
-    private fun navigateToBiometricEnrollmentFailed() {
+    private fun showEnrollmentFailure() {
+        FirebaseAnalyticsUtil.reportPersonalIdConfigurationFailure(AnalyticsParamValue.BIOMETRIC_ENROLLMENT_FAILED)
         navigateToMessageDisplay(
             getString(R.string.connect_biometric_enroll_fail_title),
             getString(R.string.connect_biometric_enroll_fail_message),
@@ -376,31 +325,36 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
         )
     }
 
-    private fun navigateToMessageDisplayForSecurityConfigurationFailure(
-        errorMessage: String,
-        allowRetry: Boolean,
-    ) {
-        val specifier =
-            if (allowRetry) {
-                ConnectConstants.PERSONALID_DEVICE_CONFIGURATION_ISSUE_WARNING
-            } else {
-                ConnectConstants.PERSONALID_DEVICE_CONFIGURATION_FAILED
-            }
+    private fun continueAfterAuthentication() {
+        val isConfigured =
+            BiometricsHelper.checkFingerprintStatus(activity, biometricManager) == ConfigurationStatus.Configured ||
+                BiometricsHelper.checkPinStatus(activity, biometricManager) == ConfigurationStatus.Configured
+        if (!isConfigured) return
 
-        navigateToMessageDisplay(
-            getString(R.string.personalid_configuration_process_failed_title),
-            errorMessage,
-            false,
-            specifier,
-            R.string.ok,
-        )
+        storeBiometricInvalidationKey()
+        if (personalIdSessionDataViewModel.personalIdSessionData.demoUser) {
+            view?.let {
+                showSnackBarWithOk(it, getString(R.string.connect_verify_skip_phone_number)) {
+                    getNavController().navigate(
+                        PersonalIdBiometricConfigFragmentDirections.actionPersonalidBiometricConfigToPersonalidName(),
+                    )
+                }
+            }
+        } else {
+            getNavController().navigate(
+                PersonalIdBiometricConfigFragmentDirections.actionPersonalidBiometricConfigToPersonalidOtpPage(),
+            )
+        }
     }
 
-    private fun navigateToOtpScreen(): NavDirections =
-        PersonalIdBiometricConfigFragmentDirections.actionPersonalidBiometricConfigToPersonalidOtpPage()
-
-    private fun navigateToNameScreen(): NavDirections =
-        PersonalIdBiometricConfigFragmentDirections.actionPersonalidBiometricConfigToPersonalidName()
+    /**
+     * Generates a biometric linked key in Android Key Store if not already there
+     */
+    private fun storeBiometricInvalidationKey() {
+        if (BiometricsHelper.isFingerprintConfigured(requireContext(), biometricManager)) {
+            EncryptionKeyProvider(requireContext(), true, BIOMETRIC_INVALIDATION_KEY).getKeyForEncryption()
+        }
+    }
 
     override fun navigateToMessageDisplay(
         title: String,
