@@ -326,10 +326,7 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
     }
 
     private fun continueAfterAuthentication() {
-        val isConfigured =
-            BiometricsHelper.checkFingerprintStatus(activity, biometricManager) == ConfigurationStatus.Configured ||
-                BiometricsHelper.checkPinStatus(activity, biometricManager) == ConfigurationStatus.Configured
-        if (!isConfigured) return
+        if (!BiometricsHelper.isAnyBiometricConfigured(requireContext(), biometricManager)) return
 
         storeBiometricInvalidationKey()
         if (personalIdSessionDataViewModel.personalIdSessionData.demoUser) {
