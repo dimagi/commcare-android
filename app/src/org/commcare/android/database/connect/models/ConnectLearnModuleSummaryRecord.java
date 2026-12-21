@@ -23,7 +23,6 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
     public static final String META_NAME = "name";
     public static final String META_DESCRIPTION = "description";
     public static final String META_ESTIMATE = "time_estimate";
-    public static final String META_ESTIMATE_MINUTES = "time_estimate_minutes";
     public static final String META_JOB_ID = "job_id";
     public static final String META_INDEX = "module_index";
 
@@ -34,6 +33,7 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
      * is stored in. Not a database field, so it is not a {@code META_} constant.
      */
     private static final String SERVER_ID = "id";
+    private static final String SERVER_ESTIMATE_MINUTES = "time_estimate_minutes";
 
     /**
      * Stands in for the server id on modules migrated from before it was persisted, until the next
@@ -94,7 +94,7 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
         info.name = json.getString(META_NAME);
         info.description = json.getString(META_DESCRIPTION);
         info.timeEstimateHours = json.optInt(META_ESTIMATE);
-        info.timeEstimateMinutes = json.optInt(META_ESTIMATE_MINUTES, hoursToMinutes(info.timeEstimateHours));
+        info.timeEstimateMinutes = json.optInt(SERVER_ESTIMATE_MINUTES, hoursToMinutes(info.timeEstimateHours));
         info.moduleId = json.getInt(SERVER_ID);
         info.lastUpdate = new Date();
 
