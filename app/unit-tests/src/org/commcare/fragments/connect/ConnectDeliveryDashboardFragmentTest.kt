@@ -457,7 +457,7 @@ class ConnectDeliveryDashboardFragmentTest {
         val dashboard = launch(progressResponse(paymentAccrued = 1700))
         val earnings = halfCards(dashboard).first()
 
-        assertEquals("₹1700", earnings.valueText.toString())
+        assertEquals("₹1,700", earnings.valueText.toString())
         assertEquals(View.INVISIBLE, earnings.findViewById<View>(R.id.info_card_subtitle_text).visibility)
     }
 

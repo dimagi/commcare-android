@@ -163,6 +163,7 @@ class PersonalIdProfileEditFragmentTest : BasePersonalIdProfileTest() {
             FirebaseAnalyticsUtil.reportPersonalIdProfileAction(
                 AnalyticsParamValue.MANAGE_PROFILE_ACTION_NAME_UPDATED,
                 AnalyticsParamValue.MANAGE_PROFILE_OUTCOME_SUCCESS,
+                null,
             )
         }
         assertEquals(
@@ -192,6 +193,7 @@ class PersonalIdProfileEditFragmentTest : BasePersonalIdProfileTest() {
             FirebaseAnalyticsUtil.reportPersonalIdProfileAction(
                 AnalyticsParamValue.MANAGE_PROFILE_ACTION_NAME_UPDATED,
                 AnalyticsParamValue.MANAGE_PROFILE_OUTCOME_FAILURE,
+                null,
             )
         }
         assertEquals(
@@ -253,6 +255,7 @@ class PersonalIdProfileEditFragmentTest : BasePersonalIdProfileTest() {
         firebaseAnalyticsUtilMock.verify {
             FirebaseAnalyticsUtil.reportPersonalIdProfileAction(
                 AnalyticsParamValue.MANAGE_PROFILE_ACTION_CHANGES_DISCARDED,
+                null,
                 null,
             )
         }

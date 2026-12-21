@@ -244,6 +244,7 @@
     <string name="personalid_registration_ineligible">Du er ikke kvalifisert til å registrere en PersonalID-konto.</string>
     <string name="connect_opportunity_full_claim_error">Ingen flere betalte besøk tilgjengelig. Kontakt administratoren din.</string>
     <string name="connect_opportunity_ended_claim_error">Denne muligheten er avsluttet. Kontakt administratoren din.</string>
+    <string name="connect_opportunity_no_longer_available">Denne muligheten er ikke lenger tilgjengelig</string>
     <string name="connect_backup_code_mismatch">Reservekodene du taster inn, må stemme overens.</string>
     <string name="personalid_network_response_parsing_error">Feil ved lesing av data fra serveren. Kontakt kundestøtte.</string>
     <string name="personalid_email_appbar_title">E-post</string>
@@ -291,6 +292,7 @@
     <string name="personalid_email_offer_message">Legg til en e-post for å hjelpe deg med å gjenopprette kontoen din hvis du mister tilgang til telefonen.</string>
     <string name="personalid_email_offer_yes">Legg til e-post</string>
     <string name="personalid_email_offer_no">Ikke nå</string>
+    <string name="connect_unlock_not_now">Ikke nå</string>
     <string name="connect_recovery_success_message">Kontoen din er blitt gjenopprettet! Du kan gjenoppta bruken av PersonalID.</string>
     <string name="connect_register_success_message">Kontoen din er blitt opprettet og er klar til bruk</string>
     <string name="connect_backup_code_remember">Sørg for å huske reservekoden din! Den må være på %d sifre. Oppbevar den på et trygt sted, da du trenger den for å få tilgang til kontoen din igjen.</string>
@@ -341,6 +343,7 @@
     <string name="connect_delivery_tasks_empty">Ingen ventende oppgaver er tilgjengelige for øyeblikket. Vi varsler deg når en ny oppgave er tilgjengelig.</string>
     <string name="connect_delivery_visits_empty">Ingen besøk ennå. Fullførte besøk vises her.</string>
     <string name="connect_delivery_visits_filter_empty">Ingen besøk samsvarer med dette filteret.</string>
+    <string name="connect_delivery_visits_view_details">Vis detaljer</string>
     <string name="connect_delivery_revisit_learning_title">Se opplæringen på nytt</string>
     <string name="connect_delivery_revisit_learning_completed">Fullført %1$s</string>
     <string name="connect_delivery_revisit_learning_unsynced">Sertifikatet blir tilgjengelig etter neste synkronisering</string>
@@ -414,7 +417,6 @@
     <string name="install_code_hint">Skriv inn koden her</string>
     <string name="install_perms_rationale_message">CommCare krever minst lese- og skrivetillatelser for ekstern lagring for å lagre skjemainnsendinger.</string>
     <string name="install_perms_denied_message">Viktige tillatelser nektet %1$s ganger.\n\n Hvis det å be om tillatelser her mislykkes, må du aktivere tillatelser under Androids innstillinger.</string>
-    <string name="install_choose_local_app">Tilgjengelige apper</string>
     <string name="install_wrong_code">Appkoden du har skrevet inn er feil. Prøv å skanne strekkode eller skriv inn riktig kode.</string>
     <string name="install_invalid_launch">Ugyldig CommCare-oppstart. Eksterne applikasjoner skal bruke en VIEW-handling for å starte CommCare.</string>
     <string name="menu_archive">Frakoblet installasjon</string>
@@ -521,7 +523,6 @@
     <string name="install_get_started_message">Installer din første app for å begynne.</string>
     <string name="install_via_qr_code">Installer via QR-kode</string>
     <string name="install_via_app_code">Installer via appkode</string>
-    <string name="install_from_local">Installer fra lokalt nettverk</string>
     <string name="personalid_backup_code_locked">Sikkerhetskoden din er låst. Bekreft e-postadressen din for å angi en ny.</string>
     <string name="recording_notification_save_action">Lagre</string>
     <string name="recording_notification_pause_action">Pause</string>

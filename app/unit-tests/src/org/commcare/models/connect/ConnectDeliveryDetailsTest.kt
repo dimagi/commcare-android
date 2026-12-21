@@ -24,7 +24,7 @@ class ConnectDeliveryDetailsTest {
         ConnectDeliveryDetails(
             unitUUID = "unit-1",
             deliveryName = "Unit 1",
-            approvedCount = 0,
+            visitCounts = ConnectDeliveryVisitStatusCounts(approvedCount = 0, pendingCount = 0, rejectedCount = 0),
             maxTotal = maxTotal,
             isLimitReached = false,
         )

@@ -13,11 +13,13 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Centred horizontally; bottom anchored to the arc's flat edge so the last line of text
+    <!-- Centred horizontally and inset past the stroke so text wraps inside the arc; bottom anchored to the arc's flat edge so the last line of text
          sits level with the outer tips of the semi-circle. -->
     <LinearLayout
         android:id="@+id/semi_circle_text_container"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
+        android:layout_marginStart="@dimen/semi_circle_progress_text_inset"
+        android:layout_marginEnd="@dimen/semi_circle_progress_text_inset"
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
         android:orientation="vertical"
@@ -36,6 +38,7 @@
             android:id="@+id/semi_circle_description_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
             android:includeFontPadding="false"
             android:textSize="@dimen/semi_circle_progress_description_text_size"
             tools:text="total visits completed" />

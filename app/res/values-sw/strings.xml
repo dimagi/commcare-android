@@ -182,6 +182,7 @@
     <string name="recovery_unable_to_claim_opportunity">Imeshindwa kudai fursa. Tafadhali jaribu tena au wasiliana na usaidizi.</string>
     <string name="connect_opportunity_full_claim_error">Hakuna ziara zaidi za kulipwa zinazopatikana. Wasiliana na msimamizi wako.</string>
     <string name="connect_opportunity_ended_claim_error">Fursa hii imeisha. Wasiliana na msimamizi wako.</string>
+    <string name="connect_opportunity_no_longer_available">Fursa hii haipatikani tena</string>
     <string name="recovery_network_outdated">Programu hii imepitwa na wakati. Tafadhali sasisha programu kwenye Google Play Store ili uendelee.</string>
     <string name="personalid_token_unavailable">Kulikuwa na tatizo la mtandao. Tafadhali jaribu tena.</string>
     <string name="personalid_token_request_rejected">Imepoteza usanidi wa PersonalID na seva, tafadhali rejesha akaunti yako ya PersonalID na ujaribu tena</string>
@@ -314,6 +315,7 @@
     <string name="connect_unlock_title">Fungua PersonalId</string>
     <string name="connect_unlock_message">Tafadhali fungua ili kuendelea</string>
     <string name="connect_unlock_unavailable">Tafadhali sanidi utaratibu wa kufungua skrini</string>
+    <string name="connect_unlock_not_now">Si sasa</string>
     <string name="connect_biometric_enroll_fail_title">Suala la Biometriska</string>
     <string name="connect_biometric_enroll_fail_message">PersonalID inahitaji bayometriki kuwezeshwa. Tafadhali sanidi bayometriki katika Mipangilio ya Mfumo wa Android kabla ya kuendelea.</string>
     <string name="connect_biometric_enroll_fail_button">Nenda kwa Mipangilio</string>
@@ -502,7 +504,6 @@
     <string name="connect_payment_dialog_no">Hapana</string>
     <string name="connect_payment_dialog_yes">Ndiyo</string>
     <string name="connect_payment_revert">Rudisha</string>
-    <string name="connect_deactivate_account">Zima Akaunti</string>
     <string name="connect_job_tile_daily_limit_description">Kikomo cha Kila siku kimefikiwa. Hakuna Malipo ya kuwasilisha fomu</string>
     <string name="connect_in_progress">Inaendelea</string>
     <string name="connect_new_opportunities">Fursa Mpya</string>
@@ -678,6 +679,7 @@
     <string name="connect_delivery_tasks_empty">Hakuna kazi zinazosubiri kwa sasa. Tutakujulisha kazi mpya inapopatikana.</string>
     <string name="connect_delivery_visits_empty">Bado hakuna ziara. Ziara ulizokamilisha zitaonekana hapa.</string>
     <string name="connect_delivery_visits_filter_empty">Hakuna ziara zinazolingana na kichujio hiki.</string>
+    <string name="connect_delivery_visits_view_details">Tazama maelezo</string>
     <string name="connect_delivery_revisit_learning_title">Pitia mafunzo tena</string>
     <string name="connect_delivery_revisit_learning_completed">Ilikamilishwa %1$s</string>
     <string name="connect_delivery_revisit_learning_unsynced">Cheti kitapatikana baada ya usawazishaji wako ujao</string>
@@ -703,7 +705,6 @@
     <string name="install_get_started_message">Sakinisha programu yako ya kwanza ili kuanza.</string>
     <string name="install_via_qr_code">Sakinisha kwa msimbo wa QR</string>
     <string name="install_via_app_code">Sakinisha kwa msimbo wa programu</string>
-    <string name="install_from_local">Sakinisha kutoka mtandao wa ndani</string>
     <string name="install_keep_trying">Endelea kujaribu ikiwa muunganisho umekatika</string>
     <string name="install_manual">Tafadhali ingiza URL</string>
     <string name="install_ready_top">Karibu kumaliza!</string>
@@ -719,7 +720,6 @@
     <string name="install_code_hint">Ingiza msimbo hapa</string>
     <string name="install_perms_rationale_message">CommCare inahitaji angalau ruhusa za kusoma na kuandika kwenye hifadhi ya nje ili kuhifadhi mawasilisho ya fomu.</string>
     <string name="install_perms_denied_message">Ruhusa muhimu zimekataliwa mara %1$s.\n\n Ikiwa kuomba ruhusa hapa kunashindikana, tafadhali wezesha ruhusa chini ya mipangilio ya Android.</string>
-    <string name="install_choose_local_app">Programu Zinazopatikana</string>
     <string name="install_wrong_code">Msimbo wa programu uliouweka si sahihi. Tafadhali jaribu kuskani msimbopau au kuingiza msimbo sahihi.</string>
     <string name="install_invalid_launch">Uzinduzi batili wa CommCare. Programu za nje zinapaswa kutumia kitendo cha VIEW kuzindua CommCare.</string>
     <string name="menu_archive">Usakinishaji wa Nje ya Mtandao</string>

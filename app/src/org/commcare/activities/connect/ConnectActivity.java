@@ -67,6 +67,7 @@ import org.commcare.views.UserfacingErrorHandling;
 import org.commcare.views.connect.ConnectSyncProgressDialog;
 import org.commcare.views.connect.ConnectSyncResultDialog;
 import org.commcare.views.dialogs.CustomProgressDialog;
+import org.javarosa.core.services.Logger;
 import org.javarosa.xpath.XPathException;
 
 import java.util.HashMap;
@@ -82,6 +83,7 @@ public class ConnectActivity extends NavigationHostCommCareActivity<SyncDelegate
     private boolean waitDialogEnabled = true;
     private String redirectionAction = "";
     private ConnectJobRecord job;
+    private String savedJobUuid;
     private String opportunityUuid;
     private MenuItem notificationsMenuItem = null;
     private ConnectAppSyncStatusViewModel appSyncStatus;
@@ -97,7 +99,7 @@ public class ConnectActivity extends NavigationHostCommCareActivity<SyncDelegate
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         if (savedInstanceState != null) {
-            String savedJobUuid = savedInstanceState.getString(OPPORTUNITY_UUID);
+            savedJobUuid = savedInstanceState.getString(OPPORTUNITY_UUID);
             if (savedJobUuid != null) {
                 job = ConnectJobUtils.getCompositeJob(savedJobUuid);
             }
@@ -105,6 +107,9 @@ public class ConnectActivity extends NavigationHostCommCareActivity<SyncDelegate
         syncFeedback.restoreState(savedInstanceState);
 
         super.onCreate(savedInstanceState);
+        if (isFinishing()) {
+            return;
+        }
         setTitle(R.string.connect_title);
         appSyncStatus().getStatus().observe(this, status -> invalidateOptionsMenu());
 
@@ -259,7 +264,7 @@ public class ConnectActivity extends NavigationHostCommCareActivity<SyncDelegate
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
         MenuItem sync = menu.findItem(R.id.action_sync);
-        sync.setVisible(navButtonAndActionBarEnabled);
+        sync.setVisible(navButtonAndActionBarEnabled && !isShowingDestination(R.id.connect_unlock_fragment));
         sync.setIcon(hasUnsentAppForms() ? R.drawable.ic_sync_pending : R.drawable.ic_sync);
         MenuItemCompat.setIconTintList(sync, null);
         appActionsMenu.prepare(menu, navButtonAndActionBarEnabled && isShowingOpportunityHome());
@@ -284,6 +289,28 @@ public class ConnectActivity extends NavigationHostCommCareActivity<SyncDelegate
     }
     public void setActiveJob(ConnectJobRecord job) {
         this.job = job;
+    }
+
+    /**
+     * Logs a non-fatal, shows a toast, and restarts this activity at its start screen.
+     */
+    public void leaveForMissingActiveJob() {
+        if (isFinishing()) {
+            return;
+        }
+
+        String message = "Connect job screen restored without its job: " + savedJobUuid;
+        Logger.exception(message, new IllegalStateException(message));
+        Toast.makeText(
+                this,
+                R.string.connect_opportunity_no_longer_available,
+                Toast.LENGTH_LONG
+        ).show();
+
+        Intent opportunityListIntent = new Intent(this, ConnectActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        startActivity(opportunityListIntent);
+        finish();
     }
 
     private void retrieveMessages(){

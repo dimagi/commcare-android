@@ -15,11 +15,24 @@ This file is meant as an easy way for us to collate notes and change logs across
 - The PersonalID profile now has Gender, Languages spoken, Date of birth, Education, Experience as a CHW and Technical proficiency. Workers can fill them in from Edit Profile at their own pace, a few at a time; empty fields are highlighted as a reminder. They are saved to the PersonalID account and restored when the account is recovered on a new device.
 - Connect learn and delivery apps now open straight from the opportunity screen, without the app's home screen. The opportunity screen's menu offers the app's Report an Issue, Update App, Change Language, Settings and Advanced, and its Sync also syncs the app.
 - Syncing from a Connect opportunity screen now shows the sync's progress, including how many forms have been sent, and ends with Sync Complete, Sync Failed (with Details) or an "Everything up to date" banner.
+- In practice mode, the home screen's ⋮ menu now has Clear User Data, which resets the practice data and returns to the login screen.
 - When a Connect learn or delivery app finishes downloading, it now opens straight from the opportunity screen, without a separate "Verifying Multimedia" screen in between.
+- When the PersonalID unlock prompt at startup closes without unlocking, whether the user backed out of it or the system closed it, CommCare now shows Unlock PersonalID and Not now instead of going straight to the login screen. Backing out of that screen closes CommCare, and reopening it skips the prompt until PersonalID is next unlocked, the user logs in, or CommCare restarts.
+- Connect amounts now follow the phone's language: the currency goes before or after the number as that language writes it, and thousands are separated (for example "₹1,500" in English and "1 500 ₹" in French). A currency without a symbol, such as KES, now reads "KES 500" in English.
+
+#### Important Bug Fixes
+
+- Fixed an issue where the Earned amount on a Connect opportunity's Payment tab could drop to 0 after the opportunity list refreshed.
+- In the Notifications list, a message with nothing to open no longer shows another notification's icon or a forward arrow, and counts as read once it has been seen in the list; opening a notification now shows a loading indicator instead of a blank screen.
+- Audio recordings are now saved with a file extension that matches their format (.m4a, .ogg or .3gpp) instead of always .mp3 or .m4a.
+- Connect payment amounts now show their decimal part (for example 12.46 instead of 12) in the Payment tab, the payment confirmation dialog and the Transferred total.
+- Long notifications in the Notifications list now show in full instead of being cut off at the top.
 
 #### Internal Release Notes
 
 - Upgraded Firebase SDKs (BoM 34.19.0) and kotlinx-coroutines (1.9.0).
+- Connect no longer crashes when reopening an opportunity screen whose opportunity was removed while the app was in the background; it now says the opportunity is no longer available and returns to Connect.
+- PersonalID and Connect requests now send the installed app version in an X-CommCare-App-Version header, so the server can record each user's latest app version.
 
 ### QA Notes
 
@@ -37,6 +50,11 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Tap Complete Profile and confirm that, after unlocking, the profile edit screen opens.
 - Across the third and fourth prompts (moving the date forward between them), confirm the third shows the delivery warning and the fourth shows the final message with a Dismiss button.
 - Upgrade from the previous build while signed in to PersonalID and confirm the user stays signed in and Connect opens normally.
+- Regression check on restoring Connect: with Developer options → Background process limit set to "No background processes", open an opportunity's Dashboard, switch to another app and back; confirm the opportunity screen reopens as before.
+- Open a Connect delivery app from its opportunity, swipe CommCare away and reopen it; if the PersonalID prompt closes on its own, confirm the screen offers Unlock PersonalID and Not now, and that unlocking opens the opportunity.
+- On that screen, confirm Not now opens the login screen, and that pressing back closes CommCare and reopening it straight away goes to the login screen with no unlock prompt.
+- After Not now, log in to an app that PersonalID doesn't manage, press back to leave CommCare and reopen it; confirm the app's home screen opens, still logged in.
+- Open an invite link for a new opportunity, dismiss the PersonalID prompt and press back on the offer; confirm CommCare closes without showing any Connect screen.
 - From an opportunity, launch its learn or delivery app: confirm the app's first menu opens without the app home screen, and backing out of it returns to the opportunity screen.
 - After opening the app once, confirm the opportunity screen's ⋮ menu shows Report an Issue, Update App, Change Language, Settings and Advanced, each opening as it did from the app home screen; on another opportunity's screen, or before the app has been opened, those items don't show.
 - Finishing a form returns to the opportunity screen and sends the form; Sync there with unsent forms sends them and then syncs the app.
@@ -65,8 +83,13 @@ This file is meant as an easy way for us to collate notes and change logs across
   - Remove a saved language and Save, then recover the account again; confirm Languages spoken is still empty.
   - With mobile data and Wi-Fi off, change a field and Save; confirm an error is shown, the edit screen stays open, and the profile still shows the previous values.
 - On a release build, open PersonalID photo capture and confirm the camera and face detection start without the app crashing.
+- With each Audio Quality setting in Developer Options, record audio in a form, rotate the phone while recording, then save and submit; confirm the recording plays back in the form and the attachment opens on HQ.
+- Log in in practice mode, fill in a form or register a case, then open the home screen's ⋮ menu and tap Clear User Data. Confirm the warning dialog appears (mentioning unsent forms if there are any), and that confirming lands on the login screen without closing the app. Log in in practice mode again and confirm the earlier practice data is gone.
+  - Log in as a regular user and confirm the ⋮ menu has no Clear User Data item.
+  - Regression check: as a regular user, Advanced → Clear User Data still clears the data and returns to the login screen.
 - From an opportunity, download its learn or delivery app; confirm that once the download finishes, the opportunity screen keeps showing progress until the app opens, with no "Verifying Multimedia" screen in between.
 - Regression check on media validation: in a CommCare app, Advanced → Validate Media still opens the media check screen and reports the result.
+- On an opportunity with an Earned amount, refresh the opportunity list, turn on airplane mode, then open the opportunity; confirm the Payment tab still shows the Earned amount instead of 0.
 
 ## CommCare 2.65
 

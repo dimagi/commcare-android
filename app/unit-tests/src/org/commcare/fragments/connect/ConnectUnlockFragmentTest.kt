@@ -33,10 +33,12 @@ import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.DataState
 import org.commcare.dalvik.R
+import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalId.PersonalIdUnlocker
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -65,6 +67,7 @@ class ConnectUnlockFragmentTest {
         mockkStatic(FirebaseAnalyticsUtil::class)
         every { FirebaseAnalyticsUtil.reportConnectTabChange(any(), any()) } returns Unit
         every { FirebaseAnalyticsUtil.reportExternalAppLaunchEvent(any(), any(), any()) } returns Unit
+        every { FirebaseAnalyticsUtil.reportUserPromptEvent(any(), any(), any()) } returns Unit
         every { FirebaseAnalyticsUtil.getNavControllerPageChangeLoggingListener() } returns
             object : NavController.OnDestinationChangedListener {
                 override fun onDestinationChanged(
@@ -85,8 +88,8 @@ class ConnectUnlockFragmentTest {
         every { MessageManager.retrieveMessages(any(), any()) } returns Unit
 
         mockkObject(PersonalIdUnlocker)
-        every { PersonalIdUnlocker.unlock(any(), any(), any()) } answers {
-            thirdArg<ConnectActivityCompleteListener>().connectActivityComplete(true, null)
+        every { PersonalIdUnlocker.unlock(any(), any(), any(), any()) } answers {
+            arg<ConnectActivityCompleteListener>(3).connectActivityComplete(true, null)
         }
 
         every { repository.retrieveOpportunitiesForJava(any()) } answers {
@@ -105,6 +108,7 @@ class ConnectUnlockFragmentTest {
     fun tearDown() {
         PersonalIdSessionManager.getInstance().status = savedStatus
         unmockkAll()
+        PersonalIdUnlocker.forgetDecline()
     }
 
     @Test
@@ -184,6 +188,71 @@ class ConnectUnlockFragmentTest {
         val taskRootFlags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         assertEquals(taskRootFlags, dispatch.flags and taskRootFlags)
         assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun `a startup prompt that closes without a decision offers to unlock again`() {
+        dismissUnlockPrompt()
+
+        val activity = launchFromStartupRouting(uuid)
+
+        ActivityAssertions.assertStartedNothing(activity)
+        assertFalse(activity.isFinishing)
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.unlock_again_offer).visibility)
+    }
+
+    @Test
+    fun `sync is hidden until PersonalID unlocks`() {
+        dismissUnlockPrompt()
+        val activity = launchFromStartupRouting(uuid)
+        assertFalse(activity.isSyncMenuItemVisible())
+        every { PersonalIdUnlocker.unlock(any(), any(), any(), any()) } answers {
+            arg<ConnectActivityCompleteListener>(3).connectActivityComplete(true, null)
+        }
+
+        activity.findViewById<View>(R.id.unlock_again_button).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(activity.isSyncMenuItemVisible())
+    }
+
+    @Test
+    fun `unlocking again after a dismissed startup prompt opens the opportunity's home`() {
+        dismissUnlockPrompt()
+        val activity = launchFromStartupRouting(uuid)
+        every { PersonalIdUnlocker.unlock(any(), any(), any(), any()) } answers {
+            arg<ConnectActivityCompleteListener>(3).connectActivityComplete(true, null)
+        }
+
+        activity.findViewById<View>(R.id.unlock_again_button).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(R.id.connect_opportunity_home_fragment, navControllerOf(activity).currentDestination?.id)
+    }
+
+    @Test
+    fun `not now after a dismissed startup prompt restarts routing as declined`() {
+        dismissUnlockPrompt()
+        val activity = launchFromStartupRouting(uuid)
+
+        activity.findViewById<View>(R.id.unlock_not_now_button).performClick()
+
+        val dispatch = ActivityAssertions.assertStarted(activity, DispatchActivity::class.java)
+        assertTrue(dispatch.getBooleanExtra(DispatchActivity.EXTRA_PERSONAL_ID_UNLOCK_DECLINED, false))
+        assertTrue(activity.isFinishing)
+        assertTrue(PersonalIdUnlocker.isDeclinedForSession)
+    }
+
+    @Test
+    fun `back after a dismissed startup prompt exits and skips the prompt on the next launch`() {
+        dismissUnlockPrompt()
+        val activity = launchFromStartupRouting(uuid)
+
+        activity.onBackPressedDispatcher.onBackPressed()
+
+        ActivityAssertions.assertStartedNothing(activity)
+        assertTrue(activity.isFinishing)
+        assertTrue(PersonalIdUnlocker.isDeclinedForSession)
     }
 
     @Test
@@ -276,13 +345,94 @@ class ConnectUnlockFragmentTest {
         assertEquals(View.GONE, activity.findViewById<View>(R.id.startup_logo).visibility)
     }
 
+    @Test
+    fun `the offer and its unlock button are reported`() {
+        dismissUnlockPrompt()
+        val activity = launchFromStartupRouting(uuid)
+        verifyOfferReported(AnalyticsParamValue.USER_PROMPT_ACTION_SHOWN, AnalyticsParamValue.UNLOCK_SOURCE_STARTUP)
+        holdUnlockPrompt()
+
+        activity.findViewById<View>(R.id.unlock_again_button).performClick()
+
+        verifyOfferReported(AnalyticsParamValue.USER_PROMPT_ACTION_ACCEPT, AnalyticsParamValue.UNLOCK_SOURCE_STARTUP)
+        verify(exactly = 2) {
+            PersonalIdUnlocker.unlock(any(), any(), AnalyticsParamValue.UNLOCK_SOURCE_STARTUP, any())
+        }
+    }
+
+    @Test
+    fun `not now on the offer is reported`() {
+        dismissUnlockPrompt()
+        val activity = launchFromStartupRouting(uuid)
+
+        activity.findViewById<View>(R.id.unlock_not_now_button).performClick()
+
+        verifyOfferReported(AnalyticsParamValue.USER_PROMPT_ACTION_SKIP, AnalyticsParamValue.UNLOCK_SOURCE_STARTUP)
+    }
+
+    @Test
+    fun `back on an offer opened from a notification or invite is reported`() {
+        dismissUnlockPrompt()
+        val intent =
+            Intent(app, ConnectActivity::class.java).apply {
+                putExtra(ConnectConstants.REDIRECT_ACTION, ConnectConstants.CCC_DEST_PAYMENTS)
+                putExtra(ConnectConstants.OPPORTUNITY_UUID, uuid)
+                putExtra(ConnectConstants.OPENED_FROM_NOTIFICATION_OR_INVITE, true)
+            }
+        val activity = Robolectric.buildActivity(ConnectActivity::class.java, intent).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        activity.onBackPressedDispatcher.onBackPressed()
+
+        verifyOfferReported(
+            AnalyticsParamValue.USER_PROMPT_ACTION_CANCEL,
+            AnalyticsParamValue.UNLOCK_SOURCE_NOTIFICATION_OR_INVITE,
+        )
+    }
+
+    @Test
+    fun `the opportunity refresh after an unlock shows a loading indicator until it finishes`() {
+        lateinit var finishRefresh: ConnectActivityCompleteListener
+        every { repository.retrieveOpportunitiesForJava(any()) } answers { finishRefresh = firstArg() }
+        val intent =
+            Intent(app, ConnectActivity::class.java)
+                .putExtra(ConnectConstants.REDIRECT_ACTION, ConnectConstants.CCC_DEST_PAYMENTS)
+                .putExtra(ConnectConstants.OPPORTUNITY_UUID, uuid)
+
+        val activity = Robolectric.buildActivity(ConnectActivity::class.java, intent).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.loading_indicator).visibility)
+        finishRefresh.connectActivityComplete(true, null)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(R.id.connect_opportunity_home_fragment, navControllerOf(activity).currentDestination?.id)
+    }
+
+    private fun verifyOfferReported(
+        action: String,
+        source: String,
+    ) = verify(exactly = 1) {
+        FirebaseAnalyticsUtil.reportUserPromptEvent(
+            AnalyticsParamValue.USER_PROMPT_TYPE_PERSONAL_ID_UNLOCK,
+            action,
+            source,
+        )
+    }
+
     private fun holdUnlockPrompt() {
-        every { PersonalIdUnlocker.unlock(any(), any(), any()) } returns Unit
+        every { PersonalIdUnlocker.unlock(any(), any(), any(), any()) } returns Unit
     }
 
     private fun declineUnlock() {
-        every { PersonalIdUnlocker.unlock(any(), any(), any()) } answers {
-            thirdArg<ConnectActivityCompleteListener>().connectActivityComplete(false, null)
+        every { PersonalIdUnlocker.unlock(any(), any(), any(), any()) } answers {
+            arg<ConnectActivityCompleteListener>(3).connectActivityComplete(false, null)
+        }
+    }
+
+    private fun dismissUnlockPrompt() {
+        every { PersonalIdUnlocker.unlock(any(), any(), any(), any()) } answers {
+            arg<ConnectActivityCompleteListener>(3)
+                .connectActivityComplete(false, PersonalIdUnlocker.PROMPT_DISMISSED)
         }
     }
 

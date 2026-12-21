@@ -55,4 +55,15 @@ class DemographicProfileTest {
 
         assertNull(user.gender)
     }
+
+    @Test
+    fun `filledFieldCount counts all six fields when every one is set`() {
+        assertEquals(6, fullProfile.filledFieldCount)
+    }
+
+    @Test
+    fun `filledFieldCount ignores unset and blank fields`() {
+        assertEquals(0, DemographicProfile().filledFieldCount)
+        assertEquals(1, DemographicProfile(gender = "female", languages = "", education = " ").filledFieldCount)
+    }
 }

@@ -132,6 +132,7 @@
     <string name="recovery_unable_to_claim_opportunity">No se puede reclamar la oportunidad. Vuelve a intentarlo o comunícate con el soporte.</string>
     <string name="connect_opportunity_full_claim_error">No hay más visitas pagadas disponibles. Comunícate con tu administrador.</string>
     <string name="connect_opportunity_ended_claim_error">Esta oportunidad ha finalizado. Comunícate con tu administrador.</string>
+    <string name="connect_opportunity_no_longer_available">Esta oportunidad ya no está disponible</string>
     <string name="notification_channel_errors_title">Errores</string>
     <string name="notification_channel_errors_description">Notificaciones para mensajes de error cuando algo sucede, por ejemplo, al instalar una aplicación de CommCare o al sincronizar formularios con el servidor</string>
     <string name="notification_channel_user_session_title">Sesión de usuario</string>
@@ -251,6 +252,7 @@
     <string name="connect_recovery_success_message">¡Su cuenta ha sido recuperada! Puede reanudar el uso de PersonalID.</string>
     <string name="connect_unlock_title">Desbloquear PersonalId</string>
     <string name="connect_unlock_message">Desbloquea para continuar</string>
+    <string name="connect_unlock_not_now">Ahora no</string>
     <string name="connect_biometric_enroll_fail_title">Problema biométrico</string>
     <string name="connect_biometric_enroll_fail_message">PersonalID requiere que la biometría esté habilitada. Por favor, configure la biometría en los Ajustes del sistema Android antes de continuar.</string>
     <string name="connect_biometric_enroll_fail_button">Ir a la configuración</string>
@@ -503,7 +505,6 @@
     <string name="connect_payment_dialog_no">No</string>
     <string name="connect_payment_dialog_yes">Sí</string>
     <string name="connect_payment_revert">Revertir</string>
-    <string name="connect_deactivate_account">Desactivar cuenta</string>
     <string name="connect_in_progress">En progreso</string>
     <string name="connect_new_opportunities">Nuevas oportunidades</string>
     <string name="connect_completed_expired_label">Oportunidades completadas / vencidas</string>
@@ -678,6 +679,7 @@
     <string name="connect_delivery_tasks_empty">No hay tareas pendientes en este momento. Le avisaremos cuando haya una nueva tarea disponible.</string>
     <string name="connect_delivery_visits_empty">Aún no hay visitas. Sus visitas completadas aparecerán aquí.</string>
     <string name="connect_delivery_visits_filter_empty">Ninguna visita coincide con este filtro.</string>
+    <string name="connect_delivery_visits_view_details">Ver detalles</string>
     <string name="connect_delivery_revisit_learning_title">Repasar el aprendizaje</string>
     <string name="connect_delivery_revisit_learning_completed">Completado %1$s</string>
     <string name="connect_delivery_revisit_learning_unsynced">El certificado estará disponible después de la próxima sincronización</string>
@@ -703,7 +705,6 @@
     <string name="install_get_started_message">Instale su primera aplicación para empezar.</string>
     <string name="install_via_qr_code">Instalar con código QR</string>
     <string name="install_via_app_code">Instalar con código de aplicación</string>
-    <string name="install_from_local">Instalar desde la red local</string>
     <string name="install_keep_trying">Continúe intentando si la conexión se interrumpe</string>
     <string name="install_manual">Por favor, ingrese la URL</string>
     <string name="install_ready_top">¡Casi listo!</string>
@@ -719,7 +720,6 @@
     <string name="install_code_hint">Ingrese el código aquí</string>
     <string name="install_perms_rationale_message">CommCare requiere al menos permisos de lectura y escritura en almacenamiento externo para guardar los envíos de formularios.</string>
     <string name="install_perms_denied_message">Permisos cruciales denegados %1$s veces.\n\n Si solicitar permisos aquí falla, por favor habilite los permisos en la configuración de Android.</string>
-    <string name="install_choose_local_app">Aplicaciones Disponibles</string>
     <string name="install_wrong_code">El código de aplicación que ingresó es incorrecto. Por favor, intente escanear el código de barras o ingresar el código correcto.</string>
     <string name="install_invalid_launch">Lanzamiento de CommCare inválido. Las aplicaciones externas deben usar una acción VIEW para iniciar CommCare.</string>
     <string name="menu_archive">Instalación sin Conexión</string>

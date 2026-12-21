@@ -38,6 +38,9 @@ public class ConnectConstants {
     public static final String OPPORTUNITY_STATUS = "opportunity_status";
     public static final String OPPORTUNITY_STATUS_LEARN = "learn";
     public static final String OPPORTUNITY_STATUS_DELIVERY = "delivery";
+    public static final String DELIVERY_STATUS_APPROVED = "approved";
+    public static final String DELIVERY_STATUS_PENDING = "pending";
+    public static final String DELIVERY_STATUS_REJECTED = "rejected";
     public static final String NEW_APP = "new-app";
     public static final String LEARN_APP = "learn-app";
     public static final String DELIVERY_APP = "delivery-app";

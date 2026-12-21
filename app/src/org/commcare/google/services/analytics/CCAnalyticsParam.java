@@ -58,6 +58,7 @@ public class CCAnalyticsParam {
 
     static final String MANAGE_PROFILE_ACTION = "manage_profile_action";
     static final String MANAGE_PROFILE_OUTCOME = "outcome";
+    static final String MANAGE_PROFILE_DEMOGRAPHIC_FIELDS_FILLED = "demographic_fields_filled";
 
     // Param keys for OTP analytics
     public static final String OTP_OUTCOME = "outcome";
@@ -71,6 +72,11 @@ public class CCAnalyticsParam {
     static final String USER_PROMPT_TYPE = "event_type";
     static final String USER_PROMPT_ACTION = "action";
     static final String USER_PROMPT_INFO = "info";
+
+    // Param keys for PersonalID unlock results
+    static final String UNLOCK_OUTCOME = "outcome";
+    static final String UNLOCK_SOURCE = "unlock_source";
+    static final String UNLOCK_DURATION_MS = "duration_ms";
 
     // Param keys for message card device support
     static final String WEBVIEW_MULTI_PROFILE = "webview_multi_profile";

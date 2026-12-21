@@ -170,6 +170,7 @@
     <string name="recovery_unable_to_claim_opportunity">ነቲ ዕድል ክትጥቀሙሉ ኣይከኣልኩምን። በጃኹም ደጊምኩም ፈትኑ ወይ ንደገፍ ተወከሱ።</string>
     <string name="connect_opportunity_full_claim_error">ዝኽፈሎ ተወሳኺ ምብጻሕ የለን። ንኣመሓዳሪኹም ተወከሱ።</string>
     <string name="connect_opportunity_ended_claim_error">እዚ ዕድል ተዛዚሙ እዩ። ንኣመሓዳሪኹም ተወከሱ።</string>
+    <string name="connect_opportunity_no_longer_available">እዚ ዕድል ድሕሪ ሕጂ ኣይርከብን እዩ</string>
     <string name="recovery_network_outdated">እዛ ኣፕሊኬሽን ጊዜኣ ሓሊፉ\'ዩ። ንምቕጻል በጃኹም ነቲ ኣፕሊኬሽን ኣብ Google Play Store ኣዕብይዎ።</string>
     <string name="personalid_token_unavailable">ናይ ኔትወርክ ጉዳይ ነይሩ። በጃኹም ደጊምኩም ፈትኑ።</string>
     <string name="personalid_token_request_rejected">ምስ ሰርቨር ዝጠፍአ ናይ PersonalID ውቅር፣ በጃኻ ናይ PersonalID ኣካውንትካ ምምላስ እሞ ዳግማይ ፈትን።</string>
@@ -306,6 +307,7 @@
     <string name="connect_unlock_title">PersonalId ኽፈት።</string>
     <string name="connect_unlock_message">ንኽትቅጽል በጃኹም ክትከፍቱ ንላቦ</string>
     <string name="connect_unlock_unavailable">በጃኹም ናይ ስክሪን ምኽፋት መካኒዝም ኣዋቕሩ</string>
+    <string name="connect_unlock_not_now">ሕጂ ኣይኮነን</string>
     <string name="connect_biometric_enroll_fail_title">ባዮሜትሪክ ጉዳይ</string>
     <string name="connect_biometric_enroll_fail_message">PersonalID ባዮሜትሪክስ ክኽፈት የገድድ እዩ። በጃኻ፡ ቅድሚ ምቕጻልካ፡ ኣብ ናይ ኣንድሮይድ ሲስተም ሴቲንግስ ፡ ባዮሜትሪክስ ኣዋቅር።</string>
     <string name="connect_biometric_enroll_fail_button">ናብ ቅጥዕታት ኪድ</string>
@@ -499,7 +501,6 @@
     <string name="connect_payment_dialog_no">አይፋል</string>
     <string name="connect_payment_dialog_yes">እወ</string>
     <string name="connect_payment_revert">ንድሕሪት ምምላስ</string>
-    <string name="connect_deactivate_account">ኣካውንት ምቁራፅ (ደው ምባል)</string>
     <string name="connect_job_tile_daily_limit_description">መዓልታዊ ገደብ በጺሑ። ቅጥዕታት ንምቕራብ ክፍሊት የለን</string>
     <string name="connect_in_progress">ኣብ መስርሕ</string>
     <string name="connect_new_opportunities">ሓደስቲ ዕድላት</string>
@@ -662,6 +663,7 @@
     <string name="connect_delivery_tasks_empty">ኣብዚ ሕጂ ተጸባይ ዕማም የለን። ሓድሽ ዕማም ምስ ተረኸበ ክንሕብረካ ኢና።</string>
     <string name="connect_delivery_visits_empty">ክሳብ ሕጂ በጽሖታት የለን። ዝዛዘምካዮም በጽሖታት ኣብዚ ክርኣዩ እዮም።</string>
     <string name="connect_delivery_visits_filter_empty">ምስዚ መጻረዪ ዝሰማማዕ በጽሖ የለን።</string>
+    <string name="connect_delivery_visits_view_details">ዝርዝር ርአ</string>
     <string name="connect_delivery_revisit_learning_title">ትምህርቲ ደጊምካ ርአ</string>
     <string name="connect_delivery_revisit_learning_completed">%1$s ተዛዚሙ</string>
     <string name="connect_delivery_revisit_learning_unsynced">ሰርቲፊኬት ኣብ ዝቕጽል ምስናይካ ክርከብ እዩ</string>
@@ -687,7 +689,6 @@
     <string name="install_get_started_message">ንምጅማር ቀዳማይ ኣፕኩም ኣእትዉ።</string>
     <string name="install_via_qr_code">ብ QR ኮድ ኣእትዉ</string>
     <string name="install_via_app_code">ብ ኮድ ኣፕ ኣእትዉ</string>
-    <string name="install_from_local">ካብ ከባቢያዊ መርበብ ኣእትዉ</string>
     <string name="install_keep_trying">ርክብ እንተ ተቛሪጹ ክትፍትኑ ቀጽሉ</string>
     <string name="install_manual">በጃኹም URL ኣእትዉ</string>
     <string name="install_ready_top">ቀሪቡ!</string>
@@ -703,7 +704,6 @@
     <string name="install_code_hint">ኮድ ኣብዚ ኣእትዉ</string>
     <string name="install_perms_rationale_message">CommCare ናይ ቅጥዒ ምቕራብ ንምዕቃብ ብውሕዱ ናይ ግዳማዊ ማከዘን ምንባብን ምፅሓፍን ፍቓዳት የድልዮ።</string>
     <string name="install_perms_denied_message">ኣገደስቲ ፍቓዳት %1$s ግዜ ተኸልኪሎም።\n\n ኣብዚ ፍቓዳት ምሕታት እንተ ፈሺሉ፡ በጃኹም ኣብ ናይ Android ቅንብር ፍቓዳት ኣብርሁ።</string>
-    <string name="install_choose_local_app">ዘለዉ ኣፕሊኬሽናት</string>
     <string name="install_wrong_code">ዝኣተኹሞ ናይ ኣፕሊኬሽን ኮድ ግጉይ እዩ። በጃኹም ባርኮድ ክትሰክኑ ወይ ቅኑዕ ኮድ ከተእትዉ ፈትኑ።</string>
     <string name="install_invalid_launch">ዘይቅቡል ናይ CommCare ምጅማር። ግዳማዊ ኣፕሊኬሽናት CommCare ንምጅማር ናይ VIEW ተግባር ክጥቀሙ ኣለዎም።</string>
     <string name="menu_archive">ብዘይ ኢንተርነት ምትካል</string>

@@ -181,6 +181,7 @@ License.
     <string name="recovery_unable_to_claim_opportunity">Impossible de réclamer l\'opportunité. Veuillez réessayer ou contacter le support.</string>
     <string name="connect_opportunity_full_claim_error">Plus aucune visite payée disponible. Contactez votre administrateur.</string>
     <string name="connect_opportunity_ended_claim_error">Cette opportunité est terminée. Contactez votre administrateur.</string>
+    <string name="connect_opportunity_no_longer_available">Cette opportunité n\'est plus disponible</string>
     <string name="recovery_network_outdated">Cette application est obsolète. Veuillez mettre à jour l\'application sur le Google Play Store pour continuer.</string>
     <string name="personalid_token_unavailable">Un problème de réseau est survenu. Veuillez réessayer.</string>
     <string name="personalid_token_request_rejected">Configuration PersonalID perdue sur le serveur. Veuillez récupérer votre compte PersonalID et réessayer.</string>
@@ -312,6 +313,7 @@ License.
     <string name="connect_recovery_success_message">Votre compte a été récupéré ! Vous pouvez reprendre l\'utilisation de PersonalID.</string>
     <string name="connect_unlock_title">Déverrouiller PersonalId</string>
     <string name="connect_unlock_message">Veuillez déverrouiller pour continuer</string>
+    <string name="connect_unlock_not_now">Pas maintenant</string>
     <string name="connect_biometric_enroll_fail_title">Problème biométrique</string>
     <string name="connect_biometric_enroll_fail_message">PersonalID nécessite que la biométrie soit activée. Veuillez configurer la biométrie dans les Paramètres du système Android avant de continuer.</string>
     <string name="connect_biometric_enroll_fail_button">Accédez aux paramètres</string>
@@ -500,7 +502,6 @@ License.
     <string name="connect_payment_dialog_no">Non</string>
     <string name="connect_payment_dialog_yes">Oui</string>
     <string name="connect_payment_revert">Revenir</string>
-    <string name="connect_deactivate_account">Désactiver le compte</string>
     <string name="connect_job_tile_daily_limit_description">Limite quotidienne atteinte. Aucun paiement pour l\'envoi des formulaires.</string>
     <string name="connect_in_progress">En cours</string>
     <string name="connect_new_opportunities">Nouvelles opportunités</string>
@@ -677,6 +678,7 @@ License.
     <string name="connect_delivery_tasks_empty">Aucune tâche en attente pour le moment. Nous vous informerons dès qu\'une nouvelle tâche sera disponible.</string>
     <string name="connect_delivery_visits_empty">Aucune visite pour le moment. Vos visites terminées apparaîtront ici.</string>
     <string name="connect_delivery_visits_filter_empty">Aucune visite ne correspond à ce filtre.</string>
+    <string name="connect_delivery_visits_view_details">Voir les détails</string>
     <string name="connect_delivery_revisit_learning_title">Revoir la formation</string>
     <string name="connect_delivery_revisit_learning_completed">Terminé le %1$s</string>
     <string name="connect_delivery_revisit_learning_unsynced">Le certificat sera disponible après votre prochaine synchronisation</string>
@@ -702,7 +704,6 @@ License.
     <string name="install_get_started_message">Installez votre première application pour commencer.</string>
     <string name="install_via_qr_code">Installer via un code QR</string>
     <string name="install_via_app_code">Installer via un code d\'application</string>
-    <string name="install_from_local">Installer depuis le réseau local</string>
     <string name="install_keep_trying">Continuez à essayer si la connexion est interrompue</string>
     <string name="install_manual">Veuillez saisir l\'URL</string>
     <string name="install_ready_top">Presque terminé !</string>
@@ -718,7 +719,6 @@ License.
     <string name="install_code_hint">Saisissez le code ici</string>
     <string name="install_perms_rationale_message">CommCare nécessite au moins les autorisations de lecture et d\'écriture sur le stockage externe pour enregistrer les soumissions de formulaires.</string>
     <string name="install_perms_denied_message">Autorisations cruciales refusées %1$s fois.\n\n Si la demande d\'autorisations échoue ici, veuillez activer les autorisations dans les paramètres d\'Android.</string>
-    <string name="install_choose_local_app">Applications disponibles</string>
     <string name="install_wrong_code">Le code d\'application que vous avez saisi est incorrect. Veuillez essayer de scanner le code-barres ou de saisir le bon code.</string>
     <string name="install_invalid_launch">Lancement de CommCare invalide. Les applications externes doivent utiliser une action VIEW pour lancer CommCare.</string>
     <string name="menu_archive">Installation hors ligne</string>

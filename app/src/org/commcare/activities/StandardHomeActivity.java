@@ -427,6 +427,7 @@ public class StandardHomeActivity extends SessionAwareCommCareActivity<SyncDeleg
         menu.findItem(R.id.action_preferences).setTitle(Localization.get("home.menu.settings"));
         menu.findItem(R.id.action_set_pin).setTitle(Localization.get("home.menu.pin.set"));
         menu.findItem(R.id.action_update_commcare).setTitle(Localization.get("home.menu.update.commcare"));
+        menu.findItem(R.id.action_clear_user_data).setTitle(Localization.get("clear.user.data"));
 
         return super.onCreateOptionsMenu(menu);
     }
@@ -444,6 +445,7 @@ public class StandardHomeActivity extends SessionAwareCommCareActivity<SyncDeleg
         menu.findItem(R.id.action_about).setVisible(actions.canShowAbout());
         menu.findItem(R.id.action_update_commcare).setVisible(actions.canUpdateCommCare());
         menu.findItem(R.id.action_set_pin).setVisible(actions.canSetPin());
+        menu.findItem(R.id.action_clear_user_data).setVisible(actions.canClearUserData());
         setPinMenuTitle(menu);
         return true;
     }
@@ -494,6 +496,9 @@ public class StandardHomeActivity extends SessionAwareCommCareActivity<SyncDeleg
         } else if (itemId == R.id.action_update_commcare) {
             actions.updateCommCare();
             return true;
+        } else if (itemId == R.id.action_clear_user_data) {
+            actions.clearUserData();
+            return true;
         }
 
         return super.onOptionsItemSelected(item);
@@ -515,6 +520,8 @@ public class StandardHomeActivity extends SessionAwareCommCareActivity<SyncDeleg
                 AnalyticsParamValue.ITEM_ABOUT_CC);
         menuIdToAnalyticsEvent.put(R.id.action_update_commcare,
                 AnalyticsParamValue.ITEM_UPDATE_CC_PLATFORM);
+        menuIdToAnalyticsEvent.put(R.id.action_clear_user_data,
+                AnalyticsParamValue.ITEM_PRACTICE_MODE_CLEAR_USER_DATA);
         return menuIdToAnalyticsEvent;
     }
 
