@@ -804,10 +804,16 @@
         <item quantity="one">Learn Module</item>
         <item quantity="other">Learn Modules</item>
     </plurals>
-    <plurals name="connect_opportunity_estimated_hours">
-        <item quantity="one">Estimated time: %d hour</item>
-        <item quantity="other">Estimated time: %d hours</item>
+    <string name="connect_opportunity_estimated_time">Estimated time: %s</string>
+    <plurals name="connect_learn_duration_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
     </plurals>
+    <plurals name="connect_learn_duration_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="connect_learn_duration_hours_minutes">%1$s %2$s</string>
     <string name="connect_opportunity_delivery_section_title">Delivery</string>
     <string name="connect_opportunity_delivery_section_subtitle">Complete visits and submit forms to receive payment</string>
     <string name="connect_opportunity_max_visits_label">Total Visits</string>

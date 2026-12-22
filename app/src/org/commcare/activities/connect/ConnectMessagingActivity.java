@@ -14,8 +14,8 @@ import org.commcare.android.database.connect.models.ConnectMessagingMessageRecor
 import org.commcare.connect.ConnectNavHelper;
 import org.commcare.connect.MessageManager;
 import org.commcare.connect.PersonalIdSessionManager;
-import org.commcare.personalId.PersonalIdUnlocker;
-import org.commcare.personalId.UnlockPolicy;
+import org.commcare.personalid.PersonalIdUnlocker;
+import org.commcare.personalid.UnlockPolicy;
 import org.commcare.connect.database.ConnectMessagingDatabaseHelper;
 import org.commcare.connect.database.NotificationRecordDatabaseHelper;
 import org.commcare.dalvik.R;

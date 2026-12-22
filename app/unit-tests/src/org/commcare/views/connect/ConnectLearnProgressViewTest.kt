@@ -16,7 +16,6 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobLearningRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecord
-import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecordV28
 import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.ConnectJobTestData
 import org.commcare.dalvik.R
@@ -124,17 +123,20 @@ class ConnectLearnProgressViewTest {
                 }
         }
 
-    private fun idless(
+    private fun ConnectJobRecord.idless(
         module: ConnectLearnModuleSummaryRecord,
         index: Int,
     ): ConnectLearnModuleSummaryRecord =
-        ConnectLearnModuleSummaryRecord.fromV28(
-            ConnectLearnModuleSummaryRecordV28().apply {
-                name = module.name
-                slug = module.slug
-                timeEstimate = module.timeEstimate
-                moduleIndex = index
+        ConnectLearnModuleSummaryRecord.fromJson(
+            JSONObject().apply {
+                put("id", ConnectLearnModuleSummaryRecord.UNKNOWN_MODULE_ID)
+                put("slug", module.slug)
+                put("name", module.name)
+                put("description", "")
+                put("time_estimate_minutes", module.timeEstimateMinutes)
             },
+            index,
+            this,
         )
 
     // endregion
@@ -150,13 +152,6 @@ class ConnectLearnProgressViewTest {
     private fun ConnectLearnProgressView.text(id: Int) = findViewById<TextView>(id).text.toString()
 
     private fun ConnectLearnProgressView.visibility(id: Int) = findViewById<View>(id).visibility
-
-    private fun estimatedTime(hours: Int) =
-        context.resources.getQuantityString(
-            R.plurals.connect_opportunity_estimated_hours,
-            hours,
-            hours,
-        )
 
     @Test
     fun `header shows the job title and the short-formatted expiry date`() {
@@ -202,7 +197,7 @@ class ConnectLearnProgressViewTest {
             view.text(R.id.learn_progress_continue_label),
         )
         assertEquals("2. Module 2", view.text(R.id.learn_progress_continue_title))
-        assertEquals(estimatedTime(1), view.text(R.id.learn_progress_continue_subtitle))
+        assertEquals("Estimated time: 1 hour", view.text(R.id.learn_progress_continue_subtitle))
     }
 
     @Test

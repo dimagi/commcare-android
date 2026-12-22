@@ -55,7 +55,7 @@
         android:label="ConnectLearnModulesBottomSheet" />
     <dialog
         android:id="@+id/personalid_message_display_dialog"
-        android:name="org.commcare.fragments.personalId.PersonalIdMessageFragment"
+        android:name="org.commcare.personalid.signup.PersonalIdMessageFragment"
         android:label="fragment_personalid_message"
         tools:layout="@layout/screen_personalid_message">
         <argument

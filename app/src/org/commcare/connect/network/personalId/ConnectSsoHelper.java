@@ -18,7 +18,7 @@ import java.util.Objects;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import org.commcare.personalId.PersonalIdCredentialProvider;
+import org.commcare.personalid.PersonalIdCredentialProvider;
 
 /**
  * Helper class for making SSO calls (both to ConnectID and HQ servers)

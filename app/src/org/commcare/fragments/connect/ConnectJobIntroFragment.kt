@@ -164,7 +164,7 @@ class ConnectJobIntroFragment :
 
     private fun populateLearnCard() {
         val modules = job.learnAppInfo.learnModules
-        val totalHours = modules.sumOf { it.timeEstimate }
+        val totalMinutes = modules.sumOf { it.timeEstimateMinutes }
 
         binding.cardLearnModules.valueText = modules.size.toString()
         binding.cardLearnModules.titleText =
@@ -173,11 +173,7 @@ class ConnectJobIntroFragment :
                 modules.size,
             )
         binding.cardLearnModules.subtitleText =
-            resources.getQuantityString(
-                R.plurals.connect_opportunity_estimated_hours,
-                totalHours,
-                totalHours,
-            )
+            ConnectDateUtils.formatEstimatedTime(resources, totalMinutes)
         binding.cardLearnModules.onCardClick = {
             navigateFromOpportunityHost(
                 ConnectOpportunityHomeFragmentDirections
