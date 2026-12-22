@@ -13,7 +13,6 @@ import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
 import org.commcare.fragments.personalId.EmailWorkFlow
-import org.commcare.fragments.personalId.PersonalIdProfileSendEmailOtpFragmentArgs
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.views.dialogs.CustomProgressDialog
 

@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/personalid_biometric_config"
-        android:name="org.commcare.fragments.personalId.PersonalIdBiometricConfigFragment"
+        android:name="org.commcare.personalid.signup.PersonalIdBiometricConfigFragment"
         android:label="fragment_personalid_biometric_config"
         tools:layout="@layout/screen_personalid_verify">
         <action
@@ -26,7 +26,7 @@
 
     <fragment
         android:id="@+id/personalid_otp_page"
-        android:name="org.commcare.fragments.personalId.PersonalIdPhoneVerificationFragment"
+        android:name="org.commcare.personalid.signup.PersonalIdPhoneVerificationFragment"
         android:label="fragment_personalid_phone_verify"
         tools:layout="@layout/screen_personalid_phone_verify">
         <action
@@ -41,7 +41,7 @@
 
     <dialog
         android:id="@+id/personalid_message_display"
-        android:name="org.commcare.fragments.personalId.PersonalIdMessageFragment"
+        android:name="org.commcare.personalid.signup.PersonalIdMessageFragment"
         android:label="fragment_personalid_message"
         tools:layout="@layout/screen_personalid_message">
         <action
@@ -88,7 +88,7 @@
 
     <fragment
         android:id="@+id/personalid_backup_code"
-        android:name="org.commcare.fragments.personalId.PersonalIdBackupCodeFragment"
+        android:name="org.commcare.personalid.signup.PersonalIdBackupCodeFragment"
         android:label="fragment_personalid_backup_code"
         tools:layout="@layout/fragment_recovery_code">
         <action
@@ -114,7 +114,7 @@
 
     <fragment
         android:id="@+id/personalid_phone_fragment"
-        android:name="org.commcare.fragments.personalId.PersonalIdPhoneFragment"
+        android:name="org.commcare.personalid.signup.PersonalIdPhoneFragment"
         android:label="fragment_personalid_phone_fragment"
         tools:layout="@layout/screen_personalid_phoneno">
         <action
@@ -133,7 +133,7 @@
 
     <fragment
         android:id="@+id/personalid_name"
-        android:name="org.commcare.fragments.personalId.PersonalIdNameFragment"
+        android:name="org.commcare.personalid.signup.PersonalIdNameFragment"
         android:label="personalid_name"
         tools:layout="@layout/screen_personalid_name">
         <action
@@ -145,7 +145,7 @@
     </fragment>
     <fragment
         android:id="@+id/personalid_photo_capture"
-        android:name="org.commcare.fragments.personalId.PersonalIdPhotoCaptureFragment"
+        android:name="org.commcare.personalid.signup.PersonalIdPhotoCaptureFragment"
         android:label="fragment_personalid_photo_capture"
         tools:layout="@layout/screen_personalid_photo_capture">
         <action
@@ -159,7 +159,7 @@
 
     <fragment
         android:id="@+id/personalid_email"
-        android:name="org.commcare.fragments.personalId.PersonalIdEmailFragment"
+        android:name="org.commcare.personalid.signup.PersonalIdEmailFragment"
         android:label="fragment_personalid_email"
         tools:layout="@layout/fragment_personalid_email">
         <argument
@@ -178,7 +178,7 @@
 
     <fragment
         android:id="@+id/personalid_send_email_otp_fragment"
-        android:name="org.commcare.fragments.personalId.PersonalIdConfigurationSendEmailOtpFragment"
+        android:name="org.commcare.personalid.signup.PersonalIdConfigurationSendEmailOtpFragment"
         android:label="@string/personalid_send_email_otp_title">
         <argument
             android:name="email"
@@ -197,7 +197,7 @@
 
     <fragment
         android:id="@+id/personalid_email_verification"
-        android:name="org.commcare.fragments.personalId.PersonalIdConfigurationEmailVerificationFragment"
+        android:name="org.commcare.personalid.signup.PersonalIdConfigurationEmailVerificationFragment"
         android:label="fragment_personalid_email_verification"
         tools:layout="@layout/fragment_personalid_email_verification">
         <argument
@@ -224,7 +224,7 @@
 
     <fragment
         android:id="@+id/personalid_account_config_set_new_backup_code_fragment"
-        android:name="org.commcare.fragments.personalId.PersonalIdAccountConfigSetNewBackupCodeFragment"
+        android:name="org.commcare.personalid.signup.PersonalIdAccountConfigSetNewBackupCodeFragment"
         android:label="@string/personalid_set_new_backup_code_title">
         <action
             android:id="@+id/action_set_new_backup_code_to_personalid_message"

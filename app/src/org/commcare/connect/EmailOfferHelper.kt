@@ -3,12 +3,12 @@ package org.commcare.connect
 import android.content.Context
 import android.content.Intent
 import org.commcare.activities.CommCareActivity
-import org.commcare.activities.connect.PersonalIdActivity
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.signup.PersonalIdActivity
 import org.commcare.views.dialogs.StandardAlertDialog
 import java.util.Date
 import java.util.concurrent.TimeUnit

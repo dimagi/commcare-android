@@ -27,8 +27,8 @@ import org.commcare.connect.repository.DataState
 import org.commcare.connect.viewmodel.ConnectAppInstallViewModel
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
-import org.commcare.fragments.personalId.PersonalIdMessageFragment
-import org.commcare.fragments.personalId.PersonalIdMessageFragmentArgs
+import org.commcare.personalid.signup.PersonalIdMessageFragment
+import org.commcare.personalid.signup.PersonalIdMessageFragmentArgs
 import org.commcare.views.connect.ConnectInfoCard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

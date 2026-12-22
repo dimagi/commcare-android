@@ -26,7 +26,6 @@ import org.commcare.core.network.AuthInfo
 import org.commcare.dalvik.R
 import org.commcare.fragments.personalId.BackupCodeWorkflow
 import org.commcare.fragments.personalId.EmailWorkFlow
-import org.commcare.fragments.personalId.PersonalIdProfileSendEmailOtpFragmentArgs
 import org.commcare.network.HttpUtils
 import org.commcare.views.connect.NumericCodeView
 import org.junit.Assert.assertEquals
