@@ -99,6 +99,11 @@ class ConnectOpportunitiesParserTest {
             put("amount", 100)
         }
 
+    private fun jobWithPaymentUnit(configureUnit: JSONObject.() -> Unit): JSONObject =
+        validJobJson(1).apply {
+            put("payment_units", JSONArray().put(paymentUnitJson(5).apply(configureUnit)))
+        }
+
     private fun parseSingleJob(job: JSONObject): ConnectJobRecord {
         every { ConnectJobUtils.storeJobs(any(), any(), any()) } returns 1
         every { ConnectReleaseTogglesWorker.scheduleOneTimeFetch(any()) } just Runs
@@ -286,6 +291,34 @@ class ConnectOpportunitiesParserTest {
 
         assertFalse(job.paymentUnits.single().hasDailyLimit())
         assertEquals(20, job.paymentUnits.single().maxTotal)
+    }
+
+    @Test
+    fun `parse uses the payment unit display name when the server sends one`() {
+        val job = parseSingleJob(jobWithPaymentUnit { put("display_name", "Household registration") })
+
+        assertEquals("Household registration", job.paymentUnits.single().displayName)
+    }
+
+    @Test
+    fun `parse falls back to the payment unit name when the display name is missing`() {
+        val job = parseSingleJob(jobWithPaymentUnit {})
+
+        assertEquals("Registration", job.paymentUnits.single().displayName)
+    }
+
+    @Test
+    fun `parse falls back to the payment unit name when the display name is null`() {
+        val job = parseSingleJob(jobWithPaymentUnit { put("display_name", JSONObject.NULL) })
+
+        assertEquals("Registration", job.paymentUnits.single().displayName)
+    }
+
+    @Test
+    fun `parse falls back to the payment unit name when the display name is blank`() {
+        val job = parseSingleJob(jobWithPaymentUnit { put("display_name", "  ") })
+
+        assertEquals("Registration", job.paymentUnits.single().displayName)
     }
 
     @Test

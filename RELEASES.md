@@ -19,6 +19,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - When a Connect learn or delivery app finishes downloading, it now opens straight from the opportunity screen, without a separate "Verifying Multimedia" screen in between.
 - When the PersonalID unlock prompt at startup closes without unlocking, whether the user backed out of it or the system closed it, CommCare now shows Unlock PersonalID and Not now instead of going straight to the login screen. Backing out of that screen closes CommCare, and reopening it skips the prompt until PersonalID is next unlocked, the user logs in, or CommCare restarts.
 - Connect amounts now follow the phone's language: the currency goes before or after the number as that language writes it, and thousands are separated (for example "₹1,500" in English and "1 500 ₹" in French). A currency without a symbol, such as KES, now reads "KES 500" in English.
+- Connect payment units now show the name set for workers, where the opportunity has one, on the delivery dashboard, the Visits tab, visit details and limit warnings.
 
 #### Important Bug Fixes
 
@@ -27,11 +28,15 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Audio recordings are now saved with a file extension that matches their format (.m4a, .ogg or .3gpp) instead of always .mp3 or .m4a.
 - Connect payment amounts now show their decimal part (for example 12.46 instead of 12) in the Payment tab, the payment confirmation dialog and the Transferred total.
 - Long notifications in the Notifications list now show in full instead of being cut off at the top.
+- Fixed a crash when opening About CommCare in Swahili, and Swahili and Tigrinya messages that failed or were missing details.
 
 #### Internal Release Notes
 
 - Upgraded Firebase SDKs (BoM 34.19.0) and kotlinx-coroutines (1.9.0).
+- Connect no longer crashes when reopening an opportunity screen whose opportunity was removed while the app was in the background; it now says the opportunity is no longer available and returns to Connect.
 - PersonalID and Connect requests now send the installed app version in an X-CommCare-App-Version header, so the server can record each user's latest app version.
+- Fetching saved forms from a file (a developer option) no longer also submits a quarantine report.
+- The developer option to fetch forms from a server or file now shows one error message instead of two, the second of which could be blank, when sync recovery fails.
 
 ### QA Notes
 
@@ -49,6 +54,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Tap Complete Profile and confirm that, after unlocking, the profile edit screen opens.
 - Across the third and fourth prompts (moving the date forward between them), confirm the third shows the delivery warning and the fourth shows the final message with a Dismiss button.
 - Upgrade from the previous build while signed in to PersonalID and confirm the user stays signed in and Connect opens normally.
+- Regression check on restoring Connect: with Developer options → Background process limit set to "No background processes", open an opportunity's Dashboard, switch to another app and back; confirm the opportunity screen reopens as before.
 - Open a Connect delivery app from its opportunity, swipe CommCare away and reopen it; if the PersonalID prompt closes on its own, confirm the screen offers Unlock PersonalID and Not now, and that unlocking opens the opportunity.
 - On that screen, confirm Not now opens the login screen, and that pressing back closes CommCare and reopening it straight away goes to the login screen with no unlock prompt.
 - After Not now, log in to an app that PersonalID doesn't manage, press back to leave CommCare and reopen it; confirm the app's home screen opens, still logged in.
@@ -88,6 +94,9 @@ This file is meant as an easy way for us to collate notes and change logs across
 - From an opportunity, download its learn or delivery app; confirm that once the download finishes, the opportunity screen keeps showing progress until the app opens, with no "Verifying Multimedia" screen in between.
 - Regression check on media validation: in a CommCare app, Advanced → Validate Media still opens the media check screen and reports the result.
 - On an opportunity with an Earned amount, refresh the opportunity list, turn on airplane mode, then open the opportunity; confirm the Payment tab still shows the Earned amount instead of 0.
+- On an opportunity where some payment units have a display name set and others don't, confirm the delivery dashboard, Visits tab, visit detail title and daily/total limit messages show the display name where set and the unit name otherwise.
+- Upgrade from the previous build with a delivering opportunity: confirm its payment units and visit counts still show before syncing, and that display names appear after syncing.
+- In Swahili and in Tigrinya, open About CommCare from the login screen menu; confirm it opens with the version, copyright and acknowledgements, and that Saved Forms has no option to fetch forms.
 
 ## CommCare 2.65
 

@@ -9,21 +9,31 @@ import org.commcare.fragments.base.BaseConnectFragment
 abstract class ConnectJobFragment<T : ViewBinding> : BaseConnectFragment<T>() {
     protected lateinit var job: ConnectJobRecord
 
+    private val connectActivity: ConnectActivity get() = requireActivity() as ConnectActivity
+
     /** Keyed by job too, so an install one opportunity started never shows on another's screen. */
     override val installOwnerKey: String get() = "${javaClass.name}:${job.jobUUID}"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        loadActiveJobOrExit()
+    }
+
+    private fun loadActiveJobOrExit() {
+        if (connectActivity.activeJob == null) {
+            connectActivity.leaveForMissingActiveJob()
+            return
+        }
         reloadActiveJob()
     }
 
     protected fun setActiveJob(updatedJob: ConnectJobRecord) {
         job = updatedJob
-        (requireActivity() as ConnectActivity).activeJob = updatedJob
+        connectActivity.activeJob = updatedJob
     }
 
     protected fun reloadActiveJob() {
-        job = (requireActivity() as ConnectActivity).activeJob
+        job = connectActivity.activeJob
     }
 
     /** Opens this opportunity's learn or delivery app, installing it first if need be. */
