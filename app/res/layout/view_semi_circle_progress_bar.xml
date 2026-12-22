@@ -32,6 +32,7 @@
             android:id="@+id/semi_circle_value_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
             android:textSize="@dimen/semi_circle_progress_value_text_size"
             tools:text="25 of 40" />
 

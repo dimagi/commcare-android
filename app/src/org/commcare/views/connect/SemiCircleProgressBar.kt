@@ -3,6 +3,7 @@ package org.commcare.views.connect
 import android.content.Context
 import android.graphics.Rect
 import android.graphics.RectF
+import android.os.Build
 import android.text.Layout
 import android.text.StaticLayout
 import android.util.AttributeSet
@@ -188,6 +189,11 @@ class SemiCircleProgressBar
             return hypot(farthestX, heightAboveCenter) <= radius
         }
 
+        /**
+         * Lays the text out as this view would at [width]. The settings here must stay in sync with
+         * the text views in `view_semi_circle_progress_bar.xml`, or the check measures text that
+         * isn't what's drawn.
+         */
         private fun TextView.layOutAt(width: Int): StaticLayout =
             StaticLayout.Builder
                 .obtain(text, 0, text.length, paint, width)
@@ -198,7 +204,11 @@ class SemiCircleProgressBar
                 .setHyphenationFrequency(hyphenationFrequency)
                 .setMaxLines(maxLines)
                 .setEllipsize(ellipsize)
-                .build()
+                .apply {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        setUseLineSpacingFromFallbacks(isFallbackLineSpacing)
+                    }
+                }.build()
 
         private fun StaticLayout.glyphBoundsOf(line: Int): RectF {
             val glyphs = Rect()
