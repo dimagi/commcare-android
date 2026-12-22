@@ -134,11 +134,7 @@ class ConnectLearnProgressView
                     ),
                 title = "${modules.indexOf(module) + 1}. ${module.name}",
                 subtitle =
-                    resources.getQuantityString(
-                        R.plurals.connect_opportunity_estimated_hours,
-                        module.timeEstimate,
-                        module.timeEstimate,
-                    ),
+                    ConnectDateUtils.formatEstimatedTime(resources, module.timeEstimateMinutes),
             )
         }
 

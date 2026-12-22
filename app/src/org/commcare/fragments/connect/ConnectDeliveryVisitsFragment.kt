@@ -47,7 +47,7 @@ class ConnectDeliveryVisitsFragment :
             val deliveries = deliveriesByPaymentUnit[unit.unitUUID].orEmpty()
             ConnectDeliveryDetails(
                 unitUUID = unit.unitUUID,
-                deliveryName = unit.name,
+                deliveryName = unit.displayName,
                 visitCounts = ConnectDeliveryVisitStatusCounts.countVisits(deliveries),
                 maxTotal = unit.maxTotal,
                 isLimitReached = unit.unitUUID in paymentUnitsAtLimit,

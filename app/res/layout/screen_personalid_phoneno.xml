@@ -9,7 +9,7 @@
         android:background="?attr/colorSurface"
         android:orientation="vertical"
         android:fillViewport="true"
-        tools:context="org.commcare.fragments.personalId.PersonalIdPhoneFragment">
+        tools:context="org.commcare.personalid.signup.PersonalIdPhoneFragment">
 
         <LinearLayout
             android:id="@+id/firstLayout"

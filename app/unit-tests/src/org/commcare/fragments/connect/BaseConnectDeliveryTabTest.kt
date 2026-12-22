@@ -146,9 +146,12 @@ abstract class BaseConnectDeliveryTabTest {
      * Writes a delivering opportunity through the real storage layer so the repository's cache read and
      * the tab both see the same record production would.
      */
-    protected fun seedDeliveryJob(configureJob: (ConnectJobRecord) -> Unit = {}): ConnectJobRecord {
+    protected fun seedDeliveryJob(
+        paymentUnitDisplayNames: Map<Int, String> = emptyMap(),
+        configureJob: (ConnectJobRecord) -> Unit = {},
+    ): ConnectJobRecord {
         val seeded =
-            ConnectJobTestData.job().apply {
+            ConnectJobTestData.job(paymentUnitDisplayNames = paymentUnitDisplayNames).apply {
                 status = ConnectJobRecord.STATUS_DELIVERING
                 configureJob(this)
             }

@@ -31,8 +31,8 @@ import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.FragmentConnectUnlockBinding;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
-import org.commcare.personalId.PersonalIdUnlocker;
-import org.commcare.personalId.UnlockPolicy;
+import org.commcare.personalid.PersonalIdUnlocker;
+import org.commcare.personalid.UnlockPolicy;
 import org.javarosa.core.services.Logger;
 
 public class ConnectUnlockFragment extends Fragment {

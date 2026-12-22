@@ -33,7 +33,7 @@ import org.commcare.connect.network.personalId.parser.RetrieveWorkHistoryRespons
 import org.commcare.connect.network.personalId.parser.StartConfigurationResponseParser;
 import org.commcare.core.network.AuthInfo;
 import org.commcare.interfaces.base.BaseConnectView;
-import org.commcare.personalId.profile.demographic.DemographicProfile;
+import org.commcare.personalid.profile.demographic.DemographicProfile;
 import org.commcare.util.LogTypes;
 import org.javarosa.core.io.StreamsUtil;
 import org.javarosa.core.services.Logger;

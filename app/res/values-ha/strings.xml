@@ -796,10 +796,16 @@ Don cikakken aiki na wurin zama na aikace-aikace da yawa, da fatan za a yi sabon
         <item quantity="one">Sashen koyo</item>
         <item quantity="other">Sassan koyo</item>
     </plurals>
-    <plurals name="connect_opportunity_estimated_hours">
-        <item quantity="one">Ƙididdigar lokaci: awa %d</item>
-        <item quantity="other">Ƙididdigar lokaci: awanni %d</item>
+    <string name="connect_opportunity_estimated_time">Ƙididdigar lokaci: %s</string>
+    <plurals name="connect_learn_duration_hours">
+        <item quantity="one">awa %d</item>
+        <item quantity="other">awanni %d</item>
     </plurals>
+    <plurals name="connect_learn_duration_minutes">
+        <item quantity="one">minti %d</item>
+        <item quantity="other">mintuna %d</item>
+    </plurals>
+    <string name="connect_learn_duration_hours_minutes">%1$s da %2$s</string>
     <string name="connect_opportunity_delivery_section_title">Saukarwa</string>
     <string name="connect_opportunity_delivery_section_subtitle">Kammala ziyara ka aika fom don karɓar biya</string>
     <string name="connect_opportunity_max_visits_label">Jimillar ziyara</string>

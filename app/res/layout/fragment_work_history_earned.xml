@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context="org.commcare.fragments.personalId.WorkHistoryEarnedFragment">
+    tools:context="org.commcare.personalid.workhistory.WorkHistoryEarnedFragment">
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/tvNoWorkHistoryAvailable"

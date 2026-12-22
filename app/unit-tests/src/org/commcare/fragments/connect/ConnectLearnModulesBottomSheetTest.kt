@@ -68,11 +68,7 @@ class ConnectLearnModulesBottomSheetTest : BaseConnectJobIntroTest() {
             firstRow!!.findViewById<TextView>(R.id.tv_module_name).text.toString(),
         )
         assertEquals(
-            activity.resources.getQuantityString(
-                R.plurals.connect_opportunity_estimated_hours,
-                1,
-                1,
-            ),
+            "Estimated time: 50 minutes",
             firstRow.findViewById<TextView>(R.id.tv_module_estimate).text.toString(),
         )
     }

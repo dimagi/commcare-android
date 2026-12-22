@@ -13,8 +13,8 @@ import org.commcare.android.util.TestAppInstaller
 import org.commcare.connect.ConnectConstants
 import org.commcare.dalvik.BuildConfig
 import org.commcare.google.services.analytics.AnalyticsParamValue
-import org.commcare.personalId.PersonalIdUnlocker
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.personalid.PersonalIdUnlocker
+import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.recovery.measures.ExecuteRecoveryMeasuresActivity
 import org.commcare.services.CommCareSessionService
 import org.junit.After

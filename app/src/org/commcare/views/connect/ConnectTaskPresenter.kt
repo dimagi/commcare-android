@@ -7,7 +7,7 @@ import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.ConnectNavHelper
 import org.commcare.dalvik.R
-import org.commcare.personalId.UnlockPolicy
+import org.commcare.personalid.UnlockPolicy
 import java.text.DateFormat
 
 /**
