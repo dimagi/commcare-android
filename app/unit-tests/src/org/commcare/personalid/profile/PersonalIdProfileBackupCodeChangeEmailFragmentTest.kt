@@ -10,7 +10,6 @@ import org.commcare.android.util.FirebaseTestUtils
 import org.commcare.dalvik.R
 import org.commcare.fragments.personalId.BackupCodeWorkflow
 import org.commcare.fragments.personalId.EmailWorkFlow
-import org.commcare.fragments.personalId.PersonalIdProfileSendEmailOtpFragmentArgs
 import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.views.connect.NumericCodeView
 import org.junit.Assert.assertEquals

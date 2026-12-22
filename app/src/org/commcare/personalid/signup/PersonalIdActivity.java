@@ -1,19 +1,18 @@
-package org.commcare.activities.connect;
+package org.commcare.personalid.signup;
 
 import android.content.Intent;
 import android.os.Bundle;
 
-import org.commcare.activities.NavigationHostCommCareActivity;
-import org.commcare.fragments.personalId.EmailWorkFlow;
-import org.commcare.fragments.personalId.PersonalIdBiometricConfigFragment;
-import org.commcare.connect.ConnectConstants;
-import org.commcare.dalvik.R;
-import org.commcare.views.dialogs.CustomProgressDialog;
 import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
-import org.commcare.fragments.personalId.PersonalIdEmailFragment;
+
+import org.commcare.activities.NavigationHostCommCareActivity;
+import org.commcare.connect.ConnectConstants;
+import org.commcare.dalvik.R;
+import org.commcare.fragments.personalId.EmailWorkFlow;
+import org.commcare.views.dialogs.CustomProgressDialog;
 
 public class PersonalIdActivity extends NavigationHostCommCareActivity<PersonalIdActivity> {
 

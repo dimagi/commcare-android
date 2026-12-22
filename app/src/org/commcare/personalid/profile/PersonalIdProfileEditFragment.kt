@@ -26,7 +26,6 @@ import org.commcare.fragments.personalId.BackupCodeWorkflow
 import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalid.photo.PersonalIdPhotoUpdater
 import org.commcare.personalid.profile.demographic.ChwExperience
 import org.commcare.personalid.profile.demographic.DateOfBirth
 import org.commcare.personalid.profile.demographic.DemographicOption

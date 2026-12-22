@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.signup
 
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -9,7 +9,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.button.MaterialButton
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
-import org.commcare.activities.connect.viewmodel.PersonalIdSessionDataViewModel
 import org.commcare.connect.ConnectConstants
 import org.commcare.dalvik.R
 import org.junit.After

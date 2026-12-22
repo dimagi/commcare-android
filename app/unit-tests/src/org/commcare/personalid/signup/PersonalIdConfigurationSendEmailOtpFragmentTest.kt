@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.signup
 
 import android.os.Bundle
 import android.view.View
@@ -9,6 +9,7 @@ import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.dalvik.R
+import org.commcare.fragments.personalId.EmailWorkFlow
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

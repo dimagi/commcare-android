@@ -188,7 +188,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="org.commcare.activities.connect.PersonalIdActivity"
+            android:name="org.commcare.personalid.signup.PersonalIdActivity"
             android:screenOrientation="portrait"
             android:theme="@style/ConnectTheme"/>
         <activity
@@ -602,7 +602,7 @@
             tools:node="merge" />
 
         <activity
-            android:name="org.commcare.activities.connect.PersonalIdWorkHistoryActivity"
+            android:name="org.commcare.personalid.workhistory.PersonalIdWorkHistoryActivity"
             android:theme="@style/CommonTheme.NoActionBar"/>
 
         <activity

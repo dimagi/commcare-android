@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId;
+package org.commcare.personalid.signup;
 
 import android.app.Activity;
 import android.os.Bundle;
@@ -15,12 +15,13 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavDirections;
 import androidx.navigation.Navigation;
 
-import org.commcare.activities.connect.viewmodel.PersonalIdSessionDataViewModel;
 import org.commcare.android.database.connect.models.PersonalIdSessionData;
 import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler;
 import org.commcare.connect.network.personalId.PersonalIdApiHandler;
 import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.ScreenPersonalidNameBinding;
+import org.commcare.fragments.personalId.BasePersonalIdFragment;
+import org.commcare.fragments.personalId.PersonalIdWorkflow;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
 import org.commcare.utils.KeyboardHelper;
 import org.jetbrains.annotations.NotNull;

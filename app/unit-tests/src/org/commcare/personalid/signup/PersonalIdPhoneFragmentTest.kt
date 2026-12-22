@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.signup
 
 import android.view.View
 import android.widget.Button

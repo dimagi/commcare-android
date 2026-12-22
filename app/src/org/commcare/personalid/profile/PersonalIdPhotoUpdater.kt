@@ -1,4 +1,4 @@
-package org.commcare.personalid.photo
+package org.commcare.personalid.profile
 
 import android.content.Intent
 import android.widget.Toast

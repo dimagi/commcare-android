@@ -1,6 +1,10 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.profile
 
 import androidx.navigation.findNavController
+import org.commcare.fragments.personalId.BackupCodeWorkflow
+import org.commcare.fragments.personalId.BasePersonalIdEmailVerificationFragment
+import org.commcare.fragments.personalId.EmailHelper
+import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.utils.AccountSecurityAnalyticsMapper

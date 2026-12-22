@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.signup
 
 import android.os.Bundle
 import android.text.Editable
@@ -11,15 +11,17 @@ import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.findNavController
 import org.commcare.activities.CommCareActivity
-import org.commcare.activities.connect.viewmodel.PersonalIdSessionDataViewModel
 import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.connect.ConnectConstants
 import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentPersonalidEmailBinding
+import org.commcare.fragments.personalId.BasePersonalIdFragment
+import org.commcare.fragments.personalId.EmailHelper
+import org.commcare.fragments.personalId.EmailWorkFlow
+import org.commcare.fragments.personalId.PersonalIdWorkflow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalid.PersonalIdRecoveryCompleter
 import org.commcare.utils.CommCareAttemptCounter
 import org.commcare.utils.KeyboardHelper
 import org.commcare.views.dialogs.StandardAlertDialog

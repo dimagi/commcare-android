@@ -1,6 +1,4 @@
-package org.commcare.fragments.personalId;
-
-import static android.app.Activity.RESULT_OK;
+package org.commcare.personalid.signup;
 
 import android.app.Activity;
 import android.os.Bundle;
@@ -16,11 +14,12 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import org.commcare.activities.SettingsHelper;
-import org.commcare.activities.connect.viewmodel.PersonalIdSessionDataViewModel;
 import org.commcare.android.database.connect.models.PersonalIdSessionData;
 import org.commcare.connect.ConnectConstants;
 import org.commcare.dalvik.databinding.ScreenPersonalidMessageBinding;
 import org.commcare.utils.GeoUtils;
+
+import static android.app.Activity.RESULT_OK;
 
 public class PersonalIdMessageFragment extends BottomSheetDialogFragment {
     private String title;

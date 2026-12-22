@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.workhistory
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -6,8 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import org.commcare.activities.connect.viewmodel.PersonalIdWorkHistoryViewModel
-import org.commcare.adapters.WorkHistoryEarnedAdapter
 import org.commcare.dalvik.databinding.FragmentWorkHistoryEarnedBinding
 
 class WorkHistoryEarnedFragment : Fragment() {

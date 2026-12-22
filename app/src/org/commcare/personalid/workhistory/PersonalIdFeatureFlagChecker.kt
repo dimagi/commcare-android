@@ -1,4 +1,4 @@
-package org.commcare.personalid
+package org.commcare.personalid.workhistory
 
 import androidx.annotation.StringDef
 

@@ -1,9 +1,8 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.signup
 
 import android.os.Bundle
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.findNavController
-import org.commcare.activities.connect.viewmodel.PersonalIdSessionDataViewModel
 import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.connect.ConnectConstants
 import org.commcare.connect.database.ConnectUserDatabaseUtil
@@ -11,8 +10,9 @@ import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.connect.network.personalId.PersonalIdApiHandler
 import org.commcare.dalvik.R
 import org.commcare.fragments.extensions.hasLiveView
+import org.commcare.fragments.personalId.BasePersonalIdEmailVerificationFragment
+import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.google.services.analytics.AnalyticsParamValue
-import org.commcare.personalid.PersonalIdRecoveryCompleter
 import org.commcare.personalid.PersonalIdUserPreferences
 
 /**

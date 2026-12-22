@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.signup
 
 import androidx.annotation.CallSuper
 import androidx.biometric.BiometricManager

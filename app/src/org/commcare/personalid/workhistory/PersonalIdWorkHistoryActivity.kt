@@ -1,4 +1,4 @@
-package org.commcare.activities.connect
+package org.commcare.personalid.workhistory
 
 import android.os.Bundle
 import android.view.Menu
@@ -6,8 +6,6 @@ import android.view.MenuItem
 import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.tabs.TabLayoutMediator
-import org.commcare.activities.connect.viewmodel.PersonalIdWorkHistoryViewModel
-import org.commcare.adapters.WorkHistoryViewPagerAdapter
 import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ActivityPersonalIdWorkHistoryBinding

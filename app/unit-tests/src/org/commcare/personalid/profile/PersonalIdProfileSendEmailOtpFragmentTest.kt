@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.profile
 
 import android.os.Bundle
 import android.view.View
@@ -11,7 +11,7 @@ import com.google.android.material.button.MaterialButton
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
 import org.commcare.dalvik.R
-import org.commcare.personalid.profile.BasePersonalIdProfileTest
+import org.commcare.fragments.personalId.EmailWorkFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before

@@ -28,8 +28,6 @@ import org.commcare.activities.DispatchActivity
 import org.commcare.activities.LoginActivity
 import org.commcare.activities.connect.ConnectActivity
 import org.commcare.activities.connect.ConnectMessagingActivity
-import org.commcare.activities.connect.PersonalIdWorkHistoryActivity
-import org.commcare.activities.connect.viewmodel.PersonalIdWorkHistoryViewModel
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
 import org.commcare.android.util.ActivityAssertions.assertStarted
 import org.commcare.android.util.ActivityAssertions.assertStartedNothing
@@ -40,6 +38,8 @@ import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectMessagingDatabaseHelper
 import org.commcare.dalvik.R
 import org.commcare.personalid.PersonalIdUnlocker
+import org.commcare.personalid.workhistory.PersonalIdWorkHistoryActivity
+import org.commcare.personalid.workhistory.PersonalIdWorkHistoryViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.signup
 
 import android.Manifest
 import android.app.Activity
@@ -29,7 +29,6 @@ import com.google.android.play.core.integrity.StandardIntegrityManager.StandardI
 import com.google.android.play.core.integrity.model.IntegrityDialogResponseCode.DIALOG_SUCCESSFUL
 import com.google.android.play.core.integrity.model.IntegrityDialogTypeCode
 import org.commcare.activities.CommCareActivity
-import org.commcare.activities.connect.viewmodel.PersonalIdSessionDataViewModel
 import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.android.integrity.IntegrityTokenApiRequestHelper
 import org.commcare.android.integrity.IntegrityTokenViewModel
@@ -44,6 +43,8 @@ import org.commcare.dalvik.BuildConfig
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ScreenPersonalidPhonenoBinding
 import org.commcare.fragments.extensions.hasLiveView
+import org.commcare.fragments.personalId.BasePersonalIdFragment
+import org.commcare.fragments.personalId.PersonalIdWorkflow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.location.CommCareLocationController

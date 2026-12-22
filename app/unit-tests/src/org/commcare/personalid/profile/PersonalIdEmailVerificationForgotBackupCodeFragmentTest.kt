@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.profile
 
 import android.os.Bundle
 import android.view.View
@@ -10,7 +10,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
 import org.commcare.dalvik.R
-import org.commcare.personalid.profile.BasePersonalIdProfileTest
+import org.commcare.fragments.personalId.EmailHelper
+import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.views.connect.NumericCodeView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

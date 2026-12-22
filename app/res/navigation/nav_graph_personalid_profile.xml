@@ -34,7 +34,7 @@
 
     <fragment
         android:id="@+id/personalid_email_verification_fragment"
-        android:name="org.commcare.fragments.personalId.PersonalIdProfileEmailVerificationFragment"
+        android:name="org.commcare.personalid.profile.PersonalIdProfileEmailVerificationFragment"
         android:label="@string/personalid_email_verification_appbar_title"
         tools:layout="@layout/fragment_personalid_email_verification">
         <argument
@@ -50,7 +50,7 @@
 
     <fragment
         android:id="@+id/personalid_email_verification_forgot_backup_code_fragment"
-        android:name="org.commcare.fragments.personalId.PersonalIdEmailVerificationForgotBackupCodeFragment"
+        android:name="org.commcare.personalid.profile.PersonalIdEmailVerificationForgotBackupCodeFragment"
         android:label="@string/personalid_email_verification_appbar_title"
         tools:layout="@layout/fragment_personalid_email_verification">
         <argument
@@ -124,7 +124,7 @@
 
     <fragment
         android:id="@+id/personalid_send_email_otp_fragment"
-        android:name="org.commcare.fragments.personalId.PersonalIdProfileSendEmailOtpFragment">
+        android:name="org.commcare.personalid.profile.PersonalIdProfileSendEmailOtpFragment">
         <argument
             android:name="email"
             app:argType="string" />

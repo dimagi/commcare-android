@@ -1,4 +1,4 @@
-package org.commcare.adapters
+package org.commcare.personalid.workhistory
 
 import android.view.LayoutInflater
 import android.view.ViewGroup

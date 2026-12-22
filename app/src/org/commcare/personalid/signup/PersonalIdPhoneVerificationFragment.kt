@@ -1,12 +1,14 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.signup
 
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.Navigation
-import org.commcare.activities.connect.viewmodel.PersonalIdSessionDataViewModel
 import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
 import org.commcare.core.network.AuthInfo
 import org.commcare.dalvik.R
+import org.commcare.fragments.personalId.BasePersonalIdPhoneVerificationFragment
+import org.commcare.fragments.personalId.EmailWorkFlow
+import org.commcare.fragments.personalId.PersonalIdWorkflow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.utils.AttemptCounter
 

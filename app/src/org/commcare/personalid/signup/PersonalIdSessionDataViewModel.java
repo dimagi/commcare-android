@@ -1,4 +1,4 @@
-package org.commcare.activities.connect.viewmodel;
+package org.commcare.personalid.signup;
 
 import org.commcare.android.database.connect.models.PersonalIdSessionData;
 

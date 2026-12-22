@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.signup
 
 import android.Manifest
 import android.app.Activity
@@ -13,6 +13,8 @@ import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.android.shadows.ShadowPhoneAuthProvider
 import org.commcare.android.util.FirebaseTestUtils
 import org.commcare.dalvik.R
+import org.commcare.fragments.personalId.BasePersonalIdFragment
+import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.personalid.BaseNavGraphToolbarTitleTest
 import org.commcare.personalid.TitledScreen
 import org.commcare.utils.MockAndroidKeyStoreProvider

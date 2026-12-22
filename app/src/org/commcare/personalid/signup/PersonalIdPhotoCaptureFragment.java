@@ -1,7 +1,4 @@
-package org.commcare.fragments.personalId;
-
-import static org.commcare.activities.camera.MicroImageActivity.MICRO_IMAGE_MAX_DIMENSION_PX_EXTRA;
-import static org.commcare.activities.camera.MicroImageActivity.MICRO_IMAGE_MAX_SIZE_BYTES_EXTRA;
+package org.commcare.personalid.signup;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -19,7 +16,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavDirections;
 import androidx.navigation.Navigation;
 
-import org.commcare.activities.connect.viewmodel.PersonalIdSessionDataViewModel;
+import org.commcare.activities.camera.MicroImageActivity;
 import org.commcare.android.database.connect.models.ConnectUserRecord;
 import org.commcare.android.database.connect.models.PersonalIdSessionData;
 import org.commcare.connect.ConnectConstants;
@@ -31,7 +28,8 @@ import org.commcare.connect.network.personalId.PersonalIdApiHandler;
 import org.commcare.dalvik.BuildConfig;
 import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.ScreenPersonalidPhotoCaptureBinding;
-import org.commcare.activities.camera.MicroImageActivity;
+import org.commcare.fragments.personalId.BasePersonalIdFragment;
+import org.commcare.fragments.personalId.PersonalIdWorkflow;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
 import org.commcare.utils.ImageSizeTooLargeException;
 import org.commcare.utils.MediaUtil;
@@ -40,6 +38,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.util.Date;
+
+import static org.commcare.activities.camera.MicroImageActivity.MICRO_IMAGE_MAX_DIMENSION_PX_EXTRA;
+import static org.commcare.activities.camera.MicroImageActivity.MICRO_IMAGE_MAX_SIZE_BYTES_EXTRA;
 
 /**
  * Screen to capture user's photo as part of Connect ID Account management process

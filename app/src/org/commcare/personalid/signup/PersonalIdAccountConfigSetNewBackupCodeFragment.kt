@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.signup
 
 import org.commcare.connect.ConnectConstants
 import org.commcare.dalvik.R

@@ -1,12 +1,4 @@
-package org.commcare.fragments.personalId;
-
-import static org.commcare.android.database.connect.models.PersonalIdSessionData.BIOMETRIC_TYPE;
-import static org.commcare.android.database.connect.models.PersonalIdSessionData.PIN;
-import static org.commcare.personalid.PersonalIdUnlockerKt.BIOMETRIC_INVALIDATION_KEY;
-import static org.commcare.google.services.analytics.AnalyticsParamValue.CONTINUE_WITH_FINGERPRINT;
-import static org.commcare.google.services.analytics.AnalyticsParamValue.CONTINUE_WITH_PIN;
-import static org.commcare.utils.BiometricsHelper.isAnyBiometricConfigured;
-import static org.commcare.views.ViewUtil.showSnackBarWithOk;
+package org.commcare.personalid.signup;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -24,11 +16,12 @@ import androidx.navigation.NavDirections;
 import androidx.navigation.Navigation;
 
 import org.commcare.activities.CommCareActivity;
-import org.commcare.activities.connect.viewmodel.PersonalIdSessionDataViewModel;
 import org.commcare.connect.ConnectConstants;
 import org.commcare.connect.PersonalIdSessionManager;
 import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.ScreenPersonalidVerifyBinding;
+import org.commcare.fragments.personalId.BasePersonalIdFragment;
+import org.commcare.fragments.personalId.PersonalIdWorkflow;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
 import org.commcare.util.LogTypes;
@@ -39,6 +32,14 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
+
+import static org.commcare.android.database.connect.models.PersonalIdSessionData.BIOMETRIC_TYPE;
+import static org.commcare.android.database.connect.models.PersonalIdSessionData.PIN;
+import static org.commcare.google.services.analytics.AnalyticsParamValue.CONTINUE_WITH_FINGERPRINT;
+import static org.commcare.google.services.analytics.AnalyticsParamValue.CONTINUE_WITH_PIN;
+import static org.commcare.personalid.PersonalIdUnlockerKt.BIOMETRIC_INVALIDATION_KEY;
+import static org.commcare.utils.BiometricsHelper.isAnyBiometricConfigured;
+import static org.commcare.views.ViewUtil.showSnackBarWithOk;
 
 /**
  * Fragment that handles biometric or PIN verification for Connect ID authentication.

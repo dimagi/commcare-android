@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.signup
 
 import android.os.Bundle
 import android.view.View
@@ -14,14 +14,13 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.android.play.core.integrity.StandardIntegrityManager
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
-import org.commcare.activities.connect.PersonalIdActivity
-import org.commcare.activities.connect.viewmodel.PersonalIdSessionDataViewModel
 import org.commcare.android.CommCareViewModelProvider
 import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.android.integrity.IntegrityTokenViewModel
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.dalvik.R
+import org.commcare.fragments.personalId.BasePersonalIdFragment
 import org.junit.After
 import org.junit.Before
 import org.mockito.Mockito.doAnswer
@@ -35,7 +34,7 @@ import org.robolectric.shadows.ShadowLooper
 const val TEST_INTEGRITY_TOKEN: String = "test_integrity_token_12345"
 
 /**
- * Shared base for PersonalID-flow fragment tests that boot [org.commcare.activities.connect.PersonalIdActivity].
+ * Shared base for PersonalID-flow fragment tests that boot [org.commcare.personalid.signup.PersonalIdActivity].
  *
  * The nav graph's start destination is the phone fragment, which constructs an
  * `IntegrityTokenApiRequestHelper` in `onCreateView` — that in turn instantiates a real
