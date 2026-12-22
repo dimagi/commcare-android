@@ -7,13 +7,13 @@ import androidx.viewpager2.widget.ViewPager2
 import org.commcare.CommCareTestApplication
 import org.commcare.activities.connect.ConnectActivity
 import org.commcare.connect.ConnectConstants
-import org.commcare.connect.ConnectOpportunityHomeFragmentDirections
 import org.commcare.connect.database.ConnectJobUtils
-import org.commcare.connect.opportunityHomeSurface
+import org.commcare.connect.delivery.ConnectDeliveryHomeFragment
+import org.commcare.connect.opportunity.ConnectOpportunityHomeFragmentDirections
+import org.commcare.connect.opportunity.opportunityHomeSurface
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.dalvik.R
-import org.commcare.fragments.connect.ConnectDeliveryHomeFragment
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith

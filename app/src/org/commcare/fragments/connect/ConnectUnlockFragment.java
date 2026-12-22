@@ -1,8 +1,5 @@
 package org.commcare.fragments.connect;
 
-import static org.commcare.connect.ConnectConstants.OPPORTUNITY_UUID;
-import static org.commcare.connect.ConnectConstants.REDIRECT_ACTION;
-
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.LayoutInflater;
@@ -23,10 +20,11 @@ import org.commcare.activities.DispatchActivity;
 import org.commcare.activities.connect.ConnectActivity;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.connect.ConnectConstants;
-import org.commcare.connect.ConnectOpportunityHomeState;
-import org.commcare.connect.repository.ConnectRepository;
 import org.commcare.connect.database.ConnectJobUtils;
 import org.commcare.connect.database.ConnectUserDatabaseUtil;
+import org.commcare.connect.delivery.ConnectDeliveryHomeFragment;
+import org.commcare.connect.opportunity.ConnectOpportunityHomeState;
+import org.commcare.connect.repository.ConnectRepository;
 import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.FragmentConnectUnlockBinding;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
@@ -34,6 +32,9 @@ import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
 import org.commcare.personalid.PersonalIdUnlocker;
 import org.commcare.personalid.UnlockPolicy;
 import org.javarosa.core.services.Logger;
+
+import static org.commcare.connect.ConnectConstants.OPPORTUNITY_UUID;
+import static org.commcare.connect.ConnectConstants.REDIRECT_ACTION;
 
 public class ConnectUnlockFragment extends Fragment {
     private FragmentConnectUnlockBinding binding;
