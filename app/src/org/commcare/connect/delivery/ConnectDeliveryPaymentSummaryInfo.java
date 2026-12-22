@@ -1,4 +1,4 @@
-package org.commcare.android.database.connect.models;
+package org.commcare.connect.delivery;
 
 public class ConnectDeliveryPaymentSummaryInfo {
     public static final int NO_DAILY_LIMIT = -1;

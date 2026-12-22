@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.delivery
 
 import android.view.View
 import androidx.fragment.app.Fragment
@@ -25,7 +25,7 @@ import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.network.ConnectMockApiServer
-import org.commcare.connect.opportunityHomeSurface
+import org.commcare.connect.opportunity.opportunityHomeSurface
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.dalvik.R

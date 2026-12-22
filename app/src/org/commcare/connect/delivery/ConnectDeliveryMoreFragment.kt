@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.delivery
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -13,13 +13,11 @@ import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.database.ConnectTaskUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.repository.DataState
-import org.commcare.connect.viewmodel.ConnectDeliveryHomeViewModel
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectDeliveryMoreBinding
 import org.commcare.fragments.RefreshableTab
+import org.commcare.fragments.connect.ConnectJobFragment
 import org.commcare.utils.ConnectivityStatus
-import org.commcare.views.connect.ConnectTaskCard
-import org.commcare.views.connect.ConnectTaskPresenter
 import org.commcare.views.connect.bindCertificate
 import org.commcare.views.extensions.themeColor
 import java.text.DateFormat

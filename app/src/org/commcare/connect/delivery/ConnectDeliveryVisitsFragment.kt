@@ -1,17 +1,15 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.delivery
 
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
-import org.commcare.adapters.ConnectDeliveryPaymentUnitAdapter
-import org.commcare.connect.ConnectOpportunityHomeFragmentDirections
 import org.commcare.connect.ConnectOpportunityNavigator
+import org.commcare.connect.opportunity.ConnectOpportunityHomeFragmentDirections
 import org.commcare.dalvik.databinding.FragmentConnectDeliveryVisitsBinding
 import org.commcare.fragments.RefreshableTab
-import org.commcare.models.connect.ConnectDeliveryDetails
-import org.commcare.models.connect.ConnectDeliveryVisitStatusCounts
+import org.commcare.fragments.connect.ConnectJobFragment
 
 /**
  * Visits tab of a delivery opportunity: one card per payment unit, each opening that unit's visit

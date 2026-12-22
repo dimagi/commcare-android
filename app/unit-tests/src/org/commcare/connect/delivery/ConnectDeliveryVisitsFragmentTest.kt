@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.delivery
 
 import android.os.Build
 import android.view.View

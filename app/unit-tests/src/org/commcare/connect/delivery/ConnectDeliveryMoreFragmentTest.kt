@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.delivery
 
 import android.net.ConnectivityManager
 import android.os.Build
@@ -36,13 +36,12 @@ import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.network.ConnectMockApiServer
-import org.commcare.connect.opportunityHomeSurface
+import org.commcare.connect.opportunity.opportunityHomeSurface
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.dalvik.R
 import org.commcare.personalid.PersonalIdUnlocker
 import org.commcare.views.connect.ConnectCtaBar
-import org.commcare.views.connect.ConnectTaskCard
 import org.commcare.views.dialogs.CustomProgressDialog
 import org.json.JSONObject
 import org.junit.After

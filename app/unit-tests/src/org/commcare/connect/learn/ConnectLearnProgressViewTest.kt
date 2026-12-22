@@ -1,4 +1,4 @@
-package org.commcare.views.connect
+package org.commcare.connect.learn
 
 import android.content.Context
 import android.os.Build

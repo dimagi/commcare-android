@@ -1,4 +1,4 @@
-package org.commcare.models.connect
+package org.commcare.connect.delivery
 
 data class ConnectDeliveryDetails(
     val unitUUID: String,

@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.opportunity
 
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.NavHostFragment

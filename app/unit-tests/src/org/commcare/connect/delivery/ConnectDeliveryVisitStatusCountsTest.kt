@@ -1,4 +1,4 @@
-package org.commcare.models.connect
+package org.commcare.connect.delivery
 
 import org.commcare.android.database.connect.models.ConnectJobDeliveryRecord
 import org.junit.Assert.assertEquals

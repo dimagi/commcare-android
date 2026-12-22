@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.delivery
 
 import android.content.Intent
 import android.os.Build
@@ -34,7 +34,7 @@ import org.commcare.connect.ConnectConstants
 import org.commcare.connect.MessageManager
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectJobUtils
-import org.commcare.connect.opportunityHomeSurface
+import org.commcare.connect.opportunity.opportunityHomeSurface
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.DataState
 import org.commcare.dalvik.R

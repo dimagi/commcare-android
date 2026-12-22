@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect;
+package org.commcare.connect.delivery;
 
 import android.content.Context;
 import android.os.Bundle;
@@ -33,10 +33,10 @@ import org.commcare.android.database.connect.models.ConnectPaymentUnitRecord;
 import org.commcare.connect.ConnectConstants;
 import org.commcare.connect.ConnectDateUtils;
 import org.commcare.connect.repository.ConnectRepository;
-import org.commcare.connect.viewmodel.ConnectDeliveryHomeViewModel;
 import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.FragmentConnectDeliveryVisitsDetailBinding;
 import org.commcare.fragments.RefreshableFragment;
+import org.commcare.fragments.connect.ConnectJobFragment;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

@@ -1,4 +1,4 @@
-package org.commcare.connect.utils
+package org.commcare.connect.opportunity
 
 import android.content.Context
 import android.content.Intent

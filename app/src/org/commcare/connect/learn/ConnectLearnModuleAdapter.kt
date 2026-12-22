@@ -1,4 +1,4 @@
-package org.commcare.adapters
+package org.commcare.connect.learn
 
 import android.view.LayoutInflater
 import android.view.ViewGroup

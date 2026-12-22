@@ -1,4 +1,4 @@
-package org.commcare.connect.viewmodel
+package org.commcare.connect.opportunity
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4

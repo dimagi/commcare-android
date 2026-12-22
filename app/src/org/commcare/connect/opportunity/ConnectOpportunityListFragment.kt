@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.opportunity
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -10,7 +10,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import org.commcare.AppUtils
 import org.commcare.CommCareApplication
 import org.commcare.activities.connect.ConnectActivity
-import org.commcare.adapters.ConnectOpportunityListAdapter
 import org.commcare.android.database.connect.models.ConnectAppRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord.STATUS_AVAILABLE
@@ -20,18 +19,15 @@ import org.commcare.android.database.connect.models.ConnectJobRecord.STATUS_LEAR
 import org.commcare.connect.ConnectConstants.DELIVERY_APP
 import org.commcare.connect.ConnectConstants.LEARN_APP
 import org.commcare.connect.ConnectConstants.NEW_APP
-import org.commcare.connect.ConnectOpportunityHomeState
 import org.commcare.connect.database.ConnectAppDatabaseUtil
 import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
+import org.commcare.connect.opportunity.ConnectLoginJobListModel.JobListEntryType
 import org.commcare.connect.repository.ConnectRepository
-import org.commcare.connect.viewmodel.ConnectJobsListViewModel
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectJobsListBinding
 import org.commcare.fragments.RefreshableFragment
 import org.commcare.fragments.base.BaseConnectFragment
-import org.commcare.models.connect.ConnectLoginJobListModel
-import org.commcare.models.connect.ConnectLoginJobListModel.JobListEntryType
 import java.util.Date
 
 /** Lists the user's opportunities, grouped into in-progress, new, and completed/expired sections. */

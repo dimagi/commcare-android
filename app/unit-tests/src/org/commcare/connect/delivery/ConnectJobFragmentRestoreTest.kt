@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.delivery
 
 import android.content.Intent
 import android.os.Build
@@ -11,7 +11,7 @@ import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.opportunityHomeSurface
+import org.commcare.connect.opportunity.opportunityHomeSurface
 import org.commcare.dalvik.R
 import org.junit.After
 import org.junit.Assert.assertEquals

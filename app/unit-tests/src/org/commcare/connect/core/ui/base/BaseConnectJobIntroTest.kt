@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.core.ui.base
 
 import android.os.Bundle
 import androidx.navigation.NavController
@@ -18,7 +18,8 @@ import org.commcare.connect.MessageManager
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.opportunityHomeSurface
+import org.commcare.connect.opportunity.ConnectJobIntroFragment
+import org.commcare.connect.opportunity.opportunityHomeSurface
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil

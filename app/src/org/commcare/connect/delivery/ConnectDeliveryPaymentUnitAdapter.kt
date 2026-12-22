@@ -1,4 +1,4 @@
-package org.commcare.adapters
+package org.commcare.connect.delivery
 
 import android.content.Context
 import android.view.LayoutInflater
@@ -8,7 +8,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.color.MaterialColors
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ConnectDeliveryProgressItemBinding
-import org.commcare.models.connect.ConnectDeliveryDetails
 import androidx.appcompat.R as AppCompatR
 
 class ConnectDeliveryPaymentUnitAdapter(

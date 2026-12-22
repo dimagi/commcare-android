@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.opportunity
 
 import android.view.Menu
 import android.view.MenuInflater

@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.opportunity
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -13,16 +13,15 @@ import androidx.navigation.NavDirections
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.ConnectMoneyUtils
-import org.commcare.connect.ConnectOpportunityHomeFragmentDirections
 import org.commcare.connect.ConnectOpportunityNavigator
 import org.commcare.connect.ConnectOpportunitySurface
 import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.connect.repository.DataState
 import org.commcare.connect.viewmodel.AppInstallState
-import org.commcare.connect.viewmodel.ConnectJobIntroViewModel
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectJobIntroBinding
+import org.commcare.fragments.connect.ConnectJobFragment
 import org.commcare.fragments.extensions.hasLiveView
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.navdrawer.BaseDrawerActivity

@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.opportunity
 
 import android.os.Bundle
 import android.view.View
@@ -9,16 +9,17 @@ import androidx.navigation.NavDirections
 import androidx.navigation.fragment.findNavController
 import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
+import org.commcare.connect.ConnectOpportunityNavigator
+import org.commcare.connect.ConnectOpportunitySurface
+import org.commcare.connect.ConnectSyncBannerHost
 import org.commcare.connect.database.ConnectJobUtils
+import org.commcare.connect.delivery.ConnectDeliveryHomeFragment
+import org.commcare.connect.learn.ConnectLearningProgressFragment
 import org.commcare.connect.repository.DataState
 import org.commcare.connect.viewmodel.ConnectAppInstallViewModel
-import org.commcare.connect.viewmodel.ConnectOpportunityHomeViewModel
 import org.commcare.dalvik.R
 import org.commcare.fragments.RefreshableFragment
 import org.commcare.fragments.base.BaseConnectFragment
-import org.commcare.fragments.connect.ConnectDeliveryHomeFragment
-import org.commcare.fragments.connect.ConnectJobIntroFragment
-import org.commcare.fragments.connect.ConnectLearningProgressFragment
 import org.commcare.fragments.extensions.hasLiveView
 import org.commcare.personalid.PersonalIdUserPreferences
 

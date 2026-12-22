@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.opportunity
 
 import android.content.Intent
 import android.net.Uri
@@ -20,6 +20,9 @@ import org.commcare.activities.LoginActivity
 import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.util.ConnectTestUtils
+import org.commcare.connect.ConnectConstants
+import org.commcare.connect.MessageManager
+import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.dalvik.BuildConfig
 import org.commcare.dalvik.R

@@ -1,4 +1,4 @@
-package org.commcare.models.connect
+package org.commcare.connect.opportunity
 
 import androidx.annotation.StringRes
 

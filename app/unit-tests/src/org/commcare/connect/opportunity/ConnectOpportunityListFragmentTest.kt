@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.opportunity
 
 import android.content.Intent
 import android.os.Build
@@ -32,8 +32,9 @@ import org.commcare.connect.MessageManager
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectJobUtils
+import org.commcare.connect.delivery.ConnectDeliveryHomeFragment
+import org.commcare.connect.learn.ConnectLearningProgressFragment
 import org.commcare.connect.network.ConnectMockApiServer
-import org.commcare.connect.opportunityHomeSurface
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectRequestManager
 import org.commcare.connect.repository.ConnectSyncPreferences

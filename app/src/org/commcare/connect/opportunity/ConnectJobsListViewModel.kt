@@ -1,4 +1,4 @@
-package org.commcare.connect.viewmodel
+package org.commcare.connect.opportunity
 
 import android.app.Application
 import androidx.annotation.VisibleForTesting
@@ -9,6 +9,7 @@ import kotlinx.coroutines.Job
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.DataState
+import org.commcare.connect.viewmodel.collectInto
 
 class ConnectJobsListViewModel(
     application: Application,

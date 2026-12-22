@@ -1,4 +1,4 @@
-package org.commcare.adapters;
+package org.commcare.connect.delivery;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,7 +8,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import org.commcare.android.database.connect.models.ConnectDeliveryPaymentSummaryInfo;
 import org.commcare.dalvik.R;
 import org.commcare.utils.ProgressUtils;
 import org.commcare.views.connect.LinearProgressBar;

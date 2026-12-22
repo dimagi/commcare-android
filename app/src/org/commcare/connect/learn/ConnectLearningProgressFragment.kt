@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.learn
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -20,10 +20,10 @@ import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.DataState
 import org.commcare.connect.viewmodel.AppInstallState
 import org.commcare.connect.viewmodel.ConnectAppSyncStatusViewModel
-import org.commcare.connect.viewmodel.ConnectLearningProgressViewModel
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectLearningProgressBinding
 import org.commcare.fragments.RefreshableFragment
+import org.commcare.fragments.connect.ConnectJobFragment
 import org.commcare.fragments.extensions.hasLiveView
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.views.connect.opportunitySyncCardState

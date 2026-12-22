@@ -1,4 +1,4 @@
-package org.commcare.models.connect;
+package org.commcare.connect.opportunity;
 
 import org.commcare.android.database.connect.models.ConnectJobRecord;
 

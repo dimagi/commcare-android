@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.delivery
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -19,11 +19,10 @@ import org.commcare.connect.viewmodel.ConnectAppSyncStatusViewModel
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectDeliveryDashboardBinding
 import org.commcare.fragments.RefreshableTab
+import org.commcare.fragments.connect.ConnectJobFragment
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.views.connect.ConnectInfoHalfCard
 import org.commcare.views.connect.ConnectProgressCard
-import org.commcare.views.connect.ConnectTaskPresenter
 import org.commcare.views.connect.opportunitySyncCardState
 import java.text.DateFormat
 

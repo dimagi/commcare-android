@@ -1,4 +1,4 @@
-package org.commcare.adapters
+package org.commcare.connect.opportunity
 
 import android.view.LayoutInflater
 import android.view.View
@@ -13,8 +13,6 @@ import org.commcare.connect.database.ConnectJobUtils.isExpiryDateUnderFiveDays
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ConnectJobListItemBinding
 import org.commcare.dalvik.databinding.ConnectJobListItemSectionHeaderBinding
-import org.commcare.models.connect.ConnectJobListItem
-import org.commcare.models.connect.ConnectLoginJobListModel
 import java.text.DateFormat
 
 class ConnectOpportunityListAdapter(

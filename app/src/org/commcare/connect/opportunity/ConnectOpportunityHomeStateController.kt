@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.opportunity
 
 /** What [ConnectOpportunityHomeStateController] needs from the page it drives. */
 interface ConnectOpportunityHomeHost {

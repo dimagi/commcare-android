@@ -1,4 +1,4 @@
-package org.commcare.connect.viewmodel
+package org.commcare.connect.learn
 
 import android.app.Application
 import androidx.annotation.VisibleForTesting
@@ -10,6 +10,7 @@ import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.DataState
 import org.commcare.connect.repository.RefreshPolicy
+import org.commcare.connect.viewmodel.collectInto
 
 class ConnectLearningProgressViewModel(
     application: Application,

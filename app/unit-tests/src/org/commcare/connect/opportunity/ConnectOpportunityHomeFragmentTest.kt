@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.opportunity
 
 import android.graphics.drawable.Drawable
 import android.os.Build
@@ -29,7 +29,15 @@ import org.commcare.CommCareApp
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.global.models.ApplicationRecord
+import org.commcare.connect.ConnectAppLauncher
+import org.commcare.connect.ConnectAppUtils
+import org.commcare.connect.ConnectDateUtils
+import org.commcare.connect.LaunchOutcome
+import org.commcare.connect.core.ui.base.BaseConnectJobIntroTest
 import org.commcare.connect.database.ConnectJobUtils
+import org.commcare.connect.delivery.ConnectDeliveryDashboardFragment
+import org.commcare.connect.delivery.ConnectDeliveryHomeFragment
+import org.commcare.connect.learn.ConnectLearningProgressFragment
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.DataState
 import org.commcare.connect.repository.RefreshPolicy
@@ -40,11 +48,6 @@ import org.commcare.connect.viewmodel.ConnectAppInstallViewModel
 import org.commcare.connect.viewmodel.missingMedia
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
-import org.commcare.fragments.connect.BaseConnectJobIntroTest
-import org.commcare.fragments.connect.ConnectDeliveryDashboardFragment
-import org.commcare.fragments.connect.ConnectDeliveryHomeFragment
-import org.commcare.fragments.connect.ConnectJobIntroFragment
-import org.commcare.fragments.connect.ConnectLearningProgressFragment
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.resources.model.MissingMediaException

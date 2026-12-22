@@ -1,4 +1,4 @@
-package org.commcare.views.connect
+package org.commcare.connect.learn
 
 import android.content.Context
 import android.util.AttributeSet
@@ -12,6 +12,8 @@ import org.commcare.connect.ConnectMoneyUtils
 import org.commcare.connect.viewmodel.AppInstallState
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ViewConnectLearnCompleteBinding
+import org.commcare.views.connect.ConnectSuccessFailureCard
+import org.commcare.views.connect.bindCertificate
 import java.text.DateFormat
 import java.util.Date
 

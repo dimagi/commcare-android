@@ -1,4 +1,4 @@
-package org.commcare.views.connect
+package org.commcare.connect.learn
 
 import android.content.Context
 import android.util.AttributeSet
@@ -11,6 +11,8 @@ import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.viewmodel.AppInstallState
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ViewConnectLearnProgressBinding
+import org.commcare.views.connect.ConnectProgressCard
+import org.commcare.views.connect.ConnectSyncStatusCard
 import java.text.DateFormat
 
 /**

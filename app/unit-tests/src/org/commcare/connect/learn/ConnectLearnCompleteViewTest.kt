@@ -1,4 +1,4 @@
-package org.commcare.views.connect
+package org.commcare.connect.learn
 
 import android.content.Context
 import android.os.Build
@@ -18,6 +18,8 @@ import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.ConnectJobTestData
 import org.commcare.connect.ConnectMoneyUtils
 import org.commcare.dalvik.R
+import org.commcare.views.connect.ConnectInfoCard
+import org.commcare.views.connect.ConnectSuccessFailureCard
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

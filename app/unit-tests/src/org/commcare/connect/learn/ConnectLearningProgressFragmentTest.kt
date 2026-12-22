@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.learn
 
 import android.content.Context
 import android.content.Intent
@@ -36,15 +36,16 @@ import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
+import org.commcare.connect.delivery.ConnectDeliveryHomeFragment
 import org.commcare.connect.network.ConnectMockApiServer
-import org.commcare.connect.opportunityHomeSurface
+import org.commcare.connect.opportunity.opportunityHomeSurface
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectRequestManager
 import org.commcare.connect.repository.DataState
 import org.commcare.connect.viewmodel.ConnectAppInstallViewModel
-import org.commcare.connect.viewmodel.ConnectLearningProgressViewModel
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
+import org.commcare.fragments.connect.isSyncMenuItemVisible
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.commcare.views.connect.ConnectSuccessFailureCard
 import org.commcare.views.connect.ConnectSyncStatusCard

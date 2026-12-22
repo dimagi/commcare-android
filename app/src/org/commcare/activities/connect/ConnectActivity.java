@@ -1,13 +1,5 @@
 package org.commcare.activities.connect;
 
-import static org.commcare.connect.ConnectConstants.GO_TO_JOB_STATUS;
-import static org.commcare.connect.ConnectConstants.NOTIFICATION_ID;
-import static org.commcare.connect.ConnectConstants.OPPORTUNITY_UUID;
-import static org.commcare.connect.ConnectConstants.PAYMENT_UUID;
-import static org.commcare.connect.ConnectConstants.REDIRECT_ACTION;
-import static org.commcare.utils.FirebaseMessagingUtil.getNotificationActionFromIntent;
-import static org.commcare.utils.NotificationUtil.getNotificationIcon;
-
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -33,31 +25,31 @@ import org.commcare.activities.CommCareActivity;
 import org.commcare.activities.DispatchActivity;
 import org.commcare.activities.HomeResultDelivery;
 import org.commcare.activities.NavigationHostCommCareActivity;
+import org.commcare.android.database.connect.models.ConnectAppRecord;
+import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.android.database.user.models.FormRecord;
 import org.commcare.connect.ConnectConstants;
 import org.commcare.connect.ConnectDialogCoordinator;
-import org.commcare.android.database.connect.models.ConnectAppRecord;
-import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.connect.ConnectNavHelper;
-import org.commcare.connect.ConnectOpportunityHomeFragment;
 import org.commcare.connect.ConnectSyncBannerHost;
 import org.commcare.connect.ConnectSyncFeedback;
 import org.commcare.connect.MessageManager;
-import org.commcare.connect.OpportunityHomeAppActionsMenu;
 import org.commcare.connect.PersonalIdSessionManager;
 import org.commcare.connect.database.ConnectJobUtils;
 import org.commcare.connect.database.NotificationRecordDatabaseHelper;
+import org.commcare.connect.opportunity.ConnectOpportunityHomeFragment;
+import org.commcare.connect.opportunity.OpportunityHomeAppActionsMenu;
 import org.commcare.connect.viewmodel.AppSyncStatus;
 import org.commcare.connect.viewmodel.ConnectAppSyncStatusViewModel;
 import org.commcare.dalvik.R;
 import org.commcare.fragments.RefreshableFragment;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
+import org.commcare.home.FormSendProgress;
 import org.commcare.home.HomeActivityCoordinator;
 import org.commcare.home.HomeActivityHost;
 import org.commcare.home.HomeRequestCodes;
 import org.commcare.home.SeatedAppSessionKt;
-import org.commcare.home.FormSendProgress;
 import org.commcare.home.SyncDelegate;
 import org.commcare.home.SyncStepResult;
 import org.commcare.navdrawer.BaseDrawerController;
@@ -76,6 +68,14 @@ import java.util.Map;
 import javax.annotation.Nullable;
 
 import kotlin.Unit;
+
+import static org.commcare.connect.ConnectConstants.GO_TO_JOB_STATUS;
+import static org.commcare.connect.ConnectConstants.NOTIFICATION_ID;
+import static org.commcare.connect.ConnectConstants.OPPORTUNITY_UUID;
+import static org.commcare.connect.ConnectConstants.PAYMENT_UUID;
+import static org.commcare.connect.ConnectConstants.REDIRECT_ACTION;
+import static org.commcare.utils.FirebaseMessagingUtil.getNotificationActionFromIntent;
+import static org.commcare.utils.NotificationUtil.getNotificationIcon;
 
 public class ConnectActivity extends NavigationHostCommCareActivity<SyncDelegate>
         implements HomeActivityHost {

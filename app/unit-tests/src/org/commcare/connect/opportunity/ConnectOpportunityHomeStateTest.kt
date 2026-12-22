@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.opportunity
 
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.junit.Assert.assertEquals

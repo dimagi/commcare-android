@@ -14,7 +14,7 @@
 
     <fragment
         android:id="@+id/connect_jobs_list_fragment"
-        android:name="org.commcare.fragments.connect.ConnectOpportunityListFragment"
+        android:name="org.commcare.connect.opportunity.ConnectOpportunityListFragment"
         android:label="fragment_connect_jobs_list"
         tools:layout="@layout/fragment_connect_jobs_list">
         <action
@@ -24,7 +24,7 @@
 
     <fragment
         android:id="@+id/connect_opportunity_home_fragment"
-        android:name="org.commcare.connect.ConnectOpportunityHomeFragment"
+        android:name="org.commcare.connect.opportunity.ConnectOpportunityHomeFragment"
         android:label="fragment_connect_opportunity_home"
         tools:layout="@layout/fragment_connect_opportunity_home">
         <action
@@ -40,7 +40,7 @@
 
     <fragment
         android:id="@+id/connect_delivery_visits_detail_fragment"
-        android:name="org.commcare.fragments.connect.ConnectDeliveryVisitsDetailFragment"
+        android:name="org.commcare.connect.delivery.ConnectDeliveryVisitsDetailFragment"
         android:label="fragment_connect_delivery_visits_detail"
         tools:layout="@layout/fragment_connect_delivery_visits_detail">
         <argument
@@ -50,7 +50,7 @@
 
     <dialog
         android:id="@+id/connect_learn_modules_bottom_sheet"
-        android:name="org.commcare.fragments.connect.ConnectLearnModulesBottomSheet"
+        android:name="org.commcare.connect.learn.ConnectLearnModulesBottomSheet"
         tools:layout="@layout/fragment_connect_learn_modules_sheet"
         android:label="ConnectLearnModulesBottomSheet" />
     <dialog

@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect;
+package org.commcare.connect.delivery;
 
 import android.app.Dialog;
 import android.content.Context;
@@ -24,13 +24,14 @@ import org.commcare.android.database.connect.models.ConnectJobPaymentRecord;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.connect.ConnectDateUtils;
 import org.commcare.connect.ConnectMoneyUtils;
-import org.commcare.connect.repository.ConnectRepository;
 import org.commcare.connect.database.ConnectJobUtils;
 import org.commcare.connect.network.connect.models.ConnectPaymentConfirmationModel;
+import org.commcare.connect.repository.ConnectRepository;
 import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.DialogPaymentConfirmationBinding;
 import org.commcare.dalvik.databinding.FragmentConnectDeliveryPaymentBinding;
 import org.commcare.fragments.RefreshableTab;
+import org.commcare.fragments.connect.ConnectJobFragment;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

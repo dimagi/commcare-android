@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.learn
 
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
@@ -10,7 +10,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.commcare.activities.connect.ConnectActivity
-import org.commcare.adapters.ConnectLearnModuleAdapter
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectLearnModulesSheetBinding
 

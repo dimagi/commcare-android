@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.opportunity
 
 import android.os.Build
 import android.view.View
@@ -19,14 +19,15 @@ import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.ConnectAppUtils
 import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.ConnectMoneyUtils
+import org.commcare.connect.core.ui.base.BaseConnectJobIntroTest
 import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
-import org.commcare.connect.opportunityHomeSurface
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.DataState
 import org.commcare.connect.viewmodel.ConnectAppInstallViewModel
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
+import org.commcare.fragments.connect.isSyncMenuItemVisible
 import org.commcare.personalid.signup.PersonalIdMessageFragment
 import org.commcare.personalid.signup.PersonalIdMessageFragmentArgs
 import org.commcare.views.connect.ConnectInfoCard

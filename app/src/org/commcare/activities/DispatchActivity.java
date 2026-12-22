@@ -17,7 +17,7 @@ import org.commcare.android.database.user.models.SessionStateDescriptor;
 import org.commcare.connect.ConnectNavHelper;
 import org.commcare.connect.PersonalIdSessionManager;
 import org.commcare.connect.database.ConnectJobUtils;
-import org.commcare.connect.utils.DeepLinkHelper;
+import org.commcare.connect.opportunity.DeepLinkHelper;
 import org.commcare.dalvik.R;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;

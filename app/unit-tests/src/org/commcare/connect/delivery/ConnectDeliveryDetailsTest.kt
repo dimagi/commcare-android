@@ -1,4 +1,4 @@
-package org.commcare.models.connect
+package org.commcare.connect.delivery
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
