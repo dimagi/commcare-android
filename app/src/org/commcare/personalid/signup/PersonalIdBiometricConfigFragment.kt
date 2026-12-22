@@ -270,6 +270,8 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
     }
 
     private fun showNoBiometricHardwareError() {
+        if (getNavController().currentDestination?.id != R.id.personalid_biometric_config) return
+
         reportConfigurationFailure(
             AnalyticsParamValue.MIN_BIOMETRIC_HARDWARE_ABSENT,
             "No biometric hardware during biometric configuration",

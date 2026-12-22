@@ -564,6 +564,26 @@ class PersonalIdBiometricConfigFragmentTest : BasePersonalIdBiometricConfigFragm
     }
 
     @Test
+    fun `missing hardware error stays and is reported once when the app is resumed`() {
+        `when`(mockBiometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG))
+            .thenReturn(BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE)
+
+        mockStatic(FirebaseAnalyticsUtil::class.java, Mockito.CALLS_REAL_METHODS).use { analyticsMock ->
+            setUpBiometricFragment(requiredLock = PersonalIdSessionData.BIOMETRIC_TYPE)
+
+            activityController.pause().resume()
+            ShadowLooper.idleMainLooper()
+
+            analyticsMock.verify {
+                FirebaseAnalyticsUtil.reportPersonalIdConfigurationFailure(
+                    AnalyticsParamValue.MIN_BIOMETRIC_HARDWARE_ABSENT,
+                )
+            }
+        }
+        assertEquals(R.id.personalid_message_display, navController.currentDestination?.id)
+    }
+
+    @Test
     fun `authentication error shows the error under the buttons`() {
         `when`(mockBiometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG))
             .thenReturn(BiometricManager.BIOMETRIC_SUCCESS)
