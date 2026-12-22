@@ -14,9 +14,10 @@ filtered by product, and an AI agent pointed at "the Connect code" has no single
 Move every Connect and PersonalID class, with its unit tests, under two feature-based roots,
 `org.commcare.connect` and `org.commcare.personalid`. Each root has one package per feature plus a
 `core` package for code that two or more of its features share. The moves happen one feature package
-per PR. A script generates each PR as pure renames plus the import and reference edits the renames
-force, with no logic changes. Small compatibility PRs, shipped in the same release, keep background
-jobs and old tray notifications working.
+per PR. Before each phase, Claude analyses master and updates that phase's mapping of old to new
+class names; a small script then applies the mapping as pure renames plus the import and reference
+edits the renames force, with no logic changes. Where a phase moves background workers, small
+hand-written compatibility changes in the same PR keep their scheduled jobs working.
 
 ## Target structure
 
@@ -204,9 +205,8 @@ it, and it calls PersonalID's messaging API.
 |---|---|---|
 | A1 | Switch dashboards and saved BigQuery queries that group Connect/PersonalID screens by `screen_class` to the simple class name, and make crash queries that filter by package match both old and new packages | First, before R (R already changes the full class names of the existing PersonalID screens); not a code PR |
 | R | Rename the existing `org.commcare.personalId` root to lowercase `personalid` | After A1 |
-| L | Add nav-graph labels to the two messaging viewer screens (see analytics trade-off) | With R |
-| S | Create the empty target packages, each with a description of what belongs there, and add the conventions to `AGENTS.md`, so new code goes into the new layout from then on | After R |
-| T | Move tooling: a mapping file per phase and a script that generates each move PR | After S |
+| S | Create the empty target packages, each with a description of what belongs there, and add the conventions to `AGENTS.md`, so new code goes into the new layout from then on | Done, before R |
+| T | Move tooling: a mapping file per phase, a script that applies a mapping, and a check command. Kept on the migration owner's machine, not committed | After R |
 | C1 | `connect.learn`, `connect.delivery`, `connect.opportunity`, in one PR | After T; either order with P1 |
 | P1 | `personalid.workhistory`, `personalid.profile`, `personalid.signup`, in one PR | After T; either order with C1 |
 | P4 | `personalid.messaging` | After the leaf phases |
@@ -220,20 +220,24 @@ it, and it calls PersonalID's messaging API.
 - **Each move PR has three commits:** (1) file moves only, which git shows as pure renames; (2) the
   `package`, import and fully-qualified-name edits in code, the manifest, nav graphs and layouts;
   (3) lint fixes on the touched files.
-- **Conflicts are handled by regenerating, not rebasing.** If master changes, the script is rerun on
-  fresh master. Move PRs can be open in parallel, but they merge one at a time.
-- **Compat work is not part of the move PRs**, so those stay pure renames. P4, P5, C4, P6 and N each
-  get a compat PR (P4c, P5c, C4c, P6c, Nc; contents under Compatibility), a small, normally reviewed
-  code change. It is opened stacked on its move PR, reviewed alongside it, and merged straight after
-  it, never with a release cut between the two. Whichever compat PR merges first adds
-  the worker migration; the later ones add entries to it.
+- **Claude analyses each phase before it runs.** It compares master with the phase's mapping, finds
+  classes added, renamed, converted or deleted since, proposes where new ones go, and flags anything
+  that breaks a placement rule, then updates the mapping before generating the move. Claude also
+  fixes what the build and lint report in commit 3.
+- **The edits themselves are deterministic.** The script applies the reviewed mapping, so the same
+  mapping on the same master always gives the same PR, and no file is edited by hand.
+- **Conflicts are handled by regenerating, not rebasing.** If master changes, Claude re-checks the
+  mapping and the script is rerun on fresh master. Move PRs can be open in parallel, but they merge
+  one at a time.
+- **Compat work goes in the move PR**, as hand-written commits after the generated ones, so the
+  move commits stay pure renames. P4, P5, P6 and N carry it (P4c, P5c, P6c, Nc; contents under
+  Compatibility). Whichever merges first adds the worker migration; the later ones add entries to it.
 - **Each phase is announced and gets a short freeze on its package**, aiming for about a day from
   generation to merge. Branches in progress rebase afterwards. Git's rename detection carries their
   edits to the new paths, so the remaining conflicts are import lines.
 - **A check command** fails if old class names remain, if a vacated package gets new files, or if a
   path uses the old `personalId/` casing.
-- **Generating a move PR fails on unmapped classes**, so classes added to master after this spec are
-  caught: every class in a Connect/PersonalID-only source package needs a destination or an explicit
+- **Generating a move PR fails on unmapped classes**, as a backstop to Claude's analysis: every class in a Connect/PersonalID-only source package needs a destination or an explicit
   "stays" entry. In packages shared with CommCare code (`adapters`, `utils`, `preferences`,
   `activities`), only classes with a Connect or PersonalID name are checked.
 
@@ -249,7 +253,8 @@ signup screen.
 
 ## Compatibility
 
-Two kinds of data on a device hold class names, and both would break when a class moves.
+Background jobs on a device hold worker class names, which break when a worker moves. Tray
+notifications would too, but an update clears them (see Tray notifications).
 
 ### Background jobs
 
@@ -285,7 +290,7 @@ rebuild them. Only users with such a job pending at that moment are affected: a 
 when the user next opens that screen. Attachment downloads are not lost: step 3 resumes them or
 returns them to the download button.
 
-| Compat PR | Workers handled | Periodic job scheduled again | One-time jobs dropped |
+| Compat | Workers handled | Periodic job scheduled again | One-time jobs dropped |
 |---|---|---|---|
 | P4c | Adds the migration; message attachment download | — | None; interrupted downloads are reset |
 | P5c | Notification sync, channel-key sync | Notification sync | Push-started syncs; channel-key sync |
@@ -298,7 +303,7 @@ returns them to the download button.
   alone; on the first start, requested and downloading attachments are reset and the flag is set,
   and on later starts they are left alone; reset attachments end up queued with automatic downloads on and waiting
   with them off.
-- Developer upgrade test, per compat PR, on a device with adb:
+- Developer upgrade test, for each PR with compat work, on a device with adb:
   1. Install a debug build of the previous release and sign in to PersonalID.
   2. List WorkManager's jobs with their worker class and state:
      `adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS -p <app package>`, then
@@ -313,28 +318,21 @@ returns them to the download button.
 
 ### Tray notifications
 
-Notifications posted before the update name `ConnectActivity` or `ConnectMessagingActivity`. A manifest
-alias at each old name sends taps to the moved activity, and the notification back-stack logic
-recognises the old names. The aliases are cheap and stay permanently. Other moved activities are never
-stored in notifications, so they need no alias.
-
-| Compat PR | Work | QA upgrade check |
-|---|---|---|
-| C4c | Alias for `ConnectActivity`; back-stack logic recognises its old name | Before upgrading, receive a Connect opportunity notification and leave it in the tray. After upgrading, tap it: it opens the opportunity screen with the usual back stack. |
-| P4c | Alias for `ConnectMessagingActivity`; back-stack logic recognises its old name | Same, with a new-message notification: it opens the message channel. |
-| Nc | Alias for the activity's P4-era name (before N renames it to `PersonalIdMessagingActivity`); the P4c alias is pointed at the renamed class | Same as P4c, on an upgrade from the release that contains P4. |
+No alias is needed for the moved activities. An app update clears the app's tray notifications, so no
+notification posted before the update can name a moved activity: reinstalling the installed build over
+itself removed its notification on a Vivo V2427. Nothing else on the device stores an activity name.
 
 ## Decisions and alternatives
 
 | Decision | Alternatives | Why |
 |---|---|---|
-| Scripted moves, one PR per package, except each root's leaf packages, which move together | IDE refactoring, then splitting commits by hand; one big-bang PR; one PR per leaf package | A scripted PR can be regenerated on fresh master instead of rebased. The leaf packages need no compat work, so grouping them saves four PRs and four freezes. A big-bang PR would mean reviewing 230+ files at once and blocking everyone. |
+| Claude analyses each phase and updates its mapping; a script applies it; one PR per package, except each root's leaf packages, which move together | Claude editing every file itself; a script alone; IDE refactoring, then splitting commits by hand; one big-bang PR; one PR per leaf package | Claude handles drift from master and placement decisions, which a script can only stop on. Keeping the edits scripted makes a regenerated PR identical for the same mapping and catches every reference in XML, which file-by-file edits can miss while still compiling. A scripted PR can be regenerated on fresh master instead of rebased. The leaf packages need no compat work, so grouping them saves four PRs and four freezes. A big-bang PR would mean reviewing 230+ files at once and blocking everyone. |
 | Two roots, with `connect` depending on `personalid` | One shared root; allowing both directions | PersonalID is the base layer. Shared infrastructure sits under it, so the dependency cycle isn't built into the new layout. |
 | Messaging under PersonalID | `connect.messaging` | Messaging uses no Connect features and is available without Connect. Placing it under `connect` would create six PersonalID → Connect imports on day one. |
 | Lowercase `personalid` | Keep the camelCase `personalId` | Matches Java/Kotlin naming. Today the root holds 30 classes; after the migration it would hold about 200. |
 | Persisted models stay where they are | Move them with their features | Moving them would need edits to shared storage code, for no benefit. |
 | Cancel and reschedule moved workers' jobs at app start | A renaming worker factory that runs stored jobs under the moved class | Simpler, and leaves WorkManager's configuration and start-up untouched. Costs the one-time jobs pending at the update, a limited loss. |
-| Class names are unchanged during moves; messaging classes are renamed in a final PR | Rename while moving; rename messaging inside P4 | Keeps every move PR a pure rename. Doing the rename last costs a second alias, a second migration entry and a second analytics break for messaging. |
+| Class names are unchanged during moves; messaging classes are renamed in a final PR | Rename while moving; rename messaging inside P4 | Keeps every move PR a pure rename. Doing the rename last costs a second migration entry and a second analytics break for messaging. |
 
 ## Trade-offs and risks
 
@@ -345,7 +343,6 @@ stored in notifications, so they need no alias.
     per screen and unchanged by the moves.
   - N renames 36 messaging classes, so those screens' simple names change once; N's mapping file
     gives the old and new names for a lookup.
-  - PR L labels the two messaging viewers so their `screen_name` is no longer a raw class name.
 
   Each move release should list which screens changed.
 - **Some PersonalID → Connect imports remain** after the moves: `ConnectConstants`, `ConnectJobUtils`,
@@ -383,6 +380,6 @@ stored in notifications, so they need no alias.
   simple class name in step A1, before the root rename R and every move, so they keep working
   throughout;
   A2 merges the renamed messaging screens after N.
-- **QA:** each release containing C4c, P4c or Nc gets an upgrade check that notifications posted
-  before the update still open the right screen (see Tray notifications). Background jobs are
-  checked by the developer with adb (see Background jobs).
+- **QA:** each release containing P4 or N gets an upgrade check that an attachment download left
+  pending before the update recovers, with no stuck spinner. Background jobs are checked by the
+  developer with adb (see Background jobs).
