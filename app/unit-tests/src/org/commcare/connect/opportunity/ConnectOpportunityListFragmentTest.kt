@@ -28,7 +28,6 @@ import org.commcare.android.util.ActivityAssertions
 import org.commcare.android.util.ConnectTestUtils
 import org.commcare.connect.ConnectConstants
 import org.commcare.connect.ConnectJobTestData
-import org.commcare.connect.MessageManager
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectJobUtils
@@ -39,6 +38,7 @@ import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectRequestManager
 import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.dalvik.R
+import org.commcare.personalid.messaging.MessageManager
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.commcare.views.connect.CircleProgressBar
 import org.junit.After

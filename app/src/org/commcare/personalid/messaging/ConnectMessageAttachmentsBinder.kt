@@ -1,4 +1,4 @@
-package org.commcare.fragments.connectMessaging
+package org.commcare.personalid.messaging
 
 import android.text.format.Formatter
 import android.util.LruCache

@@ -1,4 +1,4 @@
-package org.commcare.activities.connect
+package org.commcare.personalid.messaging
 
 import android.content.Context
 import android.content.Intent
@@ -21,7 +21,6 @@ import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.ConnectConstants
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectMessagingDatabaseHelper
 import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.connect.network.personalId.parser.NotificationTestUtil
 import org.commcare.dalvik.R

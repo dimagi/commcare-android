@@ -1,4 +1,4 @@
-package org.commcare.connect.workers
+package org.commcare.personalid.messaging
 
 import android.content.Context
 import androidx.work.CoroutineWorker
@@ -8,10 +8,6 @@ import kotlinx.coroutines.withContext
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentRecord
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.messaging.ConnectMessagingAttachmentDownloadScheduler
-import org.commcare.connect.messaging.ConnectMessagingAttachmentDownloader
-import org.commcare.connect.messaging.PersonalIdAttachmentFetcher
-import org.commcare.preferences.ConnectMessagingPreferences
 import org.commcare.utils.coroutines.DispatcherProvider
 
 class ConnectMessagingAttachmentDownloadWorker(

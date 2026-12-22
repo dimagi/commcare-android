@@ -1,4 +1,4 @@
-package org.commcare.adapters
+package org.commcare.personalid.messaging
 
 import android.content.Context
 import android.view.ContextThemeWrapper
@@ -15,12 +15,6 @@ import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ItemChatLeftRichViewBinding
 import org.commcare.dalvik.databinding.ItemChatRightViewBinding
 import org.commcare.dalvik.databinding.ViewConnectMessageAttachmentPendingBinding
-import org.commcare.fragments.connectMessaging.CardSandboxRule
-import org.commcare.fragments.connectMessaging.ConnectMessageAttachmentItem
-import org.commcare.fragments.connectMessaging.ConnectMessageAttachmentListener
-import org.commcare.fragments.connectMessaging.ConnectMessageAudioAttachmentView
-import org.commcare.fragments.connectMessaging.ConnectMessageChatData
-import org.commcare.fragments.connectMessaging.ConnectMessageTestImages
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

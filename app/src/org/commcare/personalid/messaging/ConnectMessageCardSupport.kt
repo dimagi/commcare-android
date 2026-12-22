@@ -1,11 +1,10 @@
-package org.commcare.fragments.connectMessaging
+package org.commcare.personalid.messaging
 
 import android.os.Build
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import org.commcare.connect.messaging.ConnectMessagingFormat
 import org.commcare.dalvik.R
 import java.util.Collections
 

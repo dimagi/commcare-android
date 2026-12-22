@@ -1,4 +1,4 @@
-package org.commcare.fragments.connectMessaging
+package org.commcare.personalid.messaging
 
 import android.content.Context
 import android.os.Bundle
@@ -14,14 +14,12 @@ import io.mockk.unmockkObject
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
-import org.commcare.activities.connect.ConnectMessagingActivity
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord
 import org.commcare.android.util.ConnectTestUtils.signInToPersonalId
 import org.commcare.android.util.runTeardownSteps
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectMessagingDatabaseHelper
 import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.connect.network.personalId.parser.NotificationTestUtil
 import org.commcare.dalvik.R

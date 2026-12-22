@@ -1,15 +1,13 @@
-package org.commcare.fragments.connectMessaging
+package org.commcare.personalid.messaging
 
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import org.commcare.connect.messaging.ConnectMessagingAttachmentDownloadScheduler
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectMessagingSettingsBinding
-import org.commcare.preferences.ConnectMessagingPreferences
-import org.commcare.preferences.ConnectMessagingPreferences.AttachmentAutoDownload
+import org.commcare.personalid.messaging.ConnectMessagingPreferences.AttachmentAutoDownload
 
 class ConnectMessagingSettingsFragment : Fragment() {
     private var binding: FragmentConnectMessagingSettingsBinding? = null

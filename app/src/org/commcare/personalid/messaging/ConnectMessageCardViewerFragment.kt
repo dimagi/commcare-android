@@ -1,4 +1,4 @@
-package org.commcare.fragments.connectMessaging
+package org.commcare.personalid.messaging
 
 import android.os.Bundle
 import android.text.format.DateUtils
@@ -9,9 +9,6 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentRecord
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentState
-import org.commcare.connect.database.ConnectMessagingAttachmentDatabaseHelper
-import org.commcare.connect.database.ConnectMessagingAttachmentFileStore
-import org.commcare.connect.messaging.ConnectMessagingMessagePackage
 import org.commcare.dalvik.databinding.FragmentConnectMessageCardViewerBinding
 
 /**

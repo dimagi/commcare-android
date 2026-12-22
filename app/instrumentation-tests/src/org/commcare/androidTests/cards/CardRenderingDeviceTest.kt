@@ -3,8 +3,8 @@ package org.commcare.androidTests.cards
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import org.commcare.fragments.connectMessaging.ConnectMessageCardSandbox
-import org.commcare.fragments.connectMessaging.ConnectMessageCardSupport
+import org.commcare.personalid.messaging.ConnectMessageCardSandbox
+import org.commcare.personalid.messaging.ConnectMessageCardSupport
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

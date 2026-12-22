@@ -20,9 +20,9 @@ import android.webkit.WebViewClient
 import androidx.annotation.RequiresApi
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewCompat
-import org.commcare.fragments.connectMessaging.ConnectMessageCardLoader
-import org.commcare.fragments.connectMessaging.ConnectMessageCardSandbox
-import org.commcare.fragments.connectMessaging.ConnectMessageCardWebView
+import org.commcare.personalid.messaging.ConnectMessageCardLoader
+import org.commcare.personalid.messaging.ConnectMessageCardSandbox
+import org.commcare.personalid.messaging.ConnectMessageCardWebView
 import org.json.JSONObject
 import org.json.JSONTokener
 import java.io.Closeable

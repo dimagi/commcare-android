@@ -1,4 +1,4 @@
-package org.commcare.connect.messaging
+package org.commcare.personalid.messaging
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -7,8 +7,7 @@ import androidx.work.NetworkType
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import org.commcare.CommCareTestApplication
-import org.commcare.preferences.ConnectMessagingPreferences
-import org.commcare.preferences.ConnectMessagingPreferences.AttachmentAutoDownload
+import org.commcare.personalid.messaging.ConnectMessagingPreferences.AttachmentAutoDownload
 import org.commcare.utils.PushNotificationApiHelper
 import org.junit.After
 import org.junit.Assert.assertEquals

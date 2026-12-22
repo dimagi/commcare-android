@@ -1,4 +1,4 @@
-package org.commcare.fragments.connectMessaging
+package org.commcare.personalid.messaging
 
 import android.media.MediaMetadataRetriever
 import android.media.MediaPlayer

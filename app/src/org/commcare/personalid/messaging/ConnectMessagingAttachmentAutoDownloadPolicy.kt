@@ -1,4 +1,4 @@
-package org.commcare.connect.messaging
+package org.commcare.personalid.messaging
 
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentState
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord

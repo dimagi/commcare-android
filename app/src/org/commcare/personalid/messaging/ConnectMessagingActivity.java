@@ -1,4 +1,4 @@
-package org.commcare.activities.connect;
+package org.commcare.personalid.messaging;
 
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -12,16 +12,14 @@ import org.commcare.activities.NavigationHostCommCareActivity;
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord;
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord;
 import org.commcare.connect.ConnectNavHelper;
-import org.commcare.connect.MessageManager;
 import org.commcare.connect.PersonalIdSessionManager;
-import org.commcare.personalid.PersonalIdUnlocker;
-import org.commcare.personalid.UnlockPolicy;
-import org.commcare.connect.database.ConnectMessagingDatabaseHelper;
 import org.commcare.connect.database.NotificationRecordDatabaseHelper;
 import org.commcare.dalvik.R;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
 import org.commcare.navdrawer.BaseDrawerController;
+import org.commcare.personalid.PersonalIdUnlocker;
+import org.commcare.personalid.UnlockPolicy;
 import org.commcare.views.dialogs.CustomProgressDialog;
 import org.commcare.views.dialogs.DialogController;
 

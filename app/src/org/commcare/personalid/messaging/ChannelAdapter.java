@@ -1,4 +1,4 @@
-package org.commcare.adapters;
+package org.commcare.personalid.messaging;
 
 import android.content.Context;
 import android.view.LayoutInflater;

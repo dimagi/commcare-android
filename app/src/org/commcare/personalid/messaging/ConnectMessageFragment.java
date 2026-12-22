@@ -1,4 +1,4 @@
-package org.commcare.fragments.connectMessaging;
+package org.commcare.personalid.messaging;
 
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
@@ -31,18 +31,11 @@ import androidx.navigation.fragment.FragmentNavigator;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.transition.Fade;
 
-import org.commcare.activities.connect.ConnectMessagingActivity;
-import org.commcare.adapters.ConnectMessageAdapter;
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentRecord;
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentState;
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord;
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord;
 import org.commcare.connect.ConnectConstants;
-import org.commcare.connect.MessageManager;
-import org.commcare.connect.database.ConnectMessagingAttachmentDatabaseHelper;
-import org.commcare.connect.database.ConnectMessagingDatabaseHelper;
-import org.commcare.connect.messaging.ConnectMessagingAttachmentDownloadScheduler;
-import org.commcare.connect.messaging.ConnectMessagingMessagePackage;
 import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.FragmentConnectMessageBinding;
 import org.commcare.google.services.analytics.AnalyticsParamValue;

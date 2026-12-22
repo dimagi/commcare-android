@@ -1,4 +1,4 @@
-package org.commcare.connect.messaging
+package org.commcare.personalid.messaging
 
 import android.content.Context
 import android.content.Intent
@@ -7,9 +7,6 @@ import kotlinx.coroutines.sync.Mutex
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentRecord
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentState
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord
-import org.commcare.connect.database.ConnectMessagingAttachmentDatabaseHelper
-import org.commcare.connect.database.ConnectMessagingAttachmentFileStore
-import org.commcare.connect.database.ConnectMessagingDatabaseHelper
 import org.commcare.util.LogTypes
 import org.commcare.utils.FirebaseMessagingUtil
 import org.javarosa.core.services.Logger

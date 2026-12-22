@@ -16,7 +16,6 @@ import org.commcare.CommCareTestApplication
 import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.util.ConnectTestUtils
-import org.commcare.connect.MessageManager
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectUserDatabaseUtil
@@ -26,6 +25,7 @@ import org.commcare.connect.repository.ConnectRequestManager
 import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.dalvik.R
 import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.messaging.MessageManager
 import org.commcare.utils.MockAndroidKeyStoreProvider
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.junit.After

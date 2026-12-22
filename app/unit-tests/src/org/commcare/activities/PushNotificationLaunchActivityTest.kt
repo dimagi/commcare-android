@@ -4,13 +4,13 @@ import android.content.Context
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import org.commcare.activities.connect.ConnectActivity
-import org.commcare.activities.connect.ConnectMessagingActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.util.ActivityAssertions
 import org.commcare.android.util.ConnectTestUtils
 import org.commcare.connect.ConnectConstants
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.messaging.ConnectMessagingActivity
 import org.commcare.pn.helper.NotificationTaskStack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

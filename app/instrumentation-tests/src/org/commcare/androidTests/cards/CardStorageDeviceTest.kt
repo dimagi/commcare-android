@@ -2,7 +2,7 @@ package org.commcare.androidTests.cards
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.webkit.WebViewFeature
-import org.commcare.fragments.connectMessaging.ConnectMessageCardSupport
+import org.commcare.personalid.messaging.ConnectMessageCardSupport
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

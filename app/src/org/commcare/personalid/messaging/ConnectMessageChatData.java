@@ -1,4 +1,4 @@
-package org.commcare.fragments.connectMessaging;
+package org.commcare.personalid.messaging;
 
 import androidx.annotation.Nullable;
 

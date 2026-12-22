@@ -1,4 +1,4 @@
-package org.commcare.connect.messaging
+package org.commcare.personalid.messaging
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -9,9 +9,6 @@ import org.commcare.android.database.connect.models.ConnectMessagingAttachmentSt
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord
 import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectMessagingAttachmentDatabaseHelper
-import org.commcare.connect.database.ConnectMessagingAttachmentFileStore
-import org.commcare.connect.database.ConnectMessagingDatabaseHelper
 import org.commcare.util.Base64
 import org.junit.After
 import org.junit.Assert.assertEquals

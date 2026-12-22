@@ -1,4 +1,4 @@
-package org.commcare.fragments.connectMessaging;
+package org.commcare.personalid.messaging;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -23,10 +23,7 @@ import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import org.commcare.activities.CommCareActivity;
-import org.commcare.adapters.ChannelAdapter;
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord;
-import org.commcare.connect.MessageManager;
-import org.commcare.connect.database.ConnectMessagingDatabaseHelper;
 import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.FragmentChannelListBinding;
 import org.commcare.utils.FirebaseMessagingUtil;
@@ -35,7 +32,8 @@ import java.util.List;
 
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
-import static org.commcare.activities.connect.ConnectMessagingActivity.CHANNEL_ID;
+
+import static org.commcare.personalid.messaging.ConnectMessagingActivity.CHANNEL_ID;
 
 public class ConnectMessageChannelListFragment extends Fragment {
 

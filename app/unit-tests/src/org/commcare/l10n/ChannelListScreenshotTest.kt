@@ -2,8 +2,8 @@ package org.commcare.l10n
 
 import androidx.test.core.app.ApplicationProvider
 import org.commcare.CommCareTestApplication
-import org.commcare.activities.connect.ConnectMessagingActivity
-import org.commcare.connect.database.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.messaging.ConnectMessagingActivity
+import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith

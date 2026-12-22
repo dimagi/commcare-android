@@ -1,4 +1,4 @@
-package org.commcare.fragments.connectMessaging
+package org.commcare.personalid.messaging
 
 import org.commcare.dalvik.R
 import org.junit.Assert.assertEquals

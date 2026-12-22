@@ -1,4 +1,4 @@
-package org.commcare.fragments.connectMessaging
+package org.commcare.personalid.messaging
 
 import android.content.Intent
 import android.os.Build
@@ -18,12 +18,10 @@ import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.RecordedRequest
 import org.commcare.CommCareTestApplication
-import org.commcare.activities.connect.ConnectMessagingActivity
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
 import org.commcare.android.util.ConnectTestUtils
 import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectMessagingDatabaseHelper
 import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.connect.network.personalId.PersonalIdApiEndpoints
 import org.commcare.dalvik.R

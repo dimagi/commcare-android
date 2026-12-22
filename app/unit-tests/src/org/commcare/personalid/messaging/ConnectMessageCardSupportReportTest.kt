@@ -1,10 +1,10 @@
-package org.commcare.fragments.connectMessaging
+package org.commcare.personalid.messaging
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
-import org.commcare.fragments.connectMessaging.ConnectMessageCardSupportReport.DeviceSupport
+import org.commcare.personalid.messaging.ConnectMessageCardSupportReport.DeviceSupport
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test

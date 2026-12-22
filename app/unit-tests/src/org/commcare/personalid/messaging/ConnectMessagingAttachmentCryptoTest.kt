@@ -1,4 +1,4 @@
-package org.commcare.connect.messaging
+package org.commcare.personalid.messaging
 
 import org.commcare.util.Base64
 import org.junit.Assert.assertEquals

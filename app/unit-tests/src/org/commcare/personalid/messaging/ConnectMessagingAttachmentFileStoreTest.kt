@@ -1,4 +1,4 @@
-package org.commcare.connect.database
+package org.commcare.personalid.messaging
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider

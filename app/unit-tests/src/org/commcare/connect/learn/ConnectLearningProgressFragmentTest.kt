@@ -31,7 +31,6 @@ import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.connect.ConnectAppUtils
 import org.commcare.connect.ConnectConstants
 import org.commcare.connect.ConnectJobTestData
-import org.commcare.connect.MessageManager
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectJobUtils
@@ -46,6 +45,7 @@ import org.commcare.connect.viewmodel.ConnectAppInstallViewModel
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
 import org.commcare.fragments.connect.isSyncMenuItemVisible
+import org.commcare.personalid.messaging.MessageManager
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.commcare.views.connect.ConnectSuccessFailureCard
 import org.commcare.views.connect.ConnectSyncStatusCard

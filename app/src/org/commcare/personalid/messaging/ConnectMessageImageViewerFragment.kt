@@ -1,4 +1,4 @@
-package org.commcare.fragments.connectMessaging
+package org.commcare.personalid.messaging
 
 import android.graphics.Color
 import android.graphics.drawable.Drawable
@@ -25,8 +25,6 @@ import com.bumptech.glide.request.target.Target
 import com.davemorrissey.labs.subscaleview.ImageSource
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
 import com.google.android.material.transition.MaterialContainerTransform
-import org.commcare.connect.database.ConnectMessagingAttachmentDatabaseHelper
-import org.commcare.connect.database.ConnectMessagingAttachmentFileStore
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectMessageImageViewerBinding
 import org.commcare.utils.MarkupUtil

@@ -1,4 +1,4 @@
-package org.commcare.adapters;
+package org.commcare.personalid.messaging;
 
 import android.text.SpannableStringBuilder;
 import android.util.DisplayMetrics;
@@ -18,11 +18,6 @@ import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.ItemChatLeftRichViewBinding;
 import org.commcare.dalvik.databinding.ItemChatLeftViewBinding;
 import org.commcare.dalvik.databinding.ItemChatRightViewBinding;
-import org.commcare.fragments.connectMessaging.ConnectMessageAttachmentListener;
-import org.commcare.fragments.connectMessaging.ConnectMessageAttachmentsBinder;
-import org.commcare.fragments.connectMessaging.ConnectMessageCardSupport;
-import org.commcare.fragments.connectMessaging.ConnectMessageChatData;
-import org.commcare.fragments.connectMessaging.ConnectMessageMediaSizer;
 import org.commcare.utils.MarkupUtil;
 import org.javarosa.core.model.utils.DateUtils;
 

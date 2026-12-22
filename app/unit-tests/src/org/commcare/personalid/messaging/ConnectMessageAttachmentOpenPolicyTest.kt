@@ -1,4 +1,4 @@
-package org.commcare.fragments.connectMessaging
+package org.commcare.personalid.messaging
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

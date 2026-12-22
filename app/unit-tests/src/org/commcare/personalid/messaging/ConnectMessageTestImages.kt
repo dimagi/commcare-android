@@ -1,4 +1,4 @@
-package org.commcare.fragments.connectMessaging
+package org.commcare.personalid.messaging
 
 import androidx.exifinterface.media.ExifInterface
 import java.io.ByteArrayOutputStream

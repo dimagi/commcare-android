@@ -1,4 +1,4 @@
-package org.commcare.connect.database;
+package org.commcare.personalid.messaging;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
@@ -11,7 +11,7 @@ import org.commcare.android.database.connect.models.ConnectMessagingAttachmentRe
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentState;
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord;
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord;
-import org.commcare.connect.messaging.ConnectMessagingMessagePackage;
+import org.commcare.connect.database.ConnectDatabaseHelper;
 import org.commcare.dalvik.R;
 import org.commcare.models.database.SqlStorage;
 import org.commcare.utils.DimensionUtils;

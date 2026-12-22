@@ -1,9 +1,9 @@
-package org.commcare.connect.database
+package org.commcare.personalid.messaging
 
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentRecord
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentState
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord
-import org.commcare.connect.messaging.ConnectMessagingAttachmentAutoDownloadPolicy
+import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.models.database.SqlStorage
 import java.util.Date
 

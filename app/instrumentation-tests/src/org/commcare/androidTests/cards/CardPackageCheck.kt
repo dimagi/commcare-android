@@ -3,7 +3,7 @@ package org.commcare.androidTests.cards
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import org.commcare.fragments.connectMessaging.ConnectMessageCardSupport
+import org.commcare.personalid.messaging.ConnectMessageCardSupport
 import org.json.JSONArray
 import org.json.JSONTokener
 import org.junit.Assert.assertEquals

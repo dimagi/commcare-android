@@ -1,4 +1,4 @@
-package org.commcare.connect.messaging
+package org.commcare.personalid.messaging
 
 /**
  * The message `format` values this app can show (design decision D33). Any other value gets the

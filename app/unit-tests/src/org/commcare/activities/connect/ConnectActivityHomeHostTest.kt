@@ -39,7 +39,6 @@ import org.commcare.android.mocks.FormAndDataSyncerFake
 import org.commcare.android.util.TestAppInstaller
 import org.commcare.connect.ConnectAppUtils
 import org.commcare.connect.ConnectConstants
-import org.commcare.connect.MessageManager
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectJobUtils
@@ -54,6 +53,7 @@ import org.commcare.home.FormSendProgress
 import org.commcare.home.HomeRequestCodes
 import org.commcare.home.HomeResultCodes
 import org.commcare.home.SyncStepResult
+import org.commcare.personalid.messaging.MessageManager
 import org.commcare.preferences.AdvancedActionsPreferences
 import org.commcare.preferences.HiddenPreferences
 import org.commcare.rules.MainCoroutineRule

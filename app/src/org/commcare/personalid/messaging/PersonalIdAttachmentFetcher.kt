@@ -1,4 +1,4 @@
-package org.commcare.connect.messaging
+package org.commcare.personalid.messaging
 
 import org.commcare.connect.network.personalId.ApiPersonalId
 import java.io.ByteArrayOutputStream

@@ -1,4 +1,4 @@
-package org.commcare.connect.messaging
+package org.commcare.personalid.messaging
 
 import android.content.Context
 import android.content.Intent
@@ -11,10 +11,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.workDataOf
-import org.commcare.connect.database.ConnectMessagingAttachmentDatabaseHelper
-import org.commcare.connect.workers.ConnectMessagingAttachmentDownloadWorker
-import org.commcare.preferences.ConnectMessagingPreferences
-import org.commcare.preferences.ConnectMessagingPreferences.AttachmentAutoDownload
+import org.commcare.personalid.messaging.ConnectMessagingPreferences.AttachmentAutoDownload
 import org.commcare.utils.FirebaseMessagingUtil
 import org.commcare.utils.PushNotificationApiHelper
 import java.util.concurrent.TimeUnit

@@ -1,10 +1,9 @@
-package org.commcare.fragments.connectMessaging
+package org.commcare.personalid.messaging
 
 import android.content.Context
 import android.view.View
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentRecord
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentState
-import org.commcare.connect.database.ConnectMessagingAttachmentFileStore
 import java.io.File
 
 data class ConnectMessageAttachmentItem(

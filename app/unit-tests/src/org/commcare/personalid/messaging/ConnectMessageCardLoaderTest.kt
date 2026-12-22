@@ -1,4 +1,4 @@
-package org.commcare.fragments.connectMessaging
+package org.commcare.personalid.messaging
 
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider

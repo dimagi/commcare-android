@@ -1,11 +1,12 @@
-package org.commcare.connect;
+package org.commcare.personalid.messaging;
 
 import android.content.Context;
 import android.util.Log;
+
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord;
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord;
 import org.commcare.android.database.connect.models.ConnectUserRecord;
-import org.commcare.connect.database.ConnectMessagingDatabaseHelper;
+import org.commcare.connect.ConnectActivityCompleteListener;
 import org.commcare.connect.database.ConnectUserDatabaseUtil;
 import org.commcare.connect.network.personalId.PersonalIdApiHandler;
 import org.commcare.utils.PushNotificationApiHelper;

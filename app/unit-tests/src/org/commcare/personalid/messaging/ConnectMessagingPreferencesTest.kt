@@ -1,10 +1,10 @@
-package org.commcare.preferences
+package org.commcare.personalid.messaging
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
-import org.commcare.preferences.ConnectMessagingPreferences.AttachmentAutoDownload
+import org.commcare.personalid.messaging.ConnectMessagingPreferences.AttachmentAutoDownload
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
