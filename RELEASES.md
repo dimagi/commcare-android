@@ -27,6 +27,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Audio recordings are now saved with a file extension that matches their format (.m4a, .ogg or .3gpp) instead of always .mp3 or .m4a.
 - Connect payment amounts now show their decimal part (for example 12.46 instead of 12) in the Payment tab, the payment confirmation dialog and the Transferred total.
 - Long notifications in the Notifications list now show in full instead of being cut off at the top.
+- Fixed a crash when opening About CommCare in Swahili, and Swahili and Tigrinya messages that failed or were missing details.
 
 #### Internal Release Notes
 
@@ -34,6 +35,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Connect no longer crashes when reopening an opportunity screen whose opportunity was removed while the app was in the background; it now says the opportunity is no longer available and returns to Connect.
 - PersonalID and Connect requests now send the installed app version in an X-CommCare-App-Version header, so the server can record each user's latest app version.
 - CommCare Support Library now targets Android 16 (API 36) and uses appcompat 1.7.0
+- The developer option to fetch forms from a server or file now shows one error message instead of two, the second of which could be blank, when sync recovery fails.
 
 ### QA Notes
 
@@ -91,6 +93,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - From an opportunity, download its learn or delivery app; confirm that once the download finishes, the opportunity screen keeps showing progress until the app opens, with no "Verifying Multimedia" screen in between.
 - Regression check on media validation: in a CommCare app, Advanced → Validate Media still opens the media check screen and reports the result.
 - On an opportunity with an Earned amount, refresh the opportunity list, turn on airplane mode, then open the opportunity; confirm the Payment tab still shows the Earned amount instead of 0.
+- In Swahili and in Tigrinya, open About CommCare from the login screen menu; confirm it opens with the version, copyright and acknowledgements, and that Saved Forms has no option to fetch forms.
 
 ## CommCare 2.65
 
