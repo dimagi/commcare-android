@@ -30,7 +30,7 @@ endpoint, stored locally, and reflected in the drawer header.
 
 ## Components
 
-* **`PersonalIdPhotoUpdater`** (`personalid/photo/PersonalIdPhotoUpdater.kt`)
+* **`PersonalIdPhotoUpdater`** (`personalid/profile/PersonalIdPhotoUpdater.kt`)
   * Owns the reusable update flow: confirmation dialog → network check → camera launch →
     upload → persistence to `ConnectUserRecord.photo` → generic success/failure toasts.
     Consumers construct it in `onCreate` (its constructor registers the activity-result
