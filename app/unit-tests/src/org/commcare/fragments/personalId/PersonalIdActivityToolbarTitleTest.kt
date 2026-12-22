@@ -13,8 +13,8 @@ import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.android.shadows.ShadowPhoneAuthProvider
 import org.commcare.android.util.FirebaseTestUtils
 import org.commcare.dalvik.R
-import org.commcare.personalId.BaseNavGraphToolbarTitleTest
-import org.commcare.personalId.TitledScreen
+import org.commcare.personalid.BaseNavGraphToolbarTitleTest
+import org.commcare.personalid.TitledScreen
 import org.commcare.utils.MockAndroidKeyStoreProvider
 import org.commcare.utils.OtpManager
 import org.junit.After

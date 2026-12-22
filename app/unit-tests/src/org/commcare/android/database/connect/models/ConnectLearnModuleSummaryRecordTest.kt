@@ -37,10 +37,10 @@ class ConnectLearnModuleSummaryRecordTest {
     }
 
     @Test
-    fun `fromV31 converts the hours estimate to minutes and keeps the module`() {
+    fun `fromV32 converts the hours estimate to minutes and keeps the module`() {
         val lastUpdate = Date(1_700_000_000_000)
         val oldRecord =
-            ConnectLearnModuleSummaryRecordV31().apply {
+            ConnectLearnModuleSummaryRecordV32().apply {
                 slug = "module-1"
                 name = "Module 1"
                 description = "Description"
@@ -52,7 +52,7 @@ class ConnectLearnModuleSummaryRecordTest {
                 moduleId = 7
             }
 
-        val record = ConnectLearnModuleSummaryRecord.fromV31(oldRecord)
+        val record = ConnectLearnModuleSummaryRecord.fromV32(oldRecord)
 
         assertEquals(120, record.timeEstimateMinutes)
         assertEquals(2, record.timeEstimateHours)
@@ -65,7 +65,7 @@ class ConnectLearnModuleSummaryRecordTest {
     @Test
     fun `fromV28 leaves the module id unknown`() {
         val record =
-            ConnectLearnModuleSummaryRecordV31.fromV28(
+            ConnectLearnModuleSummaryRecordV32.fromV28(
                 ConnectLearnModuleSummaryRecordV28().apply {
                     slug = "module-1"
                     timeEstimate = 2

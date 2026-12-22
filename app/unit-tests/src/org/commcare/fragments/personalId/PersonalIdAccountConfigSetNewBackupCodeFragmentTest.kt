@@ -13,8 +13,8 @@ import org.commcare.android.util.runTeardownSteps
 import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
-import org.commcare.personalId.PersonalIdUnlocker
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.personalid.PersonalIdUnlocker
+import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.views.connect.NumericCodeView
 import org.junit.After
 import org.junit.Assert.assertEquals

@@ -12,8 +12,8 @@ import org.commcare.connect.network.personalId.PersonalIdApiHandler
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalId.PersonalIdRecoveryCompleter
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.personalid.PersonalIdRecoveryCompleter
+import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.utils.AccountSecurityAnalyticsMapper
 import org.commcare.utils.MediaUtil
 import java.util.Date

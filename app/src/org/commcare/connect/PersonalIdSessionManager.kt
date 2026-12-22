@@ -16,9 +16,9 @@ import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.connect.workers.ConnectHeartbeatWorker
 import org.commcare.connect.workers.ConnectReleaseTogglesWorker
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalId.PersonalIdBackupCodeReminderHelper
-import org.commcare.personalId.PersonalIdUnlocker
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.personalid.PersonalIdBackupCodeReminderHelper
+import org.commcare.personalid.PersonalIdUnlocker
+import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.pn.workermanager.NotificationsSyncWorkerManager
 import org.commcare.preferences.NotificationPrefs
 import org.commcare.utils.CrashUtil

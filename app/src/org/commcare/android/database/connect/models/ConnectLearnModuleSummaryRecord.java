@@ -104,7 +104,7 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
         return info;
     }
 
-    public static ConnectLearnModuleSummaryRecord fromV31(ConnectLearnModuleSummaryRecordV31 oldRecord) {
+    public static ConnectLearnModuleSummaryRecord fromV32(ConnectLearnModuleSummaryRecordV32 oldRecord) {
         ConnectLearnModuleSummaryRecord record = new ConnectLearnModuleSummaryRecord();
         record.slug = oldRecord.getSlug();
         record.name = oldRecord.getName();

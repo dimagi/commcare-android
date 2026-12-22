@@ -20,6 +20,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - When the PersonalID unlock prompt at startup closes without unlocking, whether the user backed out of it or the system closed it, CommCare now shows Unlock PersonalID and Not now instead of going straight to the login screen. Backing out of that screen closes CommCare, and reopening it skips the prompt until PersonalID is next unlocked, the user logs in, or CommCare restarts.
 - Connect amounts now follow the phone's language: the currency goes before or after the number as that language writes it, and thousands are separated (for example "₹1,500" in English and "1 500 ₹" in French). A currency without a symbol, such as KES, now reads "KES 500" in English.
 - Connect learn modules now show their estimated time in hours and minutes (for example "Estimated time: 45 minutes") instead of whole hours, on the opportunity's Learn card, the module list and the learn progress screen.
+- Connect payment units now show the name set for workers, where the opportunity has one, on the delivery dashboard, the Visits tab, visit details and limit warnings.
 
 #### Important Bug Fixes
 
@@ -35,6 +36,8 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Upgraded Firebase SDKs (BoM 34.19.0) and kotlinx-coroutines (1.9.0).
 - Connect no longer crashes when reopening an opportunity screen whose opportunity was removed while the app was in the background; it now says the opportunity is no longer available and returns to Connect.
 - PersonalID and Connect requests now send the installed app version in an X-CommCare-App-Version header, so the server can record each user's latest app version.
+- Fetching saved forms from a file (a developer option) no longer also submits a quarantine report.
+- The developer option to fetch forms from a server or file now shows one error message instead of two, the second of which could be blank, when sync recovery fails.
 
 ### QA Notes
 
@@ -92,6 +95,8 @@ This file is meant as an easy way for us to collate notes and change logs across
 - From an opportunity, download its learn or delivery app; confirm that once the download finishes, the opportunity screen keeps showing progress until the app opens, with no "Verifying Multimedia" screen in between.
 - Regression check on media validation: in a CommCare app, Advanced → Validate Media still opens the media check screen and reports the result.
 - On an opportunity with an Earned amount, refresh the opportunity list, turn on airplane mode, then open the opportunity; confirm the Payment tab still shows the Earned amount instead of 0.
+- On an opportunity where some payment units have a display name set and others don't, confirm the delivery dashboard, Visits tab, visit detail title and daily/total limit messages show the display name where set and the unit name otherwise.
+- Upgrade from the previous build with a delivering opportunity: confirm its payment units and visit counts still show before syncing, and that display names appear after syncing.
 - In Swahili and in Tigrinya, open About CommCare from the login screen menu; confirm it opens with the version, copyright and acknowledgements, and that Saved Forms has no option to fetch forms.
 - Upgrade from 2.65 while joined to an opportunity that is partway through learning; confirm Connect opens, each learn module still shows an estimated time, and completed modules are still marked complete on the learn progress screen.
 - After the opportunity list refreshes, confirm a learn module shorter than an hour shows its time in minutes (for example "Estimated time: 30 minutes") and the Learn card on the opportunity screen shows the total in hours and minutes.

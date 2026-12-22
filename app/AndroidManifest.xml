@@ -606,7 +606,7 @@
             android:theme="@style/CommonTheme.NoActionBar"/>
 
         <activity
-            android:name="org.commcare.personalId.profile.PersonalIdProfileActivity"
+            android:name="org.commcare.personalid.profile.PersonalIdProfileActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:theme="@style/ConnectTheme"/>
