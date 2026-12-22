@@ -4,8 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import org.commcare.android.util.ActivityAssertions
 import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.personalId.PersonalIdUserPreferences
-import org.commcare.personalId.profile.PersonalIdProfileActivity
+import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.profile.PersonalIdProfileActivity
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Test

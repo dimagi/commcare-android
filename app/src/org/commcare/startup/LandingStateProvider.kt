@@ -4,7 +4,7 @@ import org.commcare.CommCareApplication
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.personalid.PersonalIdUserPreferences
 
 /** Provides the current [LandingState] from the session, the seated app, PersonalID and Connect storage. */
 object LandingStateProvider {

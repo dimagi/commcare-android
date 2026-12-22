@@ -3,7 +3,7 @@ package org.commcare.fragments.personalId
 import org.commcare.connect.ConnectConstants
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
-import org.commcare.personalId.profile.BasePersonalIdSetNewBackupCodeFragment
+import org.commcare.personalid.profile.BasePersonalIdSetNewBackupCodeFragment
 import org.commcare.views.dialogs.StandardAlertDialog
 
 class PersonalIdAccountConfigSetNewBackupCodeFragment : BasePersonalIdSetNewBackupCodeFragment() {

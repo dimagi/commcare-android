@@ -12,8 +12,8 @@ import org.commcare.connect.network.personalId.PersonalIdApiHandler
 import org.commcare.dalvik.R
 import org.commcare.fragments.extensions.hasLiveView
 import org.commcare.google.services.analytics.AnalyticsParamValue
-import org.commcare.personalId.PersonalIdRecoveryCompleter
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.personalid.PersonalIdRecoveryCompleter
+import org.commcare.personalid.PersonalIdUserPreferences
 
 /**
  * Fragment for email verification during PersonalID configuration workflows - registration, recovery, and forgot backup code.

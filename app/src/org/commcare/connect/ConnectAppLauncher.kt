@@ -20,7 +20,7 @@ import org.commcare.login.LoginProgressListener
 import org.commcare.login.LoginRequest
 import org.commcare.login.LoginResult
 import org.commcare.login.SeatResult
-import org.commcare.personalId.PersonalIdAppStateEvaluator
+import org.commcare.personalid.PersonalIdAppStateEvaluator
 import org.commcare.utils.GlobalErrorUtil
 import org.commcare.utils.GlobalErrors
 import org.javarosa.core.services.Logger

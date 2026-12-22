@@ -40,7 +40,7 @@ import org.commcare.connect.opportunityHomeSurface
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.dalvik.R
-import org.commcare.personalId.PersonalIdUnlocker
+import org.commcare.personalid.PersonalIdUnlocker
 import org.commcare.views.connect.ConnectCtaBar
 import org.commcare.views.connect.ConnectTaskCard
 import org.commcare.views.dialogs.CustomProgressDialog

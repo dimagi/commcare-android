@@ -16,10 +16,10 @@ import org.commcare.connect.ConnectConstants.GO_TO_JOB_STATUS
 import org.commcare.connect.ConnectConstants.OPPORTUNITY_UUID
 import org.commcare.connect.ConnectConstants.REDIRECT_ACTION
 import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.personalId.PersonalIdUnlocker
-import org.commcare.personalId.PersonalIdUserPreferences
-import org.commcare.personalId.UnlockPolicy
-import org.commcare.personalId.profile.PersonalIdProfileActivity
+import org.commcare.personalid.PersonalIdUnlocker
+import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.UnlockPolicy
+import org.commcare.personalid.profile.PersonalIdProfileActivity
 
 object ConnectNavHelper {
     @JvmStatic
