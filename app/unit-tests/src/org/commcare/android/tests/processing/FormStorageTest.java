@@ -434,6 +434,7 @@ public class FormStorageTest {
             "org.javarosa.xpath.expr.XPathJsonArrayFunc",
             "org.javarosa.xpath.expr.XPathJsonObjectFunc",
             "org.javarosa.xpath.expr.XPathJsonStringifyFunc",
+            "org.commcare.android.database.connect.models.ConnectPaymentUnitRecordV31",
 
             // Moved to commcare-core
             "org.javarosa.core.model.IntentCallout",
