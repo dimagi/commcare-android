@@ -5,8 +5,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
-import androidx.navigation.NavDirections
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.commcare.activities.SettingsHelper
@@ -49,7 +49,8 @@ class PersonalIdMessageFragment : BottomSheetDialogFragment() {
         binding.connectMessageTitle.text = title
         binding.connectMessageMessage.text = message
         binding.connectMessageButton.text = buttonText
-        setButton2Text(button2Text)
+        binding.connectMessageButton2.isVisible = button2Text != null
+        binding.connectMessageButton2.text = button2Text
     }
 
     private fun loadSavedState(savedInstanceState: Bundle?) {
@@ -85,21 +86,8 @@ class PersonalIdMessageFragment : BottomSheetDialogFragment() {
         }
     }
 
-    private fun setButton2Text(buttonText: String?) {
-        val show = buttonText != null
-        binding.connectMessageButton2.visibility = if (show) View.VISIBLE else View.GONE
-        if (show) {
-            binding.connectMessageButton2.text = buttonText
-        }
-    }
-
     private fun handleContinueButtonPress() {
-        finish()
-    }
-
-    private fun finish() {
-        var directions: NavDirections? = null
-        val activity: Activity = requireActivity()
+        val activity = requireActivity()
         when (callingClass) {
             ConnectConstants.PERSONALID_REGISTRATION_SUCCESS,
             ConnectConstants.PERSONALID_RECOVERY_SUCCESS,
@@ -113,7 +101,7 @@ class PersonalIdMessageFragment : BottomSheetDialogFragment() {
             }
 
             ConnectConstants.PERSONALID_RECOVERY_WRONG_BACKUPCODE -> {
-                directions = navigateToBackupCode()
+                navigateToBackupCode()
             }
 
             ConnectConstants.PERSONALID_DEVICE_CONFIGURATION_FAILED,
@@ -124,7 +112,7 @@ class PersonalIdMessageFragment : BottomSheetDialogFragment() {
 
             ConnectConstants.PERSONALID_RECOVERY_ACCOUNT_ORPHANED -> {
                 personalIdSessionData!!.accountExists = false
-                directions = navigateToBackupCode()
+                navigateToBackupCode()
             }
 
             ConnectConstants.PERSONALID_LOCATION_PERMISSION_FAILURE -> {
@@ -137,12 +125,13 @@ class PersonalIdMessageFragment : BottomSheetDialogFragment() {
                 findNavController().navigateUp()
             }
         }
-        if (directions != null) {
-            findNavController().navigate(directions)
-        }
     }
 
-    private fun navigateToBackupCode(): NavDirections = PersonalIdMessageFragmentDirections.actionPersonalidMessageToPersonalidBackupcode()
+    private fun navigateToBackupCode() {
+        findNavController().navigate(
+            PersonalIdMessageFragmentDirections.actionPersonalidMessageToPersonalidBackupcode(),
+        )
+    }
 
     companion object {
         private const val KEY_TITLE = "title"
