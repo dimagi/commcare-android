@@ -1,4 +1,4 @@
-package org.commcare.pn.helper
+package org.commcare.personalid.notifications
 
 import org.commcare.startup.LandingScreen
 import org.commcare.startup.OpportunityLandingInfo

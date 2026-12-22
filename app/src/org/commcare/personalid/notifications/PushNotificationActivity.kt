@@ -1,4 +1,4 @@
-package org.commcare.activities
+package org.commcare.personalid.notifications
 
 import android.os.Bundle
 import android.view.Menu
@@ -8,15 +8,12 @@ import android.widget.Toast
 import androidx.core.view.children
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
-import org.commcare.activities.connect.viewmodel.PushNotificationViewModel
-import org.commcare.adapters.PushNotificationAdapter
+import org.commcare.activities.CommCareActivity
 import org.commcare.android.database.connect.models.PushNotificationRecord
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ActivityPushNotificationBinding
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.pn.helper.NotificationBroadcastHelper
-import org.commcare.preferences.NotificationPrefs
 import org.commcare.utils.FirebaseMessagingUtil.getIntentForPNClick
 import org.commcare.views.dialogs.CustomProgressDialog
 

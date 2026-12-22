@@ -1,4 +1,4 @@
-package org.commcare.activities
+package org.commcare.personalid.notifications
 
 import android.content.Intent
 import android.view.MenuItem
@@ -23,22 +23,17 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
 import org.commcare.activities.connect.ConnectActivity
-import org.commcare.activities.connect.viewmodel.PushNotificationViewModel
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.database.connect.models.PushNotificationRecord
 import org.commcare.connect.ConnectConstants
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.database.NotificationRecordDatabaseHelper
 import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalid.messaging.ConnectMessagingActivity
 import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
-import org.commcare.pn.helper.NotificationBroadcastHelper
-import org.commcare.pn.workermanager.NotificationsSyncWorkerManager
-import org.commcare.preferences.NotificationPrefs
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.junit.After
 import org.junit.Assert.assertEquals

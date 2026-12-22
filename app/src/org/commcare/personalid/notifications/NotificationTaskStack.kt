@@ -1,4 +1,4 @@
-package org.commcare.pn.helper
+package org.commcare.personalid.notifications
 
 import android.content.Context
 import android.content.Intent

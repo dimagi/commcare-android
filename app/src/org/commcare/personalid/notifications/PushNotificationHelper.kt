@@ -1,4 +1,4 @@
-package org.commcare.utils
+package org.commcare.personalid.notifications
 
 import org.javarosa.core.services.Logger
 

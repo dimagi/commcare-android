@@ -16,8 +16,8 @@ import org.commcare.navdrawer.BaseDrawerController.NavItemType
 import org.commcare.navdrawer.NavDrawerHelper.drawerShownBefore
 import org.commcare.navdrawer.NavDrawerHelper.setDrawerShown
 import org.commcare.personalid.PersonalIdDeviceCompatibility
+import org.commcare.personalid.notifications.NotificationBroadcastHelper
 import org.commcare.personalid.profile.PersonalIdPhotoUpdater
-import org.commcare.pn.helper.NotificationBroadcastHelper
 import org.commcare.utils.AppLogoutHelper
 import org.commcare.utils.BiometricsHelper
 import org.javarosa.core.services.Logger

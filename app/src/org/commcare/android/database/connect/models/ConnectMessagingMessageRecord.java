@@ -22,8 +22,8 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
-import static org.commcare.utils.PushNotificationHelper.MESSAGE;
-import static org.commcare.utils.PushNotificationHelper.truncateMessage;
+import static org.commcare.personalid.notifications.PushNotificationHelper.MESSAGE;
+import static org.commcare.personalid.notifications.PushNotificationHelper.truncateMessage;
 
 @Table(ConnectMessagingMessageRecord.STORAGE_KEY)
 public class ConnectMessagingMessageRecord extends Persisted implements Serializable {

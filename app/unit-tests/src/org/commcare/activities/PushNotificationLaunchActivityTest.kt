@@ -11,7 +11,7 @@ import org.commcare.connect.ConnectConstants
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.personalid.messaging.ConnectMessagingActivity
-import org.commcare.pn.helper.NotificationTaskStack
+import org.commcare.personalid.notifications.NotificationTaskStack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

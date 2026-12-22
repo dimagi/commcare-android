@@ -1,4 +1,4 @@
-package org.commcare.adapters
+package org.commcare.personalid.notifications
 
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
@@ -16,9 +16,9 @@ import org.commcare.connect.ConnectConstants.CCC_DEST_PAYMENTS
 import org.commcare.connect.ConnectConstants.CCC_MESSAGE
 import org.commcare.connect.ConnectConstants.CCC_PAYMENT_INFO_CONFIRMATION
 import org.commcare.connect.ConnectDateUtils.formatNotificationTime
-import org.commcare.connect.database.NotificationRecordDatabaseHelper.updateReadStatus
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ItemPushNotificationBinding
+import org.commcare.personalid.notifications.NotificationRecordDatabaseHelper.updateReadStatus
 import org.commcare.utils.FirebaseMessagingUtil.hasCccAction
 
 class PushNotificationAdapter(

@@ -99,7 +99,7 @@ import org.commcare.network.OkHttpBuilderCustomConfig;
 import org.commcare.personalid.PersonalIdUnlocker;
 import org.commcare.personalid.messaging.ConnectMessageCardSandbox;
 import org.commcare.personalid.messaging.ConnectMessageCardSupportReport;
-import org.commcare.pn.workermanager.NotificationsSyncWorkerManager;
+import org.commcare.personalid.notifications.NotificationsSyncWorkerManager;
 import org.commcare.preferences.DevSessionRestorer;
 import org.commcare.preferences.DeveloperPreferences;
 import org.commcare.preferences.HiddenPreferences;

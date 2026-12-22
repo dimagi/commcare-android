@@ -1,4 +1,4 @@
-package org.commcare.pn.workers
+package org.commcare.personalid.notifications
 
 import android.content.Context
 import android.text.TextUtils
@@ -21,14 +21,13 @@ import org.commcare.connect.ConnectConstants.OPPORTUNITY_STATUS_DELIVERY
 import org.commcare.connect.ConnectConstants.OPPORTUNITY_STATUS_LEARN
 import org.commcare.connect.ConnectConstants.OPPORTUNITY_UUID
 import org.commcare.connect.database.ConnectJobUtils
-import org.commcare.connect.database.NotificationRecordDatabaseHelper.getNotificationById
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.DataState
 import org.commcare.dalvik.R
+import org.commcare.personalid.notifications.NotificationRecordDatabaseHelper.getNotificationById
 import org.commcare.util.LogTypes
 import org.commcare.utils.FirebaseMessagingUtil
 import org.commcare.utils.FirebaseMessagingUtil.cccCheckPassed
-import org.commcare.utils.PushNotificationApiHelper
 import org.javarosa.core.services.Logger
 
 /**

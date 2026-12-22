@@ -1,4 +1,4 @@
-package org.commcare
+package org.commcare.personalid.notifications
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.Runs
@@ -9,12 +9,13 @@ import io.mockk.mockkStatic
 import io.mockk.slot
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.models.database.SqlStorage
-import org.commcare.utils.PushNotificationHelper.MAX_MESSAGE_LENGTH
-import org.commcare.utils.PushNotificationHelper.truncateMessage
+import org.commcare.personalid.notifications.PushNotificationHelper.MAX_MESSAGE_LENGTH
+import org.commcare.personalid.notifications.PushNotificationHelper.truncateMessage
 import org.json.JSONObject
 import org.junit.Assert
 import org.junit.Test

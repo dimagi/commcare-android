@@ -619,7 +619,7 @@
             </intent-filter>
         </service>
 
-        <activity android:name="org.commcare.activities.PushNotificationActivity"
+        <activity android:name="org.commcare.personalid.notifications.PushNotificationActivity"
             android:theme="@style/ConnectTheme"/>
     </application>
 

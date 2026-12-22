@@ -12,8 +12,8 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import org.commcare.personalid.messaging.ConnectMessagingPreferences.AttachmentAutoDownload
+import org.commcare.personalid.notifications.PushNotificationApiHelper
 import org.commcare.utils.FirebaseMessagingUtil
-import org.commcare.utils.PushNotificationApiHelper
 import java.util.concurrent.TimeUnit
 
 data class ConnectMessagingAttachmentDownloadConditions(

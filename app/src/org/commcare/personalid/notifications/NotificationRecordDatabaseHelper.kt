@@ -1,7 +1,8 @@
-package org.commcare.connect.database
+package org.commcare.personalid.notifications
 
 import android.content.Context
 import org.commcare.android.database.connect.models.PushNotificationRecord
+import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.models.database.SqlStorage

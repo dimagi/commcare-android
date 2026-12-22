@@ -1,7 +1,5 @@
 package org.commcare.utils;
 
-import static android.content.Context.NOTIFICATION_SERVICE;
-
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -10,7 +8,9 @@ import android.content.Intent;
 import androidx.core.app.NotificationCompat;
 
 import org.commcare.dalvik.R;
-import org.commcare.preferences.NotificationPrefs;
+import org.commcare.personalid.notifications.NotificationPrefs;
+
+import static android.content.Context.NOTIFICATION_SERVICE;
 
 /**
  * Set of methods to post notifications to the user.

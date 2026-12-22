@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context="org.commcare.activities.PushNotificationActivity"
+    tools:context="org.commcare.personalid.notifications.PushNotificationActivity"
     tools:theme="@style/ConnectTheme">
 
     <include

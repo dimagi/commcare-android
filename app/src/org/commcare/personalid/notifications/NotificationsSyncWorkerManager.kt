@@ -1,4 +1,4 @@
-package org.commcare.pn.workermanager
+package org.commcare.personalid.notifications
 
 import android.content.Context
 import android.text.TextUtils
@@ -22,10 +22,9 @@ import org.commcare.connect.ConnectConstants.CCC_PAYMENT_INFO_CONFIRMATION
 import org.commcare.connect.ConnectConstants.OPPORTUNITY_UUID
 import org.commcare.connect.ConnectConstants.REDIRECT_ACTION
 import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.pn.workers.NotificationsSyncWorker
-import org.commcare.pn.workers.NotificationsSyncWorker.Companion.ACTION
-import org.commcare.pn.workers.NotificationsSyncWorker.Companion.NOTIFICATION_PAYLOAD
-import org.commcare.pn.workers.NotificationsSyncWorker.Companion.SyncAction
+import org.commcare.personalid.notifications.NotificationsSyncWorker.Companion.ACTION
+import org.commcare.personalid.notifications.NotificationsSyncWorker.Companion.NOTIFICATION_PAYLOAD
+import org.commcare.personalid.notifications.NotificationsSyncWorker.Companion.SyncAction
 import org.commcare.utils.FirebaseMessagingUtil.cccCheckPassed
 import java.util.concurrent.TimeUnit
 

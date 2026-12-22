@@ -1,4 +1,4 @@
-package org.commcare.pn.workers
+package org.commcare.personalid.notifications
 
 import android.content.Context
 import androidx.work.CoroutineWorker
@@ -8,7 +8,7 @@ import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
 import org.commcare.personalid.messaging.MessageManager
-import org.commcare.pn.workermanager.NotificationsSyncWorkerManager.Companion.schedulePushNotificationRetrievalWith
+import org.commcare.personalid.notifications.NotificationsSyncWorkerManager.Companion.schedulePushNotificationRetrievalWith
 
 class MessagingChannelsKeySyncWorker(
     val context: Context,
