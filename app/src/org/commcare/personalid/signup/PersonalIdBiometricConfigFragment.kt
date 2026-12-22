@@ -107,7 +107,8 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
         val currentEntry = navController.currentBackStackEntry
         val isBiometricErrMessageShowing =
             currentEntry?.destination?.id == R.id.personalid_message_display &&
-                currentEntry?.arguments?.getInt("callingClass") == ConnectConstants.PERSONALID_BIOMETRIC_ENROLL_FAIL
+                currentEntry?.arguments?.let { PersonalIdMessageFragmentArgs.fromBundle(it).callingClass } ==
+                ConnectConstants.PERSONALID_BIOMETRIC_ENROLL_FAIL
         val isRequiredLockConfigured =
             if (requiredLock == PIN) {
                 BiometricsHelper.isAnyBiometricConfigured(requireContext(), biometricManager)
@@ -127,7 +128,7 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
     }
 
     private fun updateUiBasedOnMinSecurityRequired() {
-        handleBiometricErrorMessage(false)
+        handleBiometricErrorMessage(fromBiometricSettingsActivity = false)
 
         val fingerprintStatus = BiometricsHelper.checkFingerprintStatus(requireContext(), biometricManager)
         val pinStatus = BiometricsHelper.checkPinStatus(requireContext(), biometricManager)
@@ -283,18 +284,15 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
         errorMessage: String,
         allowRetry: Boolean,
     ) {
-        FirebaseAnalyticsUtil.reportPersonalIdConfigurationFailure(failureCause)
         Logger.log(LogTypes.TYPE_MAINTENANCE, logMessage)
-        navigateToMessageDisplay(
-            getString(R.string.personalid_configuration_process_failed_title),
+        onConfigurationFailure(
+            failureCause,
             errorMessage,
-            false,
             if (allowRetry) {
                 ConnectConstants.PERSONALID_DEVICE_CONFIGURATION_ISSUE_WARNING
             } else {
                 ConnectConstants.PERSONALID_DEVICE_CONFIGURATION_FAILED
             },
-            R.string.ok,
         )
     }
 
@@ -307,7 +305,7 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
         resultCode: Int,
     ) {
         if (requestCode == ConnectConstants.CONFIGURE_BIOMETRIC_REQUEST_CODE) {
-            handleBiometricErrorMessage(true)
+            handleBiometricErrorMessage(fromBiometricSettingsActivity = true)
         }
     }
 
@@ -316,7 +314,7 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
         navigateToMessageDisplay(
             getString(R.string.connect_biometric_enroll_fail_title),
             getString(R.string.connect_biometric_enroll_fail_message),
-            true,
+            isCancellable = true,
             ConnectConstants.PERSONALID_BIOMETRIC_ENROLL_FAIL,
             R.string.connect_biometric_enroll_fail_button,
         )
