@@ -230,8 +230,8 @@ it, and it calls PersonalID's messaging API.
   mapping and the script is rerun on fresh master. Move PRs can be open in parallel, but they merge
   one at a time.
 - **Compat work goes in the move PR**, as hand-written commits after the generated ones, so the
-  move commits stay pure renames. P4, P5, P6 and N carry it (P4c, P5c, P6c, Nc; contents under
-  Compatibility). Whichever merges first adds the worker migration; the later ones add entries to it.
+  move commits stay pure renames. P5 and P6 carry it (P5c, P6c), and N does if a release shipped P4
+  (Nc; contents under Compatibility). P5c adds the worker migration; the later ones add entries to it.
 - **Each phase is announced and gets a short freeze on its package**, aiming for about a day from
   generation to merge. Branches in progress rebase afterwards. Git's rename detection carries their
   edits to the new paths, so the remaining conflicts are import lines.
@@ -255,6 +255,11 @@ signup screen.
 
 Background jobs on a device hold worker class names, which break when a worker moves. Tray
 notifications would too, but an update clears them (see Tray notifications).
+
+Only names that shipped in a release can be on devices. The message attachment download worker was
+added after the last release (2.65) and has never shipped, so P4 needs no compat work, as long as P4
+merges before the next release is cut. Its P4-era name needs an entry in N only if a release ships
+between P4 and N.
 
 ### Background jobs
 
@@ -292,10 +297,9 @@ returns them to the download button.
 
 | Compat | Workers handled | Periodic job scheduled again | One-time jobs dropped |
 |---|---|---|---|
-| P4c | Adds the migration; message attachment download | — | None; interrupted downloads are reset |
-| P5c | Notification sync, channel-key sync | Notification sync | Push-started syncs; channel-key sync |
+| P5c | Adds the migration; notification sync, channel-key sync | Notification sync | Push-started syncs; channel-key sync |
 | P6c | Heartbeat, release toggles | Heartbeat; release-toggle fetch | One-time release-toggle fetch |
-| Nc | Attachment download under its P4-era name | — | None; interrupted downloads are reset |
+| Nc (only if a release shipped P4) | Attachment download under its P4-era name | — | None; interrupted downloads are reset |
 
 **Testing.**
 - Unit tests: a job saved under the old name is cancelled; the periodic job is scheduled again under
@@ -312,7 +316,7 @@ returns them to the download button.
   4. Run the same diagnostics: the old-class jobs are cancelled, and the periodic jobs are scheduled
      under the new class and run. (`dumpsys jobscheduler` can't show this: it lists WorkManager jobs
      by its own service, not by worker class.)
-  5. For P4c and Nc: before step 3, set messaging downloads to "large files on Wi-Fi only", stay on
+  5. For Nc: start step 1 from the release that shipped P4; before step 3, set messaging downloads to "large files on Wi-Fi only", stay on
      mobile data and receive a large attachment, so its download waits for Wi-Fi. After the update,
      the attachment shows the download button or resumes on Wi-Fi, with no stuck spinner.
 
@@ -380,6 +384,6 @@ itself removed its notification on a Vivo V2427. Nothing else on the device stor
   simple class name in step A1, before the root rename R and every move, so they keep working
   throughout;
   A2 merges the renamed messaging screens after N.
-- **QA:** each release containing P4 or N gets an upgrade check that an attachment download left
+- **QA:** if Nc is needed, the release containing N gets an upgrade check that an attachment download left
   pending before the update recovers, with no stuck spinner. Background jobs are checked by the
   developer with adb (see Background jobs).
