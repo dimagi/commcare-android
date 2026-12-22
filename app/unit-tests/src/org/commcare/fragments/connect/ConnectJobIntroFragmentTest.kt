@@ -129,17 +129,10 @@ class ConnectJobIntroFragmentTest : BaseConnectJobIntroTest() {
     }
 
     @Test
-    fun `learn card shows module count and total hours`() {
+    fun `learn card shows module count and total estimated time`() {
         val fragment = launch()
         assertEquals("2", cardValue(fragment, R.id.card_learn_modules))
-        assertEquals(
-            activity.resources.getQuantityString(
-                R.plurals.connect_opportunity_estimated_hours,
-                2,
-                2,
-            ),
-            cardSubtitle(fragment, R.id.card_learn_modules),
-        )
+        assertEquals("Estimated time: 1 hour 5 minutes", cardSubtitle(fragment, R.id.card_learn_modules))
     }
 
     @Test
