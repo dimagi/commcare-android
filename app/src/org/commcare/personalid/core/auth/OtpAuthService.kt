@@ -1,7 +1,6 @@
 package org.commcare.personalid.core.auth
 
 interface OtpAuthService {
-
     /**
      * Sends an OTP to the specified phone number.
      *
