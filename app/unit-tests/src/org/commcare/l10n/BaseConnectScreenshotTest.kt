@@ -10,12 +10,12 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.RecordedRequest
 import org.commcare.AppUtils
 import org.commcare.android.util.ConnectTestUtils
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.network.ConnectMockApiServer
 import org.commcare.connect.core.repository.ConnectRepository
 import org.commcare.connect.core.repository.ConnectRequestManager
-import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.messaging.MessageManager
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.junit.After

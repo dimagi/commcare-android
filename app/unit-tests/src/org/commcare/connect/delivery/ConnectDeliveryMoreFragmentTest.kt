@@ -25,8 +25,6 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectTaskRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.db.ConnectJobTestData
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.network.ConnectMockApiServer
@@ -35,11 +33,13 @@ import org.commcare.connect.core.repository.ConnectSyncPreferences
 import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.connect.core.utils.ConnectAppUtils
 import org.commcare.connect.core.views.ConnectCtaBar
-import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.opportunity.opportunityHomeSurface
 import org.commcare.dalvik.R
-import org.commcare.personalid.PersonalIdUnlocker
+import org.commcare.personalid.core.auth.PersonalIdUnlocker
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.messaging.ConnectMessagingActivity
 import org.commcare.personalid.messaging.MessageManager
 import org.commcare.views.dialogs.CustomProgressDialog

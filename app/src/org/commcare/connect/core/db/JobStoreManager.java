@@ -11,8 +11,8 @@ import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecord;
 import org.commcare.android.database.connect.models.ConnectPaymentUnitRecord;
 import org.commcare.android.database.connect.models.PushNotificationRecord;
-import org.commcare.connect.database.ConnectDatabaseHelper;
 import org.commcare.models.database.SqlStorage;
+import org.commcare.personalid.core.db.ConnectDatabaseHelper;
 import org.javarosa.core.services.Logger;
 
 import java.util.*;

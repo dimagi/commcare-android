@@ -42,7 +42,7 @@
             app:argType="string" />
         <argument
             android:name="workflow"
-            app:argType="org.commcare.fragments.personalId.EmailWorkFlow" />
+            app:argType="org.commcare.personalid.core.ui.EmailWorkFlow" />
         <argument
             android:name="emailOtpRequestCount"
             app:argType="integer" />
@@ -61,7 +61,7 @@
             app:argType="integer" />
         <argument
             android:name="workflow"
-            app:argType="org.commcare.fragments.personalId.EmailWorkFlow" />
+            app:argType="org.commcare.personalid.core.ui.EmailWorkFlow" />
         <action
             android:id="@+id/action_email_verification_forgot_backup_code_to_set_new_backup_code"
             app:destination="@id/personalid_profile_set_new_backup_code_fragment"
@@ -79,10 +79,10 @@
             android:defaultValue="" />
         <argument
             android:name="emailWorkflow"
-            app:argType="org.commcare.fragments.personalId.EmailWorkFlow" />
+            app:argType="org.commcare.personalid.core.ui.EmailWorkFlow" />
         <argument
             android:name="backupCodeWorkflow"
-            app:argType="org.commcare.fragments.personalId.BackupCodeWorkflow" />
+            app:argType="org.commcare.personalid.core.ui.BackupCodeWorkflow" />
         <action
             android:id="@+id/action_profile_backup_code_to_set_new_backup_code"
             app:destination="@id/personalid_profile_set_new_backup_code_fragment" />
@@ -134,7 +134,7 @@
             android:defaultValue="true" />
         <argument
             android:name="workflow"
-            app:argType="org.commcare.fragments.personalId.EmailWorkFlow" />
+            app:argType="org.commcare.personalid.core.ui.EmailWorkFlow" />
         <action
             android:id="@+id/action_personalid_send_email_otp_to_email_verification_forgot_backup_code"
             app:destination="@id/personalid_email_verification_forgot_backup_code_fragment" />
@@ -149,7 +149,7 @@
         android:label="@string/personalid_set_new_backup_code_title">
         <argument
             android:name="backupCodeWorkflow"
-            app:argType="org.commcare.fragments.personalId.BackupCodeWorkflow" />
+            app:argType="org.commcare.personalid.core.ui.BackupCodeWorkflow" />
     </fragment>
 
 </navigation>

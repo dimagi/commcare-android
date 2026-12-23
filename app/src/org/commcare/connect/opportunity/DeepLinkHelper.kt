@@ -2,12 +2,12 @@ package org.commcare.connect.opportunity
 
 import android.content.Context
 import android.content.Intent
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.dalvik.BuildConfig
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 
 object DeepLinkHelper {
     fun retrieveConnectOppInviteIntentIfPresent(

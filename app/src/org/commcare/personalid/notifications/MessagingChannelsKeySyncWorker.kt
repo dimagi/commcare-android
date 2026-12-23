@@ -4,8 +4,8 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import org.commcare.CommCareApplication
-import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
 import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
 import org.commcare.personalid.messaging.MessageManager
 import org.commcare.personalid.notifications.NotificationsSyncWorkerManager.Companion.schedulePushNotificationRetrievalWith

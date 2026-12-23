@@ -2,8 +2,8 @@ package org.commcare.login
 
 import android.content.Context
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecord
-import org.commcare.connect.database.ConnectAppDatabaseUtil
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
 import java.security.SecureRandom
 
 /** Resolves (creating one if needed) the Connect linked-app record holding the managed password for an (appId, username) pair. */

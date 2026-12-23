@@ -6,9 +6,9 @@ import android.util.Log;
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord;
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord;
 import org.commcare.android.database.connect.models.ConnectUserRecord;
-import org.commcare.connect.ConnectActivityCompleteListener;
-import org.commcare.connect.database.ConnectUserDatabaseUtil;
-import org.commcare.connect.network.personalId.PersonalIdApiHandler;
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil;
+import org.commcare.personalid.core.network.PersonalIdApiHandler;
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener;
 import org.commcare.personalid.notifications.PushNotificationApiHelper;
 import org.javarosa.core.services.Logger;
 

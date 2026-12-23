@@ -1,13 +1,13 @@
 package org.commcare.personalid.profile
 
 import androidx.navigation.findNavController
-import org.commcare.fragments.personalId.BackupCodeWorkflow
-import org.commcare.fragments.personalId.BasePersonalIdEmailVerificationFragment
-import org.commcare.fragments.personalId.EmailHelper
-import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.utils.AccountSecurityAnalyticsMapper
+import org.commcare.personalid.core.ui.BackupCodeWorkflow
+import org.commcare.personalid.core.ui.EmailWorkFlow
+import org.commcare.personalid.core.ui.base.BasePersonalIdEmailVerificationFragment
+import org.commcare.personalid.core.utils.AccountSecurityAnalyticsMapper
+import org.commcare.personalid.core.utils.EmailHelper
 
 /**
  * Email verification fragment for the forgot backup code flow for already signed-in users.

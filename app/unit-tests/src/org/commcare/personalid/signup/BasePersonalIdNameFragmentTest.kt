@@ -1,8 +1,8 @@
 package org.commcare.personalid.signup
 
 import androidx.annotation.CallSuper
-import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.dalvik.R
+import org.commcare.personalid.core.model.PersonalIdSessionData
 import org.junit.After
 import org.junit.Before
 

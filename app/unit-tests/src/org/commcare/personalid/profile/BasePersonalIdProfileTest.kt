@@ -8,10 +8,10 @@ import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.util.runTeardownSteps
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.network.PersonalIdMockApiServer
 import org.junit.After
 import org.junit.Before
 import org.mockito.MockedStatic

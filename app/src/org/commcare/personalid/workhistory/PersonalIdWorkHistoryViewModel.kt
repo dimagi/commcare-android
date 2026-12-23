@@ -11,10 +11,10 @@ import kotlinx.coroutines.launch
 import org.commcare.CommCareApp
 import org.commcare.android.database.connect.models.PersonalIdWorkHistory
 import org.commcare.android.database.global.models.ApplicationRecord
-import org.commcare.connect.ConnectDateUtils.parseIsoDateForSorting
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.base.BaseApiHandler
-import org.commcare.connect.network.personalId.PersonalIdApiHandler
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.network.PersonalIdApiHandler
+import org.commcare.personalid.core.network.base.BaseApiHandler
+import org.commcare.personalid.core.utils.ConnectDateUtils.parseIsoDateForSorting
 import org.commcare.personalid.workhistory.PersonalIdFeatureFlagChecker.Companion.isFeatureEnabled
 import org.commcare.personalid.workhistory.PersonalIdFeatureFlagChecker.FeatureFlag.Companion.WORK_HISTORY_PENDING_TAB
 import org.commcare.utils.MultipleAppsUtil

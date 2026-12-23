@@ -8,11 +8,11 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import org.commcare.activities.CommCareActivity
 import org.commcare.activities.camera.MicroImageActivity
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
-import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
-import org.commcare.connect.network.personalId.PersonalIdApiHandler
 import org.commcare.dalvik.R
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.network.PersonalIdApiHandler
+import org.commcare.personalid.core.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
+import org.commcare.personalid.core.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.utils.ConnectivityStatus
 import org.commcare.views.dialogs.StandardAlertDialog
 

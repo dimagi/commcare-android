@@ -11,7 +11,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import org.commcare.activities.NavigationHostCommCareActivity;
 import org.commcare.connect.core.utils.ConnectConstants;
 import org.commcare.dalvik.R;
-import org.commcare.fragments.personalId.EmailWorkFlow;
+import org.commcare.personalid.core.ui.EmailWorkFlow;
 import org.commcare.views.dialogs.CustomProgressDialog;
 
 public class PersonalIdActivity extends NavigationHostCommCareActivity<PersonalIdActivity> {

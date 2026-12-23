@@ -8,10 +8,10 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.shadows.ShadowPhoneAuthProvider
 import org.commcare.android.util.FirebaseTestUtils
 import org.commcare.dalvik.R
-import org.commcare.fragments.personalId.BackupCodeWorkflow
-import org.commcare.fragments.personalId.EmailWorkFlow
-import org.commcare.personalid.PersonalIdUserPreferences
-import org.commcare.views.connect.NumericCodeView
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
+import org.commcare.personalid.core.ui.BackupCodeWorkflow
+import org.commcare.personalid.core.ui.EmailWorkFlow
+import org.commcare.personalid.core.ui.NumericCodeView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Before

@@ -7,13 +7,13 @@ import android.widget.LinearLayout
 import org.commcare.AppUtils
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecord
-import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.core.viewmodel.AppInstallState
 import org.commcare.connect.core.views.ConnectCtaBar
 import org.commcare.connect.core.views.ConnectProgressCard
 import org.commcare.connect.core.views.ConnectSyncStatusCard
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ViewConnectLearnProgressBinding
+import org.commcare.personalid.core.utils.ConnectDateUtils
 import java.text.DateFormat
 
 /**

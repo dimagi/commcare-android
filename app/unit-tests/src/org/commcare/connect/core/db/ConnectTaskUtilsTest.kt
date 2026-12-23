@@ -14,7 +14,7 @@ import org.commcare.android.database.connect.models.ConnectTaskRecord
 import org.commcare.android.database.connect.models.ConnectTaskRecord.Companion.STATUS_ASSIGNED
 import org.commcare.android.database.connect.models.ConnectTaskRecord.Companion.STATUS_COMPLETED
 import org.commcare.connect.core.utils.ConnectJobPreferences
-import org.commcare.connect.database.ConnectDatabaseHelper
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
 import org.commcare.utils.SyncDetailCalculations
 import org.junit.After
 import org.junit.Assert.assertEquals

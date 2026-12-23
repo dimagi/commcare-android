@@ -30,13 +30,13 @@ import org.commcare.android.database.connect.models.ConnectJobDeliveryFlagRecord
 import org.commcare.android.database.connect.models.ConnectJobDeliveryRecord;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.android.database.connect.models.ConnectPaymentUnitRecord;
-import org.commcare.connect.ConnectDateUtils;
 import org.commcare.connect.core.repository.ConnectRepository;
 import org.commcare.connect.core.ui.base.ConnectJobFragment;
 import org.commcare.connect.core.utils.ConnectConstants;
 import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.FragmentConnectDeliveryVisitsDetailBinding;
 import org.commcare.fragments.RefreshableFragment;
+import org.commcare.personalid.core.utils.ConnectDateUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

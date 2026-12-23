@@ -4,7 +4,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.util.ConnectTestUtils
-import org.commcare.connect.database.ConnectDatabaseHelper
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before

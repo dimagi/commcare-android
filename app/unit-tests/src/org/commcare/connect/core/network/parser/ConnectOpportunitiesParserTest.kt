@@ -12,8 +12,8 @@ import io.mockk.verify
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.core.db.ConnectJobUtils
-import org.commcare.connect.workers.ConnectReleaseTogglesWorker
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.workers.ConnectReleaseTogglesWorker
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject

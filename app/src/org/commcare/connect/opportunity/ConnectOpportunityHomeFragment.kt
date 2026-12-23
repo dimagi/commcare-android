@@ -21,7 +21,7 @@ import org.commcare.connect.learn.ConnectLearningProgressFragment
 import org.commcare.dalvik.R
 import org.commcare.fragments.RefreshableFragment
 import org.commcare.fragments.extensions.hasLiveView
-import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
 
 /**
  * Per-opportunity page that shows the status surface for the opportunity's current phase.

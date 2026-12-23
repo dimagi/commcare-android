@@ -9,7 +9,6 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import org.commcare.android.database.connect.models.PushNotificationRecord
-import org.commcare.connect.ConnectDateUtils.formatNotificationTime
 import org.commcare.connect.core.utils.ConnectConstants.CCC_DEST_DELIVERY_PROGRESS
 import org.commcare.connect.core.utils.ConnectConstants.CCC_DEST_LEARN_PROGRESS
 import org.commcare.connect.core.utils.ConnectConstants.CCC_DEST_OPPORTUNITY_SUMMARY_PAGE
@@ -18,6 +17,7 @@ import org.commcare.connect.core.utils.ConnectConstants.CCC_MESSAGE
 import org.commcare.connect.core.utils.ConnectConstants.CCC_PAYMENT_INFO_CONFIRMATION
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ItemPushNotificationBinding
+import org.commcare.personalid.core.utils.ConnectDateUtils.formatNotificationTime
 import org.commcare.personalid.notifications.NotificationRecordDatabaseHelper.updateReadStatus
 import org.commcare.utils.FirebaseMessagingUtil.hasCccAction
 

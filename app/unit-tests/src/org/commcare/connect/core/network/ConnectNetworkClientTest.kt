@@ -18,9 +18,9 @@ import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.connect.core.network.models.ConfirmPaymentsRequest
 import org.commcare.connect.core.network.models.ConnectPaymentConfirmationModel
 import org.commcare.connect.core.network.models.PaymentConfirmationBody
-import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
-import org.commcare.connect.network.base.ConnectApiException
-import org.commcare.connect.network.personalId.ConnectSsoSyncHelper
+import org.commcare.personalid.core.network.ConnectSsoSyncHelper
+import org.commcare.personalid.core.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
+import org.commcare.personalid.core.network.base.ConnectApiException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

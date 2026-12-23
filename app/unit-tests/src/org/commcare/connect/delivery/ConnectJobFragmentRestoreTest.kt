@@ -9,10 +9,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.core.ui.ConnectActivity
-import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.opportunity.opportunityHomeSurface
 import org.commcare.dalvik.R
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

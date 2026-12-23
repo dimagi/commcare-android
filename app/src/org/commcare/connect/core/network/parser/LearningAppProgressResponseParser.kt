@@ -4,7 +4,7 @@ import org.commcare.android.database.connect.models.ConnectJobAssessmentRecord
 import org.commcare.android.database.connect.models.ConnectJobLearningRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.core.network.models.LearningAppProgressResponseModel
-import org.commcare.connect.network.base.BaseApiResponseParser
+import org.commcare.personalid.core.network.base.BaseApiResponseParser
 import org.javarosa.core.io.StreamsUtil
 import org.javarosa.core.services.Logger
 import org.json.JSONException

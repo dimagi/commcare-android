@@ -3,16 +3,16 @@ package org.commcare.personalid.profile
 import android.os.Bundle
 import androidx.navigation.fragment.findNavController
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.core.network.AuthInfo
-import org.commcare.fragments.personalId.BasePersonalIdPhoneVerificationFragment
-import org.commcare.fragments.personalId.EmailWorkFlow
-import org.commcare.fragments.personalId.PersonalIdWorkflow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.auth.OtpManager
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.ui.EmailWorkFlow
+import org.commcare.personalid.core.ui.PersonalIdWorkflow
+import org.commcare.personalid.core.ui.base.BasePersonalIdPhoneVerificationFragment
 import org.commcare.utils.AttemptCounter
 import org.commcare.utils.CommCareAttemptCounter
-import org.commcare.utils.OtpManager
 
 /**
  * Phone OTP screen in Manage Profile. Stands in for the backup code on an email change when none is

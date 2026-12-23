@@ -6,8 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.findNavController
-import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.fragments.personalId.BasePersonalIdSendEmailOtpFragment
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.ui.base.BasePersonalIdSendEmailOtpFragment
 
 /**
  * Screen that sends an email OTP to the user during the configuration flow

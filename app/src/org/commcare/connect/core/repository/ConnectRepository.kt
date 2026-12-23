@@ -10,7 +10,6 @@ import kotlinx.coroutines.withContext
 import org.commcare.CommCareApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.db.ConnectJobUtils.getCompositeJob
 import org.commcare.connect.core.db.ConnectJobUtils.getCompositeJobs
@@ -19,12 +18,13 @@ import org.commcare.connect.core.network.models.ConnectPaymentConfirmationModel
 import org.commcare.connect.core.network.models.DeliveryAppProgressResponseModel
 import org.commcare.connect.core.network.models.LearningAppProgressResponseModel
 import org.commcare.connect.core.network.models.applyToJob
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.google.services.analytics.AnalyticsParamValue.FINISH_DELIVERY
 import org.commcare.google.services.analytics.AnalyticsParamValue.PAID_DELIVERY
 import org.commcare.google.services.analytics.AnalyticsParamValue.START_DELIVERY
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.network.base.PersonalIdOrConnectApiErrorHandler
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
 import org.commcare.utils.coroutines.DispatcherProvider
 
 class ConnectRepository

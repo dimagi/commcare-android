@@ -8,7 +8,7 @@ import org.commcare.android.util.ConnectTestUtils
 import org.commcare.connect.core.db.ConnectJobTestData
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.network.parser.DeliveryAppProgressResponseParser
-import org.commcare.connect.database.ConnectDatabaseHelper
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
 import org.javarosa.core.model.utils.DateUtils
 import org.junit.After
 import org.junit.Assert.assertEquals

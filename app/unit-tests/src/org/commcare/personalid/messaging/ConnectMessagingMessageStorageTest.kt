@@ -6,8 +6,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord
-import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.network.personalId.parser.NotificationTestUtil
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.network.parser.NotificationTestUtil
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals

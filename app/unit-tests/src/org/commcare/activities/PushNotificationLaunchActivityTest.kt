@@ -6,10 +6,10 @@ import androidx.test.core.app.ApplicationProvider
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.util.ActivityAssertions
 import org.commcare.android.util.ConnectTestUtils
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.connect.core.utils.ConnectConstants
-import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
 import org.commcare.personalid.messaging.ConnectMessagingActivity
 import org.commcare.personalid.notifications.NotificationTaskStack
 import org.junit.Assert.assertEquals

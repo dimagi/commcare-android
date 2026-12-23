@@ -4,9 +4,9 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.fragments.personalId.EmailHelper
-import org.commcare.personalid.profile.demographic.DemographicProfile
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.model.DemographicProfile
+import org.commcare.personalid.core.utils.EmailHelper
 import org.commcare.personalid.profile.demographic.PersonalIdLanguages
 import org.commcare.utils.CommCareAttemptCounter
 

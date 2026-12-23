@@ -17,14 +17,14 @@ import org.commcare.CommCareApplication;
 import org.commcare.DiskUtils;
 import org.commcare.android.database.connect.models.ConnectReleaseToggleRecord;
 import org.commcare.android.logging.ReportingUtils;
-import org.commcare.connect.PersonalIdSessionManager;
-import org.commcare.fragments.personalId.PersonalIdWorkflow;
 import org.commcare.dalvik.BuildConfig;
+import org.commcare.personalid.core.session.PersonalIdSessionManager;
+import org.commcare.personalid.core.ui.PersonalIdWorkflow;
+import org.commcare.personalid.core.utils.OtpAnalyticsMapper;
 import org.commcare.preferences.MainConfigurablePreferences;
 import org.commcare.suite.model.OfflineUserRestore;
 import org.commcare.util.EncryptionUtils;
 import org.commcare.utils.FormUploadResult;
-import org.commcare.utils.OtpAnalyticsMapper;
 import org.javarosa.core.services.Logger;
 
 import java.util.ArrayList;
@@ -34,6 +34,7 @@ import java.util.List;
 
 import static com.google.firebase.analytics.FirebaseAnalytics.Param.METHOD;
 import static com.google.firebase.analytics.FirebaseAnalytics.Param.VALUE;
+
 import static org.commcare.google.services.analytics.AnalyticsParamValue.CORRUPT_APP_STATE;
 import static org.commcare.google.services.analytics.AnalyticsParamValue.RSA_KEYSTORE_KEY_RETRIEVAL;
 import static org.commcare.google.services.analytics.AnalyticsParamValue.SESSION_END;
@@ -715,7 +716,7 @@ public class FirebaseAnalyticsUtil {
 
     /**
      * Reports a step in a PersonalID backup-code or email journey. {@code workflow} says which
-     * journey (see {@link org.commcare.utils.AccountSecurityAnalyticsMapper}), {@code eventType}
+     * journey (see {@link org.commcare.personalid.core.utils.AccountSecurityAnalyticsMapper}), {@code eventType}
      * which step; the remaining params are omitted when null.
      */
     public static void reportPersonalIdAccountSecurityAction(String workflow,

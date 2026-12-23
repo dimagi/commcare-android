@@ -2,7 +2,6 @@ package org.commcare.network;
 
 import android.content.Context;
 
-import org.commcare.connect.network.personalId.TokenUnavailableException;
 import org.commcare.core.network.AuthenticationInterceptor;
 import org.commcare.core.network.CaptivePortalRedirectException;
 import org.commcare.core.network.ModernHttpRequester;
@@ -10,6 +9,7 @@ import org.commcare.core.network.bitcache.BitCache;
 import org.commcare.core.network.bitcache.BitCacheFactory;
 import org.commcare.data.xml.DataModelPullParser;
 import org.commcare.data.xml.TransactionParserFactory;
+import org.commcare.personalid.core.network.TokenUnavailableException;
 import org.commcare.tasks.templates.CommCareTask;
 import org.commcare.util.LogTypes;
 import org.commcare.utils.AndroidCacheDirSetup;

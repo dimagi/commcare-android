@@ -5,10 +5,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.navigation.fragment.findNavController
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentPersonalidSendOtpBinding
-import org.commcare.fragments.personalId.BasePersonalIdFragment
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.ui.base.BasePersonalIdFragment
 
 class PersonalIdProfileSendPhoneOtpFragment : BasePersonalIdFragment() {
     private val args by lazy { PersonalIdProfileSendPhoneOtpFragmentArgs.fromBundle(requireArguments()) }

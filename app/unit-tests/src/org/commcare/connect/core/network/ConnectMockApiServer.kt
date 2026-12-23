@@ -8,7 +8,7 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 import org.commcare.connect.core.repository.ConnectRepository
-import org.commcare.connect.network.base.BaseApiClient
+import org.commcare.personalid.core.network.base.BaseApiClient
 import org.robolectric.shadows.ShadowLooper
 import java.util.concurrent.TimeUnit
 

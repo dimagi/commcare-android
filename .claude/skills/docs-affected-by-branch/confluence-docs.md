@@ -15,7 +15,7 @@ status names, error and notification strings, CSV column names, permissions and 
 
 - **If Atlassian MCP tools are available:** search Confluence for those terms in the spaces of
   each product the change touches. Code under `org.commcare.connect`,
-  `org.commcare.fragments.personalId`, `docs/connect` or `docs/personalid` is Connect; the rest
+  `org.commcare.personalid`, `docs/connect` or `docs/personalid` is Connect; the rest
   is CommCare. Search all four spaces when unsure. Read the top results and keep only pages
   that describe behaviour the change alters. Search results are noisy, so present the pages you keep as
   candidates for the user to confirm, not as the final list.
