@@ -40,12 +40,15 @@ class PersonalIdSessionManagerTest {
 
     @After
     fun tearDown() {
-        val workManager = WorkManager.getInstance(context)
-        workManager.cancelUniqueWork(heartbeatWorkName)
-        workManager.cancelUniqueWork("periodic_notification_request_name")
-        workManager.cancelUniqueWork("connect_release_toggles_periodic_fetch_worker")
-        PersonalIdSessionManager.clearInstance()
-        ConnectDatabaseHelper.teardown()
+        try {
+            PersonalIdSessionManager.clearInstance()
+            ConnectDatabaseHelper.teardown()
+        } finally {
+            // Unlocking schedules several workers; the test WorkManager outlives each test.
+            val workManager = WorkManager.getInstance(context)
+            workManager.cancelAllWork().result.get()
+            workManager.pruneWork().result.get()
+        }
     }
 
     private fun storeUser(registrationPhase: Int = ConnectConstants.PERSONAL_ID_USER_STATUS_REGISTERED) {
