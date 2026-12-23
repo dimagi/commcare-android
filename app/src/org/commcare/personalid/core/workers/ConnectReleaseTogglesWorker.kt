@@ -3,7 +3,6 @@ package org.commcare.personalid.core.workers
 import android.content.Context
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
@@ -83,11 +82,8 @@ class ConnectReleaseTogglesWorker(
 
             // UPDATE keeps the existing schedule (so re-scheduling on unlock doesn't trigger an
             // immediate run) while still picking up any changes to the request itself.
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                PERIODIC_FETCH_WORK_NAME,
-                ExistingPeriodicWorkPolicy.UPDATE,
-                workRequest,
-            )
+            // Only a FAILED job is replaced; see PeriodicWorkScheduler.
+            PeriodicWorkScheduler.enqueueRecoveringFailed(context, PERIODIC_FETCH_WORK_NAME, workRequest)
         }
 
         fun cancelPeriodicFetch(context: Context) {
