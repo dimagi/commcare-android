@@ -8,6 +8,9 @@ on:
       tag:
         description: 'Tag of a published release to attach screenshots to, e.g. commcare_2.66.0'
         required: true
+      commcare_core_ref:
+        description: 'commcare-core ref (blank: the core tag that matches the release)'
+        required: false
 jobs:
   screenshots:
     if: ${{ startsWith(inputs.tag || github.event.release.tag_name, 'commcare_') }}
@@ -18,6 +21,7 @@ jobs:
       title: Release screenshots
       artifact_prefix: release-screenshots
       ref: ${{ inputs.tag || github.event.release.tag_name }}
+      commcare_core_ref: ${{ inputs.commcare_core_ref }}
   attach:
     name: Attach screenshots to the release
     needs: screenshots

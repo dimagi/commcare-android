@@ -85,6 +85,9 @@ jobs:
               echo "::error::commcare-core has no $series.* tag up to $ANDROID_REF"
               exit 1
             fi
+          elif echo "$ANDROID_REF" | grep -Eq "${release_tag%$}"; then
+            echo "::error::$ANDROID_REF is not a plain commcare_X.Y.Z tag; run by hand with commcare_core_ref set"
+            exit 1
           else
             ref=master
           fi
