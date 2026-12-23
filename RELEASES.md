@@ -30,6 +30,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Connect payment amounts now show their decimal part (for example 12.46 instead of 12) in the Payment tab, the payment confirmation dialog and the Transferred total.
 - Long notifications in the Notifications list now show in full instead of being cut off at the top.
 - Fixed a crash when opening About CommCare in Swahili, and Swahili and Tigrinya messages that failed or were missing details.
+- Fixed a crash when unlocking PersonalID, which kept the user from logging in, after the phone's screen lock had been removed.
 
 #### Internal Release Notes
 
@@ -103,6 +104,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Upgrade from 2.65 while joined to an opportunity that is partway through learning; confirm Connect opens, each learn module still shows an estimated time, and completed modules are still marked complete on the learn progress screen.
 - After the opportunity list refreshes, confirm a learn module shorter than an hour shows its time in minutes (for example "Estimated time: 30 minutes") and the Learn card on the opportunity screen shows the total in hours and minutes.
 - After updating from the previous release while signed in to PersonalID, confirm that Connect notifications (messages and opportunity updates) still arrive and open the right screen.
+- On an Android 11 phone with a fingerprint and a PIN, sign in to PersonalID, then remove the screen lock in the phone's settings. Open CommCare and tap Log in: the app should say PersonalID can't be unlocked instead of crashing. Set a PIN and fingerprint again, and confirm PersonalID unlocks.
 
 ## CommCare 2.65
 

@@ -22,11 +22,10 @@ import org.commcare.fragments.personalId.BasePersonalIdFragment
 import org.commcare.fragments.personalId.PersonalIdWorkflow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalid.BIOMETRIC_INVALIDATION_KEY
+import org.commcare.personalid.core.auth.BiometricInvalidationKey
 import org.commcare.util.LogTypes
 import org.commcare.utils.BiometricsHelper
 import org.commcare.utils.BiometricsHelper.ConfigurationStatus
-import org.commcare.utils.EncryptionKeyProvider
 import org.commcare.views.ViewUtil.showSnackBarWithOk
 import org.javarosa.core.services.Logger
 
@@ -325,7 +324,7 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
     private fun continueAfterAuthentication() {
         if (!BiometricsHelper.isAnyBiometricConfigured(requireContext(), biometricManager)) return
 
-        storeBiometricInvalidationKey()
+        BiometricInvalidationKey.store(requireContext(), biometricManager)
         if (personalIdSessionDataViewModel.personalIdSessionData.demoUser) {
             view?.let {
                 showSnackBarWithOk(it, getString(R.string.connect_verify_skip_phone_number)) {
@@ -338,15 +337,6 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
             getNavController().navigate(
                 PersonalIdBiometricConfigFragmentDirections.actionPersonalidBiometricConfigToPersonalidOtpPage(),
             )
-        }
-    }
-
-    /**
-     * Generates a biometric linked key in Android Key Store if not already there
-     */
-    private fun storeBiometricInvalidationKey() {
-        if (BiometricsHelper.isFingerprintConfigured(requireContext(), biometricManager)) {
-            EncryptionKeyProvider(requireContext(), true, BIOMETRIC_INVALIDATION_KEY).getKeyForEncryption()
         }
     }
 

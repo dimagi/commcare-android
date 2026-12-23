@@ -1,0 +1,111 @@
+package org.commcare.personalid.core.auth
+
+import android.content.Context
+import androidx.biometric.BiometricManager
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkAll
+import io.mockk.verify
+import org.commcare.CommCareTestApplication
+import org.commcare.android.security.AndroidKeyStore
+import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.utils.EncryptionKeyProvider
+import org.commcare.utils.MockAndroidKeyStoreProvider
+import org.commcare.utils.MockKeyStore
+import org.junit.After
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+@RunWith(AndroidJUnit4::class)
+@Config(application = CommCareTestApplication::class)
+class BiometricInvalidationKeyTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val biometricManager = mockk<BiometricManager>()
+
+    @Before
+    fun setUp() {
+        MockAndroidKeyStoreProvider.registerProvider()
+        AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
+        mockkStatic(FirebaseAnalyticsUtil::class)
+        every { FirebaseAnalyticsUtil.reportBiometricInvalidated() } returns Unit
+        setFingerprintConfigured(true)
+    }
+
+    @After
+    fun tearDown() {
+        AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
+        MockAndroidKeyStoreProvider.deregisterProvider()
+        unmockkAll()
+    }
+
+    @Test
+    fun `an unreadable key is reported and replaced`() {
+        storeUnreadableKey()
+
+        BiometricInvalidationKey.replaceIfInvalidated(context, biometricManager)
+
+        assertNotNull(readKey())
+        verifyInvalidationsReported(1)
+    }
+
+    @Test
+    fun `an unreadable key is deleted but not replaced without a fingerprint`() {
+        storeUnreadableKey()
+        setFingerprintConfigured(false)
+
+        BiometricInvalidationKey.replaceIfInvalidated(context, biometricManager)
+
+        assertFalse(AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY))
+        verifyInvalidationsReported(1)
+    }
+
+    @Test
+    fun `a missing key is neither reported nor created on unlock`() {
+        BiometricInvalidationKey.replaceIfInvalidated(context, biometricManager)
+
+        assertFalse(AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY))
+        verifyInvalidationsReported(0)
+    }
+
+    @Test
+    fun `store replaces an unreadable key without reporting it`() {
+        storeUnreadableKey()
+
+        BiometricInvalidationKey.store(context, biometricManager)
+
+        assertNotNull(readKey())
+        verifyInvalidationsReported(0)
+    }
+
+    @Test
+    fun `store keeps a readable key`() {
+        BiometricInvalidationKey.store(context, biometricManager)
+        val key = readKey()
+
+        BiometricInvalidationKey.store(context, biometricManager)
+
+        assertSame(key, readKey())
+    }
+
+    private fun storeUnreadableKey() {
+        BiometricInvalidationKey.store(context, biometricManager)
+        MockKeyStore.makeUnreadable(BIOMETRIC_INVALIDATION_KEY)
+    }
+
+    private fun readKey() = EncryptionKeyProvider(context, true, BIOMETRIC_INVALIDATION_KEY).keyForDecryption.key
+
+    private fun setFingerprintConfigured(isConfigured: Boolean) {
+        every { biometricManager.canAuthenticate(any()) } returns
+            if (isConfigured) BiometricManager.BIOMETRIC_SUCCESS else BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED
+    }
+
+    private fun verifyInvalidationsReported(count: Int) = verify(exactly = count) { FirebaseAnalyticsUtil.reportBiometricInvalidated() }
+}
