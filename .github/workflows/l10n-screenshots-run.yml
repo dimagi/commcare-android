@@ -69,16 +69,18 @@ jobs:
             echo "ref=$CORE_REF_INPUT" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          branch="$(git ls-remote --heads https://github.com/dimagi/commcare-core.git "refs/heads/$ANDROID_REF")"
+          core_repo=https://github.com/dimagi/commcare-core.git
+          release_tag='^commcare_[0-9]+\.[0-9]+\.[0-9]+$'
+          branch="$(git ls-remote --heads "$core_repo" "refs/heads/$ANDROID_REF")"
           if [ -n "$branch" ]; then
             ref="$ANDROID_REF"
-          elif echo "$ANDROID_REF" | grep -Eq '^commcare_[0-9]+\.[0-9]+\.[0-9]+$'; then
+          elif echo "$ANDROID_REF" | grep -Eq "$release_tag"; then
             series="${ANDROID_REF%.*}"
-            patch="${ANDROID_REF##*.}"
-            tags="$(git ls-remote --refs --tags https://github.com/dimagi/commcare-core.git "refs/tags/$series.*")"
-            ref="$(echo "$tags" \
-              | sed 's|.*refs/tags/||' | grep -E '^commcare_[0-9]+\.[0-9]+\.[0-9]+$' | sort -V \
-              | awk -F. -v patch="$patch" '$NF + 0 <= patch + 0 { tag = $0 } END { print tag }')"
+            series_tags="$(git ls-remote --refs --tags "$core_repo" "refs/tags/$series.*")"
+            ref=
+            for tag in $(echo "$series_tags" | sed 's|.*refs/tags/||' | grep -E "$release_tag" | sort -V); do
+              if [ "${tag##*.}" -le "${ANDROID_REF##*.}" ]; then ref="$tag"; fi
+            done
             if [ -z "$ref" ]; then
               echo "::error::commcare-core has no $series.* tag up to $ANDROID_REF"
               exit 1
