@@ -1,4 +1,4 @@
-package org.commcare.adapters
+package org.commcare.personalid.notifications
 
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater

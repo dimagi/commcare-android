@@ -8,7 +8,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import org.commcare.CommCareTestApplication
 import org.commcare.personalid.messaging.ConnectMessagingPreferences.AttachmentAutoDownload
-import org.commcare.utils.PushNotificationApiHelper
+import org.commcare.personalid.notifications.PushNotificationApiHelper
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

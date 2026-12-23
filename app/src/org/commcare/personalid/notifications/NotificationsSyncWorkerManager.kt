@@ -1,11 +1,10 @@
-package org.commcare.pn.workermanager
+package org.commcare.personalid.notifications
 
 import android.content.Context
 import android.text.TextUtils
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.Data
-import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
@@ -22,10 +21,10 @@ import org.commcare.connect.ConnectConstants.CCC_PAYMENT_INFO_CONFIRMATION
 import org.commcare.connect.ConnectConstants.OPPORTUNITY_UUID
 import org.commcare.connect.ConnectConstants.REDIRECT_ACTION
 import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.pn.workers.NotificationsSyncWorker
-import org.commcare.pn.workers.NotificationsSyncWorker.Companion.ACTION
-import org.commcare.pn.workers.NotificationsSyncWorker.Companion.NOTIFICATION_PAYLOAD
-import org.commcare.pn.workers.NotificationsSyncWorker.Companion.SyncAction
+import org.commcare.personalid.core.workers.PeriodicWorkScheduler
+import org.commcare.personalid.notifications.NotificationsSyncWorker.Companion.ACTION
+import org.commcare.personalid.notifications.NotificationsSyncWorker.Companion.NOTIFICATION_PAYLOAD
+import org.commcare.personalid.notifications.NotificationsSyncWorker.Companion.SyncAction
 import org.commcare.utils.FirebaseMessagingUtil.cccCheckPassed
 import java.util.concurrent.TimeUnit
 
@@ -90,10 +89,11 @@ class NotificationsSyncWorkerManager(
 
             // UPDATE rather than REPLACE: REPLACE cancels and re-enqueues, which makes the worker
             // eligible to run immediately on every unlock. An in-flight run started that way can
-            // land after a subsequent sign-out and write to a deleted Connect DB.
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            // land after a subsequent sign-out and write to a deleted Connect DB. Only a FAILED job
+            // is replaced; see PeriodicWorkScheduler.
+            PeriodicWorkScheduler.enqueueRecoveringFailed(
+                context,
                 PERIODIC_NOTIFICATION_REQUEST_NAME,
-                ExistingPeriodicWorkPolicy.UPDATE,
                 retrievalRequest,
             )
         }

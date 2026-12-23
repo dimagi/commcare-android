@@ -1,4 +1,4 @@
-package org.commcare.preferences
+package org.commcare.personalid.notifications
 
 import android.content.Context
 import androidx.core.content.edit

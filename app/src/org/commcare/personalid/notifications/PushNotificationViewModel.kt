@@ -1,4 +1,4 @@
-package org.commcare.activities.connect.viewmodel
+package org.commcare.personalid.notifications
 
 import android.app.Application
 import android.content.Context
@@ -9,13 +9,9 @@ import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import org.commcare.adapters.PushNotificationAdapter
 import org.commcare.android.database.connect.models.PushNotificationRecord
-import org.commcare.connect.database.NotificationRecordDatabaseHelper
-import org.commcare.pn.workermanager.NotificationsSyncWorkerManager
+import org.commcare.personalid.notifications.PushNotificationApiHelper.retrieveLatestPushNotifications
 import org.commcare.utils.FirebaseMessagingUtil.cccCheckPassed
-import org.commcare.utils.PushNotificationApiHelper
-import org.commcare.utils.PushNotificationApiHelper.retrieveLatestPushNotifications
 import org.commcare.utils.coroutines.DispatcherProvider
 
 class PushNotificationViewModel(

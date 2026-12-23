@@ -19,8 +19,8 @@ import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalid.PersonalIdBackupCodeReminderHelper
 import org.commcare.personalid.PersonalIdUnlocker
 import org.commcare.personalid.PersonalIdUserPreferences
-import org.commcare.pn.workermanager.NotificationsSyncWorkerManager
-import org.commcare.preferences.NotificationPrefs
+import org.commcare.personalid.notifications.NotificationPrefs
+import org.commcare.personalid.notifications.NotificationsSyncWorkerManager
 import org.commcare.utils.CrashUtil
 import org.commcare.utils.GlobalErrorUtil
 import org.commcare.utils.GlobalErrors

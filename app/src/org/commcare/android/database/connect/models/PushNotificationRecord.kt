@@ -9,9 +9,9 @@ import org.commcare.connect.ConnectConstants.OPPORTUNITY_STATUS_LEARN
 import org.commcare.models.framework.Persisting
 import org.commcare.modern.database.Table
 import org.commcare.modern.models.MetaField
-import org.commcare.utils.PushNotificationHelper.MESSAGE_NOTIFICATION_TITLE
-import org.commcare.utils.PushNotificationHelper.NOTIFICATION
-import org.commcare.utils.PushNotificationHelper.truncateMessage
+import org.commcare.personalid.notifications.PushNotificationHelper.MESSAGE_NOTIFICATION_TITLE
+import org.commcare.personalid.notifications.PushNotificationHelper.NOTIFICATION
+import org.commcare.personalid.notifications.PushNotificationHelper.truncateMessage
 import org.javarosa.core.model.utils.DateUtils
 import org.json.JSONObject
 import java.io.Serializable

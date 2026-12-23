@@ -1,4 +1,4 @@
-package org.commcare.utils
+package org.commcare.personalid.notifications
 
 import android.content.Context
 import androidx.annotation.VisibleForTesting
@@ -37,7 +37,6 @@ import org.commcare.connect.ConnectConstants.PAYMENT_UUID
 import org.commcare.connect.ConnectConstants.REDIRECT_ACTION
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.database.NotificationRecordDatabaseHelper
 import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.connect.network.personalId.PersonalIdApiHandler
 import org.commcare.connect.network.personalId.parser.NotificationParseResult
@@ -45,9 +44,6 @@ import org.commcare.personalid.messaging.ConnectMessagingAttachmentDatabaseHelpe
 import org.commcare.personalid.messaging.ConnectMessagingAttachmentDownloadScheduler
 import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
 import org.commcare.personalid.messaging.ConnectMessagingPreferences
-import org.commcare.pn.helper.NotificationBroadcastHelper
-import org.commcare.pn.workers.MessagingChannelsKeySyncWorker
-import org.commcare.preferences.NotificationPrefs
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.javarosa.core.services.Logger
 import java.util.concurrent.TimeUnit

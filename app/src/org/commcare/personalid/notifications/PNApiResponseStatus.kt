@@ -1,8 +1,8 @@
-package org.commcare.pn.workers
+package org.commcare.personalid.notifications
 
 import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
 
 data class PNApiResponseStatus(
     val success: Boolean,
-    val retry: Boolean
+    val retry: Boolean,
 )

@@ -23,7 +23,7 @@ import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
 import org.commcare.personalid.PersonalIdUnlocker;
 import org.commcare.personalid.PersonalIdUserPreferences;
-import org.commcare.pn.helper.NotificationTaskStack;
+import org.commcare.personalid.notifications.NotificationTaskStack;
 import org.commcare.recovery.measures.ExecuteRecoveryMeasuresActivity;
 import org.commcare.recovery.measures.RecoveryMeasuresHelper;
 import org.commcare.services.CommCareSessionService;

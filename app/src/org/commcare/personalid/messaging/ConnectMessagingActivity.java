@@ -13,13 +13,13 @@ import org.commcare.android.database.connect.models.ConnectMessagingChannelRecor
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord;
 import org.commcare.connect.ConnectNavHelper;
 import org.commcare.connect.PersonalIdSessionManager;
-import org.commcare.connect.database.NotificationRecordDatabaseHelper;
 import org.commcare.dalvik.R;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
 import org.commcare.navdrawer.BaseDrawerController;
 import org.commcare.personalid.PersonalIdUnlocker;
 import org.commcare.personalid.UnlockPolicy;
+import org.commcare.personalid.notifications.NotificationRecordDatabaseHelper;
 import org.commcare.views.dialogs.CustomProgressDialog;
 import org.commcare.views.dialogs.DialogController;
 
