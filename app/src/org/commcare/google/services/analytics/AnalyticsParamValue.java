@@ -223,6 +223,9 @@ public class AnalyticsParamValue {
     public static final String START_DELIVERY = "start_delivery";
     public static final String FINISH_DELIVERY = "finish_delivery";
     public static final String PAID_DELIVERY = "paid_delivery";
+    public static final String CCC_API_ENDPOINT_OPPORTUNITIES = "opportunities";
+    public static final String CCC_API_ENDPOINT_LEARNING_PROGRESS = "learning_progress";
+    public static final String CCC_API_ENDPOINT_DELIVERY_PROGRESS = "delivery_progress";
     public static final String FAILURE_USER_DENIED = "failure_user_denied";
     public static final String FAILURE_UNLOCK_FAILED = "failure_unlock_failed";
     public static final String CONTINUE_WITH_FINGERPRINT = "continue_with_fingerprint";
