@@ -9,7 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.button.MaterialButton
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.ConnectConstants
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.dalvik.R
 import org.junit.After
 import org.junit.Assert.assertEquals

@@ -2,7 +2,7 @@ package org.commcare.startup
 
 import org.commcare.CommCareApplication
 import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectJobUtils
+import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.personalid.PersonalIdUserPreferences
 

@@ -6,8 +6,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.ConnectJobTestData
-import org.commcare.connect.network.ConnectMockApiServer
+import org.commcare.connect.core.db.ConnectJobTestData
+import org.commcare.connect.core.network.ConnectMockApiServer
 import org.commcare.dalvik.R
 import org.junit.Assert.assertEquals
 import org.junit.Test

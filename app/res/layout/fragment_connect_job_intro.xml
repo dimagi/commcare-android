@@ -180,7 +180,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <org.commcare.views.connect.ConnectInfoCard
+                <org.commcare.connect.core.views.ConnectInfoCard
                     android:id="@+id/card_learn_modules"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -223,7 +223,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <org.commcare.views.connect.ConnectInfoCard
+                <org.commcare.connect.core.views.ConnectInfoCard
                     android:id="@+id/card_max_visits"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -231,14 +231,14 @@
                     android:layout_marginTop="@dimen/standard_spacer_one_and_half"
                     app:titleText="@string/connect_opportunity_max_visits_label" />
 
-                <org.commcare.views.connect.ConnectInfoCard
+                <org.commcare.connect.core.views.ConnectInfoCard
                     android:id="@+id/card_days"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/standard_spacer_one_and_half"
                     app:titleText="@string/connect_opportunity_days_to_complete_label" />
 
-                <org.commcare.views.connect.ConnectInfoCard
+                <org.commcare.connect.core.views.ConnectInfoCard
                     android:id="@+id/card_max_earnings"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -248,7 +248,7 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <org.commcare.views.connect.ConnectCtaBar
+    <org.commcare.connect.core.views.ConnectCtaBar
         android:id="@+id/connect_intro_cta_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

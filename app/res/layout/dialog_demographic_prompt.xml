@@ -8,7 +8,7 @@
     android:padding="@dimen/connect_space_lg"
     tools:theme="@style/ConnectTheme">
 
-    <org.commcare.views.connect.CircleProgressBar
+    <org.commcare.connect.core.views.CircleProgressBar
         android:id="@+id/demographic_prompt_progress"
         android:layout_width="@dimen/connect_job_badge_ring_size"
         android:layout_height="@dimen/connect_job_badge_ring_size"

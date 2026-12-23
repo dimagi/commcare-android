@@ -155,7 +155,7 @@
                 app:layout_constraintStart_toStartOf="@id/delivery_title"
                 app:layout_constraintTop_toBottomOf="@id/delivery_title" />
 
-            <org.commcare.views.connect.ConnectInfoCard
+            <org.commcare.connect.core.views.ConnectInfoCard
                 android:id="@+id/card_total_visits"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -166,7 +166,7 @@
                 app:layout_constraintTop_toBottomOf="@id/delivery_subtitle"
                 app:titleText="@string/connect_opportunity_max_visits_label" />
 
-            <org.commcare.views.connect.ConnectInfoCard
+            <org.commcare.connect.core.views.ConnectInfoCard
                 android:id="@+id/card_days_to_complete"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -177,7 +177,7 @@
                 app:layout_constraintTop_toBottomOf="@id/card_total_visits"
                 app:titleText="@string/connect_opportunity_days_to_complete_label" />
 
-            <org.commcare.views.connect.ConnectInfoCard
+            <org.commcare.connect.core.views.ConnectInfoCard
                 android:id="@+id/card_max_earnings"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -190,14 +190,14 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <org.commcare.views.connect.ConnectSuccessFailureCard
+    <org.commcare.connect.core.views.ConnectSuccessFailureCard
         android:id="@+id/learn_complete_failure_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/connect_space_lg"
         android:layout_marginBottom="@dimen/connect_space_lg" />
 
-    <org.commcare.views.connect.ConnectCtaBar
+    <org.commcare.connect.core.views.ConnectCtaBar
         android:id="@+id/learn_complete_cta_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

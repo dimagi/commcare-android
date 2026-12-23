@@ -7,10 +7,10 @@ import androidx.annotation.DrawableRes
 import androidx.drawerlayout.widget.DrawerLayout
 import org.commcare.activities.CommCareActivity
 import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.ConnectNavHelper.unlockAndGoToConnectJobsList
-import org.commcare.connect.ConnectNavHelper.unlockAndGoToMessaging
-import org.commcare.connect.ConnectNavHelper.unlockAndGoToWorkHistory
 import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.connect.core.navigation.ConnectNavHelper.unlockAndGoToConnectJobsList
+import org.commcare.connect.core.navigation.ConnectNavHelper.unlockAndGoToMessaging
+import org.commcare.connect.core.navigation.ConnectNavHelper.unlockAndGoToWorkHistory
 import org.commcare.dalvik.R
 import org.commcare.navdrawer.BaseDrawerController.NavItemType
 import org.commcare.navdrawer.NavDrawerHelper.drawerShownBefore

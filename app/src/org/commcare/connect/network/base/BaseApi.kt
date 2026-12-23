@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Handler
 import okhttp3.ResponseBody
 import org.commcare.activities.CommCareActivity
-import org.commcare.connect.ConnectConstants
+import org.commcare.connect.core.utils.ConnectConstants
 import org.javarosa.core.io.StreamsUtil
 import org.javarosa.core.services.Logger
 import retrofit2.Call

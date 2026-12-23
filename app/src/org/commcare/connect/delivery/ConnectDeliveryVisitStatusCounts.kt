@@ -1,7 +1,7 @@
 package org.commcare.connect.delivery
 
 import org.commcare.android.database.connect.models.ConnectJobDeliveryRecord
-import org.commcare.connect.ConnectConstants
+import org.commcare.connect.core.utils.ConnectConstants
 import java.util.Locale
 
 data class ConnectDeliveryVisitStatusCounts(

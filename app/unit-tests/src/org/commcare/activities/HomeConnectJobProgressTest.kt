@@ -1,16 +1,16 @@
 package org.commcare.activities
 
 import io.mockk.every
-import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.util.ActivityAssertions.assertStarted
 import org.commcare.android.util.ConnectTestUtils.JOB_UUID
 import org.commcare.android.util.ConnectTestUtils.MAX_VISITS
 import org.commcare.android.util.ConnectTestUtils.connectJob
 import org.commcare.android.util.ConnectTestUtils.seatJob
-import org.commcare.connect.ConnectConstants
-import org.commcare.connect.database.ConnectJobUtils
-import org.commcare.connect.network.ConnectMockApiServer
+import org.commcare.connect.core.db.ConnectJobUtils
+import org.commcare.connect.core.network.ConnectMockApiServer
+import org.commcare.connect.core.ui.ConnectActivity
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.utils.ConnectivityStatus
 import org.javarosa.core.services.locale.Localization
 import org.junit.After

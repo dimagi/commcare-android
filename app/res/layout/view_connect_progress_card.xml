@@ -29,7 +29,7 @@
                 tools:text="Delivery Progress"
                 tools:visibility="visible" />
 
-            <org.commcare.views.connect.SemiCircleProgressBar
+            <org.commcare.connect.core.views.SemiCircleProgressBar
                 android:id="@+id/progress_card_semi_circle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

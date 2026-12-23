@@ -15,11 +15,11 @@ import org.commcare.AppUtils
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.ConnectDateUtils
-import org.commcare.connect.ConnectJobTestData
-import org.commcare.connect.ConnectMoneyUtils
+import org.commcare.connect.core.db.ConnectJobTestData
+import org.commcare.connect.core.utils.ConnectMoneyUtils
+import org.commcare.connect.core.views.ConnectInfoCard
+import org.commcare.connect.core.views.ConnectSuccessFailureCard
 import org.commcare.dalvik.R
-import org.commcare.views.connect.ConnectInfoCard
-import org.commcare.views.connect.ConnectSuccessFailureCard
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

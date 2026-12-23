@@ -2,9 +2,9 @@ package org.commcare.connect.opportunity
 
 import android.content.Context
 import android.content.Intent
-import org.commcare.activities.connect.ConnectActivity
-import org.commcare.connect.ConnectConstants
 import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.connect.core.ui.ConnectActivity
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.dalvik.BuildConfig
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil

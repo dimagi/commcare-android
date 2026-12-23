@@ -9,21 +9,21 @@ import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import org.commcare.activities.CommCareActivity
-import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectPaymentUnitRecord
 import org.commcare.android.database.connect.models.ConnectTaskRecord
 import org.commcare.connect.ConnectDateUtils
-import org.commcare.connect.ConnectMoneyUtils
-import org.commcare.connect.database.ConnectTaskUtils
-import org.commcare.connect.viewmodel.ConnectAppSyncStatusViewModel
+import org.commcare.connect.core.db.ConnectTaskUtils
+import org.commcare.connect.core.ui.ConnectActivity
+import org.commcare.connect.core.ui.base.ConnectJobFragment
+import org.commcare.connect.core.utils.ConnectMoneyUtils
+import org.commcare.connect.core.viewmodel.ConnectAppSyncStatusViewModel
+import org.commcare.connect.core.views.ConnectProgressCard
+import org.commcare.connect.core.views.opportunitySyncCardState
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectDeliveryDashboardBinding
 import org.commcare.fragments.RefreshableTab
-import org.commcare.fragments.connect.ConnectJobFragment
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.views.connect.ConnectProgressCard
-import org.commcare.views.connect.opportunitySyncCardState
 import java.text.DateFormat
 
 /**

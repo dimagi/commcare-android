@@ -9,25 +9,25 @@ import androidx.navigation.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import org.commcare.AppUtils
 import org.commcare.CommCareApplication
-import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectAppRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord.STATUS_AVAILABLE
 import org.commcare.android.database.connect.models.ConnectJobRecord.STATUS_AVAILABLE_NEW
 import org.commcare.android.database.connect.models.ConnectJobRecord.STATUS_DELIVERING
 import org.commcare.android.database.connect.models.ConnectJobRecord.STATUS_LEARNING
-import org.commcare.connect.ConnectConstants.DELIVERY_APP
-import org.commcare.connect.ConnectConstants.LEARN_APP
-import org.commcare.connect.ConnectConstants.NEW_APP
+import org.commcare.connect.core.db.ConnectJobUtils
+import org.commcare.connect.core.repository.ConnectRepository
+import org.commcare.connect.core.ui.ConnectActivity
+import org.commcare.connect.core.ui.base.BaseConnectFragment
+import org.commcare.connect.core.utils.ConnectConstants.DELIVERY_APP
+import org.commcare.connect.core.utils.ConnectConstants.LEARN_APP
+import org.commcare.connect.core.utils.ConnectConstants.NEW_APP
 import org.commcare.connect.database.ConnectAppDatabaseUtil
-import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.opportunity.ConnectLoginJobListModel.JobListEntryType
-import org.commcare.connect.repository.ConnectRepository
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectJobsListBinding
 import org.commcare.fragments.RefreshableFragment
-import org.commcare.fragments.base.BaseConnectFragment
 import java.util.Date
 
 /** Lists the user's opportunities, grouped into in-progress, new, and completed/expired sections. */

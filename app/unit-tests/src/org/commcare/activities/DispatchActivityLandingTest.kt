@@ -6,11 +6,11 @@ import android.content.Intent
 import android.net.Uri
 import io.mockk.every
 import org.commcare.CommCareApplication
-import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.util.ActivityAssertions
 import org.commcare.android.util.ConnectTestUtils
 import org.commcare.android.util.TestAppInstaller
-import org.commcare.connect.ConnectConstants
+import org.commcare.connect.core.ui.ConnectActivity
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.dalvik.BuildConfig
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.personalid.PersonalIdUnlocker

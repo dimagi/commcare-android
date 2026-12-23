@@ -5,11 +5,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
-import org.commcare.connect.ConnectOpportunityNavigator
+import org.commcare.connect.core.navigation.ConnectOpportunityNavigator
+import org.commcare.connect.core.ui.base.ConnectJobFragment
 import org.commcare.connect.opportunity.ConnectOpportunityHomeFragmentDirections
 import org.commcare.dalvik.databinding.FragmentConnectDeliveryVisitsBinding
 import org.commcare.fragments.RefreshableTab
-import org.commcare.fragments.connect.ConnectJobFragment
 
 /**
  * Visits tab of a delivery opportunity: one card per payment unit, each opening that unit's visit
