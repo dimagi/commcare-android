@@ -41,7 +41,7 @@ import org.commcare.fragments.RefreshableFragment
 import org.commcare.fragments.extensions.hasLiveView
 import org.commcare.personalid.core.network.TokenExceptionHandler.handleTokenDeniedException
 import org.commcare.personalid.core.network.base.BaseApiHandler
-import org.commcare.personalid.core.network.base.BaseConnectView
+import org.commcare.personalid.core.ui.BaseConnectView
 import org.commcare.utils.ConnectivityStatus
 import org.commcare.views.NetworkStatusBarViewController
 import org.commcare.views.dialogs.CustomProgressDialog

@@ -1,4 +1,4 @@
-package org.commcare.personalid.core.network.base
+package org.commcare.personalid.core.ui
 
 interface BaseConnectView {
     fun showLoading()

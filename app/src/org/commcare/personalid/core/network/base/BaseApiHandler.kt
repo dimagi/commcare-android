@@ -1,5 +1,6 @@
 package org.commcare.personalid.core.network.base
 
+import org.commcare.personalid.core.ui.BaseConnectView
 import org.javarosa.core.services.Logger
 import org.json.JSONException
 import java.io.IOException
