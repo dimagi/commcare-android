@@ -1,5 +1,6 @@
 package org.commcare.network;
 
+import org.commcare.models.encryption.EncryptedFileDiagnostics;
 import org.commcare.utils.FormUploadUtil;
 import org.javarosa.core.io.StreamsUtil;
 import org.javarosa.core.io.StreamsUtil.InputIOException;
@@ -24,6 +25,10 @@ import okio.BufferedSink;
  * @author ctsims
  */
 public class EncryptedFileBody extends RequestBody {
+    private static final byte[] JPEG_SIGNATURE = {(byte)0xFF, (byte)0xD8, (byte)0xFF};
+    // MP4/3GP/M4A files carry "ftyp" at bytes 4-7
+    private static final byte[] MP4_FTYP = {'f', 't', 'y', 'p'};
+
     private final File file;
     private final Key key;
     private final String transformation;
@@ -74,7 +79,8 @@ public class EncryptedFileBody extends RequestBody {
             Throwable cause = iioe.getWrapped() != null ? iioe.getWrapped().getCause() : null;
             if (cause instanceof BadPaddingException) {
                 Logger.exception(
-                        "Bad padding exception when decrypting file: " + file.getName() + " length=" + file.length(),
+                        "Bad padding exception when decrypting file: " + file.getName() + " length=" + file.length()
+                                + " firstBlock=" + describeFirstBlock(),
                         iioe.getWrapped()
                 );
             }
@@ -85,6 +91,41 @@ public class EncryptedFileBody extends RequestBody {
             //We want the original exception here.
             throw oe.getWrapped();
         }
+    }
+
+    /**
+     * Tells a wrong key apart from a damaged file: if the first block still decrypts to a known
+     * file signature (JPEG, or the MP4 family used for audio and video), the key is right and
+     * only the end of the file is damaged.
+     */
+    private String describeFirstBlock() {
+        if (isKeyFromAndroidKeyStore) {
+            return "not-checked";
+        }
+        try {
+            byte[] plain = EncryptedFileDiagnostics.decryptFirstBlock(file, key);
+            if (plain == null) {
+                return "short-file";
+            }
+            if (matchesAt(plain, 0, JPEG_SIGNATURE)) {
+                return "jpeg";
+            }
+            if (matchesAt(plain, 4, MP4_FTYP)) {
+                return "mp4";
+            }
+            return "unrecognized";
+        } catch (Exception e) {
+            return "check-failed:" + e.getClass().getSimpleName();
+        }
+    }
+
+    private static boolean matchesAt(byte[] data, int offset, byte[] signature) {
+        for (int i = 0; i < signature.length; i++) {
+            if (data[offset + i] != signature[i]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Nullable
