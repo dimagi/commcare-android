@@ -36,10 +36,6 @@ class RsaKeyStoreHandler(
         return doesKeyExist()
     }
 
-    override fun deleteKey() {
-        AndroidKeyStore.instance.deleteEntry(alias)
-    }
-
     fun doesKeyExist(): Boolean {
         val keystore = AndroidKeyStore.instance
         if (keystore.containsAlias(alias)) {
