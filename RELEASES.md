@@ -95,6 +95,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Regression check on media validation: in a CommCare app, Advanced → Validate Media still opens the media check screen and reports the result.
 - On an opportunity with an Earned amount, refresh the opportunity list, turn on airplane mode, then open the opportunity; confirm the Payment tab still shows the Earned amount instead of 0.
 - In Swahili and in Tigrinya, open About CommCare from the login screen menu; confirm it opens with the version, copyright and acknowledgements, and that Saved Forms has no option to fetch forms.
+- With auto-save on pause enabled, rotate on a form question and confirm the answers are kept.
 
 ## CommCare 2.65
 
