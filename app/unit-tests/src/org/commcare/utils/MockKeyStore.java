@@ -37,6 +37,12 @@ public class MockKeyStore extends KeyStoreSpi {
         unreadableAliases.add(alias);
     }
 
+    public static void reset() {
+        keys.clear();
+        certs.clear();
+        unreadableAliases.clear();
+    }
+
     @Override
     public void engineSetKeyEntry(String alias, Key key, char[] password, Certificate[] chain) {
         keys.put(alias, key);

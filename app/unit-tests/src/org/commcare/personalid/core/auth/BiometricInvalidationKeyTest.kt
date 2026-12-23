@@ -36,7 +36,7 @@ class BiometricInvalidationKeyTest {
     @Before
     fun setUp() {
         MockAndroidKeyStoreProvider.registerProvider()
-        AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
+        MockKeyStore.reset()
         mockkStatic(FirebaseAnalyticsUtil::class)
         every { FirebaseAnalyticsUtil.reportBiometricInvalidated() } returns Unit
         setFingerprintConfigured(true)
@@ -44,7 +44,7 @@ class BiometricInvalidationKeyTest {
 
     @After
     fun tearDown() {
-        AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
+        MockKeyStore.reset()
         MockAndroidKeyStoreProvider.deregisterProvider()
         unmockkAll()
     }

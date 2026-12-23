@@ -674,12 +674,12 @@ class PersonalIdBiometricConfigFragmentTest : BasePersonalIdBiometricConfigFragm
 
     @Test
     fun `successful fingerprint authentication stores the biometric invalidation key`() {
-        AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
+        MockKeyStore.reset()
 
         setUpAndClickFingerprintButton(true)
 
         assertTrue(AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY))
-        AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
+        MockKeyStore.reset()
     }
 
     @Test
@@ -691,13 +691,13 @@ class PersonalIdBiometricConfigFragmentTest : BasePersonalIdBiometricConfigFragm
 
         assertEquals(R.id.personalid_otp_page, navController.currentDestination?.id)
         assertNotNull(AndroidKeyStore.instance.getEntry(BIOMETRIC_INVALIDATION_KEY, null))
-        AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
+        MockKeyStore.reset()
     }
 
     @Test
     @Config(sdk = [Build.VERSION_CODES.R]) // BiometricManager.Authenticators.DEVICE_CREDENTIAL requires API 30+
     fun `successful PIN authentication without fingerprint does not store the biometric invalidation key`() {
-        AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
+        MockKeyStore.reset()
 
         setUpAndClickPinButton(true)
 
