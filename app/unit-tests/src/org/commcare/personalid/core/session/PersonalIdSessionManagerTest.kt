@@ -132,7 +132,7 @@ class PersonalIdSessionManagerTest {
     // The production request has no initial delay. It stays ENQUEUED here only because its network
     // constraint is unmet in the test WorkManager; if it ran and failed, the helper would re-enqueue it under a new ID.
     @Test
-    fun `unlocking schedules the heartbeat once under the moved worker`() {
+    fun `unlocking twice keeps one heartbeat job tagged with its worker`() {
         storeUser()
         PersonalIdSessionManager.getInstance().userUnlockedPersonalId()
         val firstId = activeHeartbeat().id

@@ -28,7 +28,7 @@ class ConnectReleaseTogglesWorkerTest {
     // The production request has no initial delay. It stays ENQUEUED here only because its network
     // constraint is unmet in the test WorkManager; if it ran and failed, the helper would re-enqueue it under a new ID.
     @Test
-    fun `periodic fetch is scheduled once under the moved worker`() {
+    fun `scheduling the periodic fetch twice keeps one job tagged with its worker`() {
         ConnectReleaseTogglesWorker.schedulePeriodicFetch(context)
         val firstId = activeJob().id
 
