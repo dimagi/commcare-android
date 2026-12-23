@@ -40,7 +40,7 @@ import com.google.firebase.analytics.FirebaseAnalytics;
 import com.google.firebase.perf.FirebasePerformance;
 
 import org.commcare.activities.LoginActivity;
-import org.commcare.personalId.PersonalIdUnlocker;
+import org.commcare.personalid.PersonalIdUnlocker;
 import org.commcare.android.database.app.models.UserKeyRecord;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.android.database.global.models.ApplicationRecord;

@@ -73,6 +73,7 @@ class ConnectJobRecordCardMessageTest {
         id: Int,
         maxTotal: Int,
         maxDaily: Int?,
+        displayName: String? = null,
     ): ConnectPaymentUnitRecord =
         ConnectPaymentUnitRecord.fromJson(
             JSONObject(
@@ -86,7 +87,7 @@ class ConnectJobRecordCardMessageTest {
                     "amount": 100
                 }
                 """.trimIndent(),
-            ),
+            ).apply { displayName?.let { put("display_name", it) } },
             ConnectJobRecord(),
         )
 
@@ -152,6 +153,26 @@ class ConnectJobRecordCardMessageTest {
 
         assertEquals(
             context.getString(R.string.connect_progress_warning_max_reached_multi, "Unit 1"),
+            job.getCardMessageText(context, true),
+        )
+    }
+
+    @Test
+    fun `the limit warnings name payment units by their display name, falling back to their name`() {
+        val job = multiPaymentJob()
+        job.paymentUnits =
+            listOf(
+                paymentUnit(id = 1, maxTotal = 1, maxDaily = 50, displayName = "Household visit"),
+                paymentUnit(id = 2, maxTotal = 1, maxDaily = 50),
+            )
+        job.deliveries =
+            listOf(
+                delivery(1, 1, daysFromNow(-2)),
+                delivery(2, 2, daysFromNow(-2)),
+            )
+
+        assertEquals(
+            context.getString(R.string.connect_progress_warning_max_reached_multi, "Household visit, Unit 2"),
             job.getCardMessageText(context, true),
         )
     }

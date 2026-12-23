@@ -83,7 +83,7 @@
                 android:layout_marginTop="@dimen/connect_space_lg"
                 app:contentPrimaryColor="?attr/connectOnSurfaceVariant" />
 
-            <org.commcare.views.connect.ConnectTaskCard
+            <org.commcare.connect.delivery.ConnectTaskCard
                 android:id="@+id/delivery_task_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

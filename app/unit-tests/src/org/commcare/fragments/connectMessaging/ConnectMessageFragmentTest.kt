@@ -28,7 +28,7 @@ import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.connect.network.personalId.PersonalIdApiEndpoints
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalId.PersonalIdUnlocker
+import org.commcare.personalid.PersonalIdUnlocker
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertNull

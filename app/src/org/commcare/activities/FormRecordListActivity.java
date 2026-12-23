@@ -575,6 +575,7 @@ public class FormRecordListActivity extends SessionAwareCommCareActivity<FormRec
             case DOWNLOAD_FORMS_FROM_FILE:
                 String sourceFile = DeveloperPreferences.getLocalFormPayloadFilePath();
                 ArchivedFormRemoteRestore.pullArchivedFormsFromFile(sourceFile, this, platform);
+                return true;
             case MENU_SUBMIT_QUARANTINE_REPORT:
                 generateQuarantineReport();
                 return true;

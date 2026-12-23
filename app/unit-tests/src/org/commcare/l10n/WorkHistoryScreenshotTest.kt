@@ -2,8 +2,8 @@ package org.commcare.l10n
 
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
-import org.commcare.activities.connect.PersonalIdWorkHistoryActivity
 import org.commcare.connect.network.PersonalIdMockApiServer
+import org.commcare.personalid.workhistory.PersonalIdWorkHistoryActivity
 import org.junit.After
 import org.junit.Before
 import org.junit.Test

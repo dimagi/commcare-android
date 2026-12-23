@@ -14,7 +14,8 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <!-- Centred horizontally and inset past the stroke so text wraps inside the arc; bottom anchored to the arc's flat edge so the last line of text
-         sits level with the outer tips of the semi-circle. -->
+         sits level with the outer tips of the semi-circle. SemiCircleProgressBar moves it below the arc, at full width,
+         when the text would reach the arc, and copies these params back when it fits again. -->
     <LinearLayout
         android:id="@+id/semi_circle_text_container"
         android:layout_width="0dp"
@@ -31,6 +32,7 @@
             android:id="@+id/semi_circle_value_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
             android:textSize="@dimen/semi_circle_progress_value_text_size"
             tools:text="25 of 40" />
 

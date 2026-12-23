@@ -801,10 +801,16 @@
         <item quantity="one">Moduli za kujifunza</item>
         <item quantity="other">Moduli za kujifunza</item>
     </plurals>
-    <plurals name="connect_opportunity_estimated_hours">
-        <item quantity="one">Muda unaokadiriwa: saa %d</item>
-        <item quantity="other">Muda unaokadiriwa: saa %d</item>
+    <string name="connect_opportunity_estimated_time">Muda unaokadiriwa: %s</string>
+    <plurals name="connect_learn_duration_hours">
+        <item quantity="one">saa %d</item>
+        <item quantity="other">saa %d</item>
     </plurals>
+    <plurals name="connect_learn_duration_minutes">
+        <item quantity="one">dakika %d</item>
+        <item quantity="other">dakika %d</item>
+    </plurals>
+    <string name="connect_learn_duration_hours_minutes">%1$s na %2$s</string>
     <string name="connect_opportunity_delivery_section_title">Utoaji</string>
     <string name="connect_opportunity_delivery_section_subtitle">Kamilisha ziara na uwasilishe fomu ili kupokea malipo</string>
     <string name="connect_opportunity_max_visits_label">Jumla ya ziara</string>

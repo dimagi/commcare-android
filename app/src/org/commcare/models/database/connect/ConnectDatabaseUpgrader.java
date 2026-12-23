@@ -25,6 +25,7 @@ import org.commcare.android.database.connect.models.ConnectJobRecordV7;
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecord;
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecordV21;
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecordV28;
+import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecordV32;
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecord;
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecordV3;
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecordV8;
@@ -36,6 +37,7 @@ import org.commcare.android.database.connect.models.ConnectMessagingMessageRecor
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecordV29;
 import org.commcare.android.database.connect.models.ConnectPaymentUnitRecord;
 import org.commcare.android.database.connect.models.ConnectPaymentUnitRecordV21;
+import org.commcare.android.database.connect.models.ConnectPaymentUnitRecordV31;
 import org.commcare.android.database.connect.models.ConnectReleaseToggleRecord;
 import org.commcare.android.database.connect.models.ConnectTaskRecord;
 import org.commcare.android.database.connect.models.ConnectUserRecord;
@@ -214,6 +216,16 @@ public class ConnectDatabaseUpgrader {
         if (oldVersion == 30) {
             upgradeThirtyThirtyOne(db);
             oldVersion = 31;
+        }
+
+        if (oldVersion == 31) {
+            upgradeThirtyOneThirtyTwo(db);
+            oldVersion = 32;
+        }
+
+        if (oldVersion == 32) {
+            upgradeThirtyTwoThirtyThree(db);
+            oldVersion = 33;
         }
     }
 
@@ -461,7 +473,7 @@ public class ConnectDatabaseUpgrader {
     }
 
     private void upgradeSixSeven(IDatabase db) {
-        addTableForNewModel(db, ConnectPaymentUnitRecord.STORAGE_KEY, new ConnectPaymentUnitRecord());
+        addTableForNewModel(db, ConnectPaymentUnitRecordV21.STORAGE_KEY, new ConnectPaymentUnitRecordV21());
     }
 
     private void upgradeSevenEight(IDatabase db) {
@@ -964,13 +976,13 @@ public class ConnectDatabaseUpgrader {
                 new ConcreteAndroidDbHelper(c, db));
 
         SqlStorage<Persistable> newStorage = new SqlStorage<>(
-                ConnectPaymentUnitRecord.STORAGE_KEY,
-                ConnectPaymentUnitRecord.class,
+                ConnectPaymentUnitRecordV31.STORAGE_KEY,
+                ConnectPaymentUnitRecordV31.class,
                 new ConcreteAndroidDbHelper(c, db));
 
         for (Persistable r : oldStorage) {
             ConnectPaymentUnitRecordV21 oldRecord = (ConnectPaymentUnitRecordV21)r;
-            ConnectPaymentUnitRecord newRecord = ConnectPaymentUnitRecord.fromV21(oldRecord);
+            ConnectPaymentUnitRecordV31 newRecord = ConnectPaymentUnitRecordV31.fromV21(oldRecord);
             newRecord.setID(oldRecord.getID());
             newStorage.write(newRecord);
         }
@@ -1182,14 +1194,14 @@ public class ConnectDatabaseUpgrader {
                     ConnectLearnModuleSummaryRecordV28.class,
                     new ConcreteAndroidDbHelper(c, db));
 
-            SqlStorage<ConnectLearnModuleSummaryRecord> newStorage = new SqlStorage<>(
-                    ConnectLearnModuleSummaryRecord.STORAGE_KEY,
-                    ConnectLearnModuleSummaryRecord.class,
+            SqlStorage<ConnectLearnModuleSummaryRecordV32> newStorage = new SqlStorage<>(
+                    ConnectLearnModuleSummaryRecordV32.STORAGE_KEY,
+                    ConnectLearnModuleSummaryRecordV32.class,
                     new ConcreteAndroidDbHelper(c, db));
 
             for (ConnectLearnModuleSummaryRecordV28 oldRecord : oldStorage) {
-                ConnectLearnModuleSummaryRecord newRecord =
-                        ConnectLearnModuleSummaryRecord.fromV28(oldRecord);
+                ConnectLearnModuleSummaryRecordV32 newRecord =
+                        ConnectLearnModuleSummaryRecordV32.Companion.fromV28(oldRecord);
                 newRecord.setID(oldRecord.getID());
                 newStorage.write(newRecord);
             }
@@ -1243,6 +1255,59 @@ public class ConnectDatabaseUpgrader {
 
             for (ConnectUserRecordV30 oldRecord : oldStorage) {
                 ConnectUserRecord newRecord = ConnectUserRecord.fromV30(oldRecord);
+                newRecord.setID(oldRecord.getID());
+                newStorage.write(newRecord);
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private void upgradeThirtyOneThirtyTwo(IDatabase db) {
+        db.beginTransaction();
+        try {
+            db.execSQL(DbUtil.addColumnToTable(
+                    ConnectPaymentUnitRecord.STORAGE_KEY,
+                    ConnectPaymentUnitRecord.META_DISPLAY_NAME,
+                    "TEXT"));
+
+            SqlStorage<ConnectPaymentUnitRecordV31> oldStorage = new SqlStorage<>(
+                    ConnectPaymentUnitRecordV31.STORAGE_KEY,
+                    ConnectPaymentUnitRecordV31.class,
+                    new ConcreteAndroidDbHelper(c, db));
+
+            SqlStorage<ConnectPaymentUnitRecord> newStorage = new SqlStorage<>(
+                    ConnectPaymentUnitRecord.STORAGE_KEY,
+                    ConnectPaymentUnitRecord.class,
+                    new ConcreteAndroidDbHelper(c, db));
+
+            for (ConnectPaymentUnitRecordV31 oldRecord : oldStorage) {
+                ConnectPaymentUnitRecord newRecord = ConnectPaymentUnitRecord.fromV31(oldRecord);
+                newRecord.setID(oldRecord.getID());
+                newStorage.write(newRecord);
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private void upgradeThirtyTwoThirtyThree(IDatabase db) {
+        db.beginTransaction();
+        try {
+            SqlStorage<ConnectLearnModuleSummaryRecordV32> oldStorage = new SqlStorage<>(
+                    ConnectLearnModuleSummaryRecordV32.STORAGE_KEY,
+                    ConnectLearnModuleSummaryRecordV32.class,
+                    new ConcreteAndroidDbHelper(c, db));
+
+            SqlStorage<ConnectLearnModuleSummaryRecord> newStorage = new SqlStorage<>(
+                    ConnectLearnModuleSummaryRecord.STORAGE_KEY,
+                    ConnectLearnModuleSummaryRecord.class,
+                    new ConcreteAndroidDbHelper(c, db));
+
+            for (ConnectLearnModuleSummaryRecordV32 oldRecord : oldStorage) {
+                ConnectLearnModuleSummaryRecord newRecord = ConnectLearnModuleSummaryRecord.fromV32(oldRecord);
                 newRecord.setID(oldRecord.getID());
                 newStorage.write(newRecord);
             }
