@@ -4,5 +4,5 @@ import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiEr
 
 data class PNApiResponseStatus(
     val success: Boolean,
-    val retry: Boolean
+    val retry: Boolean,
 )
