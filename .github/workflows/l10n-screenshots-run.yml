@@ -24,7 +24,7 @@ on:
         type: string
         required: false
       commcare_core_ref:
-        description: 'commcare-core ref (blank: the same-named branch, or for a release tag the newest core tag of that series up to it, else master)'
+        description: 'commcare-core ref (blank: the same-named branch if it exists; for a release tag such as commcare_2.66.1, the same or nearest earlier 2.66 core tag; otherwise master)'
         type: string
         required: false
     outputs:

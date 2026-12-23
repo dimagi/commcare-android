@@ -15,7 +15,7 @@ on:
         required: true
         default: 'w320dp-h534dp-hdpi,w360dp-h640dp-xhdpi,w360dp-h800dp-xhdpi,w411dp-h891dp-xxhdpi'
       commcare_core_ref:
-        description: 'commcare-core ref (blank: the same-named branch, or for a release tag the newest core tag of that series up to it, else master)'
+        description: 'commcare-core ref (blank: picked to match the commcare-android ref)'
         required: false
 jobs:
   screenshots:
