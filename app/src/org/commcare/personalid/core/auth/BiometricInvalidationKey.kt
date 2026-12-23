@@ -17,10 +17,10 @@ internal const val BIOMETRIC_INVALIDATION_KEY = "biometric-invalidation-key"
  */
 object BiometricInvalidationKey {
     /** Generates the key if a fingerprint is configured and there is no readable key yet. */
-    fun store(
+    fun generateIfNeeded(
         context: Context,
         biometricManager: BiometricManager,
-    ) = logFailure("Failed to store the biometric invalidation key") {
+    ) = logAndIgnoreFailure("Failed to store the biometric invalidation key") {
         if (AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY) && !isReadable()) {
             delete()
         }
@@ -32,7 +32,7 @@ object BiometricInvalidationKey {
         context: Context,
         biometricManager: BiometricManager,
     ) {
-        logFailure("Failed to check the biometric invalidation key") {
+        logAndIgnoreFailure("Failed to check the biometric invalidation key") {
             if (!AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY)) return
 
             val isUsable = isReadable() && getProvider(context).isKeyValid
@@ -56,7 +56,7 @@ object BiometricInvalidationKey {
 
     /** The keystore can remove an unreadable key and still throw, so a failure here doesn't stop its replacement. */
     private fun delete() =
-        logFailure("Failed to delete the biometric invalidation key") {
+        logAndIgnoreFailure("Failed to delete the biometric invalidation key") {
             AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
         }
 
@@ -71,7 +71,7 @@ object BiometricInvalidationKey {
 
     private fun getProvider(context: Context) = EncryptionKeyProvider(context, true, BIOMETRIC_INVALIDATION_KEY)
 
-    private inline fun logFailure(
+    private inline fun logAndIgnoreFailure(
         message: String,
         action: () -> Unit,
     ) {

@@ -72,7 +72,7 @@ class BiometricInvalidationKeyTest {
 
     @Test
     fun `a valid key is kept and not reported on unlock`() {
-        BiometricInvalidationKey.store(context, biometricManager)
+        BiometricInvalidationKey.generateIfNeeded(context, biometricManager)
         val key = readKey()
 
         BiometricInvalidationKey.replaceIfInvalidated(context, biometricManager)
@@ -104,27 +104,27 @@ class BiometricInvalidationKeyTest {
     }
 
     @Test
-    fun `store replaces an unreadable key without reporting it`() {
+    fun `generateIfNeeded replaces an unreadable key without reporting it`() {
         storeUnreadableKey()
 
-        BiometricInvalidationKey.store(context, biometricManager)
+        BiometricInvalidationKey.generateIfNeeded(context, biometricManager)
 
         assertNotNull(readKey())
         verifyInvalidationsReported(0)
     }
 
     @Test
-    fun `store keeps a readable key`() {
-        BiometricInvalidationKey.store(context, biometricManager)
+    fun `generateIfNeeded keeps a readable key`() {
+        BiometricInvalidationKey.generateIfNeeded(context, biometricManager)
         val key = readKey()
 
-        BiometricInvalidationKey.store(context, biometricManager)
+        BiometricInvalidationKey.generateIfNeeded(context, biometricManager)
 
         assertSame(key, readKey())
     }
 
     private fun storeUnreadableKey() {
-        BiometricInvalidationKey.store(context, biometricManager)
+        BiometricInvalidationKey.generateIfNeeded(context, biometricManager)
         MockKeyStore.makeUnreadable(BIOMETRIC_INVALIDATION_KEY)
     }
 

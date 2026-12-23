@@ -324,7 +324,7 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
     private fun continueAfterAuthentication() {
         if (!BiometricsHelper.isAnyBiometricConfigured(requireContext(), biometricManager)) return
 
-        BiometricInvalidationKey.store(requireContext(), biometricManager)
+        BiometricInvalidationKey.generateIfNeeded(requireContext(), biometricManager)
         if (personalIdSessionDataViewModel.personalIdSessionData.demoUser) {
             view?.let {
                 showSnackBarWithOk(it, getString(R.string.connect_verify_skip_phone_number)) {
