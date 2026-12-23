@@ -1,4 +1,4 @@
-package org.commcare.personalid.core.utils
+package org.commcare.personalid.signup
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.every

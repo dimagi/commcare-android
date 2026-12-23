@@ -28,7 +28,7 @@ import org.commcare.home.SyncDelegate;
 import org.commcare.interfaces.CommCareActivityUIController;
 import org.commcare.interfaces.WithUIController;
 import org.commcare.navdrawer.BaseDrawerController;
-import org.commcare.personalid.core.utils.EmailOfferHelper;
+import org.commcare.personalid.signup.EmailOfferHelper;
 import org.commcare.suite.model.Endpoint;
 import org.commcare.tasks.DataPullTask;
 import org.commcare.utils.AppLogoutHelper;
