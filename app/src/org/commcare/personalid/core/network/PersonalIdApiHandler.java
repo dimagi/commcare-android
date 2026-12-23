@@ -15,7 +15,6 @@ import org.commcare.personalid.core.model.PersonalIdSessionData;
 import org.commcare.personalid.core.network.base.BaseApiCallback;
 import org.commcare.personalid.core.network.base.BaseApiHandler;
 import org.commcare.personalid.core.network.base.BaseApiResponseParser;
-import org.commcare.personalid.core.network.base.BaseConnectView;
 import org.commcare.personalid.core.network.base.IApiCallback;
 import org.commcare.personalid.core.network.base.IncorrectOtpException;
 import org.commcare.personalid.core.network.base.NetworkUtils;
@@ -34,6 +33,7 @@ import org.commcare.personalid.core.network.parser.RetrieveHqTokenResponseParser
 import org.commcare.personalid.core.network.parser.RetrieveNotificationsResponseParser;
 import org.commcare.personalid.core.network.parser.RetrieveWorkHistoryResponseParser;
 import org.commcare.personalid.core.network.parser.StartConfigurationResponseParser;
+import org.commcare.personalid.core.ui.BaseConnectView;
 import org.commcare.util.LogTypes;
 import org.javarosa.core.io.StreamsUtil;
 import org.javarosa.core.services.Logger;
