@@ -27,6 +27,7 @@ import org.commcare.connect.opportunity.ConnectOpportunityHomeFragment
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.dalvik.R
 import org.commcare.personalid.PersonalIdUnlocker
+import org.commcare.personalid.messaging.ConnectMessagingActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

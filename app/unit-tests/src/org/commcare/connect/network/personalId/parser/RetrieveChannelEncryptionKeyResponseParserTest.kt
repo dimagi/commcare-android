@@ -5,7 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
-import org.commcare.connect.database.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -23,14 +23,12 @@ import okhttp3.mockwebserver.RecordedRequest
 import org.commcare.AppUtils
 import org.commcare.CommCareTestApplication
 import org.commcare.activities.connect.ConnectActivity
-import org.commcare.activities.connect.ConnectMessagingActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectTaskRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.connect.ConnectAppUtils
 import org.commcare.connect.ConnectJobTestData
-import org.commcare.connect.MessageManager
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectJobUtils
@@ -41,6 +39,8 @@ import org.commcare.connect.repository.ConnectRepository
 import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.dalvik.R
 import org.commcare.personalid.PersonalIdUnlocker
+import org.commcare.personalid.messaging.ConnectMessagingActivity
+import org.commcare.personalid.messaging.MessageManager
 import org.commcare.views.connect.ConnectCtaBar
 import org.commcare.views.dialogs.CustomProgressDialog
 import org.json.JSONObject

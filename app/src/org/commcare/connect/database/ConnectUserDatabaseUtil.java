@@ -3,10 +3,11 @@ package org.commcare.connect.database;
 import org.commcare.CommCareApplication;
 import org.commcare.android.database.connect.models.ConnectUserRecord;
 import org.commcare.android.database.global.models.ConnectKeyRecord;
-import org.commcare.connect.messaging.ConnectMessagingAttachmentDownloadScheduler;
-import org.commcare.fragments.connectMessaging.ConnectMessageCardSandbox;
 import org.commcare.models.database.connect.DatabaseConnectOpenHelper;
-import org.commcare.preferences.ConnectMessagingPreferences;
+import org.commcare.personalid.messaging.ConnectMessageCardSandbox;
+import org.commcare.personalid.messaging.ConnectMessagingAttachmentDownloadScheduler;
+import org.commcare.personalid.messaging.ConnectMessagingAttachmentFileStore;
+import org.commcare.personalid.messaging.ConnectMessagingPreferences;
 
 public class ConnectUserDatabaseUtil {
 

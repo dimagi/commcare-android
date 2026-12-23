@@ -5,7 +5,6 @@ import android.content.Intent
 import org.commcare.activities.CommCareActivity
 import org.commcare.activities.PushNotificationActivity
 import org.commcare.activities.connect.ConnectActivity
-import org.commcare.activities.connect.ConnectMessagingActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.ConnectConstants.CCC_DEST_OPPORTUNITY_LIST
 import org.commcare.connect.ConnectConstants.CCC_GENERIC_OPPORTUNITY
@@ -17,6 +16,7 @@ import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.personalid.PersonalIdUnlocker
 import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.personalid.UnlockPolicy
+import org.commcare.personalid.messaging.ConnectMessagingActivity
 import org.commcare.personalid.profile.PersonalIdProfileActivity
 import org.commcare.personalid.signup.PersonalIdActivity
 import org.commcare.personalid.workhistory.PersonalIdWorkHistoryActivity

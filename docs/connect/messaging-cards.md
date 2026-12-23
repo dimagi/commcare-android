@@ -4,7 +4,7 @@ A message with `format: "card-html"` is a small web package: its attachments, wi
 the entry point. The chat shows it inline in a sandboxed WebView that responds to taps. Senders'
 contract: connect-id `docs/messaging/`. Attachments in general: [messaging-media.md](messaging-media.md).
 
-Code: `fragments/connectMessaging/ConnectMessageCard*.kt`, `ConnectMessageAttachmentOpenPolicy.kt`,
+Code: `personalid/messaging/ConnectMessageCard*.kt`, `ConnectMessageAttachmentOpenPolicy.kt`,
 the card branches of `ConnectMessageAdapter` and `ConnectMessageAttachmentsBinder`, the logout
 call in `ConnectUserDatabaseUtil.forgetUser` and the startup call in `CommCareApplication.onCreate`.
 

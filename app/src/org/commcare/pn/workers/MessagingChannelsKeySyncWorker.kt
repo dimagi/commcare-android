@@ -5,9 +5,9 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import org.commcare.CommCareApplication
 import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.MessageManager
 import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.messaging.MessageManager
 import org.commcare.pn.workermanager.NotificationsSyncWorkerManager.Companion.schedulePushNotificationRetrievalWith
 
 class MessagingChannelsKeySyncWorker(

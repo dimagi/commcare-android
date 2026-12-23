@@ -3,7 +3,6 @@ package org.commcare.pn.helper
 import android.content.Context
 import android.content.Intent
 import org.commcare.activities.connect.ConnectActivity
-import org.commcare.activities.connect.ConnectMessagingActivity
 import org.commcare.connect.ConnectConstants.OPENED_FROM_NOTIFICATION_OR_INVITE
 import org.commcare.connect.ConnectConstants.OPPORTUNITY_UUID
 import org.commcare.connect.ConnectNavHelper
@@ -11,6 +10,7 @@ import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.opportunity.ConnectOpportunityHomeState
 import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.messaging.ConnectMessagingActivity
 import org.commcare.startup.LandingScreen
 import org.commcare.startup.LandingStateProvider
 
