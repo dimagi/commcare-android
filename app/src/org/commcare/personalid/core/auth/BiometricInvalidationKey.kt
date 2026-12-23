@@ -13,7 +13,8 @@ internal const val BIOMETRIC_INVALIDATION_KEY = "biometric-invalidation-key"
 
 /**
  * Keystore key that Android invalidates when the enrolled fingerprints change, kept only to report
- * those changes. Its failures are logged, never thrown, so they can't block sign-up or unlock.
+ * those changes and the key becoming unreadable. Its failures are logged, never thrown, so they
+ * can't block sign-up or unlock.
  */
 object BiometricInvalidationKey {
     /** Generates the key if a fingerprint is configured and there is no readable key yet. */
@@ -27,7 +28,10 @@ object BiometricInvalidationKey {
         generateIfFingerprintConfigured(context, biometricManager)
     }
 
-    /** Reports and replaces the key if it was invalidated or can no longer be read. */
+    /**
+     * Reports and deletes the key if it was invalidated or can no longer be read. It is regenerated
+     * only if a fingerprint is configured; otherwise reporting stops until sign-up runs again.
+     */
     fun replaceIfInvalidated(
         context: Context,
         biometricManager: BiometricManager,
