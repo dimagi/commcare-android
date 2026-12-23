@@ -5,7 +5,7 @@ import java.io.IOException
 import java.io.InputStream
 
 /**
- * This is base interface for all response parsers for connect.
+ * Base interface for PersonalID and Connect API response parsers.
  */
 interface BaseApiResponseParser<T> {
     @Throws(IOException::class, JSONException::class)
