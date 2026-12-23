@@ -1,4 +1,4 @@
-package org.commcare.connect;
+package org.commcare.connect.core.utils;
 
 /**
  * Constants used for ConnectID, i.e. when passing params to activities

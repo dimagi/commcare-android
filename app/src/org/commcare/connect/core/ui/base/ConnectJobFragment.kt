@@ -1,10 +1,9 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.core.ui.base
 
 import android.os.Bundle
 import androidx.viewbinding.ViewBinding
-import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.fragments.base.BaseConnectFragment
+import org.commcare.connect.core.ui.ConnectActivity
 
 abstract class ConnectJobFragment<T : ViewBinding> : BaseConnectFragment<T>() {
     protected lateinit var job: ConnectJobRecord

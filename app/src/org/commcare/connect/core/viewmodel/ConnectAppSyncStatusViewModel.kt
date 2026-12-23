@@ -1,4 +1,4 @@
-package org.commcare.connect.viewmodel
+package org.commcare.connect.core.viewmodel
 
 import androidx.annotation.VisibleForTesting
 import androidx.fragment.app.FragmentActivity

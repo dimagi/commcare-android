@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.core.launch
 
 import android.app.Activity
 import androidx.annotation.StringRes
@@ -6,7 +6,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
-import org.commcare.activities.connect.ConnectActivity
+import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.login.LoginPhase

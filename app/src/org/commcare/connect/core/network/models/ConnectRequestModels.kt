@@ -1,4 +1,4 @@
-package org.commcare.connect.network.connect.models
+package org.commcare.connect.core.network.models
 
 import com.google.gson.annotations.SerializedName
 

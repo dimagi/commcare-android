@@ -8,7 +8,7 @@ import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.database.ConnectTaskUtils
+import org.commcare.connect.core.db.ConnectTaskUtils
 import org.commcare.dalvik.R
 import org.json.JSONObject
 import org.junit.After

@@ -1,4 +1,4 @@
-package org.commcare.activities.connect;
+package org.commcare.connect.core.ui;
 
 import android.content.Context;
 import android.content.Intent;
@@ -28,17 +28,15 @@ import org.commcare.activities.NavigationHostCommCareActivity;
 import org.commcare.android.database.connect.models.ConnectAppRecord;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.android.database.user.models.FormRecord;
-import org.commcare.connect.ConnectConstants;
-import org.commcare.connect.ConnectDialogCoordinator;
-import org.commcare.connect.ConnectNavHelper;
-import org.commcare.connect.ConnectSyncBannerHost;
-import org.commcare.connect.ConnectSyncFeedback;
 import org.commcare.connect.PersonalIdSessionManager;
-import org.commcare.connect.database.ConnectJobUtils;
+import org.commcare.connect.core.db.ConnectJobUtils;
+import org.commcare.connect.core.navigation.ConnectNavHelper;
+import org.commcare.connect.core.navigation.ConnectSyncBannerHost;
+import org.commcare.connect.core.utils.ConnectConstants;
+import org.commcare.connect.core.viewmodel.AppSyncStatus;
+import org.commcare.connect.core.viewmodel.ConnectAppSyncStatusViewModel;
 import org.commcare.connect.opportunity.ConnectOpportunityHomeFragment;
 import org.commcare.connect.opportunity.OpportunityHomeAppActionsMenu;
-import org.commcare.connect.viewmodel.AppSyncStatus;
-import org.commcare.connect.viewmodel.ConnectAppSyncStatusViewModel;
 import org.commcare.dalvik.R;
 import org.commcare.fragments.RefreshableFragment;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
@@ -56,8 +54,6 @@ import org.commcare.personalid.notifications.NotificationBroadcastHelper;
 import org.commcare.personalid.notifications.NotificationRecordDatabaseHelper;
 import org.commcare.tasks.DataPullTask;
 import org.commcare.views.UserfacingErrorHandling;
-import org.commcare.views.connect.ConnectSyncProgressDialog;
-import org.commcare.views.connect.ConnectSyncResultDialog;
 import org.commcare.views.dialogs.CustomProgressDialog;
 import org.javarosa.core.services.Logger;
 import org.javarosa.xpath.XPathException;
@@ -69,11 +65,11 @@ import javax.annotation.Nullable;
 
 import kotlin.Unit;
 
-import static org.commcare.connect.ConnectConstants.GO_TO_JOB_STATUS;
-import static org.commcare.connect.ConnectConstants.NOTIFICATION_ID;
-import static org.commcare.connect.ConnectConstants.OPPORTUNITY_UUID;
-import static org.commcare.connect.ConnectConstants.PAYMENT_UUID;
-import static org.commcare.connect.ConnectConstants.REDIRECT_ACTION;
+import static org.commcare.connect.core.utils.ConnectConstants.GO_TO_JOB_STATUS;
+import static org.commcare.connect.core.utils.ConnectConstants.NOTIFICATION_ID;
+import static org.commcare.connect.core.utils.ConnectConstants.OPPORTUNITY_UUID;
+import static org.commcare.connect.core.utils.ConnectConstants.PAYMENT_UUID;
+import static org.commcare.connect.core.utils.ConnectConstants.REDIRECT_ACTION;
 import static org.commcare.utils.FirebaseMessagingUtil.getNotificationActionFromIntent;
 import static org.commcare.utils.NotificationUtil.getNotificationIcon;
 

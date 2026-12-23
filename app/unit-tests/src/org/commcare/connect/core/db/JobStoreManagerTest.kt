@@ -1,10 +1,10 @@
-package org.commcare.connect.database
+package org.commcare.connect.core.db
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.util.ConnectTestUtils
-import org.commcare.connect.ConnectJobTestData
+import org.commcare.connect.database.ConnectDatabaseHelper
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before

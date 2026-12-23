@@ -1,11 +1,11 @@
-package org.commcare.views.connect
+package org.commcare.connect.core.views
 
 import android.content.Context
 import android.text.format.DateUtils
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.viewmodel.AppSyncStatus
+import org.commcare.connect.core.viewmodel.AppSyncStatus
 import org.commcare.dalvik.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

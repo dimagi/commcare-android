@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.core.ui
 
 import org.commcare.activities.CommCareActivity
 import org.commcare.personalid.PersonalIdBackupCodeReminderHelper

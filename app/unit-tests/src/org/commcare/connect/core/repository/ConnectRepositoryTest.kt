@@ -1,4 +1,4 @@
-package org.commcare.connect.repository
+package org.commcare.connect.core.repository
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.Runs
@@ -16,13 +16,13 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobPaymentRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.connect.ConnectConstants
-import org.commcare.connect.database.ConnectJobUtils
+import org.commcare.connect.core.db.ConnectJobUtils
+import org.commcare.connect.core.network.ConnectNetworkClient
+import org.commcare.connect.core.network.models.ConnectPaymentConfirmationModel
+import org.commcare.connect.core.network.models.DeliveryAppProgressResponseModel
+import org.commcare.connect.core.network.models.LearningAppProgressResponseModel
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.connect.ConnectNetworkClient
-import org.commcare.connect.network.connect.models.ConnectPaymentConfirmationModel
-import org.commcare.connect.network.connect.models.DeliveryAppProgressResponseModel
-import org.commcare.connect.network.connect.models.LearningAppProgressResponseModel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

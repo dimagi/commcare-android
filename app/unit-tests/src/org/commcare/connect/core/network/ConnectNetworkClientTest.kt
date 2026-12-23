@@ -1,4 +1,4 @@
-package org.commcare.connect.network.connect
+package org.commcare.connect.core.network
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.coEvery
@@ -15,12 +15,11 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobPaymentRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
+import org.commcare.connect.core.network.models.ConfirmPaymentsRequest
+import org.commcare.connect.core.network.models.ConnectPaymentConfirmationModel
+import org.commcare.connect.core.network.models.PaymentConfirmationBody
 import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
 import org.commcare.connect.network.base.ConnectApiException
-import org.commcare.connect.network.connect.ConnectApiService
-import org.commcare.connect.network.connect.models.ConfirmPaymentsRequest
-import org.commcare.connect.network.connect.models.ConnectPaymentConfirmationModel
-import org.commcare.connect.network.connect.models.PaymentConfirmationBody
 import org.commcare.connect.network.personalId.ConnectSsoSyncHelper
 import org.junit.After
 import org.junit.Assert.assertEquals

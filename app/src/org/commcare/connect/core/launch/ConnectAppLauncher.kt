@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.core.launch
 
 import android.content.Context
 import androidx.lifecycle.LifecycleOwner

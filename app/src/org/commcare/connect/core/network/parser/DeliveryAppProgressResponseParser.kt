@@ -1,11 +1,11 @@
-package org.commcare.connect.network.connect.parser
+package org.commcare.connect.core.network.parser
 
 import org.commcare.android.database.connect.models.ConnectJobDeliveryRecord
 import org.commcare.android.database.connect.models.ConnectJobPaymentRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectTaskRecord
+import org.commcare.connect.core.network.models.DeliveryAppProgressResponseModel
 import org.commcare.connect.network.base.BaseApiResponseParser
-import org.commcare.connect.network.connect.models.DeliveryAppProgressResponseModel
 import org.javarosa.core.io.StreamsUtil
 import org.javarosa.core.model.utils.DateUtils
 import org.json.JSONException

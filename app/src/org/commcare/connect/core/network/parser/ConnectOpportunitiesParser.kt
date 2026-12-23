@@ -1,8 +1,8 @@
-package org.commcare.connect.network.connect.parser
+package org.commcare.connect.core.network.parser
 
 import org.commcare.CommCareApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.database.ConnectJobUtils
+import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.network.base.BaseApiResponseParser
 import org.commcare.connect.workers.ConnectReleaseTogglesWorker
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil

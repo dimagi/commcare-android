@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.core.launch
 
 import org.commcare.dalvik.R
 import org.commcare.login.LoginPhase

@@ -1,9 +1,9 @@
-package org.commcare.connect.database
+package org.commcare.connect.core.db
 
 import io.mockk.every
 import io.mockk.mockk
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.ConnectConstants
+import org.commcare.connect.core.utils.ConnectConstants
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

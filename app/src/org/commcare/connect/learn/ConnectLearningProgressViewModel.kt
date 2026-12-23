@@ -7,10 +7,10 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import kotlinx.coroutines.Job
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.repository.ConnectRepository
-import org.commcare.connect.repository.DataState
-import org.commcare.connect.repository.RefreshPolicy
-import org.commcare.connect.viewmodel.collectInto
+import org.commcare.connect.core.repository.ConnectRepository
+import org.commcare.connect.core.repository.DataState
+import org.commcare.connect.core.repository.RefreshPolicy
+import org.commcare.connect.core.viewmodel.collectInto
 
 class ConnectLearningProgressViewModel(
     application: Application,

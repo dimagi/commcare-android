@@ -1,11 +1,11 @@
-package org.commcare.connect
+package org.commcare.connect.core.ui
 
 import android.content.Context
 import android.os.Bundle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.ConnectSyncFeedback.Outcome
+import org.commcare.connect.core.ui.ConnectSyncFeedback.Outcome
 import org.commcare.dalvik.R
 import org.commcare.home.FormSendProgress
 import org.commcare.home.SyncStepResult

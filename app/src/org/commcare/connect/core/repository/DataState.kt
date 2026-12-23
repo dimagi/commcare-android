@@ -1,4 +1,4 @@
-package org.commcare.connect.repository
+package org.commcare.connect.core.repository
 
 import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
 import org.commcare.connect.network.base.ConnectApiException

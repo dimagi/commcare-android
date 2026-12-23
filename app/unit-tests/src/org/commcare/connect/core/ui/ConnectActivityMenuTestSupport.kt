@@ -1,8 +1,7 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.core.ui
 
 import android.view.Window
 import androidx.appcompat.view.menu.MenuBuilder
-import org.commcare.activities.connect.ConnectActivity
 import org.commcare.dalvik.R
 
 fun ConnectActivity.isSyncMenuItemVisible(): Boolean {

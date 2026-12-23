@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.core.launch
 
 import io.mockk.mockk
 import io.mockk.verify

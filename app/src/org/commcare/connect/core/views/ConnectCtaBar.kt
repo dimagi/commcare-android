@@ -1,10 +1,10 @@
-package org.commcare.views.connect
+package org.commcare.connect.core.views
 
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.LinearLayout
-import org.commcare.connect.viewmodel.AppInstallState
+import org.commcare.connect.core.viewmodel.AppInstallState
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ViewConnectCtaBarBinding
 import org.commcare.views.extensions.bindOptional

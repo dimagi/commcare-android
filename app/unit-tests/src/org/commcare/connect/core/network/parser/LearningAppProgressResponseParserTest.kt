@@ -1,9 +1,9 @@
-package org.commcare.connect.network.connect.parser
+package org.commcare.connect.core.network.parser
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.network.connect.models.LearningAppProgressResponseModel
+import org.commcare.connect.core.network.models.LearningAppProgressResponseModel
 import org.javarosa.core.model.utils.DateUtils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

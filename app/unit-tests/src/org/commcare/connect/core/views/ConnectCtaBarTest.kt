@@ -1,4 +1,4 @@
-package org.commcare.views.connect
+package org.commcare.connect.core.views
 
 import android.content.Context
 import android.view.ContextThemeWrapper

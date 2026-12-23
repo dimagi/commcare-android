@@ -1,4 +1,4 @@
-package org.commcare.connect.viewmodel
+package org.commcare.connect.core.viewmodel
 
 import android.app.Application
 import androidx.fragment.app.FragmentActivity
@@ -13,7 +13,7 @@ import kotlinx.coroutines.withContext
 import org.commcare.AppUtils
 import org.commcare.CommCareApp
 import org.commcare.CommCareApplication
-import org.commcare.connect.ConnectAppUtils
+import org.commcare.connect.core.utils.ConnectAppUtils
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
 import org.commcare.resources.model.InvalidResourceException

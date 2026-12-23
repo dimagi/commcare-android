@@ -1,10 +1,10 @@
-package org.commcare.connect.network.connect.models
+package org.commcare.connect.core.network.models
 
 import android.content.Context
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectTaskRecord
-import org.commcare.connect.database.ConnectJobUtils
-import org.commcare.connect.database.ConnectTaskUtils
+import org.commcare.connect.core.db.ConnectJobUtils
+import org.commcare.connect.core.db.ConnectTaskUtils
 import java.util.Date
 
 /** The job fields are null when the response left them out. */

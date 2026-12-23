@@ -1,4 +1,4 @@
-package org.commcare.activities.connect
+package org.commcare.connect.core.ui
 
 import android.os.Build
 import android.widget.ImageButton
@@ -20,11 +20,11 @@ import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.util.ActivityAssertions.assertStarted
 import org.commcare.android.util.ActivityAssertions.assertStartedNothing
 import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.ConnectConstants
+import org.commcare.connect.core.db.ConnectJobUtils
+import org.commcare.connect.core.repository.ConnectRepository
 import org.commcare.connect.core.ui.base.BaseConnectJobIntroTest
-import org.commcare.connect.database.ConnectJobUtils
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.connect.opportunity.ConnectOpportunityHomeFragment
-import org.commcare.connect.repository.ConnectRepository
 import org.commcare.dalvik.R
 import org.commcare.personalid.PersonalIdUnlocker
 import org.commcare.personalid.messaging.ConnectMessagingActivity

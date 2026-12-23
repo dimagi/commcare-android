@@ -77,7 +77,7 @@
                     tools:text="01/31/27" />
             </LinearLayout>
 
-            <org.commcare.views.connect.ConnectProgressCard
+            <org.commcare.connect.core.views.ConnectProgressCard
                 android:id="@+id/learn_progress_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -85,7 +85,7 @@
                 android:layout_marginTop="@dimen/standard_title_margin_bottom"
                 tools:linearProgressLabel="@string/connect_learn_modules_completed_label" />
 
-            <org.commcare.views.connect.ConnectSyncStatusCard
+            <org.commcare.connect.core.views.ConnectSyncStatusCard
                 android:id="@+id/learn_progress_sync_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -150,7 +150,7 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <org.commcare.views.connect.ConnectCtaBar
+    <org.commcare.connect.core.views.ConnectCtaBar
         android:id="@+id/learn_progress_cta_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

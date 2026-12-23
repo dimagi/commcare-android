@@ -1,10 +1,10 @@
-package org.commcare.connect.network.connect.models
+package org.commcare.connect.core.network.models
 
 import android.content.Context
 import org.commcare.android.database.connect.models.ConnectJobAssessmentRecord
 import org.commcare.android.database.connect.models.ConnectJobLearningRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.database.ConnectJobUtils
+import org.commcare.connect.core.db.ConnectJobUtils
 
 data class LearningAppProgressResponseModel(
     val connectJobLearningRecords: List<ConnectJobLearningRecord> = emptyList(),

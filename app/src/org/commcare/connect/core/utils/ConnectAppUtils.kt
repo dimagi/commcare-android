@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.core.utils
 
 import android.content.Context
 import org.commcare.connect.database.ConnectAppDatabaseUtil

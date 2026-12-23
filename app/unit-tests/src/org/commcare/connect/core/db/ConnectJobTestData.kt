@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.core.db
 
 import org.commcare.android.database.connect.models.ConnectJobAssessmentRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord

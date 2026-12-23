@@ -1,4 +1,4 @@
-package org.commcare.connect.repository
+package org.commcare.connect.core.repository
 
 // Note: abstract rather than sealed to allow MockK argument matchers in unit tests
 // (MockK 1.12.x cannot instantiate sealed classes via Objenesis for signature recording).

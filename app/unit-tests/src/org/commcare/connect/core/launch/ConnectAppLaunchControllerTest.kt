@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.core.launch
 
 import androidx.fragment.app.Fragment
 import io.mockk.every
@@ -7,7 +7,7 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
 import io.mockk.verifyOrder
-import org.commcare.activities.connect.ConnectActivity
+import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.login.LoginError
 import org.commcare.util.LogTypes

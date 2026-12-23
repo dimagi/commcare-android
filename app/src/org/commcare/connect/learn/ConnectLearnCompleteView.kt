@@ -8,12 +8,12 @@ import androidx.core.view.updatePadding
 import org.commcare.AppUtils
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.ConnectDateUtils
-import org.commcare.connect.ConnectMoneyUtils
-import org.commcare.connect.viewmodel.AppInstallState
+import org.commcare.connect.core.utils.ConnectMoneyUtils
+import org.commcare.connect.core.viewmodel.AppInstallState
+import org.commcare.connect.core.views.ConnectSuccessFailureCard
+import org.commcare.connect.core.views.bindCertificate
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ViewConnectLearnCompleteBinding
-import org.commcare.views.connect.ConnectSuccessFailureCard
-import org.commcare.views.connect.bindCertificate
 import java.text.DateFormat
 import java.util.Date
 

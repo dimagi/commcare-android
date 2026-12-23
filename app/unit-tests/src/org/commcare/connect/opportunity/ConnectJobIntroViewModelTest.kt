@@ -8,8 +8,8 @@ import io.mockk.unmockkAll
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.repository.ConnectRepository
-import org.commcare.connect.repository.DataState
+import org.commcare.connect.core.repository.ConnectRepository
+import org.commcare.connect.core.repository.DataState
 import org.commcare.rules.MainCoroutineRule
 import org.junit.After
 import org.junit.Assert.assertEquals

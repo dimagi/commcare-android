@@ -1,4 +1,4 @@
-package org.commcare.fragments.base
+package org.commcare.connect.core.ui.base
 
 import android.content.Context
 import android.content.Intent
@@ -22,19 +22,19 @@ import androidx.viewbinding.ViewBinding
 import org.commcare.AppUtils
 import org.commcare.activities.CommCareActivity
 import org.commcare.activities.DispatchActivity
-import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.AppLaunchFailure
-import org.commcare.connect.ConnectAppLaunchController
-import org.commcare.connect.ConnectAppLaunchListener
+import org.commcare.connect.core.launch.AppLaunchFailure
+import org.commcare.connect.core.launch.ConnectAppLaunchController
+import org.commcare.connect.core.launch.ConnectAppLaunchListener
+import org.commcare.connect.core.repository.ConnectSyncPreferences
+import org.commcare.connect.core.repository.DataState
+import org.commcare.connect.core.ui.ConnectActivity
+import org.commcare.connect.core.viewmodel.AppInstallFailureRecovery
+import org.commcare.connect.core.viewmodel.AppInstallState
+import org.commcare.connect.core.viewmodel.AppInstallTarget
+import org.commcare.connect.core.viewmodel.ConnectAppInstallViewModel
 import org.commcare.connect.network.base.BaseApiHandler
 import org.commcare.connect.network.personalId.TokenExceptionHandler.handleTokenDeniedException
-import org.commcare.connect.repository.ConnectSyncPreferences
-import org.commcare.connect.repository.DataState
-import org.commcare.connect.viewmodel.AppInstallFailureRecovery
-import org.commcare.connect.viewmodel.AppInstallState
-import org.commcare.connect.viewmodel.AppInstallTarget
-import org.commcare.connect.viewmodel.ConnectAppInstallViewModel
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.LoadingBinding
 import org.commcare.dalvik.databinding.NetworkStatusBarLayoutBinding
@@ -455,7 +455,7 @@ abstract class BaseConnectFragment<B : ViewBinding> :
     /**
      * Renders [state] for this screen. The default is a blocking progress dialog and a toast on
      * failure, which suits screens with no action bar of their own; screens that own a
-     * [org.commcare.views.connect.ConnectCtaBar] render into it instead.
+     * [org.commcare.connect.core.views.ConnectCtaBar] render into it instead.
      */
     protected open fun onAppInstallStateChanged(
         state: AppInstallState,

@@ -1,4 +1,4 @@
-package org.commcare.activities.connect
+package org.commcare.connect.core.ui
 
 import android.app.Activity
 import android.content.Intent
@@ -37,15 +37,15 @@ import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.android.mocks.FormAndDataSyncerFake
 import org.commcare.android.util.TestAppInstaller
-import org.commcare.connect.ConnectAppUtils
-import org.commcare.connect.ConnectConstants
 import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.connect.core.db.ConnectJobUtils
+import org.commcare.connect.core.repository.ConnectRepository
+import org.commcare.connect.core.repository.DataState
+import org.commcare.connect.core.utils.ConnectAppUtils
+import org.commcare.connect.core.utils.ConnectConstants
+import org.commcare.connect.core.viewmodel.ConnectAppSyncStatusViewModel
 import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.repository.ConnectRepository
-import org.commcare.connect.repository.DataState
-import org.commcare.connect.viewmodel.ConnectAppSyncStatusViewModel
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
@@ -62,8 +62,6 @@ import org.commcare.tasks.DataPullTask
 import org.commcare.utils.ConnectivityStatus
 import org.commcare.utils.SessionRegistrationHelper
 import org.commcare.utils.SyncDetailCalculations
-import org.commcare.views.connect.ConnectSyncProgressDialog
-import org.commcare.views.connect.ConnectSyncResultDialog
 import org.javarosa.core.services.locale.Localization
 import org.junit.After
 import org.junit.Assert.assertEquals

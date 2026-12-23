@@ -1,9 +1,4 @@
-package org.commcare.connect.database;
-
-import static org.commcare.connect.ConnectConstants.OPPORTUNITY_STATUS_LEARN;
-import static org.commcare.connect.ConnectConstants.CCC_GENERIC_OPPORTUNITY;
-import static org.commcare.connect.ConnectConstants.CCC_DEST_PAYMENTS;
-import static org.commcare.connect.ConnectConstants.CCC_DEST_OPPORTUNITY_SUMMARY_PAGE;
+package org.commcare.connect.core.db;
 
 import android.content.Context;
 import android.os.Build;
@@ -20,8 +15,9 @@ import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecord;
 import org.commcare.android.database.connect.models.ConnectPaymentUnitRecord;
 import org.commcare.connect.PersonalIdSessionManager;
+import org.commcare.connect.core.utils.ConnectJobPreferences;
+import org.commcare.connect.database.ConnectDatabaseHelper;
 import org.commcare.models.database.SqlStorage;
-import org.commcare.preferences.ConnectJobPreferences;
 import org.javarosa.xform.util.CalendarUtils;
 
 import java.util.ArrayList;
@@ -34,6 +30,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.Vector;
 import java.util.function.Consumer;
+
+import static org.commcare.connect.core.utils.ConnectConstants.CCC_DEST_OPPORTUNITY_SUMMARY_PAGE;
+import static org.commcare.connect.core.utils.ConnectConstants.CCC_DEST_PAYMENTS;
+import static org.commcare.connect.core.utils.ConnectConstants.CCC_GENERIC_OPPORTUNITY;
+import static org.commcare.connect.core.utils.ConnectConstants.OPPORTUNITY_STATUS_LEARN;
 
 public class ConnectJobUtils {
 

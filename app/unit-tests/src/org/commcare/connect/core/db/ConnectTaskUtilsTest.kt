@@ -1,4 +1,4 @@
-package org.commcare.connect.database
+package org.commcare.connect.core.db
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -13,7 +13,8 @@ import org.commcare.android.database.connect.models.ConnectJobRecord.STATUS_DELI
 import org.commcare.android.database.connect.models.ConnectTaskRecord
 import org.commcare.android.database.connect.models.ConnectTaskRecord.Companion.STATUS_ASSIGNED
 import org.commcare.android.database.connect.models.ConnectTaskRecord.Companion.STATUS_COMPLETED
-import org.commcare.preferences.ConnectJobPreferences
+import org.commcare.connect.core.utils.ConnectJobPreferences
+import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.utils.SyncDetailCalculations
 import org.junit.After
 import org.junit.Assert.assertEquals

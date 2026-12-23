@@ -1,4 +1,4 @@
-package org.commcare.connect.network.connect.models
+package org.commcare.connect.core.network.models
 
 import org.commcare.android.database.connect.models.ConnectJobPaymentRecord
 

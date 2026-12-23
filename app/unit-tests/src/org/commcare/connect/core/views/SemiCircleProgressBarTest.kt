@@ -1,4 +1,4 @@
-package org.commcare.views.connect
+package org.commcare.connect.core.views
 
 import android.graphics.Rect
 import android.graphics.RectF

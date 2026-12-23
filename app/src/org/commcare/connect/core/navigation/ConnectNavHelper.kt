@@ -1,16 +1,17 @@
-package org.commcare.connect
+package org.commcare.connect.core.navigation
 
 import android.content.Context
 import android.content.Intent
 import org.commcare.activities.CommCareActivity
-import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.ConnectConstants.CCC_DEST_OPPORTUNITY_LIST
-import org.commcare.connect.ConnectConstants.CCC_GENERIC_OPPORTUNITY
-import org.commcare.connect.ConnectConstants.FROM_STARTUP_ROUTING
-import org.commcare.connect.ConnectConstants.GO_TO_JOB_STATUS
-import org.commcare.connect.ConnectConstants.OPPORTUNITY_UUID
-import org.commcare.connect.ConnectConstants.REDIRECT_ACTION
+import org.commcare.connect.ConnectActivityCompleteListener
+import org.commcare.connect.core.ui.ConnectActivity
+import org.commcare.connect.core.utils.ConnectConstants.CCC_DEST_OPPORTUNITY_LIST
+import org.commcare.connect.core.utils.ConnectConstants.CCC_GENERIC_OPPORTUNITY
+import org.commcare.connect.core.utils.ConnectConstants.FROM_STARTUP_ROUTING
+import org.commcare.connect.core.utils.ConnectConstants.GO_TO_JOB_STATUS
+import org.commcare.connect.core.utils.ConnectConstants.OPPORTUNITY_UUID
+import org.commcare.connect.core.utils.ConnectConstants.REDIRECT_ACTION
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.personalid.PersonalIdUnlocker
 import org.commcare.personalid.PersonalIdUserPreferences

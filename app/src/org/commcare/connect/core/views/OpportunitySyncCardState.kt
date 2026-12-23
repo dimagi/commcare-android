@@ -1,8 +1,8 @@
-package org.commcare.views.connect
+package org.commcare.connect.core.views
 
 import android.content.Context
 import android.text.format.DateUtils
-import org.commcare.connect.viewmodel.AppSyncStatus
+import org.commcare.connect.core.viewmodel.AppSyncStatus
 import org.commcare.dalvik.R
 
 /**

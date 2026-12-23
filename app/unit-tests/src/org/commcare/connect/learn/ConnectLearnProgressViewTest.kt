@@ -17,7 +17,7 @@ import org.commcare.android.database.connect.models.ConnectJobLearningRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecord
 import org.commcare.connect.ConnectDateUtils
-import org.commcare.connect.ConnectJobTestData
+import org.commcare.connect.core.db.ConnectJobTestData
 import org.commcare.dalvik.R
 import org.json.JSONObject
 import org.junit.After

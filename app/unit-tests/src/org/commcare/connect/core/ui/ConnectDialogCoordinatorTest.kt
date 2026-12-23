@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.core.ui
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.every

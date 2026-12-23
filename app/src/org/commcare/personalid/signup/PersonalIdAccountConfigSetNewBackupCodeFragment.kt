@@ -1,6 +1,6 @@
 package org.commcare.personalid.signup
 
-import org.commcare.connect.ConnectConstants
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.personalid.profile.BasePersonalIdSetNewBackupCodeFragment

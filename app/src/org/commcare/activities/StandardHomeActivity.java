@@ -15,10 +15,10 @@ import org.commcare.CommCareApplication;
 import org.commcare.CommCareNoficationManager;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.android.database.user.models.FormRecord;
-import org.commcare.connect.ConnectNavHelper;
 import org.commcare.connect.EmailOfferHelper;
-import org.commcare.connect.database.ConnectJobUtils;
-import org.commcare.connect.repository.ConnectRepository;
+import org.commcare.connect.core.db.ConnectJobUtils;
+import org.commcare.connect.core.navigation.ConnectNavHelper;
+import org.commcare.connect.core.repository.ConnectRepository;
 import org.commcare.dalvik.R;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
@@ -49,7 +49,7 @@ import java.util.Objects;
 import static org.commcare.activities.DispatchActivity.SESSION_ENDPOINT_ARGUMENTS_BUNDLE;
 import static org.commcare.activities.DispatchActivity.SESSION_ENDPOINT_ARGUMENTS_LIST;
 import static org.commcare.activities.DispatchActivity.SESSION_ENDPOINT_ID;
-import static org.commcare.connect.ConnectConstants.PERSONALID_MANAGED_LOGIN;
+import static org.commcare.connect.core.utils.ConnectConstants.PERSONALID_MANAGED_LOGIN;
 
 /**
  * Normal CommCare home screen: the menu, drawer and home buttons, and the external, endpoint and

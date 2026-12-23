@@ -1,4 +1,4 @@
-package org.commcare.connect.network.connect.parser
+package org.commcare.connect.core.network.parser
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.Runs
@@ -11,7 +11,7 @@ import io.mockk.unmockkStatic
 import io.mockk.verify
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.database.ConnectJobUtils
+import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.workers.ConnectReleaseTogglesWorker
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.json.JSONArray

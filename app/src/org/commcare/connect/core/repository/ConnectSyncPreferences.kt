@@ -1,4 +1,4 @@
-package org.commcare.connect.repository
+package org.commcare.connect.core.repository
 
 import android.content.Context
 import android.content.SharedPreferences

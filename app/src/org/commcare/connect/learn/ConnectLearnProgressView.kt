@@ -8,11 +8,11 @@ import org.commcare.AppUtils
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecord
 import org.commcare.connect.ConnectDateUtils
-import org.commcare.connect.viewmodel.AppInstallState
+import org.commcare.connect.core.viewmodel.AppInstallState
+import org.commcare.connect.core.views.ConnectProgressCard
+import org.commcare.connect.core.views.ConnectSyncStatusCard
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ViewConnectLearnProgressBinding
-import org.commcare.views.connect.ConnectProgressCard
-import org.commcare.views.connect.ConnectSyncStatusCard
 import java.text.DateFormat
 
 /**

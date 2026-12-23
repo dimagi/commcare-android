@@ -1,4 +1,4 @@
-package org.commcare.connect.viewmodel
+package org.commcare.connect.core.viewmodel
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.ExperimentalCoroutinesApi

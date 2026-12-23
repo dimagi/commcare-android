@@ -1,4 +1,4 @@
-package org.commcare.connect.viewmodel
+package org.commcare.connect.core.viewmodel
 
 import io.mockk.mockk
 import org.commcare.resources.model.MissingMediaException

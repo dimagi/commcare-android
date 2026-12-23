@@ -1,4 +1,4 @@
-package org.commcare.connect.network
+package org.commcare.connect.core.network
 
 import android.os.Handler
 import android.os.Looper
@@ -7,10 +7,8 @@ import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
+import org.commcare.connect.core.repository.ConnectRepository
 import org.commcare.connect.network.base.BaseApiClient
-import org.commcare.connect.network.connect.ConnectApiService
-import org.commcare.connect.network.connect.ConnectNetworkClient
-import org.commcare.connect.repository.ConnectRepository
 import org.robolectric.shadows.ShadowLooper
 import java.util.concurrent.TimeUnit
 

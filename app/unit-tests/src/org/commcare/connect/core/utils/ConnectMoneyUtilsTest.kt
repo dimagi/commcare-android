@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.core.utils
 
 import org.junit.After
 import org.junit.Assert.assertEquals

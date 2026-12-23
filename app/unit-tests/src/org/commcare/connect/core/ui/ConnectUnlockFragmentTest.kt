@@ -1,4 +1,4 @@
-package org.commcare.fragments.connect
+package org.commcare.connect.core.ui
 
 import android.content.Intent
 import android.os.Build
@@ -21,17 +21,16 @@ import kotlinx.coroutines.flow.flowOf
 import org.commcare.AppUtils
 import org.commcare.CommCareTestApplication
 import org.commcare.activities.DispatchActivity
-import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.util.ActivityAssertions
 import org.commcare.android.util.ConnectTestUtils
 import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.ConnectConstants
 import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectJobUtils
+import org.commcare.connect.core.db.ConnectJobUtils
+import org.commcare.connect.core.repository.ConnectRepository
+import org.commcare.connect.core.repository.DataState
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.connect.delivery.ConnectDeliveryHomeFragment
-import org.commcare.connect.repository.ConnectRepository
-import org.commcare.connect.repository.DataState
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil

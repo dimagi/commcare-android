@@ -1,4 +1,4 @@
-package org.commcare.preferences
+package org.commcare.connect.core.utils
 
 import android.content.Context
 import androidx.core.content.edit

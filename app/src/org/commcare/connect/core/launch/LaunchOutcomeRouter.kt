@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.core.launch
 
 /** Actions a caller runs for a [LaunchOutcome]; a seam so the mapping is testable without a fragment. */
 interface LaunchActions {

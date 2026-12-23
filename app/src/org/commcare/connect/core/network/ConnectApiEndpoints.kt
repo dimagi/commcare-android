@@ -1,4 +1,4 @@
-package org.commcare.connect.network.connect
+package org.commcare.connect.core.network
 
 object ConnectApiEndpoints {
     const val OPPORTUNITIES_URL = "/api/opportunity/"

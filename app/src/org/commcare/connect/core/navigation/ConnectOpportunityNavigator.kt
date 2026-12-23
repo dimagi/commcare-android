@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.core.navigation
 
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavDirections

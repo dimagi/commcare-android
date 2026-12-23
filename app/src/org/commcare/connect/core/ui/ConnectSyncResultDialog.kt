@@ -1,4 +1,4 @@
-package org.commcare.views.connect
+package org.commcare.connect.core.ui
 
 import android.app.Dialog
 import android.content.res.ColorStateList

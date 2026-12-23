@@ -8,9 +8,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.commcare.connect.core.views.LinearProgressBar;
 import org.commcare.dalvik.R;
 import org.commcare.utils.ProgressUtils;
-import org.commcare.views.connect.LinearProgressBar;
 
 import java.util.List;
 import java.util.Locale;

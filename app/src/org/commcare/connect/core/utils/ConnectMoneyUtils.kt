@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.core.utils
 
 import java.math.BigDecimal
 import java.math.RoundingMode

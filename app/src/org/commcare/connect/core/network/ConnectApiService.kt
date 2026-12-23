@@ -1,7 +1,7 @@
-package org.commcare.connect.network.connect
+package org.commcare.connect.core.network
 
 import okhttp3.ResponseBody
-import org.commcare.connect.network.connect.models.ConfirmPaymentsRequest
+import org.commcare.connect.core.network.models.ConfirmPaymentsRequest
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.Field

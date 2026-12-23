@@ -1,4 +1,4 @@
-package org.commcare.views.connect
+package org.commcare.connect.core.views
 
 import android.view.ContextThemeWrapper
 import android.view.View
@@ -12,8 +12,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.color.MaterialColors
 import org.commcare.CommCareTestApplication
+import org.commcare.connect.core.views.ConnectProgressCard.State
 import org.commcare.dalvik.R
-import org.commcare.views.connect.ConnectProgressCard.State
 import org.commcare.views.extensions.themeColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

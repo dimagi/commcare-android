@@ -1,14 +1,14 @@
-package org.commcare.connect.network.connect.models
+package org.commcare.connect.core.network.models
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.util.ConnectTestUtils
-import org.commcare.connect.ConnectJobTestData
+import org.commcare.connect.core.db.ConnectJobTestData
+import org.commcare.connect.core.db.ConnectJobUtils
+import org.commcare.connect.core.network.parser.DeliveryAppProgressResponseParser
 import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectJobUtils
-import org.commcare.connect.network.connect.parser.DeliveryAppProgressResponseParser
 import org.javarosa.core.model.utils.DateUtils
 import org.junit.After
 import org.junit.Assert.assertEquals

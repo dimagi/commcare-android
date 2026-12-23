@@ -3,8 +3,8 @@ package org.commcare.personalid.profile.demographic
 import android.widget.Toast
 import org.commcare.activities.CommCareActivity
 import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.ConnectNavHelper
 import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.connect.core.navigation.ConnectNavHelper
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 

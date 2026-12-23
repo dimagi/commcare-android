@@ -1,4 +1,4 @@
-package org.commcare.connect.viewmodel
+package org.commcare.connect.core.viewmodel
 
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
@@ -16,7 +16,7 @@ import org.commcare.AppUtils
 import org.commcare.CommCareApp
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.global.models.ApplicationRecord
-import org.commcare.connect.ConnectAppUtils
+import org.commcare.connect.core.utils.ConnectAppUtils
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
 import org.commcare.tasks.VerificationTask

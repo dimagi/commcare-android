@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.connect.core.ui
 
 import android.content.Context
 import android.os.Bundle
@@ -7,7 +7,6 @@ import org.commcare.home.FormSendProgress
 import org.commcare.home.SyncStepResult
 import org.commcare.sync.ProcessAndSendTask
 import org.commcare.tasks.DataPullTask
-import org.commcare.views.connect.ConnectSyncProgressDialog
 import org.javarosa.core.services.locale.Localization
 
 /**

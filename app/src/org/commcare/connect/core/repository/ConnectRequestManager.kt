@@ -1,4 +1,4 @@
-package org.commcare.connect.repository
+package org.commcare.connect.core.repository
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred

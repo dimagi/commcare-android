@@ -3,11 +3,11 @@ package org.commcare.activities
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.verify
-import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.util.ActivityAssertions.assertStarted
 import org.commcare.android.util.ConnectTestUtils.signInToPersonalId
 import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.navdrawer.BaseDrawerController.NavItemType
 import org.commcare.personalid.PersonalIdUnlocker
 import org.commcare.personalid.messaging.ConnectMessagingActivity
