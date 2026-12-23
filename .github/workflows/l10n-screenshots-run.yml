@@ -66,13 +66,17 @@ jobs:
           CORE_REF_INPUT: ${{ inputs.commcare_core_ref }}
         run: |
           if [ -n "$CORE_REF_INPUT" ]; then
-            ref="$CORE_REF_INPUT"
-          elif git ls-remote --exit-code --heads https://github.com/dimagi/commcare-core.git "refs/heads/$ANDROID_REF" > /dev/null; then
+            echo "ref=$CORE_REF_INPUT" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          branch="$(git ls-remote --heads https://github.com/dimagi/commcare-core.git "refs/heads/$ANDROID_REF")"
+          if [ -n "$branch" ]; then
             ref="$ANDROID_REF"
           elif echo "$ANDROID_REF" | grep -Eq '^commcare_[0-9]+\.[0-9]+\.[0-9]+$'; then
             series="${ANDROID_REF%.*}"
             patch="${ANDROID_REF##*.}"
-            ref="$(git ls-remote --refs --tags https://github.com/dimagi/commcare-core.git "refs/tags/$series.*" \
+            tags="$(git ls-remote --refs --tags https://github.com/dimagi/commcare-core.git "refs/tags/$series.*")"
+            ref="$(echo "$tags" \
               | sed 's|.*refs/tags/||' | grep -E '^commcare_[0-9]+\.[0-9]+\.[0-9]+$' | sort -V \
               | awk -F. -v patch="$patch" '$NF + 0 <= patch + 0 { tag = $0 } END { print tag }')"
             if [ -z "$ref" ]; then
