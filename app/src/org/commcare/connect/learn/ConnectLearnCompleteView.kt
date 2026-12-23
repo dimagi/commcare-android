@@ -10,6 +10,7 @@ import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.core.utils.ConnectMoneyUtils
 import org.commcare.connect.core.viewmodel.AppInstallState
+import org.commcare.connect.core.views.ConnectCtaBar
 import org.commcare.connect.core.views.ConnectSuccessFailureCard
 import org.commcare.connect.core.views.bindCertificate
 import org.commcare.dalvik.R

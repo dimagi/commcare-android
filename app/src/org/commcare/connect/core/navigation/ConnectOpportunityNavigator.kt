@@ -3,7 +3,7 @@ package org.commcare.connect.core.navigation
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavDirections
 
-/** How a status surface hosted by [ConnectOpportunityHomeFragment] reaches the page. */
+/** How a status surface hosted by [org.commcare.connect.opportunity.ConnectOpportunityHomeFragment] reaches the page. */
 interface ConnectOpportunityNavigator {
     /** The opportunity moved to a different phase, so the surface shown may no longer fit. */
     fun onPhaseChanged()
