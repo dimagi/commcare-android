@@ -40,3 +40,4 @@ To record them in CI, run one of these workflows from the Actions tab. Each uplo
 
 - **Localization screenshots**: every translated locale at the default size.
 - **Screen size screenshots**: one locale at a list of sizes, small phones first, drawn to scale to check for cramped layouts.
+- **Release screenshots**: every translated locale at the default size, attached to the GitHub release as `<tag>_screenshots.zip`. Runs by itself when a `commcare_*` release is published; run it by hand to add or replace the zip on a published release.

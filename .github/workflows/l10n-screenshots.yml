@@ -10,7 +10,7 @@ on:
         description: 'Comma-separated resource qualifiers, e.g. en,fr,pt-rBR (blank: en and every values-* folder with a strings.xml)'
         required: false
       commcare_core_ref:
-        description: 'commcare-core ref (blank: the same-named branch if it exists, else master)'
+        description: 'commcare-core ref (blank: picked to match the commcare-android ref)'
         required: false
 jobs:
   screenshots:
