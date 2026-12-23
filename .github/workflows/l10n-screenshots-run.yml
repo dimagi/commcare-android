@@ -24,15 +24,21 @@ on:
         type: string
         required: false
       commcare_core_ref:
-        description: 'commcare-core ref (blank: the same-named branch if it exists, else master)'
+        description: 'commcare-core ref (blank: the same-named branch, or for a release tag the newest core tag of that series up to it, else master)'
         type: string
         required: false
+    outputs:
+      artifact_name:
+        description: 'Name of the uploaded screenshots artifact'
+        value: ${{ jobs.screenshots.outputs.artifact_name }}
 jobs:
   screenshots:
     name: Record screenshots
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      artifact_name: ${{ inputs.artifact_prefix }}-${{ steps.locales.outputs.sha }}
     env:
       ANDROID_REF: ${{ inputs.ref || github.ref_name }}
     steps:
@@ -63,6 +69,16 @@ jobs:
             ref="$CORE_REF_INPUT"
           elif git ls-remote --exit-code --heads https://github.com/dimagi/commcare-core.git "refs/heads/$ANDROID_REF" > /dev/null; then
             ref="$ANDROID_REF"
+          elif echo "$ANDROID_REF" | grep -Eq '^commcare_[0-9]+\.[0-9]+\.[0-9]+$'; then
+            series="${ANDROID_REF%.*}"
+            patch="${ANDROID_REF##*.}"
+            ref="$(git ls-remote --refs --tags https://github.com/dimagi/commcare-core.git "refs/tags/$series.*" \
+              | sed 's|.*refs/tags/||' | grep -E '^commcare_[0-9]+\.[0-9]+\.[0-9]+$' | sort -V \
+              | awk -F. -v patch="$patch" '$NF + 0 <= patch + 0 { tag = $0 } END { print tag }')"
+            if [ -z "$ref" ]; then
+              echo "::error::commcare-core has no $series.* tag up to $ANDROID_REF"
+              exit 1
+            fi
           else
             ref=master
           fi
