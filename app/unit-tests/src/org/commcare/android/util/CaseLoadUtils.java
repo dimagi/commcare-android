@@ -25,7 +25,7 @@ public class CaseLoadUtils {
                 entitySelectActivity.findViewById(R.id.screen_entity_select_list);
         waitForAdapter(entityList);
         EntityListAdapter adapter = (EntityListAdapter)entityList.getAdapter();
-
+        waitForFilter(entitySelectActivity);
         ShadowListView shadowListView = Shadows.shadowOf(entityList);
         shadowListView.populateItems();
         return adapter;
