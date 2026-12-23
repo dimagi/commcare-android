@@ -1,6 +1,7 @@
 package org.commcare.personalid.core.auth
 
 import android.content.Context
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import androidx.biometric.BiometricManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -18,11 +19,13 @@ import org.commcare.utils.MockKeyStore
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import javax.crypto.SecretKey
 
 @RunWith(AndroidJUnit4::class)
 @Config(application = CommCareTestApplication::class)
@@ -64,6 +67,31 @@ class BiometricInvalidationKeyTest {
         BiometricInvalidationKey.replaceIfInvalidated(context, biometricManager)
 
         assertFalse(AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY))
+        verifyInvalidationsReported(1)
+    }
+
+    @Test
+    fun `a valid key is kept and not reported on unlock`() {
+        BiometricInvalidationKey.store(context, biometricManager)
+        val key = readKey()
+
+        BiometricInvalidationKey.replaceIfInvalidated(context, biometricManager)
+
+        assertSame(key, readKey())
+        verifyInvalidationsReported(0)
+    }
+
+    @Test
+    fun `an invalidated key is reported and replaced on unlock`() {
+        val invalidatedKey = mockk<SecretKey>(relaxed = true)
+        every { invalidatedKey.algorithm } returns "AES"
+        every { invalidatedKey.format } returns "RAW"
+        every { invalidatedKey.encoded } throws KeyPermanentlyInvalidatedException()
+        AndroidKeyStore.instance.setKeyEntry(BIOMETRIC_INVALIDATION_KEY, invalidatedKey, null, null)
+
+        BiometricInvalidationKey.replaceIfInvalidated(context, biometricManager)
+
+        assertNotSame(invalidatedKey, readKey())
         verifyInvalidationsReported(1)
     }
 
