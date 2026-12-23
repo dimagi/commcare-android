@@ -1,6 +1,10 @@
 package org.commcare.personalid.core.session
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.util.ConnectTestUtils
@@ -26,6 +30,9 @@ import java.util.Date
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
 class PersonalIdSessionManagerTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val heartbeatWorkName = "connect_hearbeat_periodic_request"
+
     @Before
     fun resetSingleton() {
         PersonalIdSessionManager.clearInstance()
@@ -33,6 +40,10 @@ class PersonalIdSessionManagerTest {
 
     @After
     fun tearDown() {
+        val workManager = WorkManager.getInstance(context)
+        workManager.cancelUniqueWork(heartbeatWorkName)
+        workManager.cancelUniqueWork("periodic_notification_request_name")
+        workManager.cancelUniqueWork("connect_release_toggles_periodic_fetch_worker")
         PersonalIdSessionManager.clearInstance()
         ConnectDatabaseHelper.teardown()
     }
@@ -113,5 +124,36 @@ class PersonalIdSessionManagerTest {
 
         PersonalIdSessionManager.clearInstance()
         assertFalse(first === PersonalIdSessionManager.getInstance())
+    }
+
+    // The production request has no initial delay. It stays ENQUEUED here only because its network
+    // constraint is unmet in the test WorkManager; if it ran and failed, the helper would re-enqueue it under a new ID.
+    @Test
+    fun `unlocking schedules the heartbeat once under the moved worker`() {
+        storeUser()
+        PersonalIdSessionManager.getInstance().userUnlockedPersonalId()
+        val firstId = activeHeartbeat().id
+
+        PersonalIdSessionManager.getInstance().userUnlockedPersonalId()
+        val job = activeHeartbeat()
+
+        assertEquals(firstId, job.id)
+        assertTrue(job.tags.contains("org.commcare.personalid.core.workers.ConnectHeartbeatWorker"))
+        assertTrue(job.tags.contains("connect_heartbeat_worker"))
+    }
+
+    @Test
+    fun `unlocking without a logged-in user schedules no heartbeat`() {
+        PersonalIdSessionManager.getInstance().userUnlockedPersonalId()
+        assertTrue(heartbeatJobs().isEmpty())
+    }
+
+    private fun heartbeatJobs(): List<WorkInfo> = WorkManager.getInstance(context).getWorkInfosForUniqueWork(heartbeatWorkName).get()
+
+    private fun activeHeartbeat(): WorkInfo {
+        val jobs = heartbeatJobs()
+        val active = jobs.filter { it.state != WorkInfo.State.CANCELLED && it.state != WorkInfo.State.FAILED }
+        assertEquals(jobs.toString(), 1, active.size)
+        return active.single()
     }
 }

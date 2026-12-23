@@ -2,10 +2,8 @@ package org.commcare.personalid.core.session
 
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequest
-import androidx.work.WorkManager
 import org.commcare.CommCareApplication
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.connect.core.repository.ConnectSyncPreferences
@@ -19,6 +17,7 @@ import org.commcare.personalid.core.model.PersonalIdSessionData
 import org.commcare.personalid.core.utils.PersonalIdBackupCodeReminderHelper
 import org.commcare.personalid.core.workers.ConnectHeartbeatWorker
 import org.commcare.personalid.core.workers.ConnectReleaseTogglesWorker
+import org.commcare.personalid.core.workers.PeriodicWorkScheduler
 import org.commcare.personalid.notifications.NotificationPrefs
 import org.commcare.personalid.notifications.NotificationsSyncWorkerManager
 import org.commcare.utils.CrashUtil
@@ -125,9 +124,10 @@ class PersonalIdSessionManager private constructor() {
         // UPDATE rather than REPLACE: REPLACE cancels and re-enqueues, which makes the worker
         // eligible to run immediately on every unlock. An in-flight run started that way can
         // land after a subsequent sign-out and write to a deleted Connect DB.
-        WorkManager.getInstance(CommCareApplication.instance()).enqueueUniquePeriodicWork(
+        // Only a FAILED job is replaced; see PeriodicWorkScheduler.
+        PeriodicWorkScheduler.enqueueRecoveringFailed(
+            CommCareApplication.instance(),
             CONNECT_HEARTBEAT_REQUEST_NAME,
-            ExistingPeriodicWorkPolicy.UPDATE,
             heartbeatRequest,
         )
     }
