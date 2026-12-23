@@ -271,8 +271,8 @@ periodic job carried the new class, with no extra code.
 
 **The gap.** If an old periodic job fires before that call, for example on a start where PersonalID
 doesn't resolve as signed in, WorkManager can't create the worker and marks the job failed. A
-periodic job reaches that state only this way, and `UPDATE` never touches a failed job, so it would
-never run again.
+periodic job also ends failed when its worker throws. Either way `UPDATE` never touches a failed
+job, so it would never run again.
 
 **Approach.** One small shared helper used by the three periodic schedulers: schedule with `UPDATE`
 as now, then, without blocking, replace the job if it has failed. Healthy jobs only ever get `UPDATE`,
