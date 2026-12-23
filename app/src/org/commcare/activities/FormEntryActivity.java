@@ -702,7 +702,8 @@ public class FormEntryActivity extends SaveSessionCommCareActivity<FormEntryActi
         // only try to save if the current event is a question or a field-list
         // group
         boolean success = true;
-        if (isEventQuestionOrListGroup()) {
+        // No view while a save carried over from a recreated activity is running
+        if (uiController.questionsView != null && isEventQuestionOrListGroup()) {
             HashMap<FormIndex, IAnswerData> answers =
                     uiController.questionsView.getAnswers();
 
