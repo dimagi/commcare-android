@@ -42,8 +42,7 @@
     <string name="session_expire_notification">መእተዊ ኮምኬር ግዜኡ ኣኺሉ።</string>
     <string name="submission_notification_title">ዳታ ምቕራብ/ምርካብ</string>
     <string name="submission_logs_title">ምቕራብ ናይ ኮምኬር ምዝገባታት</string>
-    <string name="remote_form_payload_url"></string>
-    <string name="about_dialog"></string>
+    <string name="about_dialog" formatted="false">%s\n\n_መሰል ቅዳሕ 2016, Dimagi inc, ኩሉ መሰላት ዝተሓለወ እዩ_ \n\n---------------- \n\n__ምስጋና:__ \n\n%sገለ ካብቶም ኣብ CommCare ዘለዉ ምስልታት ካብ ስብስብ thenounproject.com ብፍቓድ Creative Commons ዝተወሰዱ እዮም:\n\n* ምልክት “ማዕፆ” ብ Tak Imoto \n* ምልክት “ርሳስ” ብ Creologica \n* ምልክት “ጥራዝ” ብ Carlo \n* ምልክት “ኣንቴና” ብ Dima \n* ምልክት “መመልከቲ ካርታ” ብ P.J. Onori \n* “ዝርዝር” ብ Landan Lloyd \n* ዝተሰብረ ስክሪን ብ Sam Martin ካብ Noun Project \n\n</string>
     <string name="hello_world">ሕቶታትኩም ኣብ ታሕቲ ኣእትዉ</string>
     <string name="menu_settings">ቅጥዕታት</string>
     <string name="permission_content_provider_label">ውሑስ ዳታ ኮምኬር ኣንብብ</string>
@@ -64,7 +63,7 @@
     <string name="about_cc">ስለ CommCare</string>
     <string name="accept_location">ዘለዉሉ ቦታ ይቕድሑ/ይዘግቡ</string>
     <string name="accuracy">ትኽክለኛነት</string>
-    <string name="activity_not_found">ቁፅፅር ዘድሊዮ ምንም ንጥፈት የለን</string>
+    <string name="activity_not_found">ቁፅፅር ዘድሊዮ ምንም ንጥፈት የለን: %s</string>
     <string name="altitude">ኣልቲቲዩድ</string>
     <string name="attachment_oversized">መጠንቀቕታ: %s mb ዝዓቐኑ ዓቢ ፋይል ተተሓሒዙ ኣሎ። እዚ ድማ ከከም ኩነታት መርበብካ ናብ ሰርቨር ኣብ ምቕራብ ጸገም ከስዕብ ይኽእል።</string>
     <string name="attachment_above_size_limit">ናይ ሚድያ ምትእስሳር ኣዝዩ ዓቢ (%1$s mb)። ዝለዓለ ዝፍቀድ መጠን %2$s mb እዩ።</string>
@@ -84,8 +83,8 @@
     <string name="do_not_exit">ኣብ ቅዲ ፅናሕ</string>
     <string name="do_not_save">ከይኣቐመጥካ ውፃእ</string>
     <string name="error_occured">ጌጋ ኣጋጢሙ</string>
-    <string name="file_invalid">ፋይል፡ኣይትኽክልን</string>
-    <string name="file_missing">ፋይል፡ጠፊኡ</string>
+    <string name="file_invalid">ፋይል፡ %s ኣይትኽክልን</string>
+    <string name="file_missing">ፋይል፡ %s ጠፊኡ</string>
     <string name="get_location">ዝርከበሉ ቦታ መዝግብ</string>
     <string name="invalid_answer_error">ይቕሬታ፡እዚ መልሲ ትኽክል ኣይኮንን</string>
     <string name="jump_to_beginning">ናበቲ መጀመሪ ኽድ</string>
@@ -93,7 +92,7 @@
     <string name="jump_to_previous">ናብ ላዕሊ ኽድ</string>
     <string name="latitude">ርሕቀት ኣንፈት</string>
     <string name="loading_form">ቕጥዒ ይፀዓን ኣሎ</string>
-    <string name="location_provider_accuracy">ልክዕነት ቦታ</string>
+    <string name="location_provider_accuracy">ልክዕነት ቦታ: %1$s ሜ.</string>
     <string name="longitude">ርሕቀት ኣንፈት/ሰሜን ደቡብ</string>
     <string name="no_items_display">ዝረአ ምስሊ የለን</string>
     <string name="ok">እሺ</string>
@@ -102,7 +101,7 @@
     <string name="play_video">ቪድዮ ክፈት</string>
     <string name="please_wait">በይዞኦም ሒደት ጊዜታት ይፀበዩ</string>
     <string name="please_wait_long">በይዞኦም ይፀበዩ፣ሒደት ደቓይቕ ክወስድ ይኽእል እዩ</string>
-    <string name="quit_application">ውፃእ</string>
+    <string name="quit_application">ውፃእ %s</string>
     <string name="quit_form_title">ከካብ ቐጥዒ ክትወፅእ;</string>
     <string name="replace_location">ቦታ ተክእ</string>
     <string name="required_answer_error">ይቐሬታ፣እዚ መልሲ ክወሃቦ ኣለዎ</string>
@@ -200,9 +199,9 @@
     <string name="recovery_measure_detail">ኣብ ኮምኬር ኣፕሊኬሽን ብዘጋጠመ ፀገም: ናይ ምሕዋይ/Recovery ኣገባባት/ሜላታት ተጀሚሩ ኣሎ። በይዝኦም ይፀበዩ...</string>
     <string name="recovery_measure_faiure">ኮምኬር ናይ ምሕዋይ/Recovery ስራሕ ክፍፅም ምስ ፈተነ ጌጋ ኣጋጢሙ። እንደገና ፀኒሕና ክንፍትን ኢና። እቲ ፀገም እንተቐፂሉ በይዝኦም ናብ ሓገዝ ዝረክብሉ ይወከሱ</string>
     <string name="recovery_measure_retry">ፈተነ ዳግማይ ምሕዋይ/Recovery</string>
-    <string name="recovery_measure_app_reinstall_progress">እንደገና ምፅዓን</string>
-    <string name="recovery_measure_app_update_progress">ምዕባለ ምዝማን</string>
-    <string name="recovery_measure_known_error">ኣብ እዋን ምሕዋይ/Recovery ስሕተት ኣጋጢሙ:: ዝርዝር ጌጋታት…</string>
+    <string name="recovery_measure_app_reinstall_progress">እንደገና ምፅዓን: %1$s ካብ %2$s</string>
+    <string name="recovery_measure_app_update_progress">ምዕባለ ምዝማን: %1$s ካብ %2$s</string>
+    <string name="recovery_measure_known_error">ኣብ እዋን ምሕዋይ/Recovery ስሕተት ኣጋጢሙ:: ዝርዝር ጌጋታት - \n %1$s</string>
     <string name="recovery_measure_reinstall">ዳግም ምፅዓን</string>
     <string name="recovery_measure_select_ccz">CCZ ምረፅ</string>
     <string name="recovery_measure_select_ccz_no_file_browser">ኣብዚ መሳርሒ ንዘለዉ ፋይላት ንምርካብ ፋይል ማናጀር የድልየካ። ፋይል ማናጀር ኣይተፅዓነን፤ በጃኻ ናብ Google Play Store/መከዘኒ ኣፕሊኬሽናት ብምኻድ ፋይል ማናጀር ኣውርድ፣ ድሕሪኡ ናብዚ ስክሪን ተመለስ።</string>
@@ -210,9 +209,9 @@
     <string name="recovery_measure_unzip_error">ካብ CCZ ፋይል ኣፕሊኬሽን ኣብ እትፅዕነሉ እዋን ስሕተት ኣጋጢሙ ኣሎ፤ በይዛኻ እንደገና ሞክር ወይድማ CCZ ምረፅ ዝብል ቁልፊ ብምጥዋቅ CCZ ፋይል ደሊካ ርኸብ፡፡</string>
     <string name="recovery_measure_update_cancelled">ምዝማን ተሰሪዙ</string>
     <string name="recovery_measure_offline_install_cancelled">በዘይ ርክብ ኢንተርኔት ምፅዓን ተሰሪዙ</string>
-    <string name="recovery_measure_unzip_progress">ከይዲ መስርሕ ምዕባለ CCZ ፋይል... % 1$ሰ</string>
-    <string name="reinstall_prompt_title">እንደገና ንምስትክካል % 1$ሰ የድሊ</string>
-    <string name="install_error_file_not_found">ዝድለ ፋይል ኣይተረክበን % 1$ሰ</string>
+    <string name="recovery_measure_unzip_progress">ከይዲ መስርሕ ምዕባለ CCZ ፋይል... %1$s</string>
+    <string name="reinstall_prompt_title">እንደገና ንምስትክካል %1$s የድሊ</string>
+    <string name="install_error_file_not_found">ዝድለ ፋይል ኣይተረክበን %1$s</string>
     <string name="update_blocked_on_sync_message">እዚ ምስትክካል ንምዝማን ምስ ሰርቨር ምትእስሳር የድሊ፡፡ ኣውቶማቲክ ምጅማር ምትእስሳር</string>
     <string name="media_download_failed">ከምብሓድሽ</string>
     <string name="media_download_in_progress">በይዛኻ ተፀበ፤ ዳታ ኣብ ምውራድ ይርከብ</string>
@@ -223,7 +222,7 @@
     <string name="audio_download_prompt">ንዚ ሕቶ ፋይል ድምፂ ዝጎደሎ እዩ፤ ዳታ ንምውራድ ነዚ ልዕል ኢሉ ዝርከብ ምልክት ዳታ መውርዲ ጠውቅ/ፅቀጥ</string>
     <string name="media_not_found_error">ኣብዚ መተግበሪ ሚድያ (መራክቢ) ኣይተረክበን</string>
     <string name="wait_for_location_fix">CommCare ሕጂ ውን ቦታኻ ንምርካብ ይጽዕር ኣሎ። በይዛኻ ተፀበ ወይ ንምቁራጽ Cancel ጠውቅ።</string>
-    <string name="invalid_case_property_length">ዘይቅቡል %1ስ፤ ቅቡል 255 ፊደላት ወይ ትሕቲኡ ክኸውን ኣለዎ።</string>
+    <string name="invalid_case_property_length">ዘይቅቡል %1$s፤ ቅቡል 255 ፊደላት ወይ ትሕቲኡ ክኸውን ኣለዎ።</string>
     <string name="invalid_case_graph_error">እዚ ቅጥዒ ናይ ዘይቅቡል ጉዳይ ርክብ ኣተኣታትዩ፡፡</string>
     <string name="root_detected_title">ዝፀንሐ መሳርሒ ተረኺቡ።</string>
     <string name="root_detected_message">CommCare ኣብ ዝፀንሐ መሳርሒ ክሰርሕ ኣይፍቀደልካን እዩ። በጃኻ ዘይፀንሐ መሳርሒ ተጠቐም</string>
@@ -786,10 +785,16 @@
         <item quantity="one">ናይ ትምህርቲ ሞጁል</item>
         <item quantity="other">ናይ ትምህርቲ ሞጁላት</item>
     </plurals>
-    <plurals name="connect_opportunity_estimated_hours">
-        <item quantity="one">ግምታዊ ግዜ፦ %d ሰዓት</item>
-        <item quantity="other">ግምታዊ ግዜ፦ %d ሰዓታት</item>
+    <string name="connect_opportunity_estimated_time">ግምታዊ ግዜ፦ %s</string>
+    <plurals name="connect_learn_duration_hours">
+        <item quantity="one">%d ሰዓት</item>
+        <item quantity="other">%d ሰዓታት</item>
     </plurals>
+    <plurals name="connect_learn_duration_minutes">
+        <item quantity="one">%d ደቒቕ</item>
+        <item quantity="other">%d ደቓይቕ</item>
+    </plurals>
+    <string name="connect_learn_duration_hours_minutes">%1$s %2$s</string>
     <string name="connect_opportunity_delivery_section_title">ኣገልግሎት</string>
     <string name="connect_opportunity_delivery_section_subtitle">ምብጻሓት ወድእ እሞ ክፍሊት ንምርካብ ቅጥዕታት ኣቕርብ</string>
     <string name="connect_opportunity_max_visits_label">ጠቅላላ ምብጻሕ</string>

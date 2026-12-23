@@ -6,7 +6,7 @@ import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.util.ConnectTestUtils
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.personalId.PersonalIdUnlocker
+import org.commcare.personalid.PersonalIdUnlocker
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

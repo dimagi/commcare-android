@@ -64,7 +64,7 @@
 
     <string name="submission_notification_title">Submitting Data</string>
     <string name="submission_logs_title">Submitting CommCare Logs</string>
-    <string name="remote_form_payload_url" />
+    <string name="remote_form_payload_url" translatable="false" />
 
     <string name="about_dialog" formatted="false" cc:translatable="true">%s\n\n_Copyright 2016, Dimagi inc, All rights reserved_ \n\n---------------- \n\n__Acknowledgements:__ \n\n%sSome images in CommCare are graciously used under Creative Commons Licensing from thenounproject.com collection:\n\n* “Door” symbol by Tak Imoto \n* “Pencil” symbol by Creologica \n* “Notebook” symbol by Carlo \n* “Antenna” symbol by Dima \n* “Map Marker” symbol by P.J. Onori \n* "List" by Landan Lloyd \n* broken screen by Sam Martin from the Noun Project \n\n
 
@@ -804,10 +804,16 @@
         <item quantity="one">Learn Module</item>
         <item quantity="other">Learn Modules</item>
     </plurals>
-    <plurals name="connect_opportunity_estimated_hours">
-        <item quantity="one">Estimated time: %d hour</item>
-        <item quantity="other">Estimated time: %d hours</item>
+    <string name="connect_opportunity_estimated_time">Estimated time: %s</string>
+    <plurals name="connect_learn_duration_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
     </plurals>
+    <plurals name="connect_learn_duration_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="connect_learn_duration_hours_minutes">%1$s %2$s</string>
     <string name="connect_opportunity_delivery_section_title">Delivery</string>
     <string name="connect_opportunity_delivery_section_subtitle">Complete visits and submit forms to receive payment</string>
     <string name="connect_opportunity_max_visits_label">Total Visits</string>

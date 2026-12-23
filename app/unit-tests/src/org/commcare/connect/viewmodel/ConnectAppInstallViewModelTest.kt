@@ -426,6 +426,6 @@ class ConnectAppInstallViewModelTest {
     companion object {
         private const val INSTALL_URL = "https://example.com/install"
         private const val APP_ID = "learn-app-001"
-        private const val OWNER_KEY = "org.commcare.fragments.connect.ConnectJobIntroFragment"
+        private const val OWNER_KEY = "org.commcare.connect.opportunity.ConnectJobIntroFragment"
     }
 }

@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="?attr/connectBackground"
     android:orientation="vertical"
-    tools:context="org.commcare.fragments.connect.ConnectJobIntroFragment"
+    tools:context="org.commcare.connect.opportunity.ConnectJobIntroFragment"
     tools:theme="@style/ConnectTheme">
 
     <androidx.core.widget.NestedScrollView
