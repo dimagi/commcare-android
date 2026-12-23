@@ -8,6 +8,7 @@ import androidx.work.WorkManager
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.util.ConnectTestUtils
+import org.commcare.android.util.WorkManagerTestUtils
 import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.personalid.core.auth.PersonalIdUnlocker
 import org.commcare.personalid.core.db.ConnectDatabaseHelper
@@ -153,10 +154,5 @@ class PersonalIdSessionManagerTest {
 
     private fun heartbeatJobs(): List<WorkInfo> = WorkManager.getInstance(context).getWorkInfosForUniqueWork(heartbeatWorkName).get()
 
-    private fun activeHeartbeat(): WorkInfo {
-        val jobs = heartbeatJobs()
-        val active = jobs.filter { it.state != WorkInfo.State.CANCELLED && it.state != WorkInfo.State.FAILED }
-        assertEquals(jobs.toString(), 1, active.size)
-        return active.single()
-    }
+    private fun activeHeartbeat() = WorkManagerTestUtils.getSingleActiveWork(context, heartbeatWorkName)
 }
