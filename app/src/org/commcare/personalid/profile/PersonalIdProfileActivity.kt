@@ -9,11 +9,11 @@ import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.NavigationUI
 import org.commcare.activities.DispatchActivity
 import org.commcare.activities.NavigationHostCommCareActivity
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
-import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.google.services.analytics.AnalyticsParamValue
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.ui.EmailWorkFlow
 import org.commcare.views.dialogs.CustomProgressDialog
 
 class PersonalIdProfileActivity : NavigationHostCommCareActivity<PersonalIdProfileActivity>() {

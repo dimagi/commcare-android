@@ -1,4 +1,4 @@
-package org.commcare.personalid
+package org.commcare.personalid.core.session
 
 import android.content.Context
 import android.content.SharedPreferences

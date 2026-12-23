@@ -1,24 +1,24 @@
-package org.commcare.connect.network.personalId;
+package org.commcare.personalid.core.network;
 
 import android.content.Context;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import org.commcare.CommCareApplication;
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecord;
 import org.commcare.android.database.connect.models.ConnectUserRecord;
-import org.commcare.connect.PersonalIdSessionManager;
-import org.commcare.connect.database.ConnectAppDatabaseUtil;
-import org.commcare.connect.database.ConnectUserDatabaseUtil;
 import org.commcare.core.network.AuthInfo;
+import org.commcare.personalid.core.auth.PersonalIdCredentialProvider;
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil;
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil;
+import org.commcare.personalid.core.session.PersonalIdSessionManager;
 import org.commcare.util.LogTypes;
 import org.commcare.utils.GlobalErrorUtil;
 import org.commcare.utils.GlobalErrors;
 import org.javarosa.core.services.Logger;
 
 import java.util.Objects;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import org.commcare.personalid.PersonalIdCredentialProvider;
 
 /**
  * Helper class for making SSO calls (both to ConnectID and HQ servers)

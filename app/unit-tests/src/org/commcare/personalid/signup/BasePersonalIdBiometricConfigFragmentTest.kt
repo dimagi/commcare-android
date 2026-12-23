@@ -7,11 +7,11 @@ import androidx.navigation.NavController
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
-import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.android.util.runTeardownSteps
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.dalvik.R
-import org.commcare.utils.BiometricsHelper
+import org.commcare.personalid.core.auth.BiometricsHelper
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.utils.MockAndroidKeyStoreProvider
 import org.junit.After
 import org.junit.Before

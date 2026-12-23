@@ -9,10 +9,10 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
 import org.commcare.utils.PhoneNumberHelper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

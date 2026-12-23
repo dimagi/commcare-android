@@ -1,8 +1,10 @@
-package org.commcare.utils
+package org.commcare.personalid.core.utils
 
-import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
-import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.google.services.analytics.AnalyticsParamValue
+import org.commcare.personalid.core.auth.OtpErrorType
+import org.commcare.personalid.core.auth.OtpManager
+import org.commcare.personalid.core.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
+import org.commcare.personalid.core.ui.EmailWorkFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

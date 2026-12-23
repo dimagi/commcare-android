@@ -1,6 +1,6 @@
-package org.commcare.connect.network.personalId;
+package org.commcare.personalid.core.network;
 
-import org.commcare.connect.network.base.BaseApiClient;
+import org.commcare.personalid.core.network.base.BaseApiClient;
 
 
 /**

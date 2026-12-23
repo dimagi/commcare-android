@@ -14,7 +14,6 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.PushNotificationRecord
 import org.commcare.android.database.connect.models.PushNotificationRecord.Companion.META_REQUIRE_APP_SYNC
 import org.commcare.android.database.connect.models.PushNotificationRecord.Companion.META_SESSION_ENDPOINT_ID
-import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.core.utils.ConnectConstants.NOTIFICATION_BODY
 import org.commcare.connect.core.utils.ConnectConstants.NOTIFICATION_CHANNEL_ID
 import org.commcare.connect.core.utils.ConnectConstants.NOTIFICATION_ID
@@ -29,7 +28,8 @@ import org.commcare.connect.core.utils.ConnectConstants.OPPORTUNITY_UUID
 import org.commcare.connect.core.utils.ConnectConstants.PAYMENT_ID
 import org.commcare.connect.core.utils.ConnectConstants.PAYMENT_UUID
 import org.commcare.connect.core.utils.ConnectConstants.REDIRECT_ACTION
-import org.commcare.connect.database.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.junit.After
 import org.junit.Assert.assertEquals

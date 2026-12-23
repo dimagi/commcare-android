@@ -164,7 +164,7 @@
         tools:layout="@layout/fragment_personalid_email">
         <argument
             android:name="workflow"
-            app:argType="org.commcare.fragments.personalId.EmailWorkFlow" />
+            app:argType="org.commcare.personalid.core.ui.EmailWorkFlow" />
         <action
             android:id="@+id/action_personalid_email_to_personalid_photo_capture"
             app:destination="@id/personalid_photo_capture" />
@@ -189,7 +189,7 @@
             android:defaultValue="true" />
         <argument
             android:name="workflow"
-            app:argType="org.commcare.fragments.personalId.EmailWorkFlow" />
+            app:argType="org.commcare.personalid.core.ui.EmailWorkFlow" />
         <action
             android:id="@+id/action_personalid_send_email_otp_to_email_verification"
             app:destination="@id/personalid_email_verification" />
@@ -205,7 +205,7 @@
             app:argType="string" />
         <argument
             android:name="workflow"
-            app:argType="org.commcare.fragments.personalId.EmailWorkFlow" />
+            app:argType="org.commcare.personalid.core.ui.EmailWorkFlow" />
         <argument
             android:name="emailOtpRequestCount"
             app:argType="integer" />

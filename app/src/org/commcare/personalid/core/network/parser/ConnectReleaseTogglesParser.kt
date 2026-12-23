@@ -1,9 +1,9 @@
-package org.commcare.connect.network.connect.parser
+package org.commcare.personalid.core.network.parser
 
 import org.commcare.android.database.connect.models.ConnectReleaseToggleRecord
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectAppDatabaseUtil
-import org.commcare.connect.network.base.BaseApiResponseParser
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.network.base.BaseApiResponseParser
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.json.JSONObject
 import java.io.InputStream
 

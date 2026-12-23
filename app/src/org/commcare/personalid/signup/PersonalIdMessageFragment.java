@@ -14,9 +14,9 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import org.commcare.activities.SettingsHelper;
-import org.commcare.android.database.connect.models.PersonalIdSessionData;
 import org.commcare.connect.core.utils.ConnectConstants;
 import org.commcare.dalvik.databinding.ScreenPersonalidMessageBinding;
+import org.commcare.personalid.core.model.PersonalIdSessionData;
 import org.commcare.utils.GeoUtils;
 
 import static android.app.Activity.RESULT_OK;

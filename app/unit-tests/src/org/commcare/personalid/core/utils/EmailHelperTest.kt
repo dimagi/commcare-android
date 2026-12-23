@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.core.utils
 
 import android.app.Activity
 import androidx.fragment.app.Fragment
@@ -6,9 +6,10 @@ import androidx.fragment.app.FragmentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.personalId.ApiPersonalId
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.network.ApiPersonalId
+import org.commcare.personalid.core.ui.EmailWorkFlow
 import org.commcare.utils.CommCareAttemptCounter
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

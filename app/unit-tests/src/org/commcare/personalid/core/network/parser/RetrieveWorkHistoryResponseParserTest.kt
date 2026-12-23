@@ -1,10 +1,10 @@
-package org.commcare.connect.network.personalId.parser
+package org.commcare.personalid.core.network.parser
 
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.PersonalIdWorkHistory
-import org.commcare.connect.database.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
 import org.json.JSONException
 import org.junit.Assert.assertEquals
 import org.junit.Before

@@ -1,7 +1,8 @@
-package org.commcare.personalid
+package org.commcare.personalid.core.utils
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

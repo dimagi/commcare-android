@@ -22,7 +22,6 @@ import com.google.android.material.button.MaterialButton;
 
 import org.commcare.android.database.connect.models.ConnectJobPaymentRecord;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
-import org.commcare.connect.ConnectDateUtils;
 import org.commcare.connect.core.db.ConnectJobUtils;
 import org.commcare.connect.core.network.models.ConnectPaymentConfirmationModel;
 import org.commcare.connect.core.repository.ConnectRepository;
@@ -32,6 +31,7 @@ import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.DialogPaymentConfirmationBinding;
 import org.commcare.dalvik.databinding.FragmentConnectDeliveryPaymentBinding;
 import org.commcare.fragments.RefreshableTab;
+import org.commcare.personalid.core.utils.ConnectDateUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

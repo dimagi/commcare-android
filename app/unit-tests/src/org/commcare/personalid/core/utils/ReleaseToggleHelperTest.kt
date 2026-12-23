@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.personalid.core.utils
 
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -7,8 +7,8 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectReleaseToggleRecord
-import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.database.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.model.PersonalIdSessionData
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertFalse

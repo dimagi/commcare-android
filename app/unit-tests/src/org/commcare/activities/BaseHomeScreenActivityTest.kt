@@ -17,11 +17,11 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.database.app.models.UserKeyRecord
 import org.commcare.android.mocks.FormAndDataSyncerFake
 import org.commcare.android.util.TestAppInstaller
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.utils.ConnectConstants
-import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.dalvik.R
 import org.commcare.models.database.user.DemoUserBuilder
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.preferences.DeveloperPreferences
 import org.commcare.preferences.PrefValues
 import org.commcare.tasks.LatestTaskExecutor

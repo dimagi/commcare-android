@@ -3,17 +3,17 @@ package org.commcare.personalid.signup
 import android.os.Bundle
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.findNavController
-import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.connect.core.utils.ConnectConstants
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
-import org.commcare.connect.network.personalId.PersonalIdApiHandler
 import org.commcare.dalvik.R
 import org.commcare.fragments.extensions.hasLiveView
-import org.commcare.fragments.personalId.BasePersonalIdEmailVerificationFragment
-import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.google.services.analytics.AnalyticsParamValue
-import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.network.PersonalIdApiHandler
+import org.commcare.personalid.core.network.base.PersonalIdOrConnectApiErrorHandler
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
+import org.commcare.personalid.core.ui.EmailWorkFlow
+import org.commcare.personalid.core.ui.base.BasePersonalIdEmailVerificationFragment
 
 /**
  * Fragment for email verification during PersonalID configuration workflows - registration, recovery, and forgot backup code.

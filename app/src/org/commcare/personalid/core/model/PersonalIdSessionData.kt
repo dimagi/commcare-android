@@ -1,7 +1,7 @@
-package org.commcare.android.database.connect.models
+package org.commcare.personalid.core.model
 
 import androidx.annotation.StringDef
-import org.commcare.personalid.profile.demographic.DemographicProfile
+import org.commcare.android.database.connect.models.ConnectReleaseToggleRecord
 import java.io.Serializable
 import java.util.Date
 

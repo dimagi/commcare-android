@@ -1,4 +1,4 @@
-package org.commcare.connect;
+package org.commcare.personalid.core.auth;
 
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;

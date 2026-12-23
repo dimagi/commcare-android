@@ -1,8 +1,8 @@
-package org.commcare.connect.network.personalId.parser
+package org.commcare.personalid.core.network.parser
 
 import android.content.Context
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
-import org.commcare.connect.network.base.BaseApiResponseParser
+import org.commcare.personalid.core.network.base.BaseApiResponseParser
 import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
 import org.javarosa.core.io.StreamsUtil
 import org.json.JSONException

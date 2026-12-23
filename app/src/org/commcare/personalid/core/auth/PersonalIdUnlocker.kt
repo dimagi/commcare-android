@@ -1,4 +1,4 @@
-package org.commcare.personalid
+package org.commcare.personalid.core.auth
 
 import android.content.Context
 import android.os.SystemClock
@@ -6,16 +6,15 @@ import android.widget.Toast
 import androidx.annotation.VisibleForTesting
 import androidx.biometric.BiometricPrompt
 import org.commcare.activities.CommCareActivity
-import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.android.security.AndroidKeyStore
-import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.BuildConfig
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.utils.BiometricsHelper
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
 import org.commcare.utils.EncryptionKeyProvider
 import org.javarosa.core.services.Logger
 import kotlin.time.Duration.Companion.minutes

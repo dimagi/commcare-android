@@ -21,15 +21,15 @@ import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.connect.core.db.ConnectJobUtils;
 import org.commcare.connect.core.repository.ConnectRepository;
 import org.commcare.connect.core.utils.ConnectConstants;
-import org.commcare.connect.database.ConnectUserDatabaseUtil;
 import org.commcare.connect.delivery.ConnectDeliveryHomeFragment;
 import org.commcare.connect.opportunity.ConnectOpportunityHomeState;
 import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.FragmentConnectUnlockBinding;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
-import org.commcare.personalid.PersonalIdUnlocker;
-import org.commcare.personalid.UnlockPolicy;
+import org.commcare.personalid.core.auth.PersonalIdUnlocker;
+import org.commcare.personalid.core.auth.UnlockPolicy;
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil;
 import org.javarosa.core.services.Logger;
 
 import static org.commcare.connect.core.utils.ConnectConstants.OPPORTUNITY_UUID;

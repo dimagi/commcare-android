@@ -1,4 +1,4 @@
-package org.commcare.views.connect;
+package org.commcare.personalid.core.ui;
 
 import android.app.Activity;
 import android.content.Context;

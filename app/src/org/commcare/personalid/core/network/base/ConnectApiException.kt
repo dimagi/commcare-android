@@ -1,4 +1,4 @@
-package org.commcare.connect.network.base
+package org.commcare.personalid.core.network.base
 
 // Carries typed error code through Result<T> chain; repository extracts it into DataState.Error.
 class ConnectApiException(

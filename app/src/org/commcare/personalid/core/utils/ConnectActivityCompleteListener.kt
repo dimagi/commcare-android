@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.personalid.core.utils
 
 /**
  * Interface for handling callbacks when a Connect activity finishes.

@@ -1,4 +1,4 @@
-package org.commcare.models.database.connect;
+package org.commcare.personalid.core.db;
 
 import android.content.Context;
 import android.database.sqlite.SQLiteException;
@@ -16,8 +16,8 @@ import org.javarosa.core.services.Logger;
 
 import java.io.File;
 
-import static org.commcare.models.database.connect.ConnectDatabaseSchemaManager.DB_NAME;
-import static org.commcare.models.database.connect.ConnectDatabaseSchemaManager.DB_VERSION_CONNECT;
+import static org.commcare.personalid.core.db.ConnectDatabaseSchemaManager.DB_NAME;
+import static org.commcare.personalid.core.db.ConnectDatabaseSchemaManager.DB_VERSION_CONNECT;
 
 /**
  * The helper for opening/updating the Connect (encrypted) db space for CommCare.

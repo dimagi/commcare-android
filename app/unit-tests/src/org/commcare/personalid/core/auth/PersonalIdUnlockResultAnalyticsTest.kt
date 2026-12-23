@@ -1,4 +1,4 @@
-package org.commcare.personalid
+package org.commcare.personalid.core.auth
 
 import android.os.SystemClock
 import androidx.biometric.BiometricPrompt
@@ -13,11 +13,10 @@ import org.commcare.CommCareTestApplication
 import org.commcare.activities.CommCareActivity
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.security.AndroidKeyStore
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.utils.BiometricsHelper
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.junit.After
 import org.junit.Before
 import org.junit.Test

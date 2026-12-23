@@ -1,6 +1,9 @@
-package org.commcare.utils;
+package org.commcare.personalid.core.auth;
 
 import android.app.Activity;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.VisibleForTesting;
 
 import com.google.firebase.FirebaseException;
 import com.google.firebase.FirebaseTooManyRequestsException;
@@ -13,19 +16,18 @@ import com.google.firebase.auth.PhoneAuthCredential;
 import com.google.firebase.auth.PhoneAuthOptions;
 import com.google.firebase.auth.PhoneAuthProvider;
 
+import org.commcare.core.network.AuthInfo;
+import org.commcare.personalid.core.model.PersonalIdSessionData;
+import org.commcare.personalid.core.network.PersonalIdApiHandler;
+import org.commcare.utils.CrashUtil;
+import org.commcare.utils.RegionBlockDetectionException;
+import org.javarosa.core.services.Logger;
+
 import java.util.Collections;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.VisibleForTesting;
-
-import org.commcare.android.database.connect.models.PersonalIdSessionData;
-import org.commcare.connect.network.personalId.PersonalIdApiHandler;
-import org.commcare.core.network.AuthInfo;
-import org.javarosa.core.services.Logger;
 
 public class FirebaseAuthService implements OtpAuthService {
 

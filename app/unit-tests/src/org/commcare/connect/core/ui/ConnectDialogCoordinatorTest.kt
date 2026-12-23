@@ -9,7 +9,7 @@ import io.mockk.unmockkAll
 import io.mockk.verify
 import org.commcare.CommCareTestApplication
 import org.commcare.activities.CommCareActivity
-import org.commcare.personalid.PersonalIdBackupCodeReminderHelper
+import org.commcare.personalid.core.utils.PersonalIdBackupCodeReminderHelper
 import org.commcare.personalid.profile.demographic.DemographicBannerBinder
 import org.junit.After
 import org.junit.Before

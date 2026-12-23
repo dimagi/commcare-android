@@ -1,4 +1,4 @@
-package org.commcare.personalid
+package org.commcare.personalid.core.auth
 
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4

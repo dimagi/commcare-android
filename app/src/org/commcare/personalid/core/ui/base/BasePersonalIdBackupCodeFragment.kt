@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.core.ui.base
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -8,7 +8,7 @@ import androidx.navigation.NavDirections
 import androidx.navigation.findNavController
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentRecoveryCodeBinding
-import org.commcare.views.connect.bindVisibilityToggle
+import org.commcare.personalid.core.ui.bindVisibilityToggle
 
 abstract class BasePersonalIdBackupCodeFragment : BasePersonalIdFragment() {
     companion object {

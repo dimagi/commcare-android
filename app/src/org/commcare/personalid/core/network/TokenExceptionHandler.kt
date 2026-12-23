@@ -1,9 +1,9 @@
-package org.commcare.connect.network.personalId
+package org.commcare.personalid.core.network
 
 import android.content.Context
 import android.widget.Toast
-import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.dalvik.R
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
 import org.commcare.utils.GlobalErrors
 
 object TokenExceptionHandler {

@@ -15,12 +15,12 @@ import com.google.android.play.core.integrity.StandardIntegrityManager
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 import org.commcare.android.CommCareViewModelProvider
-import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.android.integrity.IntegrityTokenViewModel
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.dalvik.R
-import org.commcare.fragments.personalId.BasePersonalIdFragment
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.network.PersonalIdMockApiServer
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.ui.base.BasePersonalIdFragment
 import org.junit.After
 import org.junit.Before
 import org.mockito.Mockito.doAnswer

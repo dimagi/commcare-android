@@ -3,9 +3,9 @@ package org.commcare.connect.core.network.parser
 import org.commcare.CommCareApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.connect.core.db.ConnectJobUtils
-import org.commcare.connect.network.base.BaseApiResponseParser
-import org.commcare.connect.workers.ConnectReleaseTogglesWorker
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.network.base.BaseApiResponseParser
+import org.commcare.personalid.core.workers.ConnectReleaseTogglesWorker
 import org.javarosa.core.io.StreamsUtil
 import org.javarosa.core.services.Logger
 import org.json.JSONArray

@@ -22,12 +22,12 @@ import org.commcare.connect.core.ui.base.BaseConnectFragment
 import org.commcare.connect.core.utils.ConnectConstants.DELIVERY_APP
 import org.commcare.connect.core.utils.ConnectConstants.LEARN_APP
 import org.commcare.connect.core.utils.ConnectConstants.NEW_APP
-import org.commcare.connect.database.ConnectAppDatabaseUtil
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.opportunity.ConnectLoginJobListModel.JobListEntryType
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectJobsListBinding
 import org.commcare.fragments.RefreshableFragment
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
 import java.util.Date
 
 /** Lists the user's opportunities, grouped into in-progress, new, and completed/expired sections. */

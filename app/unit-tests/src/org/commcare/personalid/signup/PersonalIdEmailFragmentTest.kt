@@ -16,11 +16,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import org.commcare.CommCareTestApplication
-import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.dalvik.R
-import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.ui.EmailWorkFlow
 import org.commcare.utils.MockAndroidKeyStoreProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

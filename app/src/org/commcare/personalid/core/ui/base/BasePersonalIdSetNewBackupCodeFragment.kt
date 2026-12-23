@@ -1,4 +1,4 @@
-package org.commcare.personalid.profile
+package org.commcare.personalid.core.ui.base
 
 import android.os.Bundle
 import android.view.View
@@ -6,17 +6,16 @@ import androidx.activity.OnBackPressedCallback
 import androidx.navigation.fragment.findNavController
 import org.commcare.activities.CommCareActivity
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
-import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
-import org.commcare.connect.network.personalId.PersonalIdApiHandler
 import org.commcare.dalvik.R
-import org.commcare.fragments.personalId.BasePersonalIdBackupCodeFragment
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalid.PersonalIdUnlocker
-import org.commcare.personalid.PersonalIdUserPreferences
-import org.commcare.personalid.UnlockPolicy
+import org.commcare.personalid.core.auth.PersonalIdUnlocker
+import org.commcare.personalid.core.auth.UnlockPolicy
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.network.PersonalIdApiHandler
+import org.commcare.personalid.core.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
+import org.commcare.personalid.core.network.base.PersonalIdOrConnectApiErrorHandler
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
 import org.commcare.views.dialogs.StandardAlertDialog
 
 abstract class BasePersonalIdSetNewBackupCodeFragment : BasePersonalIdBackupCodeFragment() {

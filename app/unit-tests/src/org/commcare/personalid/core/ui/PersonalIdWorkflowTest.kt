@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.core.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

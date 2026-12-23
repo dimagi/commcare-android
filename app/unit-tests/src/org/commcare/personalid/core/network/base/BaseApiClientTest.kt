@@ -1,4 +1,4 @@
-package org.commcare.connect.network.base
+package org.commcare.personalid.core.network.base
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import okhttp3.Request

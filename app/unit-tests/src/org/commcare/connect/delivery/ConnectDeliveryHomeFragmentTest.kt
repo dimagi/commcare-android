@@ -28,7 +28,6 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.util.ConnectTestUtils
 import org.commcare.android.util.ReflectionUtils
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.repository.ConnectRepository
 import org.commcare.connect.core.repository.DataState
@@ -40,6 +39,7 @@ import org.commcare.connect.opportunity.opportunityHomeSurface
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.messaging.MessageManager
 import org.commcare.rules.MainCoroutineRule
 import org.junit.After

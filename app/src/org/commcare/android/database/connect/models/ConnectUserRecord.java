@@ -5,6 +5,7 @@ import org.commcare.connect.core.utils.ConnectConstants;
 import org.commcare.models.framework.Persisting;
 import org.commcare.modern.database.Table;
 import org.commcare.modern.models.MetaField;
+import org.commcare.personalid.core.model.PersonalIdSessionData;
 
 import java.util.Date;
 import java.util.concurrent.TimeUnit;

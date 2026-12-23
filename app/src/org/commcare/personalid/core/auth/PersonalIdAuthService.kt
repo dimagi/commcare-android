@@ -1,9 +1,9 @@
-package org.commcare.utils
+package org.commcare.personalid.core.auth
 
 import android.app.Activity
-import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.network.personalId.PersonalIdApiHandler
 import org.commcare.core.network.AuthInfo
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.network.PersonalIdApiHandler
 
 class PersonalIdAuthService(
     private val activity: Activity,

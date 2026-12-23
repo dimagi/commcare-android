@@ -1,9 +1,9 @@
 package org.commcare.personalid.signup;
 
-import org.commcare.android.database.connect.models.PersonalIdSessionData;
-
 import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.ViewModel;
+
+import org.commcare.personalid.core.model.PersonalIdSessionData;
 
 public class PersonalIdSessionDataViewModel extends ViewModel {
     private static final String PERSONAL_ID_SESSION_DATA_KEY = "PERSONAL_ID_SESSION_DATA_KEY";

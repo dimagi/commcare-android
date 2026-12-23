@@ -52,7 +52,7 @@
                 android:scaleType="center"
                 android:src="@drawable/ic_outline_lock_24" />
 
-            <org.commcare.views.connect.NumericCodeView
+            <org.commcare.personalid.core.ui.NumericCodeView
                 android:id="@+id/otp_code_view"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"

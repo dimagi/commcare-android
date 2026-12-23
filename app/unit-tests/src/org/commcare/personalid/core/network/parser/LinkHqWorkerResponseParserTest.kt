@@ -1,11 +1,11 @@
-package org.commcare.connect.network.personalId.parser
+package org.commcare.personalid.core.network.parser
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecord
-import org.commcare.connect.database.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

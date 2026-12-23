@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.personalid.core.utils
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.every
@@ -12,9 +12,10 @@ import org.commcare.CommCareTestApplication
 import org.commcare.activities.CommCareActivity
 import org.commcare.android.database.connect.models.ConnectReleaseToggleRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.connect.database.ConnectAppDatabaseUtil
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals

@@ -8,8 +8,8 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.content.edit
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 
 /**
  * Reports once per device, for PersonalID users, whether its WebView supports profiles and can show

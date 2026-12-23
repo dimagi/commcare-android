@@ -18,7 +18,7 @@ import org.commcare.login.LoginProgressListener
 import org.commcare.login.LoginResult
 import org.commcare.login.LoginViewModel
 import org.commcare.login.PostLoginOutcome
-import org.commcare.personalid.PersonalIdUnlocker
+import org.commcare.personalid.core.auth.PersonalIdUnlocker
 import org.commcare.tasks.DataPullTask
 import org.commcare.views.dialogs.CustomProgressDialog
 import org.junit.After

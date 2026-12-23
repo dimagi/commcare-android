@@ -1,9 +1,9 @@
-package org.commcare.connect
+package org.commcare.personalid.core.utils
 
 import android.content.Context
 import org.commcare.android.database.connect.models.ConnectReleaseToggleRecord
-import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.database.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.model.PersonalIdSessionData
 
 object ReleaseToggleHelper {
     private const val EMAIL_OTP_VERIFICATION_SLUG = "email_otp_verification"

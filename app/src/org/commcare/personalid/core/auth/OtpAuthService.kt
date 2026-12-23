@@ -1,4 +1,4 @@
-package org.commcare.utils
+package org.commcare.personalid.core.auth
 
 interface OtpAuthService {
 

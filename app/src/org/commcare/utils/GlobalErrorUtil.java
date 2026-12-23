@@ -3,8 +3,8 @@ package org.commcare.utils;
 import org.commcare.CommCareApplication;
 import org.commcare.activities.FormEntryActivity;
 import org.commcare.android.database.global.models.GlobalErrorRecord;
-import org.commcare.connect.network.personalId.LoginInvalidatedException;
 import org.commcare.models.database.SqlStorage;
+import org.commcare.personalid.core.network.LoginInvalidatedException;
 
 import java.util.Vector;
 import java.util.concurrent.TimeUnit;

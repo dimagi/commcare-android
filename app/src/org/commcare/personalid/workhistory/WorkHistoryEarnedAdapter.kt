@@ -5,8 +5,8 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import org.commcare.android.database.connect.models.PersonalIdWorkHistory
-import org.commcare.connect.ConnectDateUtils.convertIsoDate
 import org.commcare.dalvik.databinding.ItemEarnedWorkHistoryBinding
+import org.commcare.personalid.core.utils.ConnectDateUtils.convertIsoDate
 import org.commcare.utils.StringUtils
 import java.text.DateFormat
 

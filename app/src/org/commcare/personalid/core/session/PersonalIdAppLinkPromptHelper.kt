@@ -1,18 +1,18 @@
-package org.commcare.connect
+package org.commcare.personalid.core.session
 
 import org.commcare.activities.CommCareActivity
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecord
-import org.commcare.connect.database.ConnectAppDatabaseUtil
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.personalId.ConnectSsoHelper
-import org.commcare.connect.network.personalId.TokenExceptionHandler
 import org.commcare.core.network.AuthInfo
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalid.PersonalIdAppStateEvaluator
-import org.commcare.personalid.PersonalIdUnlocker
-import org.commcare.personalid.UnlockPolicy
+import org.commcare.personalid.core.auth.PersonalIdUnlocker
+import org.commcare.personalid.core.auth.UnlockPolicy
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.network.ConnectSsoHelper
+import org.commcare.personalid.core.network.TokenExceptionHandler
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
 import org.commcare.views.dialogs.StandardAlertDialog
 import java.util.Date
 import java.util.concurrent.TimeUnit

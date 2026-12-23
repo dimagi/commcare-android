@@ -2,10 +2,10 @@ package org.commcare.personalid.notifications
 
 import android.content.Context
 import org.commcare.android.database.connect.models.PushNotificationRecord
-import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.models.database.SqlStorage
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
 
 object NotificationRecordDatabaseHelper {
     private fun getStorage(context: Context): SqlStorage<PushNotificationRecord> =

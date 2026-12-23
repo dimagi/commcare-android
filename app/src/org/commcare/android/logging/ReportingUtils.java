@@ -3,8 +3,9 @@ package org.commcare.android.logging;
 import org.commcare.AppUtils;
 import org.commcare.CommCareApp;
 import org.commcare.CommCareApplication;
-import org.commcare.connect.PersonalIdSessionManager;
 import org.commcare.dalvik.BuildConfig;
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil;
+import org.commcare.personalid.core.session.PersonalIdSessionManager;
 import org.commcare.preferences.HiddenPreferences;
 import org.commcare.preferences.ServerUrls;
 import org.commcare.session.CommCareSession;
@@ -13,7 +14,6 @@ import org.commcare.utils.SessionStateUninitException;
 import org.javarosa.core.services.Logger;
 
 import java.net.URL;
-import org.commcare.connect.database.ConnectUserDatabaseUtil;
 
 /**
  * Created by amstone326 on 2/11/16.

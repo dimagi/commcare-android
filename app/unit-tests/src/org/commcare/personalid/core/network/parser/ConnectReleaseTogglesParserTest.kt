@@ -1,4 +1,4 @@
-package org.commcare.connect.network.personalId.parser
+package org.commcare.personalid.core.network.parser
 
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -7,9 +7,8 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectAppDatabaseUtil
-import org.commcare.connect.network.connect.parser.ConnectReleaseTogglesParser
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.javarosa.core.model.utils.DateUtils
 import org.json.JSONException
 import org.junit.After

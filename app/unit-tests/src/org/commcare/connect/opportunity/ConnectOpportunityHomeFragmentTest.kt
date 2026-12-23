@@ -29,7 +29,6 @@ import org.commcare.CommCareApp
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.global.models.ApplicationRecord
-import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.launch.ConnectAppLauncher
 import org.commcare.connect.core.launch.LaunchOutcome
@@ -50,7 +49,8 @@ import org.commcare.connect.learn.ConnectLearningProgressFragment
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
+import org.commcare.personalid.core.utils.ConnectDateUtils
 import org.commcare.resources.model.MissingMediaException
 import org.commcare.tasks.VerificationTask
 import org.commcare.utils.coroutines.DispatcherProvider

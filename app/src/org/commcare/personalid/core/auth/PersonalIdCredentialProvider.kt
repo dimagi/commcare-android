@@ -1,11 +1,11 @@
-package org.commcare.personalid
+package org.commcare.personalid.core.auth
 
 import org.commcare.CommCareApplication
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectAppDatabaseUtil
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.personalId.ConnectSsoSyncHelper
 import org.commcare.core.network.AuthInfo
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.network.ConnectSsoSyncHelper
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.util.LogTypes
 import org.javarosa.core.services.Logger
 import java.util.Date

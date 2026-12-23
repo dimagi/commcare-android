@@ -1,4 +1,4 @@
-package org.commcare.connect.network.personalId;
+package org.commcare.personalid.core.network;
 
 import android.content.Context;
 
@@ -8,12 +8,12 @@ import androidx.annotation.Nullable;
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecord;
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord;
 import org.commcare.android.database.connect.models.ConnectUserRecord;
-import org.commcare.connect.network.base.BaseApi;
-import org.commcare.connect.network.base.IApiCallback;
-import org.commcare.connect.network.base.NetworkUtils;
 import org.commcare.core.network.AuthInfo;
 import org.commcare.network.HttpUtils;
-import org.commcare.personalid.profile.demographic.DemographicProfile;
+import org.commcare.personalid.core.model.DemographicProfile;
+import org.commcare.personalid.core.network.base.BaseApi;
+import org.commcare.personalid.core.network.base.IApiCallback;
+import org.commcare.personalid.core.network.base.NetworkUtils;
 import org.commcare.preferences.HiddenPreferences;
 import org.commcare.preferences.ServerUrls;
 import org.commcare.utils.FirebaseMessagingUtil;

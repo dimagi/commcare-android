@@ -1,11 +1,11 @@
-package org.commcare.connect.database;
+package org.commcare.personalid.core.db;
 
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecord;
 import org.commcare.android.database.connect.models.ConnectReleaseToggleRecord;
 import org.commcare.android.database.connect.models.PersonalIdWorkHistory;
-import org.commcare.connect.PersonalIdSessionManager;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
 import org.commcare.models.database.SqlStorage;
+import org.commcare.personalid.core.session.PersonalIdSessionManager;
 
 import java.util.HashMap;
 import java.util.List;

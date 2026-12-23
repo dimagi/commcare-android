@@ -6,11 +6,11 @@ import android.view.MenuItem
 import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.tabs.TabLayoutMediator
-import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ActivityPersonalIdWorkHistoryBinding
 import org.commcare.navdrawer.BaseDrawerActivity
 import org.commcare.navdrawer.BaseDrawerController.NavItemType
+import org.commcare.personalid.core.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.views.dialogs.CustomProgressDialog
 
 class PersonalIdWorkHistoryActivity : BaseDrawerActivity<PersonalIdWorkHistoryActivity>() {

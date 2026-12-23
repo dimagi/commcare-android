@@ -26,8 +26,6 @@ import org.commcare.AppUtils
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.db.ConnectJobTestData
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.network.ConnectMockApiServer
@@ -41,12 +39,14 @@ import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.connect.core.viewmodel.ConnectAppInstallViewModel
 import org.commcare.connect.core.views.ConnectSuccessFailureCard
 import org.commcare.connect.core.views.ConnectSyncStatusCard
-import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.delivery.ConnectDeliveryHomeFragment
 import org.commcare.connect.opportunity.opportunityHomeSurface
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.messaging.MessageManager
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.junit.After
