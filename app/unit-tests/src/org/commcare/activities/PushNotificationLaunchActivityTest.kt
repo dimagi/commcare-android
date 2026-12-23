@@ -10,7 +10,7 @@ import org.commcare.android.util.ActivityAssertions
 import org.commcare.android.util.ConnectTestUtils
 import org.commcare.connect.ConnectConstants
 import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.pn.helper.NotificationTaskStack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -14,7 +14,7 @@
             android:layout_height="wrap_content"
             android:paddingTop="@dimen/connect_space_lg">
 
-            <org.commcare.views.connect.ConnectSummaryTile
+            <org.commcare.connect.delivery.ConnectSummaryTile
                 android:id="@+id/tilePaymentEarned"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -30,7 +30,7 @@
                 app:titleText="@string/connect_results_summary_earned"
                 tools:valueText="₹700" />
 
-            <org.commcare.views.connect.ConnectSummaryTile
+            <org.commcare.connect.delivery.ConnectSummaryTile
                 android:id="@+id/tilePaymentTransferred"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

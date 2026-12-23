@@ -5,13 +5,13 @@ import io.mockk.mockkObject
 import io.mockk.verify
 import org.commcare.activities.connect.ConnectActivity
 import org.commcare.activities.connect.ConnectMessagingActivity
-import org.commcare.activities.connect.PersonalIdWorkHistoryActivity
 import org.commcare.android.util.ActivityAssertions.assertStarted
 import org.commcare.android.util.ConnectTestUtils.signInToPersonalId
 import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.navdrawer.BaseDrawerController.NavItemType
-import org.commcare.personalId.PersonalIdUnlocker
+import org.commcare.personalid.PersonalIdUnlocker
+import org.commcare.personalid.workhistory.PersonalIdWorkHistoryActivity
 import org.junit.Before
 import org.junit.Test
 

@@ -42,13 +42,14 @@ abstract class BasePersonalIdFragment : Fragment() {
     protected fun onConfigurationFailure(
         failureCause: String,
         errorMessage: String,
+        phase: Int = ConnectConstants.PERSONALID_DEVICE_CONFIGURATION_FAILED,
     ) {
         FirebaseAnalyticsUtil.reportPersonalIdConfigurationFailure(failureCause)
         navigateToMessageDisplay(
             getString(R.string.personalid_configuration_process_failed_title),
             errorMessage,
-            false,
-            ConnectConstants.PERSONALID_DEVICE_CONFIGURATION_FAILED,
+            isCancellable = false,
+            phase,
             R.string.ok,
         )
     }

@@ -21,12 +21,12 @@ import org.commcare.android.util.ActivityAssertions.assertStarted
 import org.commcare.android.util.ActivityAssertions.assertStartedNothing
 import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.ConnectConstants
-import org.commcare.connect.ConnectOpportunityHomeFragment
+import org.commcare.connect.core.ui.base.BaseConnectJobIntroTest
 import org.commcare.connect.database.ConnectJobUtils
+import org.commcare.connect.opportunity.ConnectOpportunityHomeFragment
 import org.commcare.connect.repository.ConnectRepository
 import org.commcare.dalvik.R
-import org.commcare.fragments.connect.BaseConnectJobIntroTest
-import org.commcare.personalId.PersonalIdUnlocker
+import org.commcare.personalid.PersonalIdUnlocker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

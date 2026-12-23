@@ -7,10 +7,10 @@ import org.commcare.activities.connect.ConnectMessagingActivity
 import org.commcare.connect.ConnectConstants.OPENED_FROM_NOTIFICATION_OR_INVITE
 import org.commcare.connect.ConnectConstants.OPPORTUNITY_UUID
 import org.commcare.connect.ConnectNavHelper
-import org.commcare.connect.ConnectOpportunityHomeState
 import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.database.ConnectJobUtils
-import org.commcare.personalId.PersonalIdUserPreferences
+import org.commcare.connect.opportunity.ConnectOpportunityHomeState
+import org.commcare.personalid.PersonalIdUserPreferences
 import org.commcare.startup.LandingScreen
 import org.commcare.startup.LandingStateProvider
 

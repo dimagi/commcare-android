@@ -86,15 +86,15 @@ When to run it depends on whether the Kotlin file is new or existing:
 - CommCare Core is in `../commcare-core/`, always include it to the working directory for the current session
 - Connect and PersonalID code is organised by feature under two roots; put new classes, and their tests, in the matching feature package, never in Android-component packages like `activities` or `fragments`:
   - `org.commcare.connect.{opportunity, learn, delivery, core}`
-  - `org.commcare.personalId.{signup, profile, workhistory, messaging, notifications, core}` (to be renamed to lowercase `org.commcare.personalid`)
+  - `org.commcare.personalid.{signup, profile, workhistory, messaging, notifications, core}`
   - Each package's `package-info.java` says what belongs there
 - Placement rules for these packages:
-  - `connect` may import `personalId`; new code must not add `personalId` → `connect` imports. Exception: PersonalID classes still under `org.commcare.connect` until they move (`PersonalIdSessionManager`, `connect.network.personalId`, `connect.network.base`, and the shared database helpers in `connect.database` such as `ConnectDatabaseHelper` and `ConnectUserDatabaseUtil`); import them from there. Infrastructure both use (database helpers, network base classes) is in `personalId.core`
+  - `connect` may import `personalid`; new code must not add `personalid` → `connect` imports. Exception: PersonalID classes still under `org.commcare.connect` until they move (`PersonalIdSessionManager`, `connect.network.personalId`, `connect.network.base`, and the shared database helpers in `connect.database` such as `ConnectDatabaseHelper` and `ConnectUserDatabaseUtil`); import them from there. Infrastructure both use (database helpers, network base classes) is in `personalid.core`
   - `core` holds code used by two or more features of its root when the class is added; if only one feature still uses a `core` class, move it into that feature. Exception: `messaging` and `notifications` may import each other, and code either one uses stays in its own package
   - A base class used by one feature stays in that feature; one shared by two or more goes in `core.<layer>.base` (e.g. `core.ui.base`). Feature packages have no `base` sub-package
   - API response parsers go in `core.network.parser`, beside the API client that builds them
   - Persisted database models never move; new ones go in `org.commcare.android.database.connect.models`
-- Older Connect/PersonalID code is still being moved out of component packages (CCCT-2443). Don't add new classes directly in the `org.commcare.connect` or `org.commcare.personalId` root packages, or in the existing `org.commcare.connect` sub-packages (`database`, `network`, `repository`, `viewmodel`, `utils`, `workers`, `messaging`); their classes are moving into `connect.core`, a Connect feature package or `personalId`
+- Older Connect/PersonalID code is still being moved out of component packages (CCCT-2443). Don't add new classes directly in the `org.commcare.connect` or `org.commcare.personalid` root packages, or in the existing `org.commcare.connect` sub-packages (`database`, `network`, `repository`, `viewmodel`, `workers`, `messaging`); their classes are moving into `connect.core`, a Connect feature package or `personalid`
 - This is a multi-module Android project. When asked to find a file or class, search across all modules (commcare-android, commcare-core, commcare-support-library) rather than assuming the default module.
 
 ## Git Usage Guidelines
