@@ -3,9 +3,9 @@ package org.commcare.personalid.notifications
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import org.commcare.CommCareTestApplication
+import org.commcare.android.util.WorkManagerTestUtils
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -39,10 +39,5 @@ class NotificationsSyncWorkerManagerTest {
         assertTrue(secondJob.tags.contains("periodic_notification_worker"))
     }
 
-    private fun activeJob(): WorkInfo {
-        val jobs = WorkManager.getInstance(context).getWorkInfosForUniqueWork(uniqueWorkName).get()
-        val active = jobs.filter { it.state != WorkInfo.State.CANCELLED && it.state != WorkInfo.State.FAILED }
-        assertEquals(jobs.toString(), 1, active.size)
-        return active.single()
-    }
+    private fun activeJob() = WorkManagerTestUtils.getSingleActiveWork(context, uniqueWorkName)
 }
