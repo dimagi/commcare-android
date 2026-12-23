@@ -9,8 +9,6 @@ import org.commcare.CommCareApplication
 import org.commcare.activities.DataPullController.DataPullMode
 import org.commcare.activities.LoginMode
 import org.commcare.android.database.app.models.UserKeyRecord
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.personalId.LoginInvalidatedException
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.login.AppSeater
 import org.commcare.login.AuthSource
@@ -20,7 +18,9 @@ import org.commcare.login.LoginProgressListener
 import org.commcare.login.LoginRequest
 import org.commcare.login.LoginResult
 import org.commcare.login.SeatResult
-import org.commcare.personalid.PersonalIdAppStateEvaluator
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.network.LoginInvalidatedException
+import org.commcare.personalid.core.session.PersonalIdAppStateEvaluator
 import org.commcare.utils.GlobalErrorUtil
 import org.commcare.utils.GlobalErrors
 import org.javarosa.core.services.Logger

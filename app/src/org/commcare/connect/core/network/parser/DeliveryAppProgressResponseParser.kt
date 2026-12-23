@@ -5,7 +5,7 @@ import org.commcare.android.database.connect.models.ConnectJobPaymentRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectTaskRecord
 import org.commcare.connect.core.network.models.DeliveryAppProgressResponseModel
-import org.commcare.connect.network.base.BaseApiResponseParser
+import org.commcare.personalid.core.network.base.BaseApiResponseParser
 import org.javarosa.core.io.StreamsUtil
 import org.javarosa.core.model.utils.DateUtils
 import org.json.JSONException

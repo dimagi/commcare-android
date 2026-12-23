@@ -1,9 +1,9 @@
-package org.commcare.connect.network.personalId.parser
+package org.commcare.personalid.core.network.parser
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectReleaseToggleRecord
-import org.commcare.android.database.connect.models.PersonalIdSessionData
+import org.commcare.personalid.core.model.PersonalIdSessionData
 import org.javarosa.core.model.utils.DateUtils
 import org.json.JSONObject
 import org.junit.Assert.assertEquals

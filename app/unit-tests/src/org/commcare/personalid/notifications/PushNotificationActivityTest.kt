@@ -24,14 +24,14 @@ import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.database.connect.models.PushNotificationRecord
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.connect.core.utils.ConnectConstants
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.network.PersonalIdMockApiServer
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.messaging.ConnectMessagingActivity
 import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
 import org.commcare.utils.coroutines.DispatcherProvider

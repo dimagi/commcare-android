@@ -1,7 +1,7 @@
 package org.commcare.connect.core.repository
 
-import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
-import org.commcare.connect.network.base.ConnectApiException
+import org.commcare.personalid.core.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
+import org.commcare.personalid.core.network.base.ConnectApiException
 import java.util.Date
 
 sealed class DataState<out T> {

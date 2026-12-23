@@ -1,4 +1,4 @@
-package org.commcare.personalid
+package org.commcare.personalid.core.ui
 
 import android.content.Context
 import android.graphics.PorterDuff
@@ -10,13 +10,12 @@ import androidx.core.view.isVisible
 import org.commcare.activities.CommCareActivity
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.connect.core.navigation.ConnectNavHelper
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.DialogBackupCodeReminderBinding
-import org.commcare.fragments.personalId.BasePersonalIdBackupCodeFragment.Companion.BACKUP_CODE_LENGTH
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.views.connect.bindVisibilityToggle
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.ui.base.BasePersonalIdBackupCodeFragment.Companion.BACKUP_CODE_LENGTH
 import org.commcare.views.dialogs.CustomViewAlertDialog
 import org.commcare.views.dialogs.StandardAlertDialog
 

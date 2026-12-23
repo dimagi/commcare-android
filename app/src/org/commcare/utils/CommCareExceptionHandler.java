@@ -3,12 +3,14 @@ package org.commcare.utils;
 import android.content.Context;
 import android.content.Intent;
 
+import androidx.annotation.NonNull;
+
 import org.commcare.CommCareApplication;
 import org.commcare.activities.CrashWarningActivity;
 import org.commcare.activities.DispatchActivity;
 import org.commcare.android.logging.ForceCloseLogger;
-import org.commcare.connect.database.ConnectDatabaseHelper;
-import org.commcare.connect.network.personalId.LoginInvalidatedException;
+import org.commcare.personalid.core.db.ConnectDatabaseHelper;
+import org.commcare.personalid.core.network.LoginInvalidatedException;
 import org.commcare.recovery.measures.ExecuteRecoveryMeasuresActivity;
 import org.commcare.recovery.measures.RecoveryMeasuresHelper;
 import org.javarosa.core.util.NoLocalizedTextException;
@@ -17,8 +19,6 @@ import java.lang.Thread.UncaughtExceptionHandler;
 import java.util.Vector;
 
 import javax.annotation.Nullable;
-
-import androidx.annotation.NonNull;
 
 /**
  * Report unrecoverable exception to servers and shows user crash message

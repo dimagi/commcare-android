@@ -11,7 +11,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import com.google.gson.Gson
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.utils.ConnectConstants.CCC_DEST_DELIVERY_PROGRESS
 import org.commcare.connect.core.utils.ConnectConstants.CCC_DEST_LEARN_PROGRESS
 import org.commcare.connect.core.utils.ConnectConstants.CCC_DEST_OPPORTUNITY_SUMMARY_PAGE
@@ -21,6 +20,7 @@ import org.commcare.connect.core.utils.ConnectConstants.CCC_MESSAGE
 import org.commcare.connect.core.utils.ConnectConstants.CCC_PAYMENT_INFO_CONFIRMATION
 import org.commcare.connect.core.utils.ConnectConstants.OPPORTUNITY_UUID
 import org.commcare.connect.core.utils.ConnectConstants.REDIRECT_ACTION
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.core.workers.PeriodicWorkScheduler
 import org.commcare.personalid.notifications.NotificationsSyncWorker.Companion.ACTION
 import org.commcare.personalid.notifications.NotificationsSyncWorker.Companion.NOTIFICATION_PAYLOAD

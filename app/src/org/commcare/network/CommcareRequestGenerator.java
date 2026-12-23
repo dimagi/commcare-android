@@ -8,9 +8,6 @@ import com.google.common.collect.Multimap;
 
 import org.commcare.CommCareApplication;
 import org.commcare.android.database.user.models.ACase;
-import org.commcare.connect.PersonalIdSessionManager;
-import org.commcare.connect.network.personalId.ConnectSsoHelper;
-import org.commcare.connect.network.personalId.TokenUnavailableException;
 import org.commcare.core.network.AuthInfo;
 import org.commcare.core.network.HTTPMethod;
 import org.commcare.core.network.ModernHttpRequester;
@@ -18,6 +15,11 @@ import org.commcare.dalvik.BuildConfig;
 import org.commcare.engine.cases.CaseUtils;
 import org.commcare.interfaces.CommcareRequestEndpoints;
 import org.commcare.models.database.SqlStorage;
+import org.commcare.personalid.core.auth.PersonalIdCredentialProvider;
+import org.commcare.personalid.core.network.ConnectSsoHelper;
+import org.commcare.personalid.core.network.TokenUnavailableException;
+import org.commcare.personalid.core.session.PersonalIdAppStateEvaluator;
+import org.commcare.personalid.core.session.PersonalIdSessionManager;
 import org.commcare.provider.DebugControlsReceiver;
 import org.commcare.utils.SessionUnavailableException;
 import org.commcare.utils.SyncDetailCalculations;
@@ -37,8 +39,6 @@ import javax.annotation.Nullable;
 
 import okhttp3.MultipartBody;
 import okhttp3.ResponseBody;
-import org.commcare.personalid.PersonalIdAppStateEvaluator;
-import org.commcare.personalid.PersonalIdCredentialProvider;
 import retrofit2.Response;
 
 

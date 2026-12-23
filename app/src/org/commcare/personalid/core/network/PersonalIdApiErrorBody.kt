@@ -1,4 +1,4 @@
-package org.commcare.connect.network.personalId
+package org.commcare.personalid.core.network
 
 /**
  * The fields the client reads out of a JSON API error response. A body that is empty, malformed, or

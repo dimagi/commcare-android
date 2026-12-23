@@ -1,14 +1,13 @@
-package org.commcare.personalid
+package org.commcare.personalid.core.session
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.util.ConnectTestUtils
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.PersonalIdSessionManager.ConnectAppManagement
-import org.commcare.connect.database.ConnectAppDatabaseUtil
-import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager.ConnectAppManagement
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

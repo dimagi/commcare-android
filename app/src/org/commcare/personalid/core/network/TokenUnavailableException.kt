@@ -1,4 +1,4 @@
-package org.commcare.connect.network.personalId
+package org.commcare.personalid.core.network
 
 import java.io.IOException
 

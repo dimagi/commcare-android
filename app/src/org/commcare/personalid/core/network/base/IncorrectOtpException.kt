@@ -1,4 +1,4 @@
-package org.commcare.connect.network.base
+package org.commcare.personalid.core.network.base
 
 /**
  * Carries the server's `attempts_left` alongside a

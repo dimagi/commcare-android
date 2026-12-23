@@ -7,7 +7,7 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentRecord
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentState
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord
-import org.commcare.connect.database.ConnectDatabaseHelper
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test

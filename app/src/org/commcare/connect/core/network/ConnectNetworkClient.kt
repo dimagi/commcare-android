@@ -12,12 +12,12 @@ import org.commcare.connect.core.network.models.PaymentConfirmationBody
 import org.commcare.connect.core.network.parser.ConnectOpportunitiesParser
 import org.commcare.connect.core.network.parser.DeliveryAppProgressResponseParser
 import org.commcare.connect.core.network.parser.LearningAppProgressResponseParser
-import org.commcare.connect.network.base.BaseApiClient
-import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
-import org.commcare.connect.network.base.ConnectApiException
-import org.commcare.connect.network.base.NetworkUtils
-import org.commcare.connect.network.personalId.ConnectSsoSyncHelper
 import org.commcare.dalvik.BuildConfig
+import org.commcare.personalid.core.network.ConnectSsoSyncHelper
+import org.commcare.personalid.core.network.base.BaseApiClient
+import org.commcare.personalid.core.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
+import org.commcare.personalid.core.network.base.ConnectApiException
+import org.commcare.personalid.core.network.base.NetworkUtils
 import retrofit2.Response
 import java.io.IOException
 import java.io.InputStream

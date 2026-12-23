@@ -4,8 +4,8 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecord
-import org.commcare.connect.ConnectDateUtils
 import org.commcare.dalvik.databinding.ItemConnectLearnModuleBinding
+import org.commcare.personalid.core.utils.ConnectDateUtils
 
 class ConnectLearnModuleAdapter(
     private val modules: List<ConnectLearnModuleSummaryRecord>,

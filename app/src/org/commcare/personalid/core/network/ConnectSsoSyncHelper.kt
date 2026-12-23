@@ -1,4 +1,4 @@
-package org.commcare.connect.network.personalId
+package org.commcare.personalid.core.network
 
 import android.content.Context
 import kotlinx.coroutines.runBlocking
@@ -6,11 +6,11 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import org.commcare.CommCareApplication
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
-import org.commcare.connect.network.base.ConnectApiException
 import org.commcare.core.network.AuthInfo
 import org.commcare.core.network.AuthInfo.TokenAuth
 import org.commcare.network.HttpUtils
+import org.commcare.personalid.core.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
+import org.commcare.personalid.core.network.base.ConnectApiException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine

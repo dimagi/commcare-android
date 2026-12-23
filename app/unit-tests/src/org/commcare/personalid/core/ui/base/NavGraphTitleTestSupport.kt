@@ -1,4 +1,4 @@
-package org.commcare.personalid
+package org.commcare.personalid.core.ui.base
 
 import android.content.Context
 import android.os.Bundle

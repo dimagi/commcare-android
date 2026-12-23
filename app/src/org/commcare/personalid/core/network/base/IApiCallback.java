@@ -1,4 +1,4 @@
-package org.commcare.connect.network.base;
+package org.commcare.personalid.core.network.base;
 
 import androidx.annotation.Nullable;
 

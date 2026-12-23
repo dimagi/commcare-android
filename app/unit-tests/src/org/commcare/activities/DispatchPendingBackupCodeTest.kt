@@ -3,8 +3,8 @@ package org.commcare.activities
 import android.app.Activity
 import android.content.Intent
 import org.commcare.android.util.ActivityAssertions
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
 import org.commcare.personalid.profile.PersonalIdProfileActivity
 import org.junit.After
 import org.junit.Assert.assertTrue

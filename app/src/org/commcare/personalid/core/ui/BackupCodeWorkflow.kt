@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.core.ui
 
 /**
  * Why the user is on a backup-code screen. Passed as a nav argument so the confirm and

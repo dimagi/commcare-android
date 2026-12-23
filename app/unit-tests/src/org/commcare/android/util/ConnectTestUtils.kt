@@ -4,10 +4,10 @@ import org.commcare.CommCareApplication
 import org.commcare.android.database.connect.models.ConnectAppRecord
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.models.database.connect.ConnectDatabaseSchemaManager
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.db.ConnectDatabaseSchemaManager
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.javarosa.core.services.storage.Persistable
 import org.json.JSONArray
 import org.json.JSONObject

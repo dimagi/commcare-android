@@ -1,4 +1,4 @@
-package org.commcare.models.database.connect;
+package org.commcare.personalid.core.db;
 
 import android.content.Context;
 

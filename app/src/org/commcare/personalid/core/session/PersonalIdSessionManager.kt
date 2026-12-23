@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.personalid.core.session
 
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -8,18 +8,17 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import org.commcare.CommCareApplication
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.connect.core.repository.ConnectSyncPreferences
 import org.commcare.connect.core.utils.ConnectConstants
-import org.commcare.connect.database.ConnectAppDatabaseUtil
-import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.workers.ConnectHeartbeatWorker
-import org.commcare.connect.workers.ConnectReleaseTogglesWorker
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalid.PersonalIdBackupCodeReminderHelper
-import org.commcare.personalid.PersonalIdUnlocker
-import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.core.auth.PersonalIdUnlocker
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.utils.PersonalIdBackupCodeReminderHelper
+import org.commcare.personalid.core.workers.ConnectHeartbeatWorker
+import org.commcare.personalid.core.workers.ConnectReleaseTogglesWorker
 import org.commcare.personalid.notifications.NotificationPrefs
 import org.commcare.personalid.notifications.NotificationsSyncWorkerManager
 import org.commcare.utils.CrashUtil
@@ -75,7 +74,7 @@ class PersonalIdSessionManager private constructor() {
 
     /**
      * Surfaces an unreadable Connect database to the user. Call once, at app entry: this throws
-     * [org.commcare.connect.network.personalId.LoginInvalidatedException] rather than returning,
+     * [org.commcare.personalid.core.network.LoginInvalidatedException] rather than returning,
      * so it must run somewhere the global handler can show recovery UI.
      *
      * The session status itself resolves on demand, so nothing else needs calling first.

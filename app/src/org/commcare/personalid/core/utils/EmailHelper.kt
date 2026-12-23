@@ -1,18 +1,18 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.core.utils
 
 import android.app.Activity
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
-import org.commcare.connect.network.personalId.PersonalIdApiHandler
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.network.PersonalIdApiHandler
+import org.commcare.personalid.core.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
+import org.commcare.personalid.core.ui.EmailWorkFlow
 import org.commcare.utils.CommCareAttemptCounter
-import org.commcare.utils.OtpAnalyticsMapper
 import org.commcare.utils.StringUtils
 
 /**

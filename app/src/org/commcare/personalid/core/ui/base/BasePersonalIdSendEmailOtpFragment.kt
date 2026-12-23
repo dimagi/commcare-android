@@ -1,18 +1,20 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.core.ui.base
 
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentPersonalidSendOtpBinding
 import org.commcare.fragments.extensions.hasLiveView
-import org.commcare.fragments.personalId.EmailHelper.maskEmail
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.utils.AccountSecurityAnalyticsMapper
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.network.base.PersonalIdOrConnectApiErrorHandler
+import org.commcare.personalid.core.ui.EmailWorkFlow
+import org.commcare.personalid.core.utils.AccountSecurityAnalyticsMapper
+import org.commcare.personalid.core.utils.EmailHelper
+import org.commcare.personalid.core.utils.EmailHelper.maskEmail
 import org.commcare.utils.CommCareAttemptCounter
 
 /**

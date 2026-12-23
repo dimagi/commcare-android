@@ -1,11 +1,10 @@
-package org.commcare.connect.network
+package org.commcare.personalid.core.network.base
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.every
 import io.mockk.mockk
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.network.base.NetworkUtils
-import org.commcare.connect.network.personalId.PersonalIdApiErrorBody
+import org.commcare.personalid.core.network.PersonalIdApiErrorBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

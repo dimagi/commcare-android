@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import org.commcare.AppUtils
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.navigation.ConnectOpportunityNavigator
 import org.commcare.connect.core.navigation.ConnectOpportunitySurface
@@ -19,14 +18,15 @@ import org.commcare.connect.core.ui.base.ConnectJobFragment
 import org.commcare.connect.core.viewmodel.AppInstallState
 import org.commcare.connect.core.viewmodel.ConnectAppSyncStatusViewModel
 import org.commcare.connect.core.views.opportunitySyncCardState
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
-import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectLearningProgressBinding
 import org.commcare.fragments.RefreshableFragment
 import org.commcare.fragments.extensions.hasLiveView
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
+import org.commcare.personalid.core.network.base.PersonalIdOrConnectApiErrorHandler
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import java.util.Date
 
 class ConnectLearningProgressFragment :

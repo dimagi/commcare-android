@@ -1,9 +1,9 @@
-package org.commcare.utils;
+package org.commcare.personalid.core.auth;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.commcare.connect.network.base.BaseApiHandler;
+import org.commcare.personalid.core.network.base.BaseApiHandler;
 
 /**
  * Callback interface for OTP (One-Time Password) verification operations.

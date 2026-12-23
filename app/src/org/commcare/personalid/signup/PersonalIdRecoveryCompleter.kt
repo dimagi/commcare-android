@@ -2,11 +2,11 @@ package org.commcare.personalid.signup
 
 import android.app.Activity
 import org.commcare.CommCareNoficationManager
-import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.utils.NotificationUtil
 import org.javarosa.core.model.utils.DateUtils
 

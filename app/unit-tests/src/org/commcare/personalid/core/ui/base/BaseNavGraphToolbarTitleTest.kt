@@ -1,4 +1,4 @@
-package org.commcare.personalid
+package org.commcare.personalid.core.ui.base
 
 import android.app.Activity
 import android.content.Context
@@ -8,10 +8,10 @@ import androidx.navigation.NavController
 import androidx.navigation.fragment.DialogFragmentNavigator
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.pressBackUnconditionally
-import org.commcare.fragments.personalId.EmailWorkFlow
-import org.commcare.personalid.NavGraphTitleTestSupport.assertToolbarTitle
-import org.commcare.personalid.NavGraphTitleTestSupport.getFragmentToFragmentActions
-import org.commcare.personalid.NavGraphTitleTestSupport.getResourceNameForId
+import org.commcare.personalid.core.ui.EmailWorkFlow
+import org.commcare.personalid.core.ui.base.NavGraphTitleTestSupport.assertToolbarTitle
+import org.commcare.personalid.core.ui.base.NavGraphTitleTestSupport.getFragmentToFragmentActions
+import org.commcare.personalid.core.ui.base.NavGraphTitleTestSupport.getResourceNameForId
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

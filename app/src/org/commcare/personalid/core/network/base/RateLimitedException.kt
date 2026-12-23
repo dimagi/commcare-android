@@ -1,4 +1,4 @@
-package org.commcare.connect.network.base
+package org.commcare.personalid.core.network.base
 
 /**
  * Carries the server's `retry_after_seconds` alongside a

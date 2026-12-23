@@ -1,4 +1,4 @@
-package org.commcare.connect.network.personalId
+package org.commcare.personalid.core.network
 
 object PersonalIdApiEndpoints {
     const val TOKEN_URL = "/o/token/"

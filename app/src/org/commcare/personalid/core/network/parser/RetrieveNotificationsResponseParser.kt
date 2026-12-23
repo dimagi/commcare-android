@@ -1,4 +1,4 @@
-package org.commcare.connect.network.personalId.parser
+package org.commcare.personalid.core.network.parser
 
 import android.content.Context
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentRecord
@@ -6,7 +6,7 @@ import org.commcare.android.database.connect.models.ConnectMessagingChannelRecor
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord
 import org.commcare.android.database.connect.models.PushNotificationRecord
 import org.commcare.android.database.connect.models.PushNotificationRecord.Companion.META_NOTIFICATION_ID
-import org.commcare.connect.network.base.BaseApiResponseParser
+import org.commcare.personalid.core.network.base.BaseApiResponseParser
 import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
 import org.json.JSONArray
 import org.json.JSONObject

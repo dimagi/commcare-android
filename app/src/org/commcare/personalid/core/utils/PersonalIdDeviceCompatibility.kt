@@ -1,4 +1,4 @@
-package org.commcare.personalid
+package org.commcare.personalid.core.utils
 
 import android.os.Build
 import org.commcare.CommCareApplication

@@ -1,8 +1,8 @@
-package org.commcare.utils
+package org.commcare.personalid.core.utils
 
-import org.commcare.fragments.personalId.BackupCodeWorkflow
-import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.google.services.analytics.AnalyticsParamValue
+import org.commcare.personalid.core.ui.BackupCodeWorkflow
+import org.commcare.personalid.core.ui.EmailWorkFlow
 
 /**
  * Normalizes the PersonalID backup-code and email journeys into the stable analytics strings

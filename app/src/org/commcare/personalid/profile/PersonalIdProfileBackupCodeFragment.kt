@@ -3,14 +3,14 @@ package org.commcare.personalid.profile
 import android.os.Bundle
 import android.view.View
 import androidx.navigation.fragment.findNavController
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
-import org.commcare.fragments.personalId.BasePersonalIdBackupCodeFragment
-import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalid.PersonalIdUserPreferences
-import org.commcare.utils.AccountSecurityAnalyticsMapper
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
+import org.commcare.personalid.core.ui.EmailWorkFlow
+import org.commcare.personalid.core.ui.base.BasePersonalIdBackupCodeFragment
+import org.commcare.personalid.core.utils.AccountSecurityAnalyticsMapper
 
 class PersonalIdProfileBackupCodeFragment : BasePersonalIdBackupCodeFragment() {
     private val args by lazy { PersonalIdProfileBackupCodeFragmentArgs.fromBundle(requireArguments()) }

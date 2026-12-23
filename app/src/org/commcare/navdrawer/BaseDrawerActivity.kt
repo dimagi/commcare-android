@@ -6,8 +6,6 @@ import android.view.View
 import androidx.annotation.DrawableRes
 import androidx.drawerlayout.widget.DrawerLayout
 import org.commcare.activities.CommCareActivity
-import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.navigation.ConnectNavHelper.unlockAndGoToConnectJobsList
 import org.commcare.connect.core.navigation.ConnectNavHelper.unlockAndGoToMessaging
 import org.commcare.connect.core.navigation.ConnectNavHelper.unlockAndGoToWorkHistory
@@ -15,11 +13,13 @@ import org.commcare.dalvik.R
 import org.commcare.navdrawer.BaseDrawerController.NavItemType
 import org.commcare.navdrawer.NavDrawerHelper.drawerShownBefore
 import org.commcare.navdrawer.NavDrawerHelper.setDrawerShown
-import org.commcare.personalid.PersonalIdDeviceCompatibility
+import org.commcare.personalid.core.auth.BiometricsHelper
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
+import org.commcare.personalid.core.utils.PersonalIdDeviceCompatibility
 import org.commcare.personalid.notifications.NotificationBroadcastHelper
 import org.commcare.personalid.profile.PersonalIdPhotoUpdater
 import org.commcare.utils.AppLogoutHelper
-import org.commcare.utils.BiometricsHelper
 import org.javarosa.core.services.Logger
 
 abstract class BaseDrawerActivity<T> : CommCareActivity<T>() {

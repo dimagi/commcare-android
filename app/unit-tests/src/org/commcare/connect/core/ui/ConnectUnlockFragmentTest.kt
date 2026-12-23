@@ -24,8 +24,6 @@ import org.commcare.activities.DispatchActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.util.ActivityAssertions
 import org.commcare.android.util.ConnectTestUtils
-import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.repository.ConnectRepository
 import org.commcare.connect.core.repository.DataState
@@ -34,7 +32,9 @@ import org.commcare.connect.delivery.ConnectDeliveryHomeFragment
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalid.PersonalIdUnlocker
+import org.commcare.personalid.core.auth.PersonalIdUnlocker
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
 import org.commcare.personalid.messaging.MessageManager
 import org.junit.After
 import org.junit.Assert.assertEquals

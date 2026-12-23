@@ -1,14 +1,13 @@
-package org.commcare.connect.network.personalId
+package org.commcare.personalid.core.network
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.network.PersonalIdMockApiServer
-import org.commcare.connect.network.base.IApiCallback
 import org.commcare.core.network.AuthInfo
 import org.commcare.network.HttpUtils
+import org.commcare.personalid.core.network.base.IApiCallback
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

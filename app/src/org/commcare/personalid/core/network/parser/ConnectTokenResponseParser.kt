@@ -1,10 +1,10 @@
-package org.commcare.connect.network.personalId.parser
+package org.commcare.personalid.core.network.parser
 
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.connect.core.utils.ConnectConstants.CONNECT_KEY_EXPIRES
 import org.commcare.connect.core.utils.ConnectConstants.CONNECT_KEY_TOKEN
-import org.commcare.connect.network.base.BaseApiResponseParser
 import org.commcare.core.network.AuthInfo.TokenAuth
+import org.commcare.personalid.core.network.base.BaseApiResponseParser
 import org.javarosa.core.io.StreamsUtil
 import org.json.JSONException
 import org.json.JSONObject

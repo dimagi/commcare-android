@@ -1,11 +1,11 @@
-package org.commcare.personalid
+package org.commcare.personalid.core.session
 
 import org.commcare.CommCareApplication
 import org.commcare.android.database.app.models.UserKeyRecord
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.db.ConnectJobUtils
-import org.commcare.connect.database.ConnectAppDatabaseUtil
-import org.commcare.connect.database.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.auth.PersonalIdCredentialProvider
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
 import org.javarosa.core.services.Logger
 import java.util.Locale
 

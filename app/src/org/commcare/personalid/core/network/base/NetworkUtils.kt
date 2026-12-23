@@ -1,12 +1,12 @@
-package org.commcare.connect.network.base
+package org.commcare.personalid.core.network.base
 
 import com.google.common.collect.ArrayListMultimap
 import com.google.gson.Gson
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
-import org.commcare.connect.network.personalId.PersonalIdApiErrorBody
 import org.commcare.core.network.ModernHttpRequester
+import org.commcare.personalid.core.network.PersonalIdApiErrorBody
 import org.commcare.util.LogTypes
 import org.commcare.utils.GlobalErrorUtil
 import org.commcare.utils.GlobalErrors

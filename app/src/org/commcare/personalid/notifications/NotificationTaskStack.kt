@@ -2,14 +2,14 @@ package org.commcare.personalid.notifications
 
 import android.content.Context
 import android.content.Intent
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.navigation.ConnectNavHelper
 import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.connect.core.utils.ConnectConstants.OPENED_FROM_NOTIFICATION_OR_INVITE
 import org.commcare.connect.core.utils.ConnectConstants.OPPORTUNITY_UUID
 import org.commcare.connect.opportunity.ConnectOpportunityHomeState
-import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
 import org.commcare.personalid.messaging.ConnectMessagingActivity
 import org.commcare.startup.LandingScreen
 import org.commcare.startup.LandingStateProvider

@@ -6,8 +6,8 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentRecord
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.utils.coroutines.DispatcherProvider
 
 class ConnectMessagingAttachmentDownloadWorker(

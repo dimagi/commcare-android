@@ -1,18 +1,17 @@
-package org.commcare.connect.database;
+package org.commcare.personalid.core.db;
 
 import android.content.Context;
 
+import org.commcare.CommCareApplication;
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecord;
 import org.commcare.android.database.global.models.GlobalErrorRecord;
-import org.commcare.connect.PersonalIdSessionManager;
-import org.commcare.connect.network.personalId.SsoToken;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
-import org.commcare.CommCareApplication;
 import org.commcare.models.database.AndroidDbHelper;
 import org.commcare.models.database.IDatabase;
 import org.commcare.models.database.SqlStorage;
-import org.commcare.models.database.connect.DatabaseConnectOpenHelper;
 import org.commcare.modern.database.Table;
+import org.commcare.personalid.core.network.SsoToken;
+import org.commcare.personalid.core.session.PersonalIdSessionManager;
 import org.commcare.utils.GlobalErrorUtil;
 import org.commcare.utils.GlobalErrors;
 import org.javarosa.core.services.Logger;

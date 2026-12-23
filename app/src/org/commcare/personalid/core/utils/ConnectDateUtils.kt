@@ -1,4 +1,4 @@
-package org.commcare.connect
+package org.commcare.personalid.core.utils
 
 import android.content.Context
 import android.content.res.Resources

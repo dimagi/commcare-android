@@ -1,9 +1,9 @@
-package org.commcare.connect.network.personalId.parser
+package org.commcare.personalid.core.network.parser
 
 import android.content.Context
 import org.commcare.android.database.connect.models.PersonalIdWorkHistory
-import org.commcare.connect.database.ConnectAppDatabaseUtil.storeCredentialDataInTable
-import org.commcare.connect.network.base.BaseApiResponseParser
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil.storeCredentialDataInTable
+import org.commcare.personalid.core.network.base.BaseApiResponseParser
 import org.json.JSONObject
 import java.io.InputStream
 

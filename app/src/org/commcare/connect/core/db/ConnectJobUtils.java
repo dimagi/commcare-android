@@ -14,10 +14,10 @@ import org.commcare.android.database.connect.models.ConnectJobPaymentRecord;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecord;
 import org.commcare.android.database.connect.models.ConnectPaymentUnitRecord;
-import org.commcare.connect.PersonalIdSessionManager;
 import org.commcare.connect.core.utils.ConnectJobPreferences;
-import org.commcare.connect.database.ConnectDatabaseHelper;
 import org.commcare.models.database.SqlStorage;
+import org.commcare.personalid.core.db.ConnectDatabaseHelper;
+import org.commcare.personalid.core.session.PersonalIdSessionManager;
 import org.javarosa.xform.util.CalendarUtils;
 
 import java.util.ArrayList;

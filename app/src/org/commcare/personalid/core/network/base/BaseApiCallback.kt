@@ -1,6 +1,6 @@
-package org.commcare.connect.network.base
+package org.commcare.personalid.core.network.base
 
-import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
+import org.commcare.personalid.core.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
 import org.commcare.utils.GlobalErrorUtil
 import org.commcare.utils.GlobalErrors
 import org.javarosa.core.services.Logger

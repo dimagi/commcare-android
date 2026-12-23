@@ -1,12 +1,12 @@
-package org.commcare.connect.network.base;
+package org.commcare.personalid.core.network.base;
 
 import android.content.Context;
 
 import androidx.annotation.Nullable;
 
-import org.commcare.connect.network.personalId.TokenExceptionHandler;
 import org.commcare.dalvik.R;
-import org.commcare.utils.OtpWaitFormatter;
+import org.commcare.personalid.core.auth.OtpWaitFormatter;
+import org.commcare.personalid.core.network.TokenExceptionHandler;
 import org.javarosa.core.services.Logger;
 
 import java.util.EnumSet;

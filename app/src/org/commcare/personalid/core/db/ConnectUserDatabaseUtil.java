@@ -1,9 +1,8 @@
-package org.commcare.connect.database;
+package org.commcare.personalid.core.db;
 
 import org.commcare.CommCareApplication;
 import org.commcare.android.database.connect.models.ConnectUserRecord;
 import org.commcare.android.database.global.models.ConnectKeyRecord;
-import org.commcare.models.database.connect.DatabaseConnectOpenHelper;
 import org.commcare.personalid.messaging.ConnectMessageCardSandbox;
 import org.commcare.personalid.messaging.ConnectMessagingAttachmentDownloadScheduler;
 import org.commcare.personalid.messaging.ConnectMessagingAttachmentFileStore;

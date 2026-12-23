@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.core.ui.base
 
 import android.app.Activity
 import android.content.Context
@@ -18,25 +18,27 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import com.google.android.gms.auth.api.phone.SmsRetriever
-import org.commcare.connect.SMSBroadcastReceiver
-import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
-import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
-import org.commcare.connect.network.base.RateLimitedException
 import org.commcare.core.network.AuthInfo
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ScreenPersonalidPhoneVerifyBinding
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.auth.OtpErrorType
+import org.commcare.personalid.core.auth.OtpManager
+import org.commcare.personalid.core.auth.OtpManager.SMS_METHOD_FIREBASE
+import org.commcare.personalid.core.auth.OtpManager.SMS_METHOD_PERSONAL_ID
+import org.commcare.personalid.core.auth.OtpVerificationCallback
+import org.commcare.personalid.core.auth.OtpWaitFormatter
+import org.commcare.personalid.core.auth.SMSBroadcastReceiver
+import org.commcare.personalid.core.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
+import org.commcare.personalid.core.network.base.PersonalIdOrConnectApiErrorHandler
+import org.commcare.personalid.core.network.base.RateLimitedException
+import org.commcare.personalid.core.ui.EmailWorkFlow
+import org.commcare.personalid.core.ui.PersonalIdWorkflow
+import org.commcare.personalid.core.utils.OtpAnalyticsMapper
 import org.commcare.util.LogTypes
 import org.commcare.utils.AttemptCounter
 import org.commcare.utils.KeyboardHelper
-import org.commcare.utils.OtpAnalyticsMapper
-import org.commcare.utils.OtpErrorType
-import org.commcare.utils.OtpManager
-import org.commcare.utils.OtpManager.SMS_METHOD_FIREBASE
-import org.commcare.utils.OtpManager.SMS_METHOD_PERSONAL_ID
-import org.commcare.utils.OtpVerificationCallback
-import org.commcare.utils.OtpWaitFormatter
 import org.javarosa.core.services.Logger
 import org.joda.time.DateTime
 

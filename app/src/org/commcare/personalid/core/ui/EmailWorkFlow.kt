@@ -1,4 +1,4 @@
-package org.commcare.fragments.personalId
+package org.commcare.personalid.core.ui
 
 /**
  * Launch context for the PersonalID email entry / verification screens.

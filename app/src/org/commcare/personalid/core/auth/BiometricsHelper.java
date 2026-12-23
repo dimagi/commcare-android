@@ -1,4 +1,4 @@
-package org.commcare.utils;
+package org.commcare.personalid.core.auth;
 
 import android.app.Activity;
 import android.app.KeyguardManager;
@@ -22,8 +22,8 @@ import java.util.Locale;
 import static androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG;
 import static androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL;
 
-import static org.commcare.android.database.connect.models.PersonalIdSessionData.BIOMETRIC_TYPE;
-import static org.commcare.android.database.connect.models.PersonalIdSessionData.PIN;
+import static org.commcare.personalid.core.model.PersonalIdSessionData.BIOMETRIC_TYPE;
+import static org.commcare.personalid.core.model.PersonalIdSessionData.PIN;
 
 /**
  * Helper class for biometric configuration and verification

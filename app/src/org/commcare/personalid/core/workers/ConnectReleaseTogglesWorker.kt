@@ -1,4 +1,4 @@
-package org.commcare.connect.workers
+package org.commcare.personalid.core.workers
 
 import android.content.Context
 import androidx.work.Constraints
@@ -11,9 +11,9 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import org.commcare.android.database.connect.models.ConnectReleaseToggleRecord
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.personalId.PersonalIdApiHandler
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.network.PersonalIdApiHandler
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.javarosa.core.services.Logger
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume

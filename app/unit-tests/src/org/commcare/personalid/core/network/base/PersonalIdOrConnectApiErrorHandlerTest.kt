@@ -1,11 +1,11 @@
-package org.commcare.connect.network.base
+package org.commcare.personalid.core.network.base
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
 import org.commcare.dalvik.R
+import org.commcare.personalid.core.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test

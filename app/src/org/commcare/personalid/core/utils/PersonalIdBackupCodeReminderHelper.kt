@@ -1,7 +1,9 @@
-package org.commcare.personalid
+package org.commcare.personalid.core.utils
 
 import org.commcare.activities.CommCareActivity
-import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
+import org.commcare.personalid.core.ui.BackupCodeReminderDialog
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 

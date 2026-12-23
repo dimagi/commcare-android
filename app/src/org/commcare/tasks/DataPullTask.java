@@ -2,9 +2,9 @@ package org.commcare.tasks;
 
 import android.content.Context;
 
-import com.google.firebase.perf.metrics.Trace;
-
 import androidx.core.util.Pair;
+
+import com.google.firebase.perf.metrics.Trace;
 
 import org.apache.commons.lang3.StringUtils;
 import org.commcare.CommCareApplication;
@@ -13,8 +13,6 @@ import org.commcare.android.database.app.models.UserKeyRecord;
 import org.commcare.android.database.user.models.ACase;
 import org.commcare.cases.ledger.Ledger;
 import org.commcare.cases.util.InvalidCaseGraphException;
-import org.commcare.connect.network.personalId.LoginInvalidatedException;
-import org.commcare.connect.network.personalId.TokenUnavailableException;
 import org.commcare.core.encryption.CryptUtil;
 import org.commcare.core.network.AuthenticationInterceptor;
 import org.commcare.core.network.CaptivePortalRedirectException;
@@ -33,6 +31,8 @@ import org.commcare.modern.models.RecordTooLargeException;
 import org.commcare.network.DataPullRequester;
 import org.commcare.network.HttpUtils;
 import org.commcare.network.RemoteDataPullResponse;
+import org.commcare.personalid.core.network.LoginInvalidatedException;
+import org.commcare.personalid.core.network.TokenUnavailableException;
 import org.commcare.preferences.HiddenPreferences;
 import org.commcare.preferences.PrefValues;
 import org.commcare.preferences.ServerUrls;

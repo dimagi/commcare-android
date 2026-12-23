@@ -10,9 +10,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
 import org.commcare.dalvik.R
-import org.commcare.fragments.personalId.EmailHelper
-import org.commcare.fragments.personalId.EmailWorkFlow
-import org.commcare.views.connect.NumericCodeView
+import org.commcare.personalid.core.ui.EmailWorkFlow
+import org.commcare.personalid.core.ui.NumericCodeView
+import org.commcare.personalid.core.utils.EmailHelper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Before

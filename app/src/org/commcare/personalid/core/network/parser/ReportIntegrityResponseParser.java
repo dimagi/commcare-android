@@ -1,12 +1,12 @@
-package org.commcare.connect.network.personalId.parser;
+package org.commcare.personalid.core.network.parser;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.commcare.android.database.connect.models.PersonalIdSessionData;
-import org.commcare.connect.network.base.BaseApiHandler;
-import org.commcare.connect.network.base.BaseApiResponseParser;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
+import org.commcare.personalid.core.model.PersonalIdSessionData;
+import org.commcare.personalid.core.network.base.BaseApiHandler;
+import org.commcare.personalid.core.network.base.BaseApiResponseParser;
 import org.commcare.utils.JsonExtensions;
 import org.javarosa.core.io.StreamsUtil;
 import org.javarosa.core.services.Logger;

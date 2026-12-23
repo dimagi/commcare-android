@@ -3,8 +3,8 @@ package org.commcare.personalid.messaging
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentRecord
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentState
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord
-import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.models.database.SqlStorage
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
 import java.util.Date
 
 object ConnectMessagingAttachmentDatabaseHelper {

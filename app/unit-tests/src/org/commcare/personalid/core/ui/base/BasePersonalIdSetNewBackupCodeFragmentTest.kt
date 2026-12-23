@@ -1,4 +1,4 @@
-package org.commcare.personalid.profile
+package org.commcare.personalid.core.ui.base
 
 import android.view.View
 import android.widget.TextView
@@ -9,15 +9,17 @@ import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
-import org.commcare.fragments.personalId.BackupCodeWorkflow
-import org.commcare.fragments.personalId.EmailWorkFlow
-import org.commcare.personalid.PersonalIdUnlocker
-import org.commcare.personalid.PersonalIdUserPreferences
-import org.commcare.views.connect.NumericCodeView
+import org.commcare.personalid.core.auth.PersonalIdUnlocker
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
+import org.commcare.personalid.core.ui.BackupCodeWorkflow
+import org.commcare.personalid.core.ui.EmailWorkFlow
+import org.commcare.personalid.core.ui.NumericCodeView
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
+import org.commcare.personalid.profile.BasePersonalIdProfileTest
+import org.commcare.personalid.profile.PersonalIdProfileFragmentDirections
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

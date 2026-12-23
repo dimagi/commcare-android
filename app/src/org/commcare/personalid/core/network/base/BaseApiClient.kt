@@ -1,4 +1,4 @@
-package org.commcare.connect.network.base
+package org.commcare.personalid.core.network.base
 
 import android.text.TextUtils
 import okhttp3.Interceptor
