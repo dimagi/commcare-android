@@ -51,6 +51,19 @@ class FormEntryAutoSaveRecreationTest {
     }
 
     @Test
+    fun `rotating the form does not start an auto-save`() {
+        val controller = startFormEntry()
+        (questionsViewOf(controller.get()).widgets[0] as IntegerWidget).setAnswer("2")
+
+        ShadowPausedAsyncTask.overrideExecutor(saveExecutor)
+        controller.recreate()
+
+        // No save carried over, so the recreated activity rebuilds its view straight away
+        val restored = questionsViewOf(controller.get()).widgets[0] as IntegerWidget
+        assertEquals("2", restored.answer?.displayText)
+    }
+
+    @Test
     fun `leaving the form while a carried-over auto-save is running keeps the answers`() {
         val controller = startFormEntry()
         (questionsViewOf(controller.get()).widgets[0] as IntegerWidget).setAnswer("2")
