@@ -31,13 +31,16 @@ object BiometricInvalidationKey {
     fun replaceIfInvalidated(
         context: Context,
         biometricManager: BiometricManager,
-    ) = logFailure("Failed to check the biometric invalidation key") {
-        if (AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY) &&
-            !(isReadable() && getProvider(context).isKeyValid)
-        ) {
-            FirebaseAnalyticsUtil.reportBiometricInvalidated()
-            delete()
-            generateIfFingerprintConfigured(context, biometricManager)
+    ) {
+        logFailure("Failed to check the biometric invalidation key") {
+            if (!AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY)) return
+
+            val isUsable = isReadable() && getProvider(context).isKeyValid
+            if (!isUsable) {
+                FirebaseAnalyticsUtil.reportBiometricInvalidated()
+                delete()
+                generateIfFingerprintConfigured(context, biometricManager)
+            }
         }
     }
 
