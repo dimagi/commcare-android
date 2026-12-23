@@ -7,7 +7,6 @@ import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.personalid.core.db.ConnectDatabaseHelper
 import org.commcare.personalid.core.db.ConnectDatabaseSchemaManager
 import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
-import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.javarosa.core.services.storage.Persistable
 import org.json.JSONArray
 import org.json.JSONObject

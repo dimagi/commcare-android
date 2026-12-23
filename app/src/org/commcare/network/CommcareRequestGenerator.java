@@ -19,7 +19,6 @@ import org.commcare.personalid.core.auth.PersonalIdCredentialProvider;
 import org.commcare.personalid.core.network.ConnectSsoHelper;
 import org.commcare.personalid.core.network.TokenUnavailableException;
 import org.commcare.personalid.core.session.PersonalIdAppStateEvaluator;
-import org.commcare.personalid.core.session.PersonalIdSessionManager;
 import org.commcare.provider.DebugControlsReceiver;
 import org.commcare.utils.SessionUnavailableException;
 import org.commcare.utils.SyncDetailCalculations;

@@ -31,7 +31,6 @@ import org.commcare.modern.models.RecordTooLargeException;
 import org.commcare.network.DataPullRequester;
 import org.commcare.network.HttpUtils;
 import org.commcare.network.RemoteDataPullResponse;
-import org.commcare.personalid.core.network.LoginInvalidatedException;
 import org.commcare.personalid.core.network.TokenUnavailableException;
 import org.commcare.preferences.HiddenPreferences;
 import org.commcare.preferences.PrefValues;

@@ -12,7 +12,6 @@ import org.commcare.core.network.AuthInfo;
 import org.commcare.personalid.core.auth.PersonalIdCredentialProvider;
 import org.commcare.personalid.core.db.ConnectAppDatabaseUtil;
 import org.commcare.personalid.core.db.ConnectUserDatabaseUtil;
-import org.commcare.personalid.core.session.PersonalIdSessionManager;
 import org.commcare.util.LogTypes;
 import org.commcare.utils.GlobalErrorUtil;
 import org.commcare.utils.GlobalErrors;
