@@ -49,14 +49,15 @@ class LearningAppProgressResponseParserTest {
     fun testCompletedModules_populatesLearningRecords() {
         val dateString = "2023-01-15T10:00:00Z"
         val expectedDate = DateUtils.parseDateTime(dateString)
-        val json = """
+        val json =
+            """
             {
                 "completed_modules": [
                     {"date": "$dateString", "module": 42, "duration": "00:30:00"}
                 ],
                 "assessments": []
             }
-        """.trimIndent()
+            """.trimIndent()
         val inputStream = ByteArrayInputStream(json.toByteArray())
         val result = parser.parse(200, inputStream, job)
         assertEquals(1, result.connectJobLearningRecords.size)
@@ -68,7 +69,8 @@ class LearningAppProgressResponseParserTest {
 
     @Test
     fun testMultipleModules_populatesAllLearningRecords() {
-        val json = """
+        val json =
+            """
             {
                 "completed_modules": [
                     {"date": "2023-01-15T00:00:00Z", "module": 1, "duration": "00:10:00"},
@@ -76,7 +78,7 @@ class LearningAppProgressResponseParserTest {
                 ],
                 "assessments": []
             }
-        """.trimIndent()
+            """.trimIndent()
         val inputStream = ByteArrayInputStream(json.toByteArray())
         val result = parser.parse(200, inputStream, job)
         assertEquals(2, result.connectJobLearningRecords.size)
@@ -89,14 +91,15 @@ class LearningAppProgressResponseParserTest {
     fun testAssessments_populatesAssessmentRecords() {
         val dateString = "2023-02-10T08:00:00Z"
         val expectedDate = DateUtils.parseDateTime(dateString)
-        val json = """
+        val json =
+            """
             {
                 "completed_modules": [],
                 "assessments": [
                     {"date": "$dateString", "score": 85, "passing_score": 70, "passed": true}
                 ]
             }
-        """.trimIndent()
+            """.trimIndent()
         val inputStream = ByteArrayInputStream(json.toByteArray())
         val result = parser.parse(200, inputStream, job)
         assertEquals(0, result.connectJobLearningRecords.size)
@@ -109,14 +112,15 @@ class LearningAppProgressResponseParserTest {
 
     @Test
     fun testAssessmentPassedAbsent_defaultsFalse() {
-        val json = """
+        val json =
+            """
             {
                 "completed_modules": [],
                 "assessments": [
                     {"date": "2023-02-10T08:00:00Z", "score": 50, "passing_score": 70}
                 ]
             }
-        """.trimIndent()
+            """.trimIndent()
         val inputStream = ByteArrayInputStream(json.toByteArray())
         val result = parser.parse(200, inputStream, job)
         assertEquals(1, result.connectJobAssessmentRecords.size)
@@ -127,7 +131,8 @@ class LearningAppProgressResponseParserTest {
 
     @Test
     fun testBothArraysPopulated_setsAllRecords() {
-        val json = """
+        val json =
+            """
             {
                 "completed_modules": [
                     {"date": "2023-01-15T00:00:00Z", "module": 5, "duration": "00:15:00"},
@@ -138,7 +143,7 @@ class LearningAppProgressResponseParserTest {
                     {"date": "2023-01-21T00:00:00Z", "score": 60, "passing_score": 80, "passed": false}
                 ]
             }
-        """.trimIndent()
+            """.trimIndent()
         val inputStream = ByteArrayInputStream(json.toByteArray())
         val result = parser.parse(200, inputStream, job)
         assertEquals(2, result.connectJobLearningRecords.size)
