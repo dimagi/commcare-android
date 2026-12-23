@@ -185,7 +185,7 @@ it, and it calls PersonalID's messaging API.
 | `network` | API (`ApiPersonalId`, `PersonalIdApiClient`, `PersonalIdApiEndpoints`, `PersonalIdApiService`, `PersonalIdApiHandler`, `PersonalIdApiErrorBody`); SSO and tokens (`ConnectSsoHelper`, `ConnectSsoSyncHelper`, `SsoToken`, `TokenExceptionHandler`, `TokenUnavailableException`, `LoginInvalidatedException`) | `connect.network.personalId` |
 | `network.base` | Everything in `connect.network.base` (`BaseApi`, `BaseApiHandler`, `BaseApiResponseParser`, `PersonalIdOrConnectApiErrorHandler`, `NetworkUtils`, …); `BaseConnectView` | `connect.network.base`, `interfaces.base` |
 | `network.parser` | Everything in `connect.network.personalId.parser`; `ConnectReleaseTogglesParser` | `connect.network.personalId.parser`, `connect.network.connect.parser` |
-| `workers` | `ConnectHeartbeatWorker`, `ConnectReleaseTogglesWorker`, the new worker migration | `connect.workers` |
+| `workers` | `ConnectHeartbeatWorker`, `ConnectReleaseTogglesWorker`, the new periodic-work helper | `connect.workers` |
 | `utils` | Email (`EmailHelper`, `EmailOfferHelper`); release toggles (`ReleaseToggleHelper`); device and reminders (`PersonalIdDeviceCompatibility`, `PersonalIdBackupCodeReminderHelper`); analytics mappers (`OtpAnalyticsMapper`, `AccountSecurityAnalyticsMapper`); `ConnectActivityCompleteListener`, a generic completion callback used mostly by PersonalID code; `ConnectDateUtils`, date formatting used by Connect screens and by work history and notifications | `fragments.personalId`, `connect`, `personalId`, `utils` |
 
 ### Not moving
@@ -231,7 +231,7 @@ it, and it calls PersonalID's messaging API.
   one at a time.
 - **Compat work goes in the move PR**, as hand-written commits after the generated ones, so the
   move commits stay pure renames. P5 and P6 carry it (P5c, P6c), and N does if a release shipped P4
-  (Nc; contents under Compatibility). P5c adds the worker migration; the later ones add entries to it.
+  (Nc; contents under Compatibility). P5c adds the periodic-work helper; P6c uses it too.
 - **Each phase is announced and gets a short freeze on its package**, aiming for about a day from
   generation to merge. Branches in progress rebase afterwards. Git's rename detection carries their
   edits to the new paths, so the remaining conflicts are import lines.
@@ -263,62 +263,49 @@ between P4 and N.
 
 ### Background jobs
 
-**Approach.** WorkManager stores each job's worker class name, and a job whose class can't be found
-fails; a periodic one then never runs again. A migration at app start, with an entry per moved worker:
-1. cancels every job saved under the worker's old class name;
-2. schedules the worker's periodic job again under the new class (heartbeat, release toggles,
-   notification sync), using the existing scheduling code and its conditions, such as PersonalID being
-   signed in, but with a policy that replaces the old job even if it already failed; the normal
-   scheduling paths keep their current policy;
-3. for the attachment download worker only, resets attachments left mid-download (requested or
-   downloading) so they aren't stuck on a spinner: with automatic downloads on they resume, and with
-   them off they show the download button again. Cancelling a job doesn't mark its attachment
-   failed, so without this a requested download with automatic downloads off stays on the spinner.
+**What already works.** WorkManager stores each job's worker class name. The periodic jobs
+(heartbeat, release toggles, notification sync) are scheduled at every app start with WorkManager's
+`UPDATE` policy, which rewrites an unfinished job's worker class in place. A device test (2.66 debug
+build, then a build with the notification workers moved) confirmed it: after one app start the same
+periodic job carried the new class, with no extra code.
 
-Step 3 runs once, on the first app start after the update, and is recorded with a flag set after it
-succeeds. At that point nothing in the new version has queued a download yet, so every requested or
-downloading attachment is left over from a cancelled or failed job. Checking WorkManager can't decide
-this: a job that already failed is no longer unfinished, and cancelled jobs stay listed until
-WorkManager prunes them, so a tag check would either miss a stuck attachment or reset a download the
-user tapped later.
+**The gap.** If an old periodic job fires before that call, for example on a start where PersonalID
+doesn't resolve as signed in, WorkManager can't create the worker and marks the job failed. A
+periodic job reaches that state only this way, and `UPDATE` never touches a failed job, so it would
+never run again.
 
-WorkManager tags each job with its worker's class name, so periodic jobs need no stored flag: step 2
-reschedules a periodic job only while that job still carries the old class-name tag. Once
-rescheduled, the job carries the new tag and later app starts do nothing; a reschedule skipped
-because its conditions weren't met is retried on the next start.
+**Approach.** One small shared helper used by the three periodic schedulers: schedule with `UPDATE`
+as now, then, without blocking, replace the job if it has failed. Healthy jobs only ever get `UPDATE`,
+so nothing reruns on every unlock. It is permanent code: no startup migration, no list of old class
+names, and no edit to shared app code.
 
-No old classes are kept. The only edit to shared app code is the one call that starts the migration.
+**Accepted loss.** One-time jobs waiting at the moment of the update fail once when they run (logged,
+no crash); WorkManager can't rebuild them. Until then a stale job holds its unique name, so a new
+request of the same kind is dropped. Only users with such a job pending at that moment are affected:
+a sync started by a push (delivery, learning, opportunities) doesn't run or raise its notification,
+and its data refreshes when the user next opens that screen.
 
-**Accepted loss.** One-time jobs waiting at the moment of the update are dropped; WorkManager can't
-rebuild them. Only users with such a job pending at that moment are affected: a sync started by a push
-(delivery, learning, opportunities) doesn't run or raise its notification, and its data refreshes
-when the user next opens that screen. Attachment downloads are not lost: step 3 resumes them or
-returns them to the download button.
-
-| Compat | Workers handled | Periodic job scheduled again | One-time jobs dropped |
+| Compat | Workers moved | Change | One-time jobs lost |
 |---|---|---|---|
-| P5c | Adds the migration; notification sync, channel-key sync | Notification sync | Push-started syncs; channel-key sync |
-| P6c | Heartbeat, release toggles | Heartbeat; release-toggle fetch | One-time release-toggle fetch |
-| Nc (only if a release shipped P4) | Attachment download under its P4-era name | — | None; interrupted downloads are reset |
+| P5c | Notification sync, channel-key sync | Adds the helper; notification sync uses it | Push-started syncs; channel-key sync |
+| P6c | Heartbeat, release toggles | Both schedulers use the helper | One-time release-toggle fetch |
+| Nc (only if a release shipped P4) | Attachment download under its P4-era name | A one-time reset at startup of attachments left requested or downloading, so they aren't stuck on a spinner | Pending downloads, which the reset resumes or returns to the download button |
 
 **Testing.**
-- Unit tests: a job saved under the old name is cancelled; the periodic job is scheduled again under
-  the new class, even if the old one already failed; a job already under the new class is left
-  alone; on the first start, requested and downloading attachments are reset and the flag is set,
-  and on later starts they are left alone; reset attachments end up queued with automatic downloads on and waiting
-  with them off.
+- Unit tests: the helper replaces only a failed job; scheduling again keeps the same job; a job
+  cancelled at sign-out is replaced by a new one.
 - Developer upgrade test, for each PR with compat work, on a device with adb:
   1. Install a debug build of the previous release and sign in to PersonalID.
-  2. List WorkManager's jobs with their worker class and state:
-     `adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS -p <app package>`, then
-     read logcat. Confirm the periodic jobs the PR handles are scheduled under the old class.
+  2. Read WorkManager's job table: the diagnostics broadcast
+     (`adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS -p <app package>`), or,
+     where it prints nothing, copy `no_backup/androidx.work.workdb` with `run-as` and query it. Confirm
+     the periodic jobs the PR handles are scheduled under the old class.
   3. Install the new build and open the app once.
-  4. Run the same diagnostics: the old-class jobs are cancelled, and the periodic jobs are scheduled
-     under the new class and run. (`dumpsys jobscheduler` can't show this: it lists WorkManager jobs
-     by its own service, not by worker class.)
-  5. For Nc: start step 1 from the release that shipped P4; before step 3, set messaging downloads to "large files on Wi-Fi only", stay on
-     mobile data and receive a large attachment, so its download waits for Wi-Fi. After the update,
-     the attachment shows the download button or resumes on Wi-Fi, with no stuck spinner.
+  4. Read the table again: the same periodic jobs now carry the new class, and they run at their next
+     period.
+  5. For Nc: start step 1 from the release that shipped P4; before step 3, set messaging downloads to
+     "large files on Wi-Fi only", stay on mobile data and receive a large attachment. After the
+     update, the attachment shows the download button or resumes on Wi-Fi, with no stuck spinner.
 
 ### Tray notifications
 
@@ -335,8 +322,8 @@ itself removed its notification on a Vivo V2427. Nothing else on the device stor
 | Messaging under PersonalID | `connect.messaging` | Messaging uses no Connect features and is available without Connect. Placing it under `connect` would create six PersonalID → Connect imports on day one. |
 | Lowercase `personalid` | Keep the camelCase `personalId` | Matches Java/Kotlin naming. Today the root holds 30 classes; after the migration it would hold about 200. |
 | Persisted models stay where they are | Move them with their features | Moving them would need edits to shared storage code, for no benefit. |
-| Cancel and reschedule moved workers' jobs at app start | A renaming worker factory that runs stored jobs under the moved class | Simpler, and leaves WorkManager's configuration and start-up untouched. Costs the one-time jobs pending at the update, a limited loss. |
-| Class names are unchanged during moves; messaging classes are renamed in a final PR | Rename while moving; rename messaging inside P4 | Keeps every move PR a pure rename. Doing the rename last costs a second migration entry and a second analytics break for messaging. |
+| Keep `UPDATE` scheduling and replace a periodic job only if it has failed | A startup migration that cancels and reschedules every moved worker's jobs; a renaming worker factory that runs stored jobs under the moved class | A device test showed `UPDATE` already moves healthy periodic jobs to the new class, so only a failed job needs handling. The helper is a few lines, stays useful after the moves, and leaves app start-up and WorkManager's configuration untouched. Costs the one-time jobs pending at the update, a limited loss. |
+| Class names are unchanged during moves; messaging classes are renamed in a final PR | Rename while moving; rename messaging inside P4 | Keeps every move PR a pure rename. Doing the rename last costs a second analytics break for messaging. |
 
 ## Trade-offs and risks
 
