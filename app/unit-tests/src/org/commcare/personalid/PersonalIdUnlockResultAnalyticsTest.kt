@@ -107,6 +107,16 @@ class PersonalIdUnlockResultAnalyticsTest {
         verify(exactly = 0) { FirebaseAnalyticsUtil.reportPersonalIdUnlockResult(any(), any(), any()) }
     }
 
+    @Test
+    fun `a keystore failure does not block the unlock`() {
+        every { AndroidKeyStore.doesKeyExist(any()) } throws IllegalStateException("keystore failure")
+
+        unlock()
+        prompt.onAuthenticationSucceeded(mockk())
+
+        verifyReported(AnalyticsParamValue.UNLOCK_SOURCE_OTHER, null, 0)
+    }
+
     private fun unlock(source: String = AnalyticsParamValue.UNLOCK_SOURCE_OTHER) =
         PersonalIdUnlocker.unlock(activity, UnlockPolicy.ALWAYS, source) { _, _ -> }
 
