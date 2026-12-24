@@ -702,7 +702,8 @@ public class FormEntryActivity extends SaveSessionCommCareActivity<FormEntryActi
         // only try to save if the current event is a question or a field-list
         // group
         boolean success = true;
-        if (isEventQuestionOrListGroup()) {
+        // No view while a save carried over from a recreated activity is running
+        if (uiController.questionsView != null && isEventQuestionOrListGroup()) {
             HashMap<FormIndex, IAnswerData> answers =
                     uiController.questionsView.getAnswers();
 
@@ -1015,8 +1016,10 @@ public class FormEntryActivity extends SaveSessionCommCareActivity<FormEntryActi
 
     private boolean shouldSaveFormOnStop() {
         // if feature enabled and the form has loaded and another widget workflow is not in progress and we
-        // ourselves have not called exit as part of user workflow
-        return MainConfigurablePreferences.isAutoSaveFormOnPause() && formHasLoaded() && !triggeredExit;
+        // ourselves have not called exit as part of user workflow. A config change keeps the form in
+        // memory, so it doesn't need saving
+        return MainConfigurablePreferences.isAutoSaveFormOnPause() && formHasLoaded() && !triggeredExit
+                && !isChangingConfigurations();
     }
 
     private void saveInlineVideoState() {

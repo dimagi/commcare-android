@@ -30,6 +30,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Connect payment amounts now show their decimal part (for example 12.46 instead of 12) in the Payment tab, the payment confirmation dialog and the Transferred total.
 - Long notifications in the Notifications list now show in full instead of being cut off at the top.
 - Fixed a crash when opening About CommCare in Swahili, and Swahili and Tigrinya messages that failed or were missing details.
+- Fixed a crash when rotating a form with auto-save on while it was still saving.
 
 #### Internal Release Notes
 
@@ -100,6 +101,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - On an opportunity where some payment units have a display name set and others don't, confirm the delivery dashboard, Visits tab, visit detail title and daily/total limit messages show the display name where set and the unit name otherwise.
 - Upgrade from the previous build with a delivering opportunity: confirm its payment units and visit counts still show before syncing, and that display names appear after syncing.
 - In Swahili and in Tigrinya, open About CommCare from the login screen menu; confirm it opens with the version, copyright and acknowledgements, and that Saved Forms has no option to fetch forms.
+- With auto-save on pause enabled, rotate on a form question and confirm the answers are kept.
 - Upgrade from 2.65 while joined to an opportunity that is partway through learning; confirm Connect opens, each learn module still shows an estimated time, and completed modules are still marked complete on the learn progress screen.
 - After the opportunity list refreshes, confirm a learn module shorter than an hour shows its time in minutes (for example "Estimated time: 30 minutes") and the Learn card on the opportunity screen shows the total in hours and minutes.
 - After updating from the previous release while signed in to PersonalID, confirm that Connect notifications (messages and opportunity updates) still arrive and open the right screen.
