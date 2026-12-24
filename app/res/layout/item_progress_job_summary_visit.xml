@@ -30,7 +30,7 @@
         app:layout_constraintEnd_toStartOf="@+id/lp_primary_visit_progress"
         app:layout_constraintTop_toTopOf="@+id/tv_primary_visit_title" />
 
-    <org.commcare.views.connect.LinearProgressBar
+    <org.commcare.connect.core.views.LinearProgressBar
         android:id="@+id/lp_primary_visit_progress"
         android:layout_width="0dp"
         android:layout_height="8dp"

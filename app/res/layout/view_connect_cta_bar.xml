@@ -5,7 +5,7 @@
     tools:orientation="vertical"
     tools:parentTag="android.widget.LinearLayout"
     tools:theme="@style/ConnectTheme">
-    <org.commcare.views.connect.ConnectSuccessFailureCard
+    <org.commcare.connect.core.views.ConnectSuccessFailureCard
         android:id="@+id/cta_failure_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -91,7 +91,7 @@
                 app:layout_constraintTop_toTopOf="parent"
                 tools:text="Start" />
 
-            <org.commcare.views.connect.CircleProgressBar
+            <org.commcare.connect.core.views.CircleProgressBar
                 android:id="@+id/cta_progress_ring"
                 android:layout_width="48dp"
                 android:layout_height="48dp"

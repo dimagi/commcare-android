@@ -3,10 +3,10 @@ package org.commcare.android.database.connect.models;
 import androidx.annotation.Nullable;
 
 import org.commcare.android.storage.framework.Persisted;
-import org.commcare.connect.messaging.ConnectMessagingFormat;
 import org.commcare.models.framework.Persisting;
 import org.commcare.modern.database.Table;
 import org.commcare.modern.models.MetaField;
+import org.commcare.personalid.messaging.ConnectMessagingFormat;
 import org.commcare.util.Base64;
 import org.commcare.util.Base64DecoderException;
 import org.commcare.util.EncryptionUtils;
@@ -22,8 +22,8 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
-import static org.commcare.utils.PushNotificationHelper.MESSAGE;
-import static org.commcare.utils.PushNotificationHelper.truncateMessage;
+import static org.commcare.personalid.notifications.PushNotificationHelper.MESSAGE;
+import static org.commcare.personalid.notifications.PushNotificationHelper.truncateMessage;
 
 @Table(ConnectMessagingMessageRecord.STORAGE_KEY)
 public class ConnectMessagingMessageRecord extends Persisted implements Serializable {

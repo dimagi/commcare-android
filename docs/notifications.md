@@ -135,6 +135,8 @@ A tray tap opens its target in a new task with the user's home beneath when need
     `NotificationsSyncWorker` using Android's `WorkManager`.
   * This manager class passes the necessary notification data from the FCM message to the worker
     as input, ensuring the sync is performed for the correct user and domain.
+  * The hourly periodic sync is scheduled via `PeriodicWorkScheduler`, which replaces the job if it
+    has `FAILED`.
 - **`NotificationsSyncWorker`**: A background worker that performs a data sync when triggered by a
   push notification.
   * It runs in the background, managed by `WorkManager`, ensuring the sync operation is reliable

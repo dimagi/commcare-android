@@ -3,7 +3,7 @@ package org.commcare.connect.network.personalId.parser;
 import com.google.common.base.Strings;
 
 import org.commcare.android.database.connect.models.PersonalIdSessionData;
-import org.commcare.personalId.profile.demographic.DemographicProfile;
+import org.commcare.personalid.profile.demographic.DemographicProfile;
 import org.commcare.utils.JsonExtensions;
 import org.commcare.utils.StringUtils;
 import org.javarosa.core.model.utils.DateUtils;

@@ -10,9 +10,9 @@ import org.commcare.core.network.AuthInfo
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalId.PersonalIdAppStateEvaluator
-import org.commcare.personalId.PersonalIdUnlocker
-import org.commcare.personalId.UnlockPolicy
+import org.commcare.personalid.PersonalIdAppStateEvaluator
+import org.commcare.personalid.PersonalIdUnlocker
+import org.commcare.personalid.UnlockPolicy
 import org.commcare.views.dialogs.StandardAlertDialog
 import java.util.Date
 import java.util.concurrent.TimeUnit

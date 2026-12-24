@@ -2,7 +2,7 @@ package org.commcare.android.database.connect.models
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.ConnectConstants
+import org.commcare.connect.core.utils.ConnectConstants
 import org.javarosa.core.model.utils.DateUtils
 import org.json.JSONException
 import org.json.JSONObject

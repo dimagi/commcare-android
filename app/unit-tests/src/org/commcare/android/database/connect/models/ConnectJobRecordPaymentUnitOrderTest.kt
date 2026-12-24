@@ -2,7 +2,7 @@ package org.commcare.android.database.connect.models
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.ConnectJobTestData
+import org.commcare.connect.core.db.ConnectJobTestData
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Test

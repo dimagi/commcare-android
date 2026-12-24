@@ -123,7 +123,6 @@ public class EntityListCalloutDataTest {
         Intent responseIntent = buildIdentificationResultIntent();
         ShadowActivity shadowEntitySelect = Shadows.shadowOf(entitySelectActivity);
         shadowEntitySelect.receiveResult(calloutIntent, AppCompatActivity.RESULT_OK, responseIntent);
-        CaseLoadUtils.waitForFilter(entitySelectActivity);
     }
 
     static Intent buildIdentificationResultIntent() {

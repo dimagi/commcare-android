@@ -54,8 +54,7 @@
     <string name="session_expire_notification">Muda wa Kuingia kwa CommCare Umekwisha</string>
     <string name="submission_notification_title">Kuwasilisha Data</string>
     <string name="submission_logs_title">Kuwasilisha Kumbukumbu za CommCare</string>
-    <string name="remote_form_payload_url">#VALUE!</string>
-    <string name="about_dialog">%. \n* Ishara ya "Penseli" kwa Creologica \n* ishara ya "Daftari" na Carlo \n* ishara ya "Antena" kwa Dima \n* ishara ya "Alama ya Ramani" na P.J. Onori \n* Orodha" ya Landan Lloyd \n* skrini iliyovunjwa na Sam Martin kutoka kwa Nomino Project \n\n\n\n"</string>
+    <string name="about_dialog" formatted="false">%s\n\n_Hakimiliki 2016, Dimagi inc, Haki zote zimehifadhiwa_ \n\n---------------- \n\n__Shukrani:__ \n\n%sBaadhi ya picha katika CommCare zinatumika kwa hisani chini ya leseni ya Creative Commons kutoka mkusanyiko wa thenounproject.com:\n\n* Ishara ya “Mlango” na Tak Imoto \n* Ishara ya “Penseli” na Creologica \n* Ishara ya “Daftari” na Carlo \n* Ishara ya “Antena” na Dima \n* Ishara ya “Alama ya Ramani” na P.J. Onori \n* “Orodha” na Landan Lloyd \n* Skrini iliyovunjika na Sam Martin kutoka Noun Project \n\n</string>
     <string name="hello_world">Tafadhali weka masuala yako hapa chini</string>
     <string name="menu_settings">Mipangilio</string>
     <string name="permission_content_provider_label">Soma Secure CommCare Data</string>
@@ -233,7 +232,7 @@
     <string name="audio_download_prompt">Faili ya sauti haipo kwa swali hili, bofya kitufe cha kupakua hapo juu ili kupakua</string>
     <string name="media_not_found_error">Midia haipatikani kwenye programu</string>
     <string name="wait_for_location_fix">CommCare bado inajaribu kupata eneo lako. Tafadhali subiri au ubofye Ghairi ili kughairi.</string>
-    <string name="invalid_case_property_length">Ses %1 si sahihi, thamani lazima iwe na vibambo 255 au chini ya hapo</string>
+    <string name="invalid_case_property_length">%1$s si sahihi, thamani lazima iwe na vibambo 255 au chini ya hapo</string>
     <string name="invalid_case_graph_error">Fomu hii inatanguliza uhusiano wa kesi batili</string>
     <string name="root_detected_title">Kifaa chenye mizizi kimegunduliwa</string>
     <string name="root_detected_message">Huruhusiwi kuendesha CommCare kwenye kifaa chenye mizizi. Tafadhali tumia kifaa kisicho na mizizi</string>
@@ -802,10 +801,16 @@
         <item quantity="one">Moduli za kujifunza</item>
         <item quantity="other">Moduli za kujifunza</item>
     </plurals>
-    <plurals name="connect_opportunity_estimated_hours">
-        <item quantity="one">Muda unaokadiriwa: saa %d</item>
-        <item quantity="other">Muda unaokadiriwa: saa %d</item>
+    <string name="connect_opportunity_estimated_time">Muda unaokadiriwa: %s</string>
+    <plurals name="connect_learn_duration_hours">
+        <item quantity="one">saa %d</item>
+        <item quantity="other">saa %d</item>
     </plurals>
+    <plurals name="connect_learn_duration_minutes">
+        <item quantity="one">dakika %d</item>
+        <item quantity="other">dakika %d</item>
+    </plurals>
+    <string name="connect_learn_duration_hours_minutes">%1$s na %2$s</string>
     <string name="connect_opportunity_delivery_section_title">Utoaji</string>
     <string name="connect_opportunity_delivery_section_subtitle">Kamilisha ziara na uwasilishe fomu ili kupokea malipo</string>
     <string name="connect_opportunity_max_visits_label">Jumla ya ziara</string>

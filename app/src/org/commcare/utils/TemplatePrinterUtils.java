@@ -4,7 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 
-import org.commcare.android.javarosa.IntentCallout;
+import org.commcare.android.javarosa.AndroidIntentCallout;
 import org.commcare.core.encryption.CryptUtil;
 import org.commcare.views.dialogs.StandardAlertDialog;
 
@@ -162,7 +162,7 @@ public abstract class TemplatePrinterUtils {
                     Intent intent = new Intent();
                     Bundle responses = new Bundle();
                     responses.putString("print_initiated", "" + printInitiated);
-                    intent.putExtra(IntentCallout.INTENT_RESULT_EXTRAS_BUNDLE, responses);
+                    intent.putExtra(AndroidIntentCallout.INTENT_RESULT_EXTRAS_BUNDLE, responses);
                     activity.setResult(AppCompatActivity.RESULT_OK, intent);
                     activity.finish();
                 }).showNonPersistentDialog(activity);

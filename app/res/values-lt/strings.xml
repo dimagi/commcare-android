@@ -512,12 +512,20 @@
         <item quantity="many">Mokymosi modulio</item>
         <item quantity="other">Mokymosi modulių</item>
     </plurals>
-    <plurals name="connect_opportunity_estimated_hours">
-        <item quantity="one">Numatomas laikas: %d valanda</item>
-        <item quantity="few">Numatomas laikas: %d valandos</item>
-        <item quantity="many">Numatomas laikas: %d valandos</item>
-        <item quantity="other">Numatomas laikas: %d valandų</item>
+    <string name="connect_opportunity_estimated_time">Numatomas laikas: %s</string>
+    <plurals name="connect_learn_duration_hours">
+        <item quantity="one">%d valanda</item>
+        <item quantity="few">%d valandos</item>
+        <item quantity="many">%d valandos</item>
+        <item quantity="other">%d valandų</item>
     </plurals>
+    <plurals name="connect_learn_duration_minutes">
+        <item quantity="one">%d minutė</item>
+        <item quantity="few">%d minutės</item>
+        <item quantity="many">%d minutės</item>
+        <item quantity="other">%d minučių</item>
+    </plurals>
+    <string name="connect_learn_duration_hours_minutes">%1$s %2$s</string>
     <string name="connect_opportunity_delivery_section_title">Pristatymas</string>
     <string name="connect_opportunity_delivery_section_subtitle">Atlikite vizitus ir pateikite formas, kad gautumėte apmokėjimą</string>
     <string name="connect_opportunity_max_visits_label">Iš viso vizitų</string>
