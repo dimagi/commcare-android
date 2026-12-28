@@ -12,6 +12,7 @@ import io.mockk.unmockkAll
 import io.mockk.verify
 import org.commcare.CommCareTestApplication
 import org.commcare.android.security.AndroidKeyStore
+import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.utils.MockAndroidKeyStoreProvider
 import org.commcare.utils.MockKeyStore
@@ -38,7 +39,7 @@ class BiometricInvalidationKeyTest {
         MockAndroidKeyStoreProvider.registerProvider()
         MockKeyStore.reset()
         mockkStatic(FirebaseAnalyticsUtil::class)
-        every { FirebaseAnalyticsUtil.reportBiometricInvalidated() } returns Unit
+        every { FirebaseAnalyticsUtil.reportBiometricInvalidated(any()) } returns Unit
         setFingerprintConfigured(true)
     }
 
@@ -56,7 +57,7 @@ class BiometricInvalidationKeyTest {
         BiometricInvalidationKey.replaceIfInvalidated(context, biometricManager)
 
         assertNotNull(readKey())
-        verifyInvalidationsReported(1)
+        verifyReportedOnce(AnalyticsParamValue.BIOMETRIC_KEY_UNREADABLE)
     }
 
     @Test
@@ -67,7 +68,7 @@ class BiometricInvalidationKeyTest {
         BiometricInvalidationKey.replaceIfInvalidated(context, biometricManager)
 
         assertFalse(AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY))
-        verifyInvalidationsReported(1)
+        verifyReportedOnce(AnalyticsParamValue.BIOMETRIC_KEY_UNREADABLE)
     }
 
     @Test
@@ -78,7 +79,7 @@ class BiometricInvalidationKeyTest {
         BiometricInvalidationKey.replaceIfInvalidated(context, biometricManager)
 
         assertSame(key, readKey())
-        verifyInvalidationsReported(0)
+        verifyNothingReported()
     }
 
     @Test
@@ -92,7 +93,7 @@ class BiometricInvalidationKeyTest {
         BiometricInvalidationKey.replaceIfInvalidated(context, biometricManager)
 
         assertNotSame(invalidatedKey, readKey())
-        verifyInvalidationsReported(1)
+        verifyReportedOnce(AnalyticsParamValue.BIOMETRIC_KEY_INVALIDATED)
     }
 
     @Test
@@ -100,7 +101,7 @@ class BiometricInvalidationKeyTest {
         BiometricInvalidationKey.replaceIfInvalidated(context, biometricManager)
 
         assertFalse(AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY))
-        verifyInvalidationsReported(0)
+        verifyNothingReported()
     }
 
     @Test
@@ -110,7 +111,7 @@ class BiometricInvalidationKeyTest {
         BiometricInvalidationKey.generateIfNeeded(context, biometricManager)
 
         assertNotNull(readKey())
-        verifyInvalidationsReported(0)
+        verifyNothingReported()
     }
 
     @Test
@@ -135,5 +136,10 @@ class BiometricInvalidationKeyTest {
             if (isConfigured) BiometricManager.BIOMETRIC_SUCCESS else BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED
     }
 
-    private fun verifyInvalidationsReported(count: Int) = verify(exactly = count) { FirebaseAnalyticsUtil.reportBiometricInvalidated() }
+    private fun verifyReportedOnce(reason: String) {
+        verify(exactly = 1) { FirebaseAnalyticsUtil.reportBiometricInvalidated(any()) }
+        verify(exactly = 1) { FirebaseAnalyticsUtil.reportBiometricInvalidated(reason) }
+    }
+
+    private fun verifyNothingReported() = verify(exactly = 0) { FirebaseAnalyticsUtil.reportBiometricInvalidated(any()) }
 }

@@ -3,6 +3,7 @@ package org.commcare.personalid.core.auth
 import android.content.Context
 import androidx.biometric.BiometricManager
 import org.commcare.android.security.AndroidKeyStore
+import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.utils.BiometricsHelper
 import org.commcare.utils.EncryptionKeyProvider
@@ -39,12 +40,15 @@ object BiometricInvalidationKey {
         logAndIgnoreFailure("Failed to check the biometric invalidation key") {
             if (!AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY)) return
 
-            val isUsable = isReadable() && getProvider(context).isKeyValid
-            if (!isUsable) {
-                FirebaseAnalyticsUtil.reportBiometricInvalidated()
-                delete()
-                generateIfFingerprintConfigured(context, biometricManager)
-            }
+            val reason =
+                when {
+                    !isReadable() -> AnalyticsParamValue.BIOMETRIC_KEY_UNREADABLE
+                    !getProvider(context).isKeyValid -> AnalyticsParamValue.BIOMETRIC_KEY_INVALIDATED
+                    else -> return
+                }
+            FirebaseAnalyticsUtil.reportBiometricInvalidated(reason)
+            delete()
+            generateIfFingerprintConfigured(context, biometricManager)
         }
     }
 
