@@ -7,7 +7,7 @@ import kotlin.math.roundToInt
  * tablets, and as tall as its page reports, up to a share of the window. With zoom off and the
  * layout width taken from the view, one CSS pixel is one dp.
  */
-object ConnectMessageCardSizer {
+object PersonalIdMessageCardSizer {
     const val MAX_WIDTH_DP = 480
     const val MIN_HEIGHT_DP = 48
     const val MAX_REPORTED_HEIGHT_DP = 4000

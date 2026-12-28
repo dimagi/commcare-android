@@ -27,7 +27,7 @@ import org.commcare.connect.opportunity.ConnectOpportunityHomeFragment
 import org.commcare.dalvik.R
 import org.commcare.personalid.core.auth.PersonalIdUnlocker
 import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
-import org.commcare.personalid.messaging.ConnectMessagingActivity
+import org.commcare.personalid.messaging.PersonalIdMessagingActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -161,7 +161,7 @@ class ConnectActivitySidebarTest : BaseConnectJobIntroTest() {
 
         clickDrawerItem(R.string.connect_messaging_title)
 
-        assertStarted(activity, ConnectMessagingActivity::class.java)
+        assertStarted(activity, PersonalIdMessagingActivity::class.java)
         assertTrue(activity.isFinishing)
     }
 
@@ -169,7 +169,7 @@ class ConnectActivitySidebarTest : BaseConnectJobIntroTest() {
     fun `opening messaging from the list the app opened on keeps the list`() {
         clickDrawerItem(R.string.connect_messaging_title)
 
-        assertStarted(activity, ConnectMessagingActivity::class.java)
+        assertStarted(activity, PersonalIdMessagingActivity::class.java)
         assertFalse(activity.isFinishing)
     }
 

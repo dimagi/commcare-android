@@ -21,7 +21,7 @@ import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
 import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
-import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.messaging.PersonalIdMessagingDatabaseHelper
 import org.commcare.personalid.profile.PersonalIdPhotoUpdater
 import org.commcare.utils.GlobalErrorUtil
 import org.commcare.utils.KeyboardHelper.hideVirtualKeyboard
@@ -212,8 +212,8 @@ class BaseDrawerController(
             )
 
             val unreadCount =
-                if (ConnectMessagingDatabaseHelper.getMessagingChannels(activity).isNotEmpty()) {
-                    ConnectMessagingDatabaseHelper.getUnviewedMessages().size
+                if (PersonalIdMessagingDatabaseHelper.getMessagingChannels(activity).isNotEmpty()) {
+                    PersonalIdMessagingDatabaseHelper.getUnviewedMessages().size
                 } else {
                     0
                 }

@@ -7,7 +7,7 @@ import android.os.Looper
 import java.io.File
 import java.io.IOException
 
-object ConnectMessageAudioPlayer {
+object PersonalIdMessageAudioPlayer {
     fun interface Listener {
         fun onAudioPlaybackChanged()
     }

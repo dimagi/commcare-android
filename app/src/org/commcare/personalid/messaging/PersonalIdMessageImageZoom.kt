@@ -3,7 +3,7 @@ package org.commcare.personalid.messaging
 import kotlin.math.max
 import kotlin.math.min
 
-object ConnectMessageImageZoom {
+object PersonalIdMessageImageZoom {
     const val ZOOM_FACTOR = 2f
 
     data class Limits(

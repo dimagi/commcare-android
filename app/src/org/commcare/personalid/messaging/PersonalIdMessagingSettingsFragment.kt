@@ -7,9 +7,9 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectMessagingSettingsBinding
-import org.commcare.personalid.messaging.ConnectMessagingPreferences.AttachmentAutoDownload
+import org.commcare.personalid.messaging.PersonalIdMessagingPreferences.AttachmentAutoDownload
 
-class ConnectMessagingSettingsFragment : Fragment() {
+class PersonalIdMessagingSettingsFragment : Fragment() {
     private var binding: FragmentConnectMessagingSettingsBinding? = null
 
     override fun onCreateView(
@@ -21,7 +21,7 @@ class ConnectMessagingSettingsFragment : Fragment() {
         binding = settingsBinding
 
         settingsBinding.rgAutoDownload.check(
-            when (ConnectMessagingPreferences.getAttachmentAutoDownload(requireContext())) {
+            when (PersonalIdMessagingPreferences.getAttachmentAutoDownload(requireContext())) {
                 AttachmentAutoDownload.ANY_NETWORK -> R.id.rbAnyNetwork
                 AttachmentAutoDownload.LARGE_ON_WIFI_ONLY -> R.id.rbLargeOnWifiOnly
                 AttachmentAutoDownload.MANUAL_ONLY -> R.id.rbManualOnly
@@ -51,10 +51,10 @@ class ConnectMessagingSettingsFragment : Fragment() {
 
     private fun onAutoDownloadSelected(selected: AttachmentAutoDownload) {
         val context = requireContext()
-        if (selected == ConnectMessagingPreferences.getAttachmentAutoDownload(context)) {
+        if (selected == PersonalIdMessagingPreferences.getAttachmentAutoDownload(context)) {
             return
         }
-        ConnectMessagingPreferences.setAttachmentAutoDownload(context, selected)
-        ConnectMessagingAttachmentDownloadScheduler.applyAutoDownloadSetting(context)
+        PersonalIdMessagingPreferences.setAttachmentAutoDownload(context, selected)
+        PersonalIdMessagingAttachmentDownloadScheduler.applyAutoDownloadSetting(context)
     }
 }

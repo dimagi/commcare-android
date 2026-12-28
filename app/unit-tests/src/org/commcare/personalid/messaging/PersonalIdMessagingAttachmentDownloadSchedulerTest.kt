@@ -7,7 +7,7 @@ import androidx.work.NetworkType
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import org.commcare.CommCareTestApplication
-import org.commcare.personalid.messaging.ConnectMessagingPreferences.AttachmentAutoDownload
+import org.commcare.personalid.messaging.PersonalIdMessagingPreferences.AttachmentAutoDownload
 import org.commcare.personalid.notifications.PushNotificationApiHelper
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -19,39 +19,39 @@ import java.util.concurrent.TimeUnit
 
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class ConnectMessagingAttachmentDownloadSchedulerTest {
+class PersonalIdMessagingAttachmentDownloadSchedulerTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     @After
     fun tearDown() {
-        ConnectMessagingAttachmentDownloadScheduler.cancelDownloads(context)
-        ConnectMessagingPreferences.clear(context)
+        PersonalIdMessagingAttachmentDownloadScheduler.cancelDownloads(context)
+        PersonalIdMessagingPreferences.clear(context)
     }
 
     @Test
     fun `by default one job downloads every queued attachment on any network`() {
-        ConnectMessagingAttachmentDownloadScheduler.scheduleQueuedDownloads(context)
+        PersonalIdMessagingAttachmentDownloadScheduler.scheduleQueuedDownloads(context)
 
-        assertEquals(NetworkType.CONNECTED, pendingNetworkType(ConnectMessagingAttachmentDownloadScheduler.ALL_FILES_WORK_NAME))
-        assertTrue(pendingWork(ConnectMessagingAttachmentDownloadScheduler.LARGE_FILES_WORK_NAME).isEmpty())
+        assertEquals(NetworkType.CONNECTED, pendingNetworkType(PersonalIdMessagingAttachmentDownloadScheduler.ALL_FILES_WORK_NAME))
+        assertTrue(pendingWork(PersonalIdMessagingAttachmentDownloadScheduler.LARGE_FILES_WORK_NAME).isEmpty())
     }
 
     @Test
     fun `large on wifi only holds large automatic downloads for wifi and keeps small ones on any network`() {
-        ConnectMessagingPreferences.setAttachmentAutoDownload(context, AttachmentAutoDownload.LARGE_ON_WIFI_ONLY)
+        PersonalIdMessagingPreferences.setAttachmentAutoDownload(context, AttachmentAutoDownload.LARGE_ON_WIFI_ONLY)
 
-        ConnectMessagingAttachmentDownloadScheduler.scheduleQueuedDownloads(context)
+        PersonalIdMessagingAttachmentDownloadScheduler.scheduleQueuedDownloads(context)
 
-        assertEquals(NetworkType.CONNECTED, pendingNetworkType(ConnectMessagingAttachmentDownloadScheduler.SMALL_FILES_WORK_NAME))
-        assertEquals(NetworkType.UNMETERED, pendingNetworkType(ConnectMessagingAttachmentDownloadScheduler.LARGE_FILES_WORK_NAME))
-        assertTrue(pendingWork(ConnectMessagingAttachmentDownloadScheduler.ALL_FILES_WORK_NAME).isEmpty())
+        assertEquals(NetworkType.CONNECTED, pendingNetworkType(PersonalIdMessagingAttachmentDownloadScheduler.SMALL_FILES_WORK_NAME))
+        assertEquals(NetworkType.UNMETERED, pendingNetworkType(PersonalIdMessagingAttachmentDownloadScheduler.LARGE_FILES_WORK_NAME))
+        assertTrue(pendingWork(PersonalIdMessagingAttachmentDownloadScheduler.ALL_FILES_WORK_NAME).isEmpty())
     }
 
     @Test
     fun `manual only schedules no automatic downloads`() {
-        ConnectMessagingPreferences.setAttachmentAutoDownload(context, AttachmentAutoDownload.MANUAL_ONLY)
+        PersonalIdMessagingPreferences.setAttachmentAutoDownload(context, AttachmentAutoDownload.MANUAL_ONLY)
 
-        ConnectMessagingAttachmentDownloadScheduler.scheduleQueuedDownloads(context)
+        PersonalIdMessagingAttachmentDownloadScheduler.scheduleQueuedDownloads(context)
 
         assertTrue(automaticWork().isEmpty())
     }
@@ -59,11 +59,11 @@ class ConnectMessagingAttachmentDownloadSchedulerTest {
     @Test
     fun `a tapped attachment is attempted right away whatever the setting or network`() {
         for (setting in AttachmentAutoDownload.values()) {
-            ConnectMessagingPreferences.setAttachmentAutoDownload(context, setting)
+            PersonalIdMessagingPreferences.setAttachmentAutoDownload(context, setting)
 
-            ConnectMessagingAttachmentDownloadScheduler.downloadNow(context, "attachment-${setting.value}")
+            PersonalIdMessagingAttachmentDownloadScheduler.downloadNow(context, "attachment-${setting.value}")
 
-            val work = latestWork(ConnectMessagingAttachmentDownloadScheduler.requestedWorkName("attachment-${setting.value}"))
+            val work = latestWork(PersonalIdMessagingAttachmentDownloadScheduler.requestedWorkName("attachment-${setting.value}"))
             assertEquals(NetworkType.NOT_REQUIRED, work.constraints.requiredNetworkType)
             assertEquals(0L, work.initialDelayMillis)
         }
@@ -71,56 +71,56 @@ class ConnectMessagingAttachmentDownloadSchedulerTest {
 
     @Test
     fun `a failed tapped attachment is retried in the background once a network is available`() {
-        ConnectMessagingAttachmentDownloadScheduler.retryRequestedDownloadLater(context, "attachment-1")
+        PersonalIdMessagingAttachmentDownloadScheduler.retryRequestedDownloadLater(context, "attachment-1")
 
-        val work = pendingWork(ConnectMessagingAttachmentDownloadScheduler.requestedRetryWorkName("attachment-1")).single()
+        val work = pendingWork(PersonalIdMessagingAttachmentDownloadScheduler.requestedRetryWorkName("attachment-1")).single()
         assertEquals(NetworkType.CONNECTED, work.constraints.requiredNetworkType)
         assertEquals(TimeUnit.MINUTES.toMillis(PushNotificationApiHelper.SYNC_BACKOFF_DELAY_IN_MINS), work.initialDelayMillis)
     }
 
     @Test
     fun `tapping again replaces the pending background retry with an immediate attempt`() {
-        ConnectMessagingAttachmentDownloadScheduler.retryRequestedDownloadLater(context, "attachment-1")
+        PersonalIdMessagingAttachmentDownloadScheduler.retryRequestedDownloadLater(context, "attachment-1")
 
-        ConnectMessagingAttachmentDownloadScheduler.downloadNow(context, "attachment-1")
+        PersonalIdMessagingAttachmentDownloadScheduler.downloadNow(context, "attachment-1")
 
         assertEquals(
             WorkInfo.State.CANCELLED,
-            latestWork(ConnectMessagingAttachmentDownloadScheduler.requestedRetryWorkName("attachment-1")).state,
+            latestWork(PersonalIdMessagingAttachmentDownloadScheduler.requestedRetryWorkName("attachment-1")).state,
         )
         assertEquals(
             NetworkType.NOT_REQUIRED,
-            latestWork(ConnectMessagingAttachmentDownloadScheduler.requestedWorkName("attachment-1")).constraints.requiredNetworkType,
+            latestWork(PersonalIdMessagingAttachmentDownloadScheduler.requestedWorkName("attachment-1")).constraints.requiredNetworkType,
         )
     }
 
     @Test
     fun `applying a new setting replaces the automatic jobs`() {
-        ConnectMessagingPreferences.setAttachmentAutoDownload(context, AttachmentAutoDownload.LARGE_ON_WIFI_ONLY)
-        ConnectMessagingAttachmentDownloadScheduler.scheduleQueuedDownloads(context)
+        PersonalIdMessagingPreferences.setAttachmentAutoDownload(context, AttachmentAutoDownload.LARGE_ON_WIFI_ONLY)
+        PersonalIdMessagingAttachmentDownloadScheduler.scheduleQueuedDownloads(context)
 
-        ConnectMessagingPreferences.setAttachmentAutoDownload(context, AttachmentAutoDownload.ANY_NETWORK)
-        ConnectMessagingAttachmentDownloadScheduler.applyAutoDownloadSetting(context)
+        PersonalIdMessagingPreferences.setAttachmentAutoDownload(context, AttachmentAutoDownload.ANY_NETWORK)
+        PersonalIdMessagingAttachmentDownloadScheduler.applyAutoDownloadSetting(context)
 
-        assertEquals(NetworkType.CONNECTED, pendingNetworkType(ConnectMessagingAttachmentDownloadScheduler.ALL_FILES_WORK_NAME))
-        assertTrue(pendingWork(ConnectMessagingAttachmentDownloadScheduler.LARGE_FILES_WORK_NAME).isEmpty())
+        assertEquals(NetworkType.CONNECTED, pendingNetworkType(PersonalIdMessagingAttachmentDownloadScheduler.ALL_FILES_WORK_NAME))
+        assertTrue(pendingWork(PersonalIdMessagingAttachmentDownloadScheduler.LARGE_FILES_WORK_NAME).isEmpty())
     }
 
     @Test
     fun `applying manual only cancels the automatic jobs`() {
-        ConnectMessagingAttachmentDownloadScheduler.scheduleQueuedDownloads(context)
+        PersonalIdMessagingAttachmentDownloadScheduler.scheduleQueuedDownloads(context)
 
-        ConnectMessagingPreferences.setAttachmentAutoDownload(context, AttachmentAutoDownload.MANUAL_ONLY)
-        ConnectMessagingAttachmentDownloadScheduler.applyAutoDownloadSetting(context)
+        PersonalIdMessagingPreferences.setAttachmentAutoDownload(context, AttachmentAutoDownload.MANUAL_ONLY)
+        PersonalIdMessagingAttachmentDownloadScheduler.applyAutoDownloadSetting(context)
 
         assertTrue(automaticWork().isEmpty())
     }
 
     private fun automaticWork(): List<WorkInfo> =
         listOf(
-            ConnectMessagingAttachmentDownloadScheduler.ALL_FILES_WORK_NAME,
-            ConnectMessagingAttachmentDownloadScheduler.SMALL_FILES_WORK_NAME,
-            ConnectMessagingAttachmentDownloadScheduler.LARGE_FILES_WORK_NAME,
+            PersonalIdMessagingAttachmentDownloadScheduler.ALL_FILES_WORK_NAME,
+            PersonalIdMessagingAttachmentDownloadScheduler.SMALL_FILES_WORK_NAME,
+            PersonalIdMessagingAttachmentDownloadScheduler.LARGE_FILES_WORK_NAME,
         ).flatMap { pendingWork(it) }
 
     private fun pendingWork(workName: String): List<WorkInfo> =

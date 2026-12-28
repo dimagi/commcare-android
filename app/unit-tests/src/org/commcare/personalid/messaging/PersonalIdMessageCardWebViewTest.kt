@@ -23,14 +23,14 @@ import org.robolectric.util.ReflectionHelpers
 // Cards only exist on Android 8 and later (S10)
 @Config(application = CommCareTestApplication::class, sdk = [Build.VERSION_CODES.Q])
 @RunWith(AndroidJUnit4::class)
-class ConnectMessageCardWebViewTest {
+class PersonalIdMessageCardWebViewTest {
     @get:Rule
     val sandbox = CardSandboxRule()
 
     // In a parent, as on screen
     private val webView by lazy {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        ConnectMessageCardWebView(context).also { FrameLayout(context).addView(it) }
+        PersonalIdMessageCardWebView(context).also { FrameLayout(context).addView(it) }
     }
 
     @Test

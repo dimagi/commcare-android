@@ -41,11 +41,11 @@ import java.util.Date
 
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class ConnectMessageUnsupportedVersionTest {
+class PersonalIdMessageUnsupportedVersionTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val mockApi = PersonalIdMockApiServer()
-    private lateinit var activity: ConnectMessagingActivity
-    private var activityController: ActivityController<ConnectMessagingActivity>? = null
+    private lateinit var activity: PersonalIdMessagingActivity
+    private var activityController: ActivityController<PersonalIdMessagingActivity>? = null
     private lateinit var savedPersonalIdStatus: PersonalIdSessionManager.PersonalIdStatus
     private lateinit var channel: ConnectMessagingChannelRecord
 
@@ -69,7 +69,7 @@ class ConnectMessageUnsupportedVersionTest {
                 key = NotificationTestUtil.TEST_ENCRYPTION_KEY
                 channelName = "Site team"
             }
-        ConnectMessagingDatabaseHelper.storeMessagingChannel(context, channel)
+        PersonalIdMessagingDatabaseHelper.storeMessagingChannel(context, channel)
     }
 
     @After
@@ -144,7 +144,7 @@ class ConnectMessageUnsupportedVersionTest {
                     format = format,
                 ),
             )
-        ConnectMessagingDatabaseHelper.storeMessagingMessages(
+        PersonalIdMessagingDatabaseHelper.storeMessagingMessages(
             context,
             listOf(ConnectMessagingMessageRecord.fromJson(json, listOf(channel))!!),
             false,
@@ -154,7 +154,7 @@ class ConnectMessageUnsupportedVersionTest {
     private fun openChat() {
         activity =
             Robolectric
-                .buildActivity(ConnectMessagingActivity::class.java)
+                .buildActivity(PersonalIdMessagingActivity::class.java)
                 .setup()
                 .also { activityController = it }
                 .get()

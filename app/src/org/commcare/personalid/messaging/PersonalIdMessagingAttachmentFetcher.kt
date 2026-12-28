@@ -2,7 +2,7 @@ package org.commcare.personalid.messaging
 
 import java.io.IOException
 
-fun interface ConnectMessagingAttachmentFetcher {
+fun interface PersonalIdMessagingAttachmentFetcher {
     @Throws(IOException::class)
     fun fetch(
         messageId: String,

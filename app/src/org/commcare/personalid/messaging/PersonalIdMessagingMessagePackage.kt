@@ -3,7 +3,7 @@ package org.commcare.personalid.messaging
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentRecord
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentState
 
-object ConnectMessagingMessagePackage {
+object PersonalIdMessagingMessagePackage {
     fun stateOf(attachmentStates: Collection<ConnectMessagingAttachmentState>): ConnectMessagingAttachmentState {
         val pending = attachmentStates.filter { it != ConnectMessagingAttachmentState.AVAILABLE }
         return when {

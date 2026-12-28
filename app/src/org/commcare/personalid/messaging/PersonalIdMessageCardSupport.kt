@@ -12,8 +12,8 @@ import java.util.Collections
  * Whether a `card-html` message can be shown as a card, and why not when it cannot (spec sections
  * 4 and 6.1).
  */
-object ConnectMessageCardSupport {
-    const val FORMAT = ConnectMessagingFormat.CARD_HTML
+object PersonalIdMessageCardSupport {
+    const val FORMAT = PersonalIdMessagingFormat.CARD_HTML
 
     private val REQUIRED_FEATURES =
         listOf(
@@ -68,7 +68,7 @@ object ConnectMessageCardSupport {
         attachmentNames: Collection<String>,
         deviceSupported: Boolean,
     ): Int? {
-        val hasEntry = ConnectMessageCardLoader.ENTRY_FILE in attachmentNames && ConnectMessageCardLoader.isValidMessageId(messageId)
+        val hasEntry = PersonalIdMessageCardLoader.ENTRY_FILE in attachmentNames && PersonalIdMessageCardLoader.isValidMessageId(messageId)
         return when {
             !deviceSupported -> R.string.connect_messaging_card_unsupported_device
             !hasEntry -> R.string.connect_messaging_card_missing_entry

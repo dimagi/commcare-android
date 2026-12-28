@@ -6,17 +6,17 @@ import org.javarosa.core.services.Logger
 import java.io.File
 import java.io.IOException
 
-object ConnectMessageImageDimensions {
-    fun read(file: File): ConnectMessageMediaSizer.Size? {
+object PersonalIdMessageImageDimensions {
+    fun read(file: File): PersonalIdMessageMediaSizer.Size? {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, options)
         if (options.outWidth <= 0 || options.outHeight <= 0) {
             return null
         }
         return if (isStoredSideways(file)) {
-            ConnectMessageMediaSizer.Size(options.outHeight, options.outWidth)
+            PersonalIdMessageMediaSizer.Size(options.outHeight, options.outWidth)
         } else {
-            ConnectMessageMediaSizer.Size(options.outWidth, options.outHeight)
+            PersonalIdMessageMediaSizer.Size(options.outWidth, options.outHeight)
         }
     }
 

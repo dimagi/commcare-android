@@ -4,7 +4,7 @@ import android.content.Context
 import java.io.File
 import java.io.IOException
 
-object ConnectMessagingAttachmentFileStore {
+object PersonalIdMessagingAttachmentFileStore {
     private const val DIRECTORY_NAME = "connect_messaging_attachments"
     private const val PARTIAL_FILE_SUFFIX = ".part"
 

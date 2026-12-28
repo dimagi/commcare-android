@@ -10,7 +10,7 @@ import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
 import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.utils.coroutines.DispatcherProvider
 
-class ConnectMessagingAttachmentDownloadWorker(
+class PersonalIdMessagingAttachmentDownloadWorker(
     context: Context,
     workerParams: WorkerParameters,
 ) : CoroutineWorker(context, workerParams) {
@@ -20,26 +20,26 @@ class ConnectMessagingAttachmentDownloadWorker(
             return Result.success()
         }
         val requestedAttachmentId = inputData.getString(KEY_ATTACHMENT_ID)
-        if (requestedAttachmentId == null && !ConnectMessagingPreferences.isAutomaticDownloadEnabled(applicationContext)) {
+        if (requestedAttachmentId == null && !PersonalIdMessagingPreferences.isAutomaticDownloadEnabled(applicationContext)) {
             return Result.success()
         }
         val downloader =
-            ConnectMessagingAttachmentDownloader(
+            PersonalIdMessagingAttachmentDownloader(
                 applicationContext,
                 PersonalIdAttachmentFetcher(user.userId, user.password),
             )
         val isEligible = eligibilityFromInput()
         val result =
             withContext(DispatcherProvider.io()) {
-                ConnectMessagingAttachmentDownloader.passLock.withLock {
+                PersonalIdMessagingAttachmentDownloader.passLock.withLock {
                     downloader.runPass(isEligible) { isStopped }
                 }
             }
-        if (result != ConnectMessagingAttachmentDownloader.PassResult.RETRY_LATER) {
+        if (result != PersonalIdMessagingAttachmentDownloader.PassResult.RETRY_LATER) {
             return Result.success()
         }
         if (requestedAttachmentId != null && !inputData.getBoolean(KEY_BACKGROUND_RETRY, false)) {
-            ConnectMessagingAttachmentDownloadScheduler.retryRequestedDownloadLater(applicationContext, requestedAttachmentId)
+            PersonalIdMessagingAttachmentDownloadScheduler.retryRequestedDownloadLater(applicationContext, requestedAttachmentId)
             return Result.success()
         }
         return Result.retry()

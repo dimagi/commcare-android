@@ -5,7 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
-import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.messaging.PersonalIdMessagingDatabaseHelper
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -24,7 +24,7 @@ import java.io.ByteArrayInputStream
 @RunWith(AndroidJUnit4::class)
 class RetrieveChannelEncryptionKeyResponseParserTest {
     private lateinit var parser: RetrieveChannelEncryptionKeyResponseParser<Boolean>
-    private lateinit var messagingDatabaseMock: MockedStatic<ConnectMessagingDatabaseHelper>
+    private lateinit var messagingDatabaseMock: MockedStatic<PersonalIdMessagingDatabaseHelper>
     private lateinit var context: Context
     private lateinit var channel: ConnectMessagingChannelRecord
 
@@ -33,7 +33,7 @@ class RetrieveChannelEncryptionKeyResponseParserTest {
         context = ApplicationProvider.getApplicationContext()
         channel = ConnectMessagingChannelRecord()
         parser = RetrieveChannelEncryptionKeyResponseParser(context)
-        messagingDatabaseMock = mockStatic(ConnectMessagingDatabaseHelper::class.java)
+        messagingDatabaseMock = mockStatic(PersonalIdMessagingDatabaseHelper::class.java)
     }
 
     @After
@@ -79,7 +79,7 @@ class RetrieveChannelEncryptionKeyResponseParserTest {
         // Assert — storeMessagingChannel must not be called when response is empty
         messagingDatabaseMock.verify(
             {
-                ConnectMessagingDatabaseHelper.storeMessagingChannel(
+                PersonalIdMessagingDatabaseHelper.storeMessagingChannel(
                     org.mockito.ArgumentMatchers.any(),
                     org.mockito.ArgumentMatchers.any(),
                 )
@@ -99,7 +99,7 @@ class RetrieveChannelEncryptionKeyResponseParserTest {
 
         // Assert
         messagingDatabaseMock.verify(
-            { ConnectMessagingDatabaseHelper.storeMessagingChannel(context, channel) },
+            { PersonalIdMessagingDatabaseHelper.storeMessagingChannel(context, channel) },
             times(1),
         )
     }

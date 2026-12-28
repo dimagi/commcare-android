@@ -18,18 +18,18 @@ import org.robolectric.shadows.ShadowLooper
 
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class ConnectMessageCardProfilesTest {
+class PersonalIdMessageCardProfilesTest {
     @get:Rule
     val sandbox = CardSandboxRule()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val backend = FakeCardProfileBackend(supported = true)
-    private var profiles = ConnectMessageCardProfiles(backend)
+    private var profiles = PersonalIdMessageCardProfiles(backend)
 
     @Before
     fun clearPreferences() {
         context
-            .getSharedPreferences(ConnectMessageCardProfiles.PREFERENCES, Context.MODE_PRIVATE)
+            .getSharedPreferences(PersonalIdMessageCardProfiles.PREFERENCES, Context.MODE_PRIVATE)
             .edit()
             .clear()
             .commit()
@@ -65,7 +65,7 @@ class ConnectMessageCardProfilesTest {
     fun `S13 logout deletes the old profile when no card loaded it`() {
         val old = profiles.prepareForCard(context)!!
         backend.restartProcess()
-        profiles = ConnectMessageCardProfiles(backend)
+        profiles = PersonalIdMessageCardProfiles(backend)
 
         profiles.retire(context)
 
@@ -90,7 +90,7 @@ class ConnectMessageCardProfilesTest {
         val old = profiles.prepareForCard(context)!!
         profiles.retire(context)
         backend.restartProcess()
-        profiles = ConnectMessageCardProfiles(backend)
+        profiles = PersonalIdMessageCardProfiles(backend)
 
         profiles.deleteStaleProfiles(context)
 
@@ -100,11 +100,11 @@ class ConnectMessageCardProfilesTest {
 
     @Test
     fun `S13 app start goes through the sandbox only when the sentinel is set`() {
-        ConnectMessageCardSandbox.profiles = profiles
+        PersonalIdMessageCardSandbox.profiles = profiles
         val old = profiles.prepareForCard(context)!!
         backend.calls.clear()
 
-        ConnectMessageCardSandbox.deleteStaleProfilesIfPending(context)
+        PersonalIdMessageCardSandbox.deleteStaleProfilesIfPending(context)
         ShadowLooper.idleMainLooper()
 
         assertEquals("No sentinel: WebView must not be touched at startup", emptyList<String>(), backend.calls)
@@ -112,9 +112,9 @@ class ConnectMessageCardProfilesTest {
         // A card loaded the profile in this run, so logout leaves the sentinel
         profiles.retire(context)
         backend.restartProcess()
-        ConnectMessageCardSandbox.profiles = ConnectMessageCardProfiles(backend)
+        PersonalIdMessageCardSandbox.profiles = PersonalIdMessageCardProfiles(backend)
 
-        ConnectMessageCardSandbox.deleteStaleProfilesIfPending(context)
+        PersonalIdMessageCardSandbox.deleteStaleProfilesIfPending(context)
         ShadowLooper.idleMainLooper()
 
         assertFalse(old in backend.profiles)
@@ -128,7 +128,7 @@ class ConnectMessageCardProfilesTest {
         // A new run in which something loaded the old profile before cleanup
         backend.restartProcess()
         backend.load(old)
-        profiles = ConnectMessageCardProfiles(backend)
+        profiles = PersonalIdMessageCardProfiles(backend)
 
         profiles.deleteStaleProfiles(context)
 
@@ -140,7 +140,7 @@ class ConnectMessageCardProfilesTest {
         val old = profiles.prepareForCard(context)!!
         profiles.retire(context)
         backend.restartProcess()
-        profiles = ConnectMessageCardProfiles(backend)
+        profiles = PersonalIdMessageCardProfiles(backend)
 
         val current = profiles.prepareForCard(context)!!
 
@@ -163,7 +163,7 @@ class ConnectMessageCardProfilesTest {
         profiles.retire(context)
         backend.restartProcess()
         backend.providerMissing = true
-        profiles = ConnectMessageCardProfiles(backend)
+        profiles = PersonalIdMessageCardProfiles(backend)
 
         profiles.deleteStaleProfiles(context)
         profiles.retire(context)
@@ -228,7 +228,7 @@ class ConnectMessageCardProfilesTest {
 
         assertEquals(
             listOf("connect-message-cards", "connect-message-cards-9e1d4f7b-0000-4000-8000-000000000001"),
-            ConnectMessageCardProfiles.staleCardProfiles(names, current),
+            PersonalIdMessageCardProfiles.staleCardProfiles(names, current),
         )
     }
 
@@ -236,6 +236,6 @@ class ConnectMessageCardProfilesTest {
     fun `with only the current profile there is nothing to delete`() {
         val current = "connect-message-cards-2b6f0c1a-0000-4000-8000-000000000002"
 
-        assertEquals(emptyList<String>(), ConnectMessageCardProfiles.staleCardProfiles(listOf("Default", current), current))
+        assertEquals(emptyList<String>(), PersonalIdMessageCardProfiles.staleCardProfiles(listOf("Default", current), current))
     }
 }

@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+public class PersonalIdMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     public static final int LEFTVIEW = 0;
     public static final int RIGHTVIEW = 1;
@@ -34,18 +34,18 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     private static final Object PAYLOAD_ATTACHMENTS = new Object();
     private static final float TEXT_BUBBLE_WIDTH_FRACTION = 0.7f;
     private static final float MEDIA_BUBBLE_WIDTH_FRACTION = 1f;
-    private List<ConnectMessageChatData> messages;
+    private List<PersonalIdMessageChatData> messages;
     private final ConnectMessageAttachmentListener attachmentListener;
     /** Whether the chat is showing; cards run only while it is and their row is on screen. */
     private boolean cardsActive = true;
 
-    public ConnectMessageAdapter(List<ConnectMessageChatData> messages,
+    public PersonalIdMessageAdapter(List<PersonalIdMessageChatData> messages,
                                  ConnectMessageAttachmentListener attachmentListener) {
         this.messages = messages;
         this.attachmentListener = attachmentListener;
     }
 
-    public boolean updateData(List<ConnectMessageChatData> newMessages) {
+    public boolean updateData(List<PersonalIdMessageChatData> newMessages) {
         DiffUtil.DiffResult diff = DiffUtil.calculateDiff(
                 new MessageDiffCallback(messages, newMessages));
         messages = new ArrayList<>(newMessages);
@@ -59,12 +59,12 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         return false;
     }
 
-    public void addMessage(ConnectMessageChatData message) {
+    public void addMessage(PersonalIdMessageChatData message) {
         messages.add(message);
         notifyItemInserted(messages.size() - 1);
     }
 
-    public void updateMessageReadStatus(ConnectMessageChatData modifiedChat) {
+    public void updateMessageReadStatus(PersonalIdMessageChatData modifiedChat) {
 
         for (int messageIndex = messages.size() - 1; messageIndex >= 0; messageIndex--) {
 
@@ -78,11 +78,11 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     }
 
     private static class MessageDiffCallback extends DiffUtil.Callback {
-        private final List<ConnectMessageChatData> oldMessages;
-        private final List<ConnectMessageChatData> newMessages;
+        private final List<PersonalIdMessageChatData> oldMessages;
+        private final List<PersonalIdMessageChatData> newMessages;
 
-        MessageDiffCallback(List<ConnectMessageChatData> oldMessages,
-                            List<ConnectMessageChatData> newMessages) {
+        MessageDiffCallback(List<PersonalIdMessageChatData> oldMessages,
+                            List<PersonalIdMessageChatData> newMessages) {
             this.oldMessages = oldMessages;
             this.newMessages = newMessages;
         }
@@ -105,8 +105,8 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
         @Override
         public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-            ConnectMessageChatData oldChat = oldMessages.get(oldItemPosition);
-            ConnectMessageChatData newChat = newMessages.get(newItemPosition);
+            PersonalIdMessageChatData oldChat = oldMessages.get(oldItemPosition);
+            PersonalIdMessageChatData newChat = newMessages.get(newItemPosition);
             return hasSameDisplayContent(oldChat, newChat)
                     && hasSameAttachmentContent(oldChat, newChat)
                     && oldChat.isMessageRead() == newChat.isMessageRead();
@@ -115,8 +115,8 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         @Nullable
         @Override
         public Object getChangePayload(int oldItemPosition, int newItemPosition) {
-            ConnectMessageChatData oldChat = oldMessages.get(oldItemPosition);
-            ConnectMessageChatData newChat = newMessages.get(newItemPosition);
+            PersonalIdMessageChatData oldChat = oldMessages.get(oldItemPosition);
+            PersonalIdMessageChatData newChat = newMessages.get(newItemPosition);
             if (!hasSameDisplayContent(oldChat, newChat)) {
                 return null;
             }
@@ -126,14 +126,14 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             return PAYLOAD_READ_STATUS;
         }
 
-        private static boolean hasSameAttachmentContent(ConnectMessageChatData oldChat,
-                                                        ConnectMessageChatData newChat) {
+        private static boolean hasSameAttachmentContent(PersonalIdMessageChatData oldChat,
+                                                        PersonalIdMessageChatData newChat) {
             return oldChat.getAttachments().equals(newChat.getAttachments())
                     && oldChat.getPendingDownloadState() == newChat.getPendingDownloadState();
         }
 
-        private static boolean hasSameDisplayContent(ConnectMessageChatData oldChat,
-                                                     ConnectMessageChatData newChat) {
+        private static boolean hasSameDisplayContent(PersonalIdMessageChatData oldChat,
+                                                     PersonalIdMessageChatData newChat) {
             return oldChat.getType() == newChat.getType()
                     && Objects.equals(oldChat.getMessage(), newChat.getMessage())
                     && Objects.equals(oldChat.getTimestamp(), newChat.getTimestamp())
@@ -158,28 +158,28 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     public class RichLeftViewHolder extends BaseMessageViewHolder {
         private final ItemChatLeftRichViewBinding richBinding;
         private final ViewGroup messageList;
-        private final ConnectMessageAttachmentsBinder attachmentsBinder;
+        private final PersonalIdMessageAttachmentsBinder attachmentsBinder;
 
         public RichLeftViewHolder(ItemChatLeftRichViewBinding binding, ViewGroup messageList) {
             super(binding);
             this.richBinding = binding;
             this.messageList = messageList;
-            this.attachmentsBinder = new ConnectMessageAttachmentsBinder(binding.llAttachments,
+            this.attachmentsBinder = new PersonalIdMessageAttachmentsBinder(binding.llAttachments,
                     attachmentListener);
             // A card that stops is replaced by its notice, which is narrower than the card
             attachmentsBinder.setLayoutChangeListener(layout -> applyAttachmentLayout(layout, true));
         }
 
         @Override
-        public void bind(ConnectMessageChatData chat) {
+        public void bind(PersonalIdMessageChatData chat) {
             super.bind(chat);
             bindAttachments(chat);
         }
 
-        public void bindAttachments(ConnectMessageChatData chat) {
+        public void bindAttachments(PersonalIdMessageChatData chat) {
             boolean needsAppUpdate = chat.needsAppUpdate();
             boolean awaitingDownload = chat.isAwaitingDownload();
-            boolean isCard = ConnectMessageCardSupport.isCard(chat.getFormat());
+            boolean isCard = PersonalIdMessageCardSupport.isCard(chat.getFormat());
             boolean showsTile = needsAppUpdate || awaitingDownload;
             boolean hasAttachments = showsTile || isCard || !chat.getAttachments().isEmpty();
             boolean hasText = chat.getMessage() != null && !chat.getMessage().trim().isEmpty();
@@ -191,7 +191,7 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                     : TEXT_BUBBLE_WIDTH_FRACTION;
             richBinding.guideline.setLayoutParams(guidelineParams);
 
-            ConnectMessageAttachmentsBinder.Layout layout;
+            PersonalIdMessageAttachmentsBinder.Layout layout;
             if (needsAppUpdate) {
                 layout = attachmentsBinder.bindUnsupportedMessage();
             } else if (awaitingDownload) {
@@ -206,7 +206,7 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             applyAttachmentLayout(layout, hasAttachments);
         }
 
-        private void applyAttachmentLayout(ConnectMessageAttachmentsBinder.Layout layout, boolean hasAttachments) {
+        private void applyAttachmentLayout(PersonalIdMessageAttachmentsBinder.Layout layout, boolean hasAttachments) {
             ViewGroup.LayoutParams bubbleParams = richBinding.llBubble.getLayoutParams();
             bubbleParams.width = layout.getFillsBubbleWidth()
                     ? ViewGroup.LayoutParams.MATCH_PARENT
@@ -241,7 +241,7 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
         private int maxMediaHeight() {
             return Math.max(1, (int)(displayMetrics().heightPixels
-                    * ConnectMessageMediaSizer.MAX_HEIGHT_FRACTION_OF_WINDOW));
+                    * PersonalIdMessageMediaSizer.MAX_HEIGHT_FRACTION_OF_WINDOW));
         }
 
         private DisplayMetrics displayMetrics() {
@@ -257,7 +257,7 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             this.binding = binding;
         }
 
-        public void bind(ConnectMessageChatData chat) {
+        public void bind(PersonalIdMessageChatData chat) {
             SpannableStringBuilder builder = new SpannableStringBuilder();
             builder.append(chat.getMessage());
 
@@ -279,7 +279,7 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             bindReadStatus(chat);
         }
 
-        public void bindReadStatus(ConnectMessageChatData chat) {
+        public void bindReadStatus(PersonalIdMessageChatData chat) {
             if (binding instanceof ItemChatRightViewBinding) {
                 int resource = chat.isMessageRead()
                         ? R.drawable.ic_connect_message_read
@@ -366,7 +366,7 @@ public class ConnectMessageAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
     @Override
     public int getItemViewType(int position) {
-        ConnectMessageChatData chat = messages.get(position);
+        PersonalIdMessageChatData chat = messages.get(position);
         if (chat.getType() != LEFTVIEW) {
             return RIGHTVIEW;
         }

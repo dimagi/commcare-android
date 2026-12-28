@@ -45,11 +45,11 @@ import java.util.concurrent.TimeUnit
 
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class ConnectMessageImageViewerTest {
+class PersonalIdMessageImageViewerTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val mockApi = PersonalIdMockApiServer()
-    private lateinit var activity: ConnectMessagingActivity
-    private var activityController: ActivityController<ConnectMessagingActivity>? = null
+    private lateinit var activity: PersonalIdMessagingActivity
+    private var activityController: ActivityController<PersonalIdMessagingActivity>? = null
     private lateinit var savedPersonalIdStatus: PersonalIdSessionManager.PersonalIdStatus
     private lateinit var channel: ConnectMessagingChannelRecord
 
@@ -73,7 +73,7 @@ class ConnectMessageImageViewerTest {
                 key = NotificationTestUtil.TEST_ENCRYPTION_KEY
                 channelName = "Site team"
             }
-        ConnectMessagingDatabaseHelper.storeMessagingChannel(context, channel)
+        PersonalIdMessagingDatabaseHelper.storeMessagingChannel(context, channel)
     }
 
     @After
@@ -81,7 +81,7 @@ class ConnectMessageImageViewerTest {
         runTeardownSteps(
             { activityController?.pause()?.stop()?.destroy() },
             { mockApi.shutdown() },
-            { ConnectMessagingAttachmentFileStore.deleteAll(context) },
+            { PersonalIdMessagingAttachmentFileStore.deleteAll(context) },
             { ConnectDatabaseHelper.teardown() },
             { PersonalIdSessionManager.getInstance().status = savedPersonalIdStatus },
             { unmockkObject(DispatcherProvider) },
@@ -118,7 +118,7 @@ class ConnectMessageImageViewerTest {
         settle()
 
         val transitionImage = activity.findViewById<View>(R.id.ivTransitionImage)
-        assertEquals(ConnectMessageImageViewerFragment.transitionNameFor(ATTACHMENT_ID), image.transitionName)
+        assertEquals(PersonalIdMessageImageViewerFragment.transitionNameFor(ATTACHMENT_ID), image.transitionName)
         assertEquals(image.transitionName, transitionImage.transitionName)
     }
 
@@ -213,14 +213,14 @@ class ConnectMessageImageViewerTest {
             json.put("rich_text", "")
         }
         val message = ConnectMessagingMessageRecord.fromJson(json, listOf(channel))!!
-        ConnectMessagingDatabaseHelper.storeMessagingMessages(context, listOf(message), false)
+        PersonalIdMessagingDatabaseHelper.storeMessagingMessages(context, listOf(message), false)
         for (attachment in ConnectMessagingAttachmentRecord.listFromMessageJson(json, MESSAGE_ID, CHANNEL_ID)) {
             attachment.downloadState = ConnectMessagingAttachmentState.AVAILABLE
-            ConnectMessagingAttachmentDatabaseHelper.save(attachment)
+            PersonalIdMessagingAttachmentDatabaseHelper.save(attachment)
         }
         if (writeFile) {
-            ConnectMessagingAttachmentFileStore.directory(context).mkdirs()
-            ConnectMessageTestImages.writePng(ConnectMessagingAttachmentFileStore.fileFor(context, ATTACHMENT_ID), 400, 300)
+            PersonalIdMessagingAttachmentFileStore.directory(context).mkdirs()
+            PersonalIdMessageTestImages.writePng(PersonalIdMessagingAttachmentFileStore.fileFor(context, ATTACHMENT_ID), 400, 300)
         }
     }
 
@@ -235,7 +235,7 @@ class ConnectMessageImageViewerTest {
                     isOutgoing = false
                 }
             }
-        ConnectMessagingDatabaseHelper.storeMessagingMessages(context, messages, false)
+        PersonalIdMessagingDatabaseHelper.storeMessagingMessages(context, messages, false)
     }
 
     private fun settle() {
@@ -243,7 +243,7 @@ class ConnectMessageImageViewerTest {
     }
 
     private fun expectedTitle(): String {
-        val message = ConnectMessagingAttachmentDatabaseHelper.getMessage(MESSAGE_ID)!!
+        val message = PersonalIdMessagingAttachmentDatabaseHelper.getMessage(MESSAGE_ID)!!
         return DateUtils.formatDateTime(
             activity,
             message.timeStamp.time,
@@ -254,7 +254,7 @@ class ConnectMessageImageViewerTest {
     private fun openChat() {
         activity =
             Robolectric
-                .buildActivity(ConnectMessagingActivity::class.java)
+                .buildActivity(PersonalIdMessagingActivity::class.java)
                 .setup()
                 .also { activityController = it }
                 .get()

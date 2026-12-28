@@ -16,12 +16,12 @@ import org.commcare.dalvik.databinding.FragmentConnectMessageCardViewerBinding
  * (rich-messaging spec 12, section 7). Same sandbox as inline, at the screen's size, scrolling
  * inside itself. Goes straight back if the card cannot be shown or stops.
  */
-class ConnectMessageCardViewerFragment : Fragment() {
+class PersonalIdMessageCardViewerFragment : Fragment() {
     private var binding: FragmentConnectMessageCardViewerBinding? = null
     private var title: String? = null
 
     private val cardListener =
-        object : ConnectMessageCardView.Listener {
+        object : PersonalIdMessageCardView.Listener {
             override fun onCardStopped(messageId: String) {
                 if (isAdded) {
                     findNavController().popBackStack()
@@ -46,15 +46,15 @@ class ConnectMessageCardViewerFragment : Fragment() {
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
-        val messageId = ConnectMessageCardViewerFragmentArgs.fromBundle(requireArguments()).messageId
-        val message = ConnectMessagingAttachmentDatabaseHelper.getMessage(messageId)
-        val records = ConnectMessagingAttachmentDatabaseHelper.getAttachmentsForMessage(messageId)
+        val messageId = PersonalIdMessageCardViewerFragmentArgs.fromBundle(requireArguments()).messageId
+        val message = PersonalIdMessagingAttachmentDatabaseHelper.getMessage(messageId)
+        val records = PersonalIdMessagingAttachmentDatabaseHelper.getAttachmentsForMessage(messageId)
         val card = binding?.card
         if (card == null || message == null || !canShow(messageId, message.format, records)) {
             findNavController().popBackStack()
             return
         }
-        val files = records.associate { it.name to ConnectMessagingAttachmentFileStore.fileFor(requireContext(), it.attachmentId) }
+        val files = records.associate { it.name to PersonalIdMessagingAttachmentFileStore.fileFor(requireContext(), it.attachmentId) }
         if (!card.showFullScreen(messageId, files, cardListener)) {
             findNavController().popBackStack()
             return
@@ -72,13 +72,13 @@ class ConnectMessageCardViewerFragment : Fragment() {
         format: String?,
         records: List<ConnectMessagingAttachmentRecord>,
     ): Boolean {
-        if (!ConnectMessageCardSupport.isCard(format) ||
-            ConnectMessagingMessagePackage.stateOfAttachments(records) != ConnectMessagingAttachmentState.AVAILABLE
+        if (!PersonalIdMessageCardSupport.isCard(format) ||
+            PersonalIdMessagingMessagePackage.stateOfAttachments(records) != ConnectMessagingAttachmentState.AVAILABLE
         ) {
             return false
         }
         val names = records.map { it.name }
-        return ConnectMessageCardSupport.unavailableNotice(messageId, names, ConnectMessageCardSupport.isDeviceSupported()) == null
+        return PersonalIdMessageCardSupport.unavailableNotice(messageId, names, PersonalIdMessageCardSupport.isDeviceSupported()) == null
     }
 
     override fun onResume() {

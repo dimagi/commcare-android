@@ -37,17 +37,17 @@ import kotlin.math.roundToInt
  * Invariants S2 to S8 and S11 to S13 in docs/connect/messaging-cards.md. Never add a JavaScript
  * interface to a card.
  */
-object ConnectMessageCardSandbox {
+object PersonalIdMessageCardSandbox {
     /** The object the page sees as window.cardHost. It carries only the height (S7). */
     const val HOST_OBJECT_NAME = "cardHost"
 
     /** Card storage per login. Tests replace it, as Robolectric has no WebView profile store. */
     @VisibleForTesting
-    var profiles = ConnectMessageCardProfiles(WebViewCardProfileBackend)
+    var profiles = PersonalIdMessageCardProfiles(WebViewCardProfileBackend)
 
     /** Adds the androidx.webkit parts and loads the page. Tests replace it, as Robolectric cannot run them. */
     @VisibleForTesting
-    var startPage: (WebView, ConnectMessageCardLoader, Callbacks) -> Unit = ::addChannelsAndLoad
+    var startPage: (WebView, PersonalIdMessageCardLoader, Callbacks) -> Unit = ::addChannelsAndLoad
 
     /**
      * S8 and S14. Removes WebRTC before the page's own scripts run (a speed bump, not a wall: D28
@@ -137,7 +137,7 @@ object ConnectMessageCardSandbox {
     @JvmStatic
     fun load(
         webView: WebView,
-        loader: ConnectMessageCardLoader,
+        loader: PersonalIdMessageCardLoader,
         callbacks: Callbacks,
     ) {
         install(webView, loader, callbacks)
@@ -148,7 +148,7 @@ object ConnectMessageCardSandbox {
     @VisibleForTesting
     fun install(
         webView: WebView,
-        loader: ConnectMessageCardLoader,
+        loader: PersonalIdMessageCardLoader,
         callbacks: Callbacks,
     ) {
         configure(webView.settings, webView.resources.configuration.fontScale)
@@ -174,13 +174,13 @@ object ConnectMessageCardSandbox {
         data: String?,
         sourceOrigin: Uri,
         isMainFrame: Boolean,
-        loader: ConnectMessageCardLoader,
+        loader: PersonalIdMessageCardLoader,
     ): Int? = if (isMainFrame && loader.isOrigin(sourceOrigin)) data?.trim()?.toIntOrNull() else null
 
     @SuppressLint("RequiresFeature")
     private fun addChannelsAndLoad(
         webView: WebView,
-        loader: ConnectMessageCardLoader,
+        loader: PersonalIdMessageCardLoader,
         callbacks: Callbacks,
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
@@ -196,7 +196,7 @@ object ConnectMessageCardSandbox {
         webView.loadUrl(loader.entryUrl)
     }
 
-    /** Clears what cards stored on their own origins, for logout (S12, S13; see ConnectMessageCardProfiles.retire). */
+    /** Clears what cards stored on their own origins, for logout (S12, S13; see PersonalIdMessageCardProfiles.retire). */
     @JvmStatic
     fun clearStoredData(context: Context) {
         val appContext = context.applicationContext
@@ -229,7 +229,7 @@ object ConnectMessageCardSandbox {
 
     @VisibleForTesting
     class CardClient(
-        private val loader: ConnectMessageCardLoader,
+        private val loader: PersonalIdMessageCardLoader,
         private val callbacks: Callbacks,
     ) : WebViewClient() {
         // Never null: null would send the request to the network

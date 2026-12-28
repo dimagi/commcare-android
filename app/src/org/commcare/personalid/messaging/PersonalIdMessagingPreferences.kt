@@ -3,7 +3,7 @@ package org.commcare.personalid.messaging
 import android.content.Context
 import androidx.core.content.edit
 
-object ConnectMessagingPreferences {
+object PersonalIdMessagingPreferences {
     private const val PREF_NAME = "connect_messaging_prefs"
     private const val KEY_ATTACHMENT_AUTO_DOWNLOAD = "attachment_auto_download"
 

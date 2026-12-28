@@ -4,7 +4,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class ConnectMessageAttachmentOpenPolicyTest {
+class PersonalIdMessageAttachmentOpenPolicyTest {
     @Test
     fun `ordinary documents and media can be opened in another app`() {
         val ordinary =
@@ -18,7 +18,7 @@ class ConnectMessageAttachmentOpenPolicyTest {
                 "application/octet-stream" to "no-extension",
             )
         for ((type, name) in ordinary) {
-            assertTrue(type, ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp(type, name))
+            assertTrue(type, PersonalIdMessageAttachmentOpenPolicy.canOpenInAnotherApp(type, name))
         }
     }
 
@@ -42,14 +42,14 @@ class ConnectMessageAttachmentOpenPolicyTest {
                 "multipart/related",
             )
         for (type in scriptCapable) {
-            assertFalse(type, ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp(type, "harmless.pdf"))
+            assertFalse(type, PersonalIdMessageAttachmentOpenPolicy.canOpenInAnotherApp(type, "harmless.pdf"))
         }
     }
 
     @Test
     fun `S17 any XML type is refused, including harmless ones such as KML`() {
-        assertFalse(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("application/rss+xml", "feed"))
-        assertFalse(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("application/vnd.google-earth.kml+xml", "route"))
+        assertFalse(PersonalIdMessageAttachmentOpenPolicy.canOpenInAnotherApp("application/rss+xml", "feed"))
+        assertFalse(PersonalIdMessageAttachmentOpenPolicy.canOpenInAnotherApp("application/vnd.google-earth.kml+xml", "route"))
     }
 
     @Test
@@ -67,14 +67,14 @@ class ConnectMessageAttachmentOpenPolicyTest {
                 "archive.mhtml",
             )
         for (name in names) {
-            assertFalse(name, ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("application/pdf", name))
+            assertFalse(name, PersonalIdMessageAttachmentOpenPolicy.canOpenInAnotherApp("application/pdf", name))
         }
     }
 
     @Test
     fun `S17 type parameters and case do not get around the rule`() {
-        assertFalse(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("Text/HTML; charset=utf-8", "page"))
-        assertFalse(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp(" image/svg+xml ", "drawing"))
-        assertFalse(ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp("Application/X-JavaScript", "code"))
+        assertFalse(PersonalIdMessageAttachmentOpenPolicy.canOpenInAnotherApp("Text/HTML; charset=utf-8", "page"))
+        assertFalse(PersonalIdMessageAttachmentOpenPolicy.canOpenInAnotherApp(" image/svg+xml ", "drawing"))
+        assertFalse(PersonalIdMessageAttachmentOpenPolicy.canOpenInAnotherApp("Application/X-JavaScript", "code"))
     }
 }

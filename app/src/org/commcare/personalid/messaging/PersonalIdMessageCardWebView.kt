@@ -15,12 +15,12 @@ import android.webkit.WebView
  * own WebView profile where one is available.
  */
 @SuppressLint("ViewConstructor")
-class ConnectMessageCardWebView(
+class PersonalIdMessageCardWebView(
     context: Context,
 ) : WebView(context) {
     init {
         // First: a profile must be set before anything else uses the WebView
-        ConnectMessageCardSandbox.useCardProfile(this)
+        PersonalIdMessageCardSandbox.useCardProfile(this)
         isFocusable = false
         isFocusableInTouchMode = false
         isHapticFeedbackEnabled = false

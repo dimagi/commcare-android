@@ -12,7 +12,7 @@ import java.util.Locale
  * pattern, so variants such as application/x-javascript or application/xslt+xml are caught too;
  * this also refuses harmless XML formats such as KML.
  */
-object ConnectMessageAttachmentOpenPolicy {
+object PersonalIdMessageAttachmentOpenPolicy {
     private val SCRIPT_CAPABLE_TYPES = setOf("text/html", "message/rfc822", "multipart/related")
     private val SCRIPT_TYPE_MARKERS = listOf("javascript", "ecmascript", "jscript")
     private val XML_TYPE_SUFFIXES = listOf("/xml", "+xml")

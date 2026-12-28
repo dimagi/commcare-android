@@ -3,7 +3,7 @@ package org.commcare.personalid.messaging
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class ConnectMessageImageZoomTest {
+class PersonalIdMessageImageZoomTest {
     @Test
     fun `small image opens at its natural size in dp and zooms to twice that`() {
         val limits = limitsFor(200, 100)
@@ -48,7 +48,7 @@ class ConnectMessageImageZoomTest {
     private fun limitsFor(
         imageWidth: Int,
         imageHeight: Int,
-    ) = ConnectMessageImageZoom.limitsFor(imageWidth, imageHeight, VIEW_WIDTH, VIEW_HEIGHT, PIXELS_PER_DP)
+    ) = PersonalIdMessageImageZoom.limitsFor(imageWidth, imageHeight, VIEW_WIDTH, VIEW_HEIGHT, PIXELS_PER_DP)
 
     private companion object {
         const val VIEW_WIDTH = 1000

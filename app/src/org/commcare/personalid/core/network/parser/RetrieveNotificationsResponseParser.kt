@@ -7,7 +7,7 @@ import org.commcare.android.database.connect.models.ConnectMessagingMessageRecor
 import org.commcare.android.database.connect.models.PushNotificationRecord
 import org.commcare.android.database.connect.models.PushNotificationRecord.Companion.META_NOTIFICATION_ID
 import org.commcare.personalid.core.network.base.BaseApiResponseParser
-import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.messaging.PersonalIdMessagingDatabaseHelper
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.InputStream
@@ -72,7 +72,7 @@ class RetrieveNotificationsResponseParser(
 
         notificationsJsonArray.let { jsonArray ->
             // Get existing channels from database - these have the encryption keys required for message decryption
-            val existingChannels = ConnectMessagingDatabaseHelper.getMessagingChannels(context)
+            val existingChannels = PersonalIdMessagingDatabaseHelper.getMessagingChannels(context)
             for (notificationIndex in 0 until jsonArray.length()) {
                 val notificationJsonObject = jsonArray.getJSONObject(notificationIndex)
 

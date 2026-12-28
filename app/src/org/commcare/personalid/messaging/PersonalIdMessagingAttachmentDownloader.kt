@@ -15,9 +15,9 @@ import java.net.HttpURLConnection
 import java.security.GeneralSecurityException
 import java.util.Date
 
-class ConnectMessagingAttachmentDownloader(
+class PersonalIdMessagingAttachmentDownloader(
     private val context: Context,
-    private val fetcher: ConnectMessagingAttachmentFetcher,
+    private val fetcher: PersonalIdMessagingAttachmentFetcher,
     private val clock: () -> Date = { Date() },
 ) {
     enum class PassResult {
@@ -58,7 +58,7 @@ class ConnectMessagingAttachmentDownloader(
     }
 
     private fun failInterruptedDownloads() {
-        for (attachment in ConnectMessagingAttachmentDatabaseHelper.getAttachmentsInState(
+        for (attachment in PersonalIdMessagingAttachmentDatabaseHelper.getAttachmentsInState(
             ConnectMessagingAttachmentState.DOWNLOADING,
         )) {
             update(attachment, ConnectMessagingAttachmentState.FAILED)
@@ -76,7 +76,7 @@ class ConnectMessagingAttachmentDownloader(
     ): PendingAttachment? =
         pendingAttachments()
             .filter { it.attachmentId !in attempted && isEligible(it) }
-            .map { PendingAttachment(it, ConnectMessagingAttachmentDatabaseHelper.getMessage(it.messageId)) }
+            .map { PendingAttachment(it, PersonalIdMessagingAttachmentDatabaseHelper.getMessage(it.messageId)) }
             .minWithOrNull(
                 compareBy<PendingAttachment>(
                     { it.attachment.downloadState != ConnectMessagingAttachmentState.REQUESTED },
@@ -86,9 +86,9 @@ class ConnectMessagingAttachmentDownloader(
             )
 
     private fun pendingAttachments(): List<ConnectMessagingAttachmentRecord> =
-        ConnectMessagingAttachmentDatabaseHelper.getAttachmentsInState(ConnectMessagingAttachmentState.REQUESTED) +
-            ConnectMessagingAttachmentDatabaseHelper.getAttachmentsInState(ConnectMessagingAttachmentState.QUEUED) +
-            ConnectMessagingAttachmentDatabaseHelper
+        PersonalIdMessagingAttachmentDatabaseHelper.getAttachmentsInState(ConnectMessagingAttachmentState.REQUESTED) +
+            PersonalIdMessagingAttachmentDatabaseHelper.getAttachmentsInState(ConnectMessagingAttachmentState.QUEUED) +
+            PersonalIdMessagingAttachmentDatabaseHelper
                 .getAttachmentsInState(ConnectMessagingAttachmentState.FAILED)
                 .filter { it.attempts < MAX_ATTEMPTS }
 
@@ -104,7 +104,7 @@ class ConnectMessagingAttachmentDownloader(
         if (expiresAt != null && !expiresAt.after(clock())) {
             return finish(attachment, ConnectMessagingAttachmentState.EXPIRED)
         }
-        val channelKey = ConnectMessagingDatabaseHelper.getMessagingChannel(message.channelId)?.key.orEmpty()
+        val channelKey = PersonalIdMessagingDatabaseHelper.getMessagingChannel(message.channelId)?.key.orEmpty()
         if (channelKey.isEmpty()) {
             return countFailedAttempt(attachment, "no key for channel ${message.channelId}")
         }
@@ -147,8 +147,8 @@ class ConnectMessagingAttachmentDownloader(
             return countFailedAttempt(attachment, "expected ${attachment.size} bytes, received ${encrypted?.size}")
         }
         return try {
-            val decrypted = ConnectMessagingAttachmentCrypto.decrypt(encrypted, channelKey)
-            ConnectMessagingAttachmentFileStore.write(context, attachment.attachmentId, decrypted)
+            val decrypted = PersonalIdMessagingAttachmentCrypto.decrypt(encrypted, channelKey)
+            PersonalIdMessagingAttachmentFileStore.write(context, attachment.attachmentId, decrypted)
             attachment.attempts = 0
             finish(attachment, ConnectMessagingAttachmentState.AVAILABLE)
         } catch (e: GeneralSecurityException) {
@@ -187,7 +187,7 @@ class ConnectMessagingAttachmentDownloader(
         state: ConnectMessagingAttachmentState,
     ) {
         attachment.downloadState = state
-        ConnectMessagingAttachmentDatabaseHelper.save(attachment)
+        PersonalIdMessagingAttachmentDatabaseHelper.save(attachment)
         hasUnannouncedChanges = true
     }
 

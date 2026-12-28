@@ -22,7 +22,7 @@ import java.util.Locale
  * other host and scheme, gets an empty 404. Never answering null matters: null would send the
  * request to the network.
  */
-class ConnectMessageCardLoader private constructor(
+class PersonalIdMessageCardLoader private constructor(
     val origin: String,
     private val files: Map<String, File>,
 ) {
@@ -114,11 +114,11 @@ class ConnectMessageCardLoader private constructor(
         fun forMessage(
             messageId: String,
             files: Map<String, File>,
-        ): ConnectMessageCardLoader? {
+        ): PersonalIdMessageCardLoader? {
             if (!isValidMessageId(messageId)) {
                 return null
             }
-            return ConnectMessageCardLoader(SCHEME_PREFIX + messageId.lowercase(Locale.ROOT) + HOST_SUFFIX, files)
+            return PersonalIdMessageCardLoader(SCHEME_PREFIX + messageId.lowercase(Locale.ROOT) + HOST_SUFFIX, files)
         }
 
         /** The attachment name a request asks for, or null when it must get a 404. */

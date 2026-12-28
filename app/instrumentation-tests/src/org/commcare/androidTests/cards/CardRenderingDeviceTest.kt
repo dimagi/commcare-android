@@ -3,8 +3,8 @@ package org.commcare.androidTests.cards
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import org.commcare.personalid.messaging.ConnectMessageCardSandbox
-import org.commcare.personalid.messaging.ConnectMessageCardSupport
+import org.commcare.personalid.messaging.PersonalIdMessageCardSandbox
+import org.commcare.personalid.messaging.PersonalIdMessageCardSupport
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -20,7 +20,7 @@ class CardRenderingDeviceTest {
 
     @Before
     fun setUp() {
-        assumeTrue("This device does not show cards (S10)", ConnectMessageCardSupport.isDeviceSupported())
+        assumeTrue("This device does not show cards (S10)", PersonalIdMessageCardSupport.isDeviceSupported())
         device = CardSandboxDevice()
     }
 
@@ -65,7 +65,7 @@ class CardRenderingDeviceTest {
         val card = showWithEndableRenderer()
 
         CardSandboxDevice.onMain {
-            ConnectMessageCardSandbox.recordRendererEndedForHang()
+            PersonalIdMessageCardSandbox.recordRendererEndedForHang()
             requireNotNull(WebViewCompat.getWebViewRenderProcess(card.webView)).terminate()
         }
 

@@ -6,7 +6,7 @@ import org.commcare.android.database.connect.models.ConnectMessagingAttachmentRe
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentState
 import java.io.File
 
-data class ConnectMessageAttachmentItem(
+data class PersonalIdMessageAttachmentItem(
     val attachmentId: String,
     val name: String,
     val mimeType: String,
@@ -25,9 +25,9 @@ data class ConnectMessageAttachmentItem(
         fun fromRecord(
             context: Context,
             record: ConnectMessagingAttachmentRecord,
-        ): ConnectMessageAttachmentItem {
+        ): PersonalIdMessageAttachmentItem {
             val state = record.downloadState
-            return ConnectMessageAttachmentItem(
+            return PersonalIdMessageAttachmentItem(
                 attachmentId = record.attachmentId,
                 name = record.name,
                 mimeType = record.type,
@@ -35,7 +35,7 @@ data class ConnectMessageAttachmentItem(
                 state = state,
                 file =
                     if (state == ConnectMessagingAttachmentState.AVAILABLE) {
-                        ConnectMessagingAttachmentFileStore.fileFor(context, record.attachmentId)
+                        PersonalIdMessagingAttachmentFileStore.fileFor(context, record.attachmentId)
                     } else {
                         null
                     },
@@ -47,10 +47,10 @@ data class ConnectMessageAttachmentItem(
 interface ConnectMessageAttachmentListener {
     fun onMessageDownloadRequested(messageId: String)
 
-    fun onAttachmentOpenRequested(attachment: ConnectMessageAttachmentItem)
+    fun onAttachmentOpenRequested(attachment: PersonalIdMessageAttachmentItem)
 
     fun onImageOpenRequested(
-        attachment: ConnectMessageAttachmentItem,
+        attachment: PersonalIdMessageAttachmentItem,
         imageView: View,
     )
 

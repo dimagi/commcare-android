@@ -7,7 +7,7 @@ import java.io.File
 import java.util.zip.CRC32
 import java.util.zip.DeflaterOutputStream
 
-object ConnectMessageTestImages {
+object PersonalIdMessageTestImages {
     private val PNG_SIGNATURE = byteArrayOf(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte(), 13, 10, 26, 10)
 
     fun writePng(

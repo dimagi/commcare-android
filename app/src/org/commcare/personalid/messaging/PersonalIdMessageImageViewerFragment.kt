@@ -31,7 +31,7 @@ import org.commcare.utils.MarkupUtil
 import java.io.File
 import kotlin.math.roundToInt
 
-class ConnectMessageImageViewerFragment : Fragment() {
+class PersonalIdMessageImageViewerFragment : Fragment() {
     private var binding: FragmentConnectMessageImageViewerBinding? = null
     private var title: String? = null
     private var hasCaption = false
@@ -78,11 +78,11 @@ class ConnectMessageImageViewerFragment : Fragment() {
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
-        val attachmentId = ConnectMessageImageViewerFragmentArgs.fromBundle(requireArguments()).attachmentId
-        val attachment = ConnectMessagingAttachmentDatabaseHelper.getAttachment(attachmentId)
-        val message = attachment?.let { ConnectMessagingAttachmentDatabaseHelper.getMessage(it.messageId) }
-        val file = ConnectMessagingAttachmentFileStore.fileFor(requireContext(), attachmentId)
-        val imageSize = if (file.isFile) ConnectMessageImageDimensions.read(file) else null
+        val attachmentId = PersonalIdMessageImageViewerFragmentArgs.fromBundle(requireArguments()).attachmentId
+        val attachment = PersonalIdMessagingAttachmentDatabaseHelper.getAttachment(attachmentId)
+        val message = attachment?.let { PersonalIdMessagingAttachmentDatabaseHelper.getMessage(it.messageId) }
+        val file = PersonalIdMessagingAttachmentFileStore.fileFor(requireContext(), attachmentId)
+        val imageSize = if (file.isFile) PersonalIdMessageImageDimensions.read(file) else null
         val viewerBinding = binding
         if (attachment == null || message == null || imageSize == null || viewerBinding == null) {
             findNavController().popBackStack()
@@ -128,7 +128,7 @@ class ConnectMessageImageViewerFragment : Fragment() {
     private fun bindImage(
         viewerBinding: FragmentConnectMessageImageViewerBinding,
         file: File,
-        imageSize: ConnectMessageMediaSizer.Size,
+        imageSize: PersonalIdMessageMediaSizer.Size,
         name: String,
     ) {
         val zoomableImage = viewerBinding.ivImage
@@ -145,7 +145,7 @@ class ConnectMessageImageViewerFragment : Fragment() {
         )
         zoomableImage.doOnLayout {
             val limits =
-                ConnectMessageImageZoom.limitsFor(
+                PersonalIdMessageImageZoom.limitsFor(
                     imageSize.width,
                     imageSize.height,
                     it.width,

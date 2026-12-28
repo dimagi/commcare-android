@@ -13,30 +13,30 @@ class CardSandboxRule(
 ) : ExternalResource() {
     class StartedCard(
         val webView: WebView,
-        val loader: ConnectMessageCardLoader,
-        val callbacks: ConnectMessageCardSandbox.Callbacks,
+        val loader: PersonalIdMessageCardLoader,
+        val callbacks: PersonalIdMessageCardSandbox.Callbacks,
     )
 
     val started = mutableListOf<StartedCard>()
     val profileBackend = FakeCardProfileBackend(supported = false)
 
-    private lateinit var savedProfiles: ConnectMessageCardProfiles
-    private lateinit var savedStartPage: (WebView, ConnectMessageCardLoader, ConnectMessageCardSandbox.Callbacks) -> Unit
+    private lateinit var savedProfiles: PersonalIdMessageCardProfiles
+    private lateinit var savedStartPage: (WebView, PersonalIdMessageCardLoader, PersonalIdMessageCardSandbox.Callbacks) -> Unit
     private var savedDeviceSupported: Boolean? = null
 
     override fun before() {
-        savedProfiles = ConnectMessageCardSandbox.profiles
-        savedStartPage = ConnectMessageCardSandbox.startPage
-        savedDeviceSupported = ConnectMessageCardSupport.deviceSupported
-        ConnectMessageCardSandbox.profiles = ConnectMessageCardProfiles(profileBackend)
-        ConnectMessageCardSandbox.startPage = { webView, loader, callbacks -> started += StartedCard(webView, loader, callbacks) }
-        ConnectMessageCardSupport.deviceSupported = deviceSupported
+        savedProfiles = PersonalIdMessageCardSandbox.profiles
+        savedStartPage = PersonalIdMessageCardSandbox.startPage
+        savedDeviceSupported = PersonalIdMessageCardSupport.deviceSupported
+        PersonalIdMessageCardSandbox.profiles = PersonalIdMessageCardProfiles(profileBackend)
+        PersonalIdMessageCardSandbox.startPage = { webView, loader, callbacks -> started += StartedCard(webView, loader, callbacks) }
+        PersonalIdMessageCardSupport.deviceSupported = deviceSupported
     }
 
     override fun after() {
-        ConnectMessageCardSandbox.profiles = savedProfiles
-        ConnectMessageCardSandbox.startPage = savedStartPage
-        ConnectMessageCardSupport.deviceSupported = savedDeviceSupported
+        PersonalIdMessageCardSandbox.profiles = savedProfiles
+        PersonalIdMessageCardSandbox.startPage = savedStartPage
+        PersonalIdMessageCardSupport.deviceSupported = savedDeviceSupported
     }
 }
 
@@ -46,7 +46,7 @@ class CardSandboxRule(
  */
 class FakeCardProfileBackend(
     var supported: Boolean = true,
-) : ConnectMessageCardProfiles.Backend {
+) : PersonalIdMessageCardProfiles.Backend {
     val profiles = linkedSetOf<String>()
     val loaded = mutableSetOf<String>()
 

@@ -33,17 +33,17 @@ import java.util.List;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
-import static org.commcare.personalid.messaging.ConnectMessagingActivity.CHANNEL_ID;
+import static org.commcare.personalid.messaging.PersonalIdMessagingActivity.CHANNEL_ID;
 
-public class ConnectMessageChannelListFragment extends Fragment {
+public class PersonalIdMessageChannelListFragment extends Fragment {
 
     public static boolean isActive;
     private static final int MENU_SETTINGS = Menu.FIRST;
     private FragmentChannelListBinding binding;
     private ChannelAdapter channelAdapter;
 
-    public static ConnectMessageChannelListFragment newInstance() {
-        ConnectMessageChannelListFragment fragment = new ConnectMessageChannelListFragment();
+    public static PersonalIdMessageChannelListFragment newInstance() {
+        PersonalIdMessageChannelListFragment fragment = new PersonalIdMessageChannelListFragment();
         Bundle args = new Bundle();
         fragment.setArguments(args);
         return fragment;
@@ -60,7 +60,7 @@ public class ConnectMessageChannelListFragment extends Fragment {
         binding.rvChannel.setLayoutManager(new LinearLayoutManager(getContext()));
 
         List<ConnectMessagingChannelRecord> channels =
-                ConnectMessagingDatabaseHelper.getMessagingChannels(getContext());
+                PersonalIdMessagingDatabaseHelper.getMessagingChannels(getContext());
 
         channelAdapter = new ChannelAdapter(channels, this::selectChannel);
         binding.rvChannel.setAdapter(channelAdapter);
@@ -78,7 +78,7 @@ public class ConnectMessageChannelListFragment extends Fragment {
         if (channelId != null) {
             getArguments().remove(CHANNEL_ID);
             ConnectMessagingChannelRecord channel =
-                    ConnectMessagingDatabaseHelper.getMessagingChannel(channelId);
+                    PersonalIdMessagingDatabaseHelper.getMessagingChannel(channelId);
             selectChannel(channel);
         }
     }
@@ -137,7 +137,7 @@ public class ConnectMessageChannelListFragment extends Fragment {
                             return false;
                         }
                         Navigation.findNavController(requireView()).navigate(
-                                ConnectMessageChannelListFragmentDirections
+                                PersonalIdMessageChannelListFragmentDirections
                                         .actionChannelListFragmentToConnectMessagingSettingsFragment());
                         return true;
                     }
@@ -155,7 +155,7 @@ public class ConnectMessageChannelListFragment extends Fragment {
     private NavDirections getConnectMessageFragmentDirection(
             ConnectMessagingChannelRecord channel
     ) {
-        return ConnectMessageChannelListFragmentDirections
+        return PersonalIdMessageChannelListFragmentDirections
                 .actionChannelListFragmentToConnectMessageFragment(channel.getChannelId());
     }
 
@@ -163,7 +163,7 @@ public class ConnectMessageChannelListFragment extends Fragment {
         Context context = getContext();
         if (context != null) {
             List<ConnectMessagingChannelRecord> channels =
-                    ConnectMessagingDatabaseHelper.getMessagingChannels(context);
+                    PersonalIdMessagingDatabaseHelper.getMessagingChannels(context);
             if (!channels.isEmpty()) {
                 channelAdapter.setChannels(channels);
                 binding.rvChannel.setVisibility(VISIBLE);

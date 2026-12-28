@@ -8,7 +8,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-public class ConnectMessageChatData {
+public class PersonalIdMessageChatData {
     private String messageId;
     private int type;
     private String message;
@@ -16,7 +16,7 @@ public class ConnectMessageChatData {
     private Date timestamp;
     private int countUnread;
     private boolean isMessageRead;
-    private final List<ConnectMessageAttachmentItem> attachments;
+    private final List<PersonalIdMessageAttachmentItem> attachments;
     private final boolean needsAppUpdate;
     @Nullable
     private final ConnectMessagingAttachmentState pendingDownloadState;
@@ -24,20 +24,20 @@ public class ConnectMessageChatData {
     private final String format;
 
     // Constructor with parameters
-    public ConnectMessageChatData(String messageId, int type, String message, String userName, Date timestamp, boolean isMessageRead) {
+    public PersonalIdMessageChatData(String messageId, int type, String message, String userName, Date timestamp, boolean isMessageRead) {
         this(messageId, type, message, userName, timestamp, isMessageRead, Collections.emptyList(), false, null);
     }
 
-    public ConnectMessageChatData(String messageId, int type, String message, String userName, Date timestamp,
-                                  boolean isMessageRead, List<ConnectMessageAttachmentItem> attachments,
+    public PersonalIdMessageChatData(String messageId, int type, String message, String userName, Date timestamp,
+                                  boolean isMessageRead, List<PersonalIdMessageAttachmentItem> attachments,
                                   boolean needsAppUpdate,
                                   @Nullable ConnectMessagingAttachmentState pendingDownloadState) {
         this(messageId, type, message, userName, timestamp, isMessageRead, attachments, needsAppUpdate,
                 pendingDownloadState, null);
     }
 
-    public ConnectMessageChatData(String messageId, int type, String message, String userName, Date timestamp,
-                                  boolean isMessageRead, List<ConnectMessageAttachmentItem> attachments,
+    public PersonalIdMessageChatData(String messageId, int type, String message, String userName, Date timestamp,
+                                  boolean isMessageRead, List<PersonalIdMessageAttachmentItem> attachments,
                                   boolean needsAppUpdate,
                                   @Nullable ConnectMessagingAttachmentState pendingDownloadState,
                                   @Nullable String format) {
@@ -53,7 +53,7 @@ public class ConnectMessageChatData {
         this.pendingDownloadState = pendingDownloadState;
     }
 
-    public List<ConnectMessageAttachmentItem> getAttachments() {
+    public List<PersonalIdMessageAttachmentItem> getAttachments() {
         return attachments;
     }
 
@@ -79,7 +79,7 @@ public class ConnectMessageChatData {
     public boolean hasRichContent() {
         // A card with no files still needs the rich row, to show its "can't be shown" notice
         return !attachments.isEmpty() || needsAppUpdate || isAwaitingDownload()
-                || ConnectMessageCardSupport.isCard(format);
+                || PersonalIdMessageCardSupport.isCard(format);
     }
 
     // Getters and setters

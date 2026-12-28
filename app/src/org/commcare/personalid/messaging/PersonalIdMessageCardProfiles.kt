@@ -21,7 +21,7 @@ import java.util.UUID
  * its Cache Storage in particular stays on disk until a new process deletes the whole profile, before
  * any card loads one. Logout leaves a sentinel for this, and the next app start does the deleting.
  */
-class ConnectMessageCardProfiles(
+class PersonalIdMessageCardProfiles(
     private val backend: Backend,
 ) {
     /** WebView's profile store, behind an interface so tests can stand in for it. */
@@ -197,7 +197,7 @@ class ConnectMessageCardProfiles(
 
 /** The real profile store. Every call needs MULTI_PROFILE, checked first by isSupported. */
 @SuppressLint("RequiresFeature")
-object WebViewCardProfileBackend : ConnectMessageCardProfiles.Backend {
+object WebViewCardProfileBackend : PersonalIdMessageCardProfiles.Backend {
     override fun isSupported(): Boolean = WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
 
     override fun profileNames(): List<String> = ProfileStore.getInstance().allProfileNames

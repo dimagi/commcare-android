@@ -40,10 +40,10 @@ import org.commcare.personalid.core.network.base.PersonalIdOrConnectApiErrorHand
 import org.commcare.personalid.core.network.parser.NotificationParseResult
 import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
-import org.commcare.personalid.messaging.ConnectMessagingAttachmentDatabaseHelper
-import org.commcare.personalid.messaging.ConnectMessagingAttachmentDownloadScheduler
-import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
-import org.commcare.personalid.messaging.ConnectMessagingPreferences
+import org.commcare.personalid.messaging.PersonalIdMessagingAttachmentDatabaseHelper
+import org.commcare.personalid.messaging.PersonalIdMessagingAttachmentDownloadScheduler
+import org.commcare.personalid.messaging.PersonalIdMessagingDatabaseHelper
+import org.commcare.personalid.messaging.PersonalIdMessagingPreferences
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.javarosa.core.services.Logger
 import java.util.concurrent.TimeUnit
@@ -120,7 +120,7 @@ object PushNotificationApiHelper {
                                 continuation.resume(Result.failure(e))
                                 return@launch
                             }
-                        ConnectMessagingAttachmentDownloadScheduler.scheduleQueuedDownloads(context)
+                        PersonalIdMessagingAttachmentDownloadScheduler.scheduleQueuedDownloads(context)
 
                         // Update notification preferences and send broadcasts
                         if (savedNotificationIds.isNotEmpty()) {
@@ -169,18 +169,18 @@ object PushNotificationApiHelper {
     ): Pair<List<PushNotificationRecord>, List<String>> {
         // Store messaging channels
         if (parseResult.channels.isNotEmpty()) {
-            ConnectMessagingDatabaseHelper.storeMessagingChannels(context, parseResult.channels, true)
+            PersonalIdMessagingDatabaseHelper.storeMessagingChannels(context, parseResult.channels, true)
         }
 
         // Store messaging messages
         if (parseResult.messages.isNotEmpty()) {
-            ConnectMessagingDatabaseHelper.storeMessagingMessages(context, parseResult.messages, false)
+            PersonalIdMessagingDatabaseHelper.storeMessagingMessages(context, parseResult.messages, false)
         }
 
         if (parseResult.attachments.isNotEmpty()) {
-            ConnectMessagingAttachmentDatabaseHelper.storeNewAttachments(
+            PersonalIdMessagingAttachmentDatabaseHelper.storeNewAttachments(
                 parseResult.attachments,
-                ConnectMessagingPreferences.isAutomaticDownloadEnabled(context),
+                PersonalIdMessagingPreferences.isAutomaticDownloadEnabled(context),
             )
         }
 

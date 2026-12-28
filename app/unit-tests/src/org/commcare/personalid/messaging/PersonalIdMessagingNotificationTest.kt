@@ -41,7 +41,7 @@ import java.util.Date
 
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class ConnectMessagingNotificationTest {
+class PersonalIdMessagingNotificationTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val mockApi = PersonalIdMockApiServer()
     private lateinit var savedPersonalIdStatus: PersonalIdSessionManager.PersonalIdStatus
@@ -141,27 +141,27 @@ class ConnectMessagingNotificationTest {
                 key = NotificationTestUtil.TEST_ENCRYPTION_KEY
                 channelName = "Site team"
             }
-        ConnectMessagingDatabaseHelper.storeMessagingChannel(context, channel)
+        PersonalIdMessagingDatabaseHelper.storeMessagingChannel(context, channel)
     }
 
-    private fun launchMessagingNotification(openedFromNotificationOrInvite: Boolean): ConnectMessagingActivity =
+    private fun launchMessagingNotification(openedFromNotificationOrInvite: Boolean): PersonalIdMessagingActivity =
         buildMessagingNotificationController(openedFromNotificationOrInvite).get()
 
     private fun buildMessagingNotificationController(
         openedFromNotificationOrInvite: Boolean,
-    ): ActivityController<ConnectMessagingActivity> {
+    ): ActivityController<PersonalIdMessagingActivity> {
         val intent =
-            Intent(context, ConnectMessagingActivity::class.java)
+            Intent(context, PersonalIdMessagingActivity::class.java)
                 .putExtra(ConnectConstants.REDIRECT_ACTION, ConnectConstants.CCC_MESSAGE)
                 .putExtra(ConnectMessagingMessageRecord.META_MESSAGE_CHANNEL_ID, CHANNEL_ID)
                 .putExtra(ConnectConstants.OPENED_FROM_NOTIFICATION_OR_INVITE, openedFromNotificationOrInvite)
-        val controller = Robolectric.buildActivity(ConnectMessagingActivity::class.java, intent).setup()
+        val controller = Robolectric.buildActivity(PersonalIdMessagingActivity::class.java, intent).setup()
         mockApi.drainHttp()
         ShadowLooper.idleMainLooper()
         return controller
     }
 
-    private fun getNavController(activity: ConnectMessagingActivity): NavController =
+    private fun getNavController(activity: PersonalIdMessagingActivity): NavController =
         (activity.supportFragmentManager.findFragmentById(R.id.nav_host_fragment_connect_messaging) as NavHostFragment)
             .navController
 

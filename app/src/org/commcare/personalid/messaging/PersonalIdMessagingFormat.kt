@@ -8,7 +8,7 @@ package org.commcare.personalid.messaging
  * The exception is the `media-` prefix: those formats lay out the same attachments in different
  * ways, so an app that does not know one falls back to the attachment list (the gallery).
  */
-object ConnectMessagingFormat {
+object PersonalIdMessagingFormat {
     const val CARD_HTML = "card-html"
     const val MEDIA_GALLERY = "media-gallery"
 

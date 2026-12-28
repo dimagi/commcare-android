@@ -7,7 +7,7 @@ import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
-object ConnectMessagingAttachmentCrypto {
+object PersonalIdMessagingAttachmentCrypto {
     private const val NONCE_LENGTH_BYTES = 12
     private const val TAG_LENGTH_BYTES = 16
     private const val TAG_LENGTH_BITS = TAG_LENGTH_BYTES * 8

@@ -34,14 +34,14 @@ import java.io.File
 /** The sandbox's settings and clients, set up on a Robolectric WebView without loading a page. */
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class ConnectMessageCardSandboxTest {
+class PersonalIdMessageCardSandboxTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val index = File(context.cacheDir, "sandbox-index").apply { writeText("<p>card</p>") }
-    private val loader = ConnectMessageCardLoader.forMessage(MESSAGE_ID, mapOf("index.html" to index))!!
+    private val loader = PersonalIdMessageCardLoader.forMessage(MESSAGE_ID, mapOf("index.html" to index))!!
     private var stopped = 0
     private var killed = 0
     private val callbacks =
-        object : ConnectMessageCardSandbox.Callbacks {
+        object : PersonalIdMessageCardSandbox.Callbacks {
             override fun onHeightReported(cssPixels: Int) = Unit
 
             override fun onStopped() {
@@ -52,9 +52,9 @@ class ConnectMessageCardSandboxTest {
                 killed++
             }
         }
-    private val webView = WebView(context).also { ConnectMessageCardSandbox.install(it, loader, callbacks) }
-    private val client = shadowOf(webView).webViewClient as ConnectMessageCardSandbox.CardClient
-    private val chromeClient = shadowOf(webView).webChromeClient as ConnectMessageCardSandbox.CardChromeClient
+    private val webView = WebView(context).also { PersonalIdMessageCardSandbox.install(it, loader, callbacks) }
+    private val client = shadowOf(webView).webViewClient as PersonalIdMessageCardSandbox.CardClient
+    private val chromeClient = shadowOf(webView).webChromeClient as PersonalIdMessageCardSandbox.CardChromeClient
 
     @Test
     fun `S4 network loads are blocked and local files are out of reach`() {
@@ -129,19 +129,19 @@ class ConnectMessageCardSandboxTest {
 
     @Test
     fun `S7 the sandbox adds no JavaScript interface`() {
-        assertNull(shadowOf(webView).getJavascriptInterface(ConnectMessageCardSandbox.HOST_OBJECT_NAME))
+        assertNull(shadowOf(webView).getJavascriptInterface(PersonalIdMessageCardSandbox.HOST_OBJECT_NAME))
     }
 
     @Test
     fun `S7 only whole numbers from the card's own main frame count as heights`() {
         val origin = Uri.parse(loader.origin)
 
-        assertEquals(320, ConnectMessageCardSandbox.reportedHeight("320", origin, true, loader))
-        assertEquals(320, ConnectMessageCardSandbox.reportedHeight(" 320\n", origin, true, loader))
-        assertNull("from a frame", ConnectMessageCardSandbox.reportedHeight("320", origin, false, loader))
-        assertNull("another origin", ConnectMessageCardSandbox.reportedHeight("320", Uri.parse("https://example.com"), true, loader))
+        assertEquals(320, PersonalIdMessageCardSandbox.reportedHeight("320", origin, true, loader))
+        assertEquals(320, PersonalIdMessageCardSandbox.reportedHeight(" 320\n", origin, true, loader))
+        assertNull("from a frame", PersonalIdMessageCardSandbox.reportedHeight("320", origin, false, loader))
+        assertNull("another origin", PersonalIdMessageCardSandbox.reportedHeight("320", Uri.parse("https://example.com"), true, loader))
         for (data in listOf(null, "", "12.5", "320px", "{\"height\": 320}", "99999999999")) {
-            assertNull(data, ConnectMessageCardSandbox.reportedHeight(data, origin, true, loader))
+            assertNull(data, PersonalIdMessageCardSandbox.reportedHeight(data, origin, true, loader))
         }
     }
 
@@ -163,7 +163,7 @@ class ConnectMessageCardSandboxTest {
 
     @Test
     fun `S11 a renderer ended because it hung stops the card, though it did not crash`() {
-        ConnectMessageCardSandbox.recordRendererEndedForHang()
+        PersonalIdMessageCardSandbox.recordRendererEndedForHang()
 
         assertTrue(client.onRenderProcessGone(webView, rendererGone(crashed = false)))
 
@@ -195,7 +195,7 @@ class ConnectMessageCardSandboxTest {
         val largeText = Configuration(context.resources.configuration).apply { fontScale = 1.3f }
         val scaled = WebView(context.createConfigurationContext(largeText))
 
-        ConnectMessageCardSandbox.install(scaled, loader, callbacks)
+        PersonalIdMessageCardSandbox.install(scaled, loader, callbacks)
 
         assertEquals(130, scaled.settings.textZoom)
     }

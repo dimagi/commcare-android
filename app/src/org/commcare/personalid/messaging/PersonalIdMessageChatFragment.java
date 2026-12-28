@@ -58,11 +58,11 @@ import static org.commcare.google.services.analytics.AnalyticsParamValue.CCC_MES
 import static org.commcare.google.services.analytics.AnalyticsParamValue.CCC_MESSAGING_EVENT_TYPE_CONFIRM_UNSUBSCRIBE;
 import static org.commcare.google.services.analytics.AnalyticsParamValue.CCC_MESSAGING_EVENT_TYPE_CONSENT_API_RESULT;
 
-public class ConnectMessageFragment extends Fragment implements ConnectMessageAttachmentListener {
+public class PersonalIdMessageChatFragment extends Fragment implements ConnectMessageAttachmentListener {
     private static String activeChannel;
     private String channelId;
     private FragmentConnectMessageBinding binding;
-    private ConnectMessageAdapter adapter;
+    private PersonalIdMessageAdapter adapter;
 
     // The task to run periodically
     private Runnable apiCallRunnable;
@@ -80,7 +80,7 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setExitTransition(new Fade().setDuration(ConnectMessageImageViewerFragment.TRANSITION_DURATION_MS));
+        setExitTransition(new Fade().setDuration(PersonalIdMessageImageViewerFragment.TRANSITION_DURATION_MS));
         setReenterTransition(null);
     }
 
@@ -92,10 +92,10 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
     ) {
         binding = FragmentConnectMessageBinding.inflate(inflater, container, false);
 
-        ConnectMessageFragmentArgs args = ConnectMessageFragmentArgs.fromBundle(getArguments());
+        PersonalIdMessageChatFragmentArgs args = PersonalIdMessageChatFragmentArgs.fromBundle(getArguments());
         channelId = args.getChannelId();
 
-        channel = ConnectMessagingDatabaseHelper.getMessagingChannel(channelId);
+        channel = PersonalIdMessagingDatabaseHelper.getMessagingChannel(channelId);
 
         handleSendButtonListener();
         setChatAdapter();
@@ -165,7 +165,7 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
 
                         if (menuItemsAnalyticsParamsMapping.containsKey(menuItemId)) {
                             FirebaseAnalyticsUtil.reportOptionsMenuItemClick(
-                                    ConnectMessageFragment.class,
+                                    PersonalIdMessageChatFragment.class,
                                     menuItemsAnalyticsParamsMapping.get(menuItemId)
                             );
                         }
@@ -206,7 +206,7 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
 
         // Stop the periodic API calls when the screen is not active
         handler.removeCallbacks(apiCallRunnable);
-        ConnectMessageAudioPlayer.INSTANCE.stop();
+        PersonalIdMessageAudioPlayer.INSTANCE.stop();
         adapter.setCardsActive(binding.rvChat, false);
     }
 
@@ -295,8 +295,8 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
 
         binding.etMessage.setText("");
 
-        ConnectMessagingDatabaseHelper.storeMessagingMessage(requireContext(), message);
-        ConnectMessageChatData chat = fromMessage(message, Collections.emptyMap());
+        PersonalIdMessagingDatabaseHelper.storeMessagingMessage(requireContext(), message);
+        PersonalIdMessageChatData chat = fromMessage(message, Collections.emptyMap());
         adapter.addMessage(chat);
         scrollToLatestMessage();
 
@@ -316,8 +316,8 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
     }
 
     private void setChatAdapter() {
-        List<ConnectMessageChatData> messages = new ArrayList<>();
-        adapter = new ConnectMessageAdapter(messages, this);
+        List<PersonalIdMessageChatData> messages = new ArrayList<>();
+        adapter = new PersonalIdMessageAdapter(messages, this);
         binding.rvChat.setAdapter(adapter);
         refreshUi();
     }
@@ -325,11 +325,11 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
     public void refreshUi() {
         Context context = getContext();
         if (context != null) {
-            List<ConnectMessagingMessageRecord> messages = ConnectMessagingDatabaseHelper
+            List<ConnectMessagingMessageRecord> messages = PersonalIdMessagingDatabaseHelper
                     .getMessagingMessagesForChannel(channelId);
             Map<String, List<ConnectMessagingAttachmentRecord>> attachmentsByMessageId =
-                    ConnectMessagingAttachmentDatabaseHelper.getAttachmentsByMessageId(channelId);
-            List<ConnectMessageChatData> chats = new ArrayList<>();
+                    PersonalIdMessagingAttachmentDatabaseHelper.getAttachmentsByMessageId(channelId);
+            List<PersonalIdMessageChatData> chats = new ArrayList<>();
             boolean hasUnsupportedMessages = false;
 
             for (ConnectMessagingMessageRecord message : messages) {
@@ -338,7 +338,7 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
 
                 if (!message.getUserViewed()) {
                     message.setUserViewed(true);
-                    ConnectMessagingDatabaseHelper.storeMessagingMessage(context, message);
+                    PersonalIdMessagingDatabaseHelper.storeMessagingMessage(context, message);
                 }
             }
 
@@ -364,28 +364,28 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
         return distanceFromBottom <= getResources().getDimensionPixelSize(R.dimen.dp60);
     }
 
-    private ConnectMessageChatData fromMessage(ConnectMessagingMessageRecord message,
+    private PersonalIdMessageChatData fromMessage(ConnectMessagingMessageRecord message,
                                                Map<String, List<ConnectMessagingAttachmentRecord>> attachmentsByMessageId) {
         int viewType = message.getIsOutgoing()
-                ? ConnectMessageAdapter.RIGHTVIEW
-                : ConnectMessageAdapter.LEFTVIEW;
-        List<ConnectMessageAttachmentItem> attachments = new ArrayList<>();
+                ? PersonalIdMessageAdapter.RIGHTVIEW
+                : PersonalIdMessageAdapter.LEFTVIEW;
+        List<PersonalIdMessageAttachmentItem> attachments = new ArrayList<>();
         ConnectMessagingAttachmentState pendingDownloadState = null;
         List<ConnectMessagingAttachmentRecord> records = message.isRich()
                 ? attachmentsByMessageId.get(message.getMessageId())
                 : null;
         if (records != null) {
             ConnectMessagingAttachmentState packageState =
-                    ConnectMessagingMessagePackage.stateOfAttachments(records);
+                    PersonalIdMessagingMessagePackage.stateOfAttachments(records);
             if (packageState == ConnectMessagingAttachmentState.AVAILABLE) {
                 for (ConnectMessagingAttachmentRecord record : records) {
-                    attachments.add(ConnectMessageAttachmentItem.fromRecord(requireContext(), record));
+                    attachments.add(PersonalIdMessageAttachmentItem.fromRecord(requireContext(), record));
                 }
             } else {
                 pendingDownloadState = packageState;
             }
         }
-        return new ConnectMessageChatData(message.getMessageId(), viewType,
+        return new PersonalIdMessageChatData(message.getMessageId(), viewType,
                 message.getDisplayText(),
                 message.getIsOutgoing()
                         ? getString(R.string.connect_message_you)
@@ -400,9 +400,9 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
 
     @Override
     public void onMessageDownloadRequested(@NonNull String messageId) {
-        List<String> requeuedAttachmentIds = ConnectMessagingAttachmentDatabaseHelper.requeueMessage(messageId);
+        List<String> requeuedAttachmentIds = PersonalIdMessagingAttachmentDatabaseHelper.requeueMessage(messageId);
         for (String attachmentId : requeuedAttachmentIds) {
-            ConnectMessagingAttachmentDownloadScheduler.downloadNow(requireContext(), attachmentId);
+            PersonalIdMessagingAttachmentDownloadScheduler.downloadNow(requireContext(), attachmentId);
         }
         if (!requeuedAttachmentIds.isEmpty()) {
             refreshUi();
@@ -410,12 +410,12 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
     }
 
     @Override
-    public void onAttachmentOpenRequested(@NonNull ConnectMessageAttachmentItem attachment) {
+    public void onAttachmentOpenRequested(@NonNull PersonalIdMessageAttachmentItem attachment) {
         File file = attachment.getFile();
         if (file == null) {
             return;
         }
-        if (!ConnectMessageAttachmentOpenPolicy.canOpenInAnotherApp(attachment.getMimeType(), attachment.getName())) {
+        if (!PersonalIdMessageAttachmentOpenPolicy.canOpenInAnotherApp(attachment.getMimeType(), attachment.getName())) {
             Toast.makeText(requireContext(), R.string.connect_messaging_attachment_cannot_open,
                     Toast.LENGTH_SHORT).show();
             return;
@@ -432,21 +432,21 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
     }
 
     @Override
-    public void onImageOpenRequested(@NonNull ConnectMessageAttachmentItem attachment, @NonNull View imageView) {
+    public void onImageOpenRequested(@NonNull PersonalIdMessageAttachmentItem attachment, @NonNull View imageView) {
         if (attachment.getFile() == null) {
             return;
         }
         FragmentNavigator.Extras sharedImage = new FragmentNavigator.Extras.Builder()
                 .addSharedElement(imageView, imageView.getTransitionName())
                 .build();
-        Navigation.findNavController(requireView()).navigate(ConnectMessageFragmentDirections
+        Navigation.findNavController(requireView()).navigate(PersonalIdMessageChatFragmentDirections
                         .actionConnectMessageFragmentToConnectMessageImageViewerFragment(attachment.getAttachmentId()),
                 sharedImage);
     }
 
     @Override
     public void onCardOpenRequested(@NonNull String messageId) {
-        Navigation.findNavController(requireView()).navigate(ConnectMessageFragmentDirections
+        Navigation.findNavController(requireView()).navigate(PersonalIdMessageChatFragmentDirections
                 .actionConnectMessageFragmentToConnectMessageCardViewerFragment(messageId));
     }
 
@@ -578,7 +578,7 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
                 null
         );
 
-        ConnectMessagingActivity activity = (ConnectMessagingActivity) requireActivity();
+        PersonalIdMessagingActivity activity = (PersonalIdMessagingActivity) requireActivity();
         activity.showProgressDialog(ConnectConstants.NETWORK_ACTIVITY_MESSAGING_CHANNEL_ID);
         channel.setConsented(targetConsent);
 
@@ -588,7 +588,7 @@ public class ConnectMessageFragment extends Fragment implements ConnectMessageAt
                 (success, error) -> {
                     if (!isAdded()) return;
 
-                    channel = ConnectMessagingDatabaseHelper.getMessagingChannel(
+                    channel = PersonalIdMessagingDatabaseHelper.getMessagingChannel(
                             channelId
                     );
                     activity.dismissProgressDialogForTask(

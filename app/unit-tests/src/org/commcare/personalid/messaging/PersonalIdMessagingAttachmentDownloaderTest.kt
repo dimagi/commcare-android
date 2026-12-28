@@ -22,14 +22,14 @@ import java.util.Date
 
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class ConnectMessagingAttachmentDownloaderTest {
+class PersonalIdMessagingAttachmentDownloaderTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val encryptedVector = Base64.decode(TEST_VECTOR_BLOB)
     private val fetchedAttachmentIds = mutableListOf<String>()
 
     @Before
     fun setUp() {
-        ConnectMessagingDatabaseHelper.storeMessagingChannel(
+        PersonalIdMessagingDatabaseHelper.storeMessagingChannel(
             context,
             ConnectMessagingChannelRecord().apply {
                 channelId = CHANNEL_ID
@@ -45,7 +45,7 @@ class ConnectMessagingAttachmentDownloaderTest {
 
     @After
     fun tearDown() {
-        ConnectMessagingAttachmentFileStore.deleteAll(context)
+        PersonalIdMessagingAttachmentFileStore.deleteAll(context)
         ConnectDatabaseHelper.teardown()
     }
 
@@ -55,11 +55,11 @@ class ConnectMessagingAttachmentDownloaderTest {
 
         val result = runPassWith { _, _, _ -> ok(encryptedVector) }
 
-        assertEquals(ConnectMessagingAttachmentDownloader.PassResult.COMPLETE, result)
+        assertEquals(PersonalIdMessagingAttachmentDownloader.PassResult.COMPLETE, result)
         assertEquals(ConnectMessagingAttachmentState.AVAILABLE, stateOf("attachment-1"))
         assertEquals(
             "PersonalID attachment test vector",
-            ConnectMessagingAttachmentFileStore.fileFor(context, "attachment-1").readText(),
+            PersonalIdMessagingAttachmentFileStore.fileFor(context, "attachment-1").readText(),
         )
     }
 
@@ -69,7 +69,7 @@ class ConnectMessagingAttachmentDownloaderTest {
 
         val result = runPassWith { _, _, _ -> ok(encryptedVector.copyOf(TEST_VECTOR_SIZE - 1)) }
 
-        assertEquals(ConnectMessagingAttachmentDownloader.PassResult.RETRY_LATER, result)
+        assertEquals(PersonalIdMessagingAttachmentDownloader.PassResult.RETRY_LATER, result)
         assertEquals(ConnectMessagingAttachmentState.FAILED, stateOf("attachment-1"))
         assertEquals(1, attemptsOf("attachment-1"))
     }
@@ -99,9 +99,9 @@ class ConnectMessagingAttachmentDownloaderTest {
 
         val result = runPassWith { _, _, _ -> throw IOException("connection reset") }
 
-        assertEquals(ConnectMessagingAttachmentDownloader.PassResult.COMPLETE, result)
+        assertEquals(PersonalIdMessagingAttachmentDownloader.PassResult.COMPLETE, result)
         assertEquals(ConnectMessagingAttachmentState.FAILED, stateOf("attachment-1"))
-        assertFalse(ConnectMessagingAttachmentFileStore.fileFor(context, "attachment-1").exists())
+        assertFalse(PersonalIdMessagingAttachmentFileStore.fileFor(context, "attachment-1").exists())
     }
 
     @Test
@@ -112,7 +112,7 @@ class ConnectMessagingAttachmentDownloaderTest {
         runPassWith { _, _, _ -> ok(tampered) }
 
         assertEquals(1, attemptsOf("attachment-1"))
-        assertFalse(ConnectMessagingAttachmentFileStore.fileFor(context, "attachment-1").exists())
+        assertFalse(PersonalIdMessagingAttachmentFileStore.fileFor(context, "attachment-1").exists())
     }
 
     @Test
@@ -131,7 +131,7 @@ class ConnectMessagingAttachmentDownloaderTest {
 
         val result = runPassWith { _, _, _ -> ConnectMessagingAttachmentFetchResponse(401, null) }
 
-        assertEquals(ConnectMessagingAttachmentDownloader.PassResult.STOPPED_BY_AUTH_FAILURE, result)
+        assertEquals(PersonalIdMessagingAttachmentDownloader.PassResult.STOPPED_BY_AUTH_FAILURE, result)
         assertEquals(listOf("attachment-1"), fetchedAttachmentIds)
         assertEquals(ConnectMessagingAttachmentState.FAILED, stateOf("attachment-1"))
         assertEquals(0, attemptsOf("attachment-1"))
@@ -175,7 +175,7 @@ class ConnectMessagingAttachmentDownloaderTest {
 
         val result = runPassWith(requestedAttachmentId = "attachment-1") { _, _, _ -> throw IOException("connection refused") }
 
-        assertEquals(ConnectMessagingAttachmentDownloader.PassResult.RETRY_LATER, result)
+        assertEquals(PersonalIdMessagingAttachmentDownloader.PassResult.RETRY_LATER, result)
         assertEquals(ConnectMessagingAttachmentState.FAILED, stateOf("attachment-1"))
     }
 
@@ -193,14 +193,14 @@ class ConnectMessagingAttachmentDownloaderTest {
 
     private fun runPassWith(
         requestedAttachmentId: String? = null,
-        fetcher: ConnectMessagingAttachmentFetcher,
-    ): ConnectMessagingAttachmentDownloader.PassResult {
+        fetcher: PersonalIdMessagingAttachmentFetcher,
+    ): PersonalIdMessagingAttachmentDownloader.PassResult {
         val recordingFetcher =
-            ConnectMessagingAttachmentFetcher { messageId, attachmentId, expectedSize ->
+            PersonalIdMessagingAttachmentFetcher { messageId, attachmentId, expectedSize ->
                 fetchedAttachmentIds.add(attachmentId)
                 fetcher.fetch(messageId, attachmentId, expectedSize)
             }
-        val downloader = ConnectMessagingAttachmentDownloader(context, recordingFetcher)
+        val downloader = PersonalIdMessagingAttachmentDownloader(context, recordingFetcher)
         return downloader.runPass({ requestedAttachmentId == null || it.attachmentId == requestedAttachmentId }) { false }
     }
 
@@ -213,7 +213,7 @@ class ConnectMessagingAttachmentDownloaderTest {
         attempts: Int = 0,
         state: ConnectMessagingAttachmentState = ConnectMessagingAttachmentState.QUEUED,
     ) {
-        ConnectMessagingDatabaseHelper.storeMessagingMessage(
+        PersonalIdMessagingDatabaseHelper.storeMessagingMessage(
             context,
             ConnectMessagingMessageRecord().apply {
                 this.messageId = messageId
@@ -222,7 +222,7 @@ class ConnectMessagingAttachmentDownloaderTest {
                 message = "Hello"
             },
         )
-        ConnectMessagingAttachmentDatabaseHelper.save(
+        PersonalIdMessagingAttachmentDatabaseHelper.save(
             ConnectMessagingAttachmentRecord().apply {
                 this.attachmentId = attachmentId
                 this.messageId = messageId
@@ -235,9 +235,9 @@ class ConnectMessagingAttachmentDownloaderTest {
         )
     }
 
-    private fun stateOf(attachmentId: String) = ConnectMessagingAttachmentDatabaseHelper.getAttachment(attachmentId)!!.downloadState
+    private fun stateOf(attachmentId: String) = PersonalIdMessagingAttachmentDatabaseHelper.getAttachment(attachmentId)!!.downloadState
 
-    private fun attemptsOf(attachmentId: String) = ConnectMessagingAttachmentDatabaseHelper.getAttachment(attachmentId)!!.attempts
+    private fun attemptsOf(attachmentId: String) = PersonalIdMessagingAttachmentDatabaseHelper.getAttachment(attachmentId)!!.attempts
 
     private companion object {
         const val CHANNEL_ID = "channel-1"

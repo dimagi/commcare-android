@@ -4,7 +4,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-object ConnectMessageMediaSizer {
+object PersonalIdMessageMediaSizer {
     const val MAX_HEIGHT_FRACTION_OF_WINDOW = 0.4f
 
     data class Size(

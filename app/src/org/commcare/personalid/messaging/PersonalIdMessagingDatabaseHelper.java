@@ -23,7 +23,7 @@ import java.util.Vector;
 
 import static android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
 
-public class ConnectMessagingDatabaseHelper {
+public class PersonalIdMessagingDatabaseHelper {
     public static List<ConnectMessagingChannelRecord> getMessagingChannels(Context context) {
         List<ConnectMessagingChannelRecord> channels = ConnectDatabaseHelper
                 .getConnectStorage(ConnectMessagingChannelRecord.class)
@@ -91,9 +91,9 @@ public class ConnectMessagingDatabaseHelper {
             return false;
         }
         List<ConnectMessagingAttachmentRecord> attachments =
-                ConnectMessagingAttachmentDatabaseHelper.getAttachmentsForMessage(message.getMessageId());
+                PersonalIdMessagingAttachmentDatabaseHelper.getAttachmentsForMessage(message.getMessageId());
         return !attachments.isEmpty()
-                && ConnectMessagingMessagePackage.stateOfAttachments(attachments)
+                && PersonalIdMessagingMessagePackage.stateOfAttachments(attachments)
                 != ConnectMessagingAttachmentState.AVAILABLE;
     }
 

@@ -3,7 +3,7 @@ package org.commcare.personalid.core.network.parser
 import android.content.Context
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
 import org.commcare.personalid.core.network.base.BaseApiResponseParser
-import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.messaging.PersonalIdMessagingDatabaseHelper
 import org.javarosa.core.io.StreamsUtil
 import org.json.JSONException
 import org.json.JSONObject
@@ -26,7 +26,7 @@ class RetrieveChannelEncryptionKeyResponseParser<T>(
             if (responseAsString.isNotEmpty()) {
                 val json = JSONObject(responseAsString)
                 channel.setKey(json.getString("key"))
-                ConnectMessagingDatabaseHelper.storeMessagingChannel(context, channel)
+                PersonalIdMessagingDatabaseHelper.storeMessagingChannel(context, channel)
             }
         } catch (e: JSONException) {
             throw RuntimeException(e)

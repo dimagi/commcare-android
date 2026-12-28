@@ -24,7 +24,7 @@ import java.io.File
 
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class ConnectMessageAttachmentsBinderTest {
+class PersonalIdMessageAttachmentsBinderTest {
     @get:Rule
     val cardSandbox = CardSandboxRule()
 
@@ -39,18 +39,18 @@ class ConnectMessageAttachmentsBinderTest {
                 requestedDownloads.add(messageId)
             }
 
-            override fun onAttachmentOpenRequested(attachment: ConnectMessageAttachmentItem) {
+            override fun onAttachmentOpenRequested(attachment: PersonalIdMessageAttachmentItem) {
                 openedAttachments.add(attachment.attachmentId)
             }
 
             override fun onImageOpenRequested(
-                attachment: ConnectMessageAttachmentItem,
+                attachment: PersonalIdMessageAttachmentItem,
                 imageView: View,
             ) {
                 openedImages.add(attachment.attachmentId to imageView)
             }
         }
-    private val binder = ConnectMessageAttachmentsBinder(container, binderListener)
+    private val binder = PersonalIdMessageAttachmentsBinder(container, binderListener)
 
     @Test
     fun `no attachments hides the attachment block`() {
@@ -63,7 +63,7 @@ class ConnectMessageAttachmentsBinderTest {
     fun `downloaded audio shows the inline player and fills the bubble`() {
         val layout = binder.bind(listOf(available("audio", "audio/mpeg")), MAX_WIDTH, MAX_HEIGHT)
 
-        assertTrue(container.getChildAt(0) is ConnectMessageAudioAttachmentView)
+        assertTrue(container.getChildAt(0) is PersonalIdMessageAudioAttachmentView)
         assertTrue(layout.fillsBubbleWidth)
     }
 
@@ -96,7 +96,7 @@ class ConnectMessageAttachmentsBinderTest {
         imageView.performClick()
 
         assertEquals(listOf("tappable-photo" to imageView), openedImages)
-        assertEquals(ConnectMessageImageViewerFragment.transitionNameFor("tappable-photo"), imageView.transitionName)
+        assertEquals(PersonalIdMessageImageViewerFragment.transitionNameFor("tappable-photo"), imageView.transitionName)
     }
 
     @Test
@@ -201,7 +201,7 @@ class ConnectMessageAttachmentsBinderTest {
     @Test
     fun `S11 card whose renderer stopped earlier is not loaded again`() {
         // Its own id: a stopped card stays stopped for the rest of the test run
-        ConnectMessageCardSupport.markStopped(STOPPED_CARD_MESSAGE_ID)
+        PersonalIdMessageCardSupport.markStopped(STOPPED_CARD_MESSAGE_ID)
 
         val tile = bindCard(cardsSupported = true, "index.html", messageId = STOPPED_CARD_MESSAGE_ID)
 
@@ -271,8 +271,8 @@ class ConnectMessageAttachmentsBinderTest {
 
     @Test
     fun `S11 a card that stops is replaced by its notice, and its row hears the narrower layout`() {
-        val layouts = mutableListOf<ConnectMessageAttachmentsBinder.Layout>()
-        cardBinder.layoutChangeListener = ConnectMessageAttachmentsBinder.LayoutChangeListener { layouts += it }
+        val layouts = mutableListOf<PersonalIdMessageAttachmentsBinder.Layout>()
+        cardBinder.layoutChangeListener = PersonalIdMessageAttachmentsBinder.LayoutChangeListener { layouts += it }
         showCard(CARD_MESSAGE_ID_TO_STOP, WINDOW_HEIGHT)
 
         val card = cardSandbox.started.single()
@@ -284,20 +284,20 @@ class ConnectMessageAttachmentsBinderTest {
         assertFalse(layouts.single().fillsBubbleWidth)
     }
 
-    private val cardBinder by lazy { ConnectMessageAttachmentsBinder(container, binderListener) { true } }
+    private val cardBinder by lazy { PersonalIdMessageAttachmentsBinder(container, binderListener) { true } }
 
     private fun showCard(
         messageId: String,
         windowHeight: Int,
-    ): ConnectMessageCardView {
+    ): PersonalIdMessageCardView {
         cardBinder.bindCard(messageId, cardFiles("index.html", "data.json"), MAX_WIDTH, windowHeight)
-        return container.getChildAt(0) as ConnectMessageCardView
+        return container.getChildAt(0) as PersonalIdMessageCardView
     }
 
     private fun cardFiles(vararg names: String) =
         names.map { name ->
             val file = File(context.cacheDir, "card-$name").apply { writeText(name) }
-            ConnectMessageAttachmentItem(
+            PersonalIdMessageAttachmentItem(
                 name,
                 name,
                 "application/octet-stream",
@@ -312,7 +312,7 @@ class ConnectMessageAttachmentsBinderTest {
         vararg names: String,
         messageId: String = CARD_MESSAGE_ID,
     ): ViewConnectMessageAttachmentPendingBinding {
-        val noticeBinder = ConnectMessageAttachmentsBinder(container, binderListener) { cardsSupported }
+        val noticeBinder = PersonalIdMessageAttachmentsBinder(container, binderListener) { cardsSupported }
         noticeBinder.bindCard(messageId, cardFiles(*names), MAX_WIDTH, WINDOW_HEIGHT)
         return ViewConnectMessageAttachmentPendingBinding.bind(container.getChildAt(0))
     }
@@ -325,9 +325,9 @@ class ConnectMessageAttachmentsBinderTest {
     private fun available(
         attachmentId: String,
         mimeType: String,
-    ): ConnectMessageAttachmentItem {
+    ): PersonalIdMessageAttachmentItem {
         val file = File(context.cacheDir, attachmentId).apply { writeBytes(byteArrayOf(1, 2, 3)) }
-        return ConnectMessageAttachmentItem(
+        return PersonalIdMessageAttachmentItem(
             attachmentId,
             "$attachmentId.bin",
             mimeType,
@@ -342,10 +342,10 @@ class ConnectMessageAttachmentsBinderTest {
         storedWidth: Int,
         storedHeight: Int,
         exifOrientation: Int = ExifInterface.ORIENTATION_NORMAL,
-    ): ConnectMessageAttachmentItem {
+    ): PersonalIdMessageAttachmentItem {
         val file =
-            ConnectMessageTestImages.writePng(File(context.cacheDir, attachmentId), storedWidth, storedHeight, exifOrientation)
-        return ConnectMessageAttachmentItem(
+            PersonalIdMessageTestImages.writePng(File(context.cacheDir, attachmentId), storedWidth, storedHeight, exifOrientation)
+        return PersonalIdMessageAttachmentItem(
             attachmentId,
             "$attachmentId.png",
             "image/png",

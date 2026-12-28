@@ -5,7 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord
-import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.messaging.PersonalIdMessagingDatabaseHelper
 import org.javarosa.core.model.utils.DateUtils
 import org.json.JSONException
 import org.json.JSONObject
@@ -56,10 +56,10 @@ class RetrieveNotificationsResponseParserTest {
     fun testParseEmptyNotificationsArray() {
         val response = NotificationTestUtil.createCompleteResponse()
 
-        mockStatic(ConnectMessagingDatabaseHelper::class.java).use { mockedHelper ->
+        mockStatic(PersonalIdMessagingDatabaseHelper::class.java).use { mockedHelper ->
             mockedHelper
                 .`when`<List<ConnectMessagingChannelRecord>> {
-                    ConnectMessagingDatabaseHelper.getMessagingChannels(any())
+                    PersonalIdMessagingDatabaseHelper.getMessagingChannels(any())
                 }.thenReturn(emptyList())
 
             val result = parseResponse(response)
@@ -77,10 +77,10 @@ class RetrieveNotificationsResponseParserTest {
         val pushNotification2 = NotificationTestUtil.createPushNotificationJson("push_002", "Title 2")
         val response = NotificationTestUtil.createCompleteResponse(notifications = listOf(pushNotification1, pushNotification2))
 
-        mockStatic(ConnectMessagingDatabaseHelper::class.java).use { mockedHelper ->
+        mockStatic(PersonalIdMessagingDatabaseHelper::class.java).use { mockedHelper ->
             mockedHelper
                 .`when`<List<ConnectMessagingChannelRecord>> {
-                    ConnectMessagingDatabaseHelper.getMessagingChannels(any())
+                    PersonalIdMessagingDatabaseHelper.getMessagingChannels(any())
                 }.thenReturn(emptyList())
 
             val result = parseResponse(response)
@@ -101,7 +101,7 @@ class RetrieveNotificationsResponseParserTest {
         val channel2 = NotificationTestUtil.createChannelJson("channel_002", "Channel 2", false)
         val response = NotificationTestUtil.createCompleteResponse(channels = listOf(channel1, channel2))
 
-        mockStatic(ConnectMessagingDatabaseHelper::class.java).use {
+        mockStatic(PersonalIdMessagingDatabaseHelper::class.java).use {
             val result = parseResponse(response)
 
             assertEquals(0, result.nonMessagingNotifications.size)
@@ -128,10 +128,10 @@ class RetrieveNotificationsResponseParserTest {
                 channels = listOf(channel),
             )
 
-        mockStatic(ConnectMessagingDatabaseHelper::class.java).use { mockedHelper ->
+        mockStatic(PersonalIdMessagingDatabaseHelper::class.java).use { mockedHelper ->
             mockedHelper
                 .`when`<List<ConnectMessagingChannelRecord>> {
-                    ConnectMessagingDatabaseHelper.getMessagingChannels(any())
+                    PersonalIdMessagingDatabaseHelper.getMessagingChannels(any())
                 }.thenReturn(emptyList())
 
             val result = parseResponse(response)
@@ -168,10 +168,10 @@ class RetrieveNotificationsResponseParserTest {
             )
         val response = NotificationTestUtil.createCompleteResponse(notifications = listOf(pushNotification))
 
-        mockStatic(ConnectMessagingDatabaseHelper::class.java).use { mockedHelper ->
+        mockStatic(PersonalIdMessagingDatabaseHelper::class.java).use { mockedHelper ->
             mockedHelper
                 .`when`<List<ConnectMessagingChannelRecord>> {
-                    ConnectMessagingDatabaseHelper.getMessagingChannels(any())
+                    PersonalIdMessagingDatabaseHelper.getMessagingChannels(any())
                 }.thenReturn(emptyList())
 
             val result = parseResponse(response)
@@ -221,10 +221,10 @@ class RetrieveNotificationsResponseParserTest {
         `when`(mockChannel.key).thenReturn(encryptionKey)
         `when`(mockChannel.consented).thenReturn(true)
 
-        mockStatic(ConnectMessagingDatabaseHelper::class.java).use { mockedHelper ->
+        mockStatic(PersonalIdMessagingDatabaseHelper::class.java).use { mockedHelper ->
             mockedHelper
                 .`when`<List<ConnectMessagingChannelRecord>> {
-                    ConnectMessagingDatabaseHelper.getMessagingChannels(any())
+                    PersonalIdMessagingDatabaseHelper.getMessagingChannels(any())
                 }.thenReturn(listOf(mockChannel))
 
             val result = parseResponse(response)
@@ -502,10 +502,10 @@ class RetrieveNotificationsResponseParserTest {
         response: String,
         storedChannels: List<ConnectMessagingChannelRecord>,
     ): NotificationParseResult =
-        mockStatic(ConnectMessagingDatabaseHelper::class.java).use { mockedHelper ->
+        mockStatic(PersonalIdMessagingDatabaseHelper::class.java).use { mockedHelper ->
             mockedHelper
                 .`when`<List<ConnectMessagingChannelRecord>> {
-                    ConnectMessagingDatabaseHelper.getMessagingChannels(any())
+                    PersonalIdMessagingDatabaseHelper.getMessagingChannels(any())
                 }.thenReturn(storedChannels)
             parseResponse(response)
         }

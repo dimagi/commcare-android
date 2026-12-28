@@ -16,7 +16,7 @@ import org.commcare.personalid.core.session.PersonalIdSessionManager
  * message cards. The numbers decide whether cards can require profiles, which would remove the
  * app-wide storage clearing on WebViews without them (decision 14 in docs/connect/messaging-cards.md).
  */
-object ConnectMessageCardSupportReport {
+object PersonalIdMessageCardSupportReport {
     data class DeviceSupport(
         val multiProfile: Boolean,
         val cardsSupported: Boolean,
@@ -80,7 +80,7 @@ object ConnectMessageCardSupportReport {
         val webView = WebViewCompat.getCurrentWebViewPackage(context)
         return DeviceSupport(
             multiProfile = WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE),
-            cardsSupported = ConnectMessageCardSupport.isDeviceSupported(),
+            cardsSupported = PersonalIdMessageCardSupport.isDeviceSupported(),
             webViewProvider = webView?.packageName ?: "none",
             webViewMajorVersion = webView?.versionName?.substringBefore('.') ?: "none",
         )
@@ -90,5 +90,5 @@ object ConnectMessageCardSupportReport {
 
     // The cards' own preferences, which logout does not clear: this is once per device, not per login
     private fun preferences(context: Context) =
-        context.applicationContext.getSharedPreferences(ConnectMessageCardProfiles.PREFERENCES, Context.MODE_PRIVATE)
+        context.applicationContext.getSharedPreferences(PersonalIdMessageCardProfiles.PREFERENCES, Context.MODE_PRIVATE)
 }

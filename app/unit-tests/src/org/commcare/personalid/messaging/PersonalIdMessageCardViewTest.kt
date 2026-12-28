@@ -28,17 +28,17 @@ import kotlin.math.roundToInt
 /** A card in its view, with the WebView real but the page never loaded (see CardSandboxRule). */
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class ConnectMessageCardViewTest {
+class PersonalIdMessageCardViewTest {
     @get:Rule
     val sandbox = CardSandboxRule()
 
     private val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
-    private val card = ConnectMessageCardView(ContextThemeWrapper(activity, R.style.ConnectTheme))
+    private val card = PersonalIdMessageCardView(ContextThemeWrapper(activity, R.style.ConnectTheme))
     private val messageId = UUID.randomUUID().toString()
     private val files = mapOf("index.html" to File(activity.cacheDir, "card-view-index").apply { writeText("<p>card</p>") })
     private val events = mutableListOf<String>()
     private val listener =
-        object : ConnectMessageCardView.Listener {
+        object : PersonalIdMessageCardView.Listener {
             override fun onCardStopped(messageId: String) {
                 events += "stopped $messageId"
             }
@@ -60,8 +60,8 @@ class ConnectMessageCardViewTest {
 
         val started = sandbox.started.single()
         assertEquals("https://$messageId.invalid", started.loader.origin)
-        assertTrue(started.webView is ConnectMessageCardWebView)
-        assertTrue(shadowOf(started.webView).webViewClient is ConnectMessageCardSandbox.CardClient)
+        assertTrue(started.webView is PersonalIdMessageCardWebView)
+        assertTrue(shadowOf(started.webView).webViewClient is PersonalIdMessageCardSandbox.CardClient)
     }
 
     @Test
@@ -149,7 +149,7 @@ class ConnectMessageCardViewTest {
 
         callbacks.onStopped()
 
-        assertTrue(ConnectMessageCardSupport.hasStopped(messageId))
+        assertTrue(PersonalIdMessageCardSupport.hasStopped(messageId))
         assertTrue(shadowOf(webView).wasDestroyCalled())
         assertEquals(listOf("stopped $messageId"), events)
     }
@@ -164,7 +164,7 @@ class ConnectMessageCardViewTest {
         assertTrue(shadowOf(first).wasDestroyCalled())
         assertEquals(2, sandbox.started.size)
         assertTrue(card.isShowing(messageId))
-        assertFalse(ConnectMessageCardSupport.hasStopped(messageId))
+        assertFalse(PersonalIdMessageCardSupport.hasStopped(messageId))
         assertEquals(emptyList<String>(), events)
     }
 
@@ -207,7 +207,7 @@ class ConnectMessageCardViewTest {
         assertEquals(dp(150), card.inlineHeightPx)
     }
 
-    private fun showInline(maxInlineHeightPx: Int = MAX_INLINE_PX): ConnectMessageCardSandbox.Callbacks {
+    private fun showInline(maxInlineHeightPx: Int = MAX_INLINE_PX): PersonalIdMessageCardSandbox.Callbacks {
         assertTrue(card.showInline(messageId, files, WIDTH_PX, maxInlineHeightPx, listener))
         return sandbox.started.last().callbacks
     }

@@ -16,7 +16,7 @@ import org.commcare.dalvik.R
 import org.commcare.personalid.core.db.ConnectDatabaseHelper
 import org.commcare.personalid.core.network.PersonalIdMockApiServer
 import org.commcare.personalid.core.session.PersonalIdSessionManager
-import org.commcare.personalid.messaging.ConnectMessagingPreferences.AttachmentAutoDownload
+import org.commcare.personalid.messaging.PersonalIdMessagingPreferences.AttachmentAutoDownload
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -30,10 +30,10 @@ import org.robolectric.shadows.ShadowLooper
 
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class ConnectMessagingSettingsTest {
+class PersonalIdMessagingSettingsTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val mockApi = PersonalIdMockApiServer()
-    private lateinit var activity: ConnectMessagingActivity
+    private lateinit var activity: PersonalIdMessagingActivity
     private lateinit var savedPersonalIdStatus: PersonalIdSessionManager.PersonalIdStatus
 
     @Before
@@ -49,8 +49,8 @@ class ConnectMessagingSettingsTest {
     @After
     fun tearDown() {
         mockApi.shutdown()
-        ConnectMessagingAttachmentDownloadScheduler.cancelDownloads(context)
-        ConnectMessagingPreferences.clear(context)
+        PersonalIdMessagingAttachmentDownloadScheduler.cancelDownloads(context)
+        PersonalIdMessagingPreferences.clear(context)
         ConnectDatabaseHelper.teardown()
         PersonalIdSessionManager.getInstance().status = savedPersonalIdStatus
     }
@@ -77,7 +77,7 @@ class ConnectMessagingSettingsTest {
 
     @Test
     fun `settings screen shows a saved choice`() {
-        ConnectMessagingPreferences.setAttachmentAutoDownload(context, AttachmentAutoDownload.MANUAL_ONLY)
+        PersonalIdMessagingPreferences.setAttachmentAutoDownload(context, AttachmentAutoDownload.MANUAL_ONLY)
 
         openSettings()
 
@@ -91,10 +91,10 @@ class ConnectMessagingSettingsTest {
         radioButton(R.id.rbLargeOnWifiOnly).performClick()
         ShadowLooper.idleMainLooper()
 
-        assertEquals(AttachmentAutoDownload.LARGE_ON_WIFI_ONLY, ConnectMessagingPreferences.getAttachmentAutoDownload(context))
+        assertEquals(AttachmentAutoDownload.LARGE_ON_WIFI_ONLY, PersonalIdMessagingPreferences.getAttachmentAutoDownload(context))
         assertEquals(
             NetworkType.UNMETERED,
-            pendingWork(ConnectMessagingAttachmentDownloadScheduler.LARGE_FILES_WORK_NAME).single().constraints.requiredNetworkType,
+            pendingWork(PersonalIdMessagingAttachmentDownloadScheduler.LARGE_FILES_WORK_NAME).single().constraints.requiredNetworkType,
         )
     }
 
@@ -105,14 +105,14 @@ class ConnectMessagingSettingsTest {
         radioButton(R.id.rbManualOnly).performClick()
         ShadowLooper.idleMainLooper()
 
-        assertEquals(AttachmentAutoDownload.MANUAL_ONLY, ConnectMessagingPreferences.getAttachmentAutoDownload(context))
-        assertTrue(pendingWork(ConnectMessagingAttachmentDownloadScheduler.ALL_FILES_WORK_NAME).isEmpty())
-        assertTrue(pendingWork(ConnectMessagingAttachmentDownloadScheduler.SMALL_FILES_WORK_NAME).isEmpty())
-        assertTrue(pendingWork(ConnectMessagingAttachmentDownloadScheduler.LARGE_FILES_WORK_NAME).isEmpty())
+        assertEquals(AttachmentAutoDownload.MANUAL_ONLY, PersonalIdMessagingPreferences.getAttachmentAutoDownload(context))
+        assertTrue(pendingWork(PersonalIdMessagingAttachmentDownloadScheduler.ALL_FILES_WORK_NAME).isEmpty())
+        assertTrue(pendingWork(PersonalIdMessagingAttachmentDownloadScheduler.SMALL_FILES_WORK_NAME).isEmpty())
+        assertTrue(pendingWork(PersonalIdMessagingAttachmentDownloadScheduler.LARGE_FILES_WORK_NAME).isEmpty())
     }
 
     private fun launchChannelList() {
-        activity = Robolectric.buildActivity(ConnectMessagingActivity::class.java).setup().get()
+        activity = Robolectric.buildActivity(PersonalIdMessagingActivity::class.java).setup().get()
         mockApi.drainHttp()
     }
 

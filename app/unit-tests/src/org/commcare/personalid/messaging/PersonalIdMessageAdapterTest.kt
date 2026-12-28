@@ -29,16 +29,16 @@ import java.util.Date
 
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class ConnectMessageAdapterTest {
+class PersonalIdMessageAdapterTest {
     @get:Rule
     val cardSandbox = CardSandboxRule()
 
-    private lateinit var adapter: ConnectMessageAdapter
+    private lateinit var adapter: PersonalIdMessageAdapter
     private lateinit var observer: RecordingObserver
 
     @Before
     fun setUp() {
-        adapter = ConnectMessageAdapter(ArrayList(), IgnoringAttachmentListener)
+        adapter = PersonalIdMessageAdapter(ArrayList(), IgnoringAttachmentListener)
         observer = RecordingObserver()
         adapter.registerAdapterDataObserver(observer)
     }
@@ -136,7 +136,7 @@ class ConnectMessageAdapterTest {
     @Test
     fun `binding with the read status payload updates only the read icon`() {
         adapter.updateData(listOf(getOutgoingChat("a", read = false)))
-        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), ConnectMessageAdapter.RIGHTVIEW)
+        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), PersonalIdMessageAdapter.RIGHTVIEW)
         adapter.onBindViewHolder(holder, 0)
         val binding = ItemChatRightViewBinding.bind(holder.itemView)
         assertEquals(R.drawable.ic_connect_message_unread, getReadIconResId(binding))
@@ -153,16 +153,16 @@ class ConnectMessageAdapterTest {
     fun `incoming message awaiting download uses the rich row and a plain one does not`() {
         adapter.updateData(listOf(getIncomingChat("plain"), getPendingChat("rich", ConnectMessagingAttachmentState.QUEUED)))
 
-        assertEquals(ConnectMessageAdapter.LEFTVIEW, adapter.getItemViewType(0))
-        assertEquals(ConnectMessageAdapter.LEFT_RICH_VIEW, adapter.getItemViewType(1))
+        assertEquals(PersonalIdMessageAdapter.LEFTVIEW, adapter.getItemViewType(0))
+        assertEquals(PersonalIdMessageAdapter.LEFT_RICH_VIEW, adapter.getItemViewType(1))
     }
 
     @Test
     fun `card message without files still uses the rich row, where its notice shows`() {
         val card =
-            ConnectMessageChatData(
+            PersonalIdMessageChatData(
                 "card",
-                ConnectMessageAdapter.LEFTVIEW,
+                PersonalIdMessageAdapter.LEFTVIEW,
                 "caption",
                 "them",
                 Date(TIMESTAMP),
@@ -175,13 +175,13 @@ class ConnectMessageAdapterTest {
 
         adapter.updateData(listOf(card))
 
-        assertEquals(ConnectMessageAdapter.LEFT_RICH_VIEW, adapter.getItemViewType(0))
+        assertEquals(PersonalIdMessageAdapter.LEFT_RICH_VIEW, adapter.getItemViewType(0))
     }
 
     @Test
     fun `S15 S16 a card's row pauses it off screen and destroys its WebView when recycled`() {
         adapter.updateData(listOf(getCardChat("5b1c0d2e-0000-4000-8000-0000000000c1")))
-        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), ConnectMessageAdapter.LEFT_RICH_VIEW)
+        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), PersonalIdMessageAdapter.LEFT_RICH_VIEW)
         adapter.onBindViewHolder(holder, 0)
         val webView = cardSandbox.started.single().webView
 
@@ -195,7 +195,7 @@ class ConnectMessageAdapterTest {
     @Test
     fun `S11 a card that stops shrinks its row's bubble to the notice`() {
         adapter.updateData(listOf(getCardChat("5b1c0d2e-0000-4000-8000-0000000000c4")))
-        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), ConnectMessageAdapter.LEFT_RICH_VIEW)
+        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), PersonalIdMessageAdapter.LEFT_RICH_VIEW)
         adapter.onBindViewHolder(holder, 0)
         val bubble = ItemChatLeftRichViewBinding.bind(holder.itemView).llBubble
         assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, bubble.layoutParams.width)
@@ -223,7 +223,7 @@ class ConnectMessageAdapterTest {
     @Test
     fun `pending message hides its text and the attachments payload redraws only the tile`() {
         adapter.updateData(listOf(getPendingChat("a", ConnectMessagingAttachmentState.QUEUED)))
-        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), ConnectMessageAdapter.LEFT_RICH_VIEW)
+        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), PersonalIdMessageAdapter.LEFT_RICH_VIEW)
         adapter.onBindViewHolder(holder, 0)
         val binding = ItemChatLeftRichViewBinding.bind(holder.itemView)
         binding.tvChatMessage.text = UNTOUCHED_TEXT
@@ -240,7 +240,7 @@ class ConnectMessageAdapterTest {
     @Test
     fun `finishing the download reveals the text and media through the attachments payload`() {
         adapter.updateData(listOf(getPendingChat("a", ConnectMessagingAttachmentState.DOWNLOADING)))
-        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), ConnectMessageAdapter.LEFT_RICH_VIEW)
+        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), PersonalIdMessageAdapter.LEFT_RICH_VIEW)
         adapter.onBindViewHolder(holder, 0)
         val binding = ItemChatLeftRichViewBinding.bind(holder.itemView)
         observer.events.clear()
@@ -251,7 +251,7 @@ class ConnectMessageAdapterTest {
         assertEquals(listOf(Event.Changed(0, 1, hasPayload = true)), observer.events)
         assertEquals(View.VISIBLE, binding.tvChatMessage.visibility)
         assertEquals("message a", binding.tvChatMessage.text.toString())
-        assertTrue(binding.llAttachments.getChildAt(0) is ConnectMessageAudioAttachmentView)
+        assertTrue(binding.llAttachments.getChildAt(0) is PersonalIdMessageAudioAttachmentView)
     }
 
     @Test
@@ -297,7 +297,7 @@ class ConnectMessageAdapterTest {
         val chatList =
             RecyclerView(themedContext()).apply {
                 layoutManager = LinearLayoutManager(themedContext())
-                adapter = this@ConnectMessageAdapterTest.adapter
+                adapter = this@PersonalIdMessageAdapterTest.adapter
             }
 
         chatList.measure(
@@ -327,21 +327,21 @@ class ConnectMessageAdapterTest {
     fun `media message with blank text shows only its media`() {
         val attachment = getDownloadedChat("a").attachments.single()
         adapter.updateData(listOf(getRichChat("a", listOf(attachment), null, text = "")))
-        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), ConnectMessageAdapter.LEFT_RICH_VIEW)
+        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), PersonalIdMessageAdapter.LEFT_RICH_VIEW)
 
         adapter.onBindViewHolder(holder, 0)
 
         val binding = ItemChatLeftRichViewBinding.bind(holder.itemView)
         assertEquals(View.GONE, binding.tvChatMessage.visibility)
-        assertTrue(binding.llAttachments.getChildAt(0) is ConnectMessageAudioAttachmentView)
+        assertTrue(binding.llAttachments.getChildAt(0) is PersonalIdMessageAudioAttachmentView)
     }
 
     @Test
     fun `message too new for this app shows only the update placeholder`() {
-        val chat = ConnectMessageChatData("a", ConnectMessageAdapter.LEFTVIEW, "", "them", Date(TIMESTAMP), false, emptyList(), true, null)
+        val chat = PersonalIdMessageChatData("a", PersonalIdMessageAdapter.LEFTVIEW, "", "them", Date(TIMESTAMP), false, emptyList(), true, null)
         adapter.updateData(listOf(chat))
-        assertEquals(ConnectMessageAdapter.LEFT_RICH_VIEW, adapter.getItemViewType(0))
-        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), ConnectMessageAdapter.LEFT_RICH_VIEW)
+        assertEquals(PersonalIdMessageAdapter.LEFT_RICH_VIEW, adapter.getItemViewType(0))
+        val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), PersonalIdMessageAdapter.LEFT_RICH_VIEW)
 
         adapter.onBindViewHolder(holder, 0)
 
@@ -361,7 +361,7 @@ class ConnectMessageAdapterTest {
     ): ItemChatLeftRichViewBinding {
         adapter.updateData(listOf(getImageChat(attachmentId, storedWidth, storedHeight, text)))
         val messageList = FrameLayout(themedContext()).apply { layout(0, 0, listWidth, listHeight) }
-        val holder = adapter.onCreateViewHolder(messageList, ConnectMessageAdapter.LEFT_RICH_VIEW)
+        val holder = adapter.onCreateViewHolder(messageList, PersonalIdMessageAdapter.LEFT_RICH_VIEW)
         adapter.onBindViewHolder(holder, 0)
         return ItemChatLeftRichViewBinding.bind(holder.itemView)
     }
@@ -371,10 +371,10 @@ class ConnectMessageAdapterTest {
         storedWidth: Int,
         storedHeight: Int,
         text: String = "caption",
-    ): ConnectMessageChatData {
-        val file = ConnectMessageTestImages.writePng(File(themedContext().cacheDir, attachmentId), storedWidth, storedHeight)
+    ): PersonalIdMessageChatData {
+        val file = PersonalIdMessageTestImages.writePng(File(themedContext().cacheDir, attachmentId), storedWidth, storedHeight)
         val image =
-            ConnectMessageAttachmentItem(
+            PersonalIdMessageAttachmentItem(
                 attachmentId,
                 "$attachmentId.png",
                 "image/png",
@@ -387,10 +387,10 @@ class ConnectMessageAdapterTest {
 
     private fun themedContext(): Context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.ConnectTheme)
 
-    private fun getCardChat(id: String): ConnectMessageChatData {
+    private fun getCardChat(id: String): PersonalIdMessageChatData {
         val file = File(themedContext().cacheDir, "card-$id").apply { writeText("<p>card</p>") }
         val index =
-            ConnectMessageAttachmentItem(
+            PersonalIdMessageAttachmentItem(
                 "index-$id",
                 "index.html",
                 "text/html",
@@ -398,9 +398,9 @@ class ConnectMessageAdapterTest {
                 ConnectMessagingAttachmentState.AVAILABLE,
                 file,
             )
-        return ConnectMessageChatData(
+        return PersonalIdMessageChatData(
             id,
-            ConnectMessageAdapter.LEFTVIEW,
+            PersonalIdMessageAdapter.LEFTVIEW,
             "caption",
             "them",
             Date(TIMESTAMP),
@@ -417,27 +417,27 @@ class ConnectMessageAdapterTest {
         pendingState: ConnectMessagingAttachmentState,
     ) = getRichChat(id, emptyList(), pendingState)
 
-    private fun getDownloadedChat(id: String): ConnectMessageChatData {
+    private fun getDownloadedChat(id: String): PersonalIdMessageChatData {
         val file = File(themedContext().cacheDir, "audio-$id").apply { writeBytes(byteArrayOf(1, 2, 3)) }
         val attachment =
-            ConnectMessageAttachmentItem("attachment-$id", "note.mp3", "audio/mpeg", 3, ConnectMessagingAttachmentState.AVAILABLE, file)
+            PersonalIdMessageAttachmentItem("attachment-$id", "note.mp3", "audio/mpeg", 3, ConnectMessagingAttachmentState.AVAILABLE, file)
         return getRichChat(id, listOf(attachment), null)
     }
 
     private fun getRichChat(
         id: String,
-        attachments: List<ConnectMessageAttachmentItem>,
+        attachments: List<PersonalIdMessageAttachmentItem>,
         pendingState: ConnectMessagingAttachmentState?,
         text: String = "message $id",
-    ) = ConnectMessageChatData(id, ConnectMessageAdapter.LEFTVIEW, text, "them", Date(TIMESTAMP), false, attachments, false, pendingState)
+    ) = PersonalIdMessageChatData(id, PersonalIdMessageAdapter.LEFTVIEW, text, "them", Date(TIMESTAMP), false, attachments, false, pendingState)
 
     private object IgnoringAttachmentListener : ConnectMessageAttachmentListener {
         override fun onMessageDownloadRequested(messageId: String) = Unit
 
-        override fun onAttachmentOpenRequested(attachment: ConnectMessageAttachmentItem) = Unit
+        override fun onAttachmentOpenRequested(attachment: PersonalIdMessageAttachmentItem) = Unit
 
         override fun onImageOpenRequested(
-            attachment: ConnectMessageAttachmentItem,
+            attachment: PersonalIdMessageAttachmentItem,
             imageView: View,
         ) = Unit
     }
@@ -448,13 +448,13 @@ class ConnectMessageAdapterTest {
     private fun getIncomingChat(
         id: String,
         text: String = "message $id",
-    ) = ConnectMessageChatData(id, ConnectMessageAdapter.LEFTVIEW, text, "them", Date(TIMESTAMP), false)
+    ) = PersonalIdMessageChatData(id, PersonalIdMessageAdapter.LEFTVIEW, text, "them", Date(TIMESTAMP), false)
 
     private fun getOutgoingChat(
         id: String,
         read: Boolean,
         text: String = "message $id",
-    ) = ConnectMessageChatData(id, ConnectMessageAdapter.RIGHTVIEW, text, "you", Date(TIMESTAMP), read)
+    ) = PersonalIdMessageChatData(id, PersonalIdMessageAdapter.RIGHTVIEW, text, "you", Date(TIMESTAMP), read)
 
     private sealed class Event {
         data class Inserted(

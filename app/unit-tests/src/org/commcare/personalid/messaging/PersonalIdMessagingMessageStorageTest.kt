@@ -21,7 +21,7 @@ import java.util.Date
 
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class ConnectMessagingMessageStorageTest {
+class PersonalIdMessagingMessageStorageTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private lateinit var channel: ConnectMessagingChannelRecord
 
@@ -37,7 +37,7 @@ class ConnectMessagingMessageStorageTest {
                 key = NotificationTestUtil.TEST_ENCRYPTION_KEY
                 channelName = ""
             }
-        ConnectMessagingDatabaseHelper.storeMessagingChannel(context, channel)
+        PersonalIdMessagingDatabaseHelper.storeMessagingChannel(context, channel)
     }
 
     @After
@@ -91,7 +91,7 @@ class ConnectMessagingMessageStorageTest {
         if (emptyRichText) {
             json.put("rich_text", "")
         }
-        ConnectMessagingDatabaseHelper.storeMessagingMessages(
+        PersonalIdMessagingDatabaseHelper.storeMessagingMessages(
             context,
             listOf(ConnectMessagingMessageRecord.fromJson(json, listOf(channel))!!),
             false,
@@ -101,10 +101,10 @@ class ConnectMessagingMessageStorageTest {
     private fun markRead() {
         val message = storedMessage()
         message.userViewed = true
-        ConnectMessagingDatabaseHelper.storeMessagingMessage(context, message)
+        PersonalIdMessagingDatabaseHelper.storeMessagingMessage(context, message)
     }
 
-    private fun storedMessage() = ConnectMessagingDatabaseHelper.getMessagingMessagesForChannel(CHANNEL_ID).single()
+    private fun storedMessage() = PersonalIdMessagingDatabaseHelper.getMessagingMessagesForChannel(CHANNEL_ID).single()
 
     private companion object {
         const val CHANNEL_ID = "channel-1"

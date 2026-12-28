@@ -41,7 +41,7 @@ import java.util.concurrent.TimeUnit
 
 @Config(application = CommCareTestApplication::class, sdk = [Build.VERSION_CODES.Q])
 @RunWith(AndroidJUnit4::class)
-class ConnectMessageFragmentTest {
+class PersonalIdMessageChatFragmentTest {
     private val channelId = "test-channel"
     private val mockApiServer = PersonalIdMockApiServer(PersonalIdMockApiServer.CallbackMode.MAIN_LOOPER)
     private val sendResponseRelease = CountDownLatch(1)
@@ -113,7 +113,7 @@ class ConnectMessageFragmentTest {
             )
         channelRecord.answeredConsent = true
         channelRecord.key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
-        ConnectMessagingDatabaseHelper.storeMessagingChannel(
+        PersonalIdMessagingDatabaseHelper.storeMessagingChannel(
             ApplicationProvider.getApplicationContext(),
             channelRecord,
         )
@@ -134,9 +134,9 @@ class ConnectMessageFragmentTest {
 
     private fun sendMessageThenLeaveBeforeServerReplies() {
         val intent =
-            Intent(ApplicationProvider.getApplicationContext(), ConnectMessagingActivity::class.java)
-                .putExtra(ConnectMessagingActivity.CHANNEL_ID, channelId)
-        val controller = Robolectric.buildActivity(ConnectMessagingActivity::class.java, intent).setup()
+            Intent(ApplicationProvider.getApplicationContext(), PersonalIdMessagingActivity::class.java)
+                .putExtra(PersonalIdMessagingActivity.CHANNEL_ID, channelId)
+        val controller = Robolectric.buildActivity(PersonalIdMessagingActivity::class.java, intent).setup()
         ShadowLooper.idleMainLooper()
 
         val activity = controller.get()

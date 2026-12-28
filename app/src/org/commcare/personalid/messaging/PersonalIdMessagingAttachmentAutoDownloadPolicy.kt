@@ -5,7 +5,7 @@ import org.commcare.android.database.connect.models.ConnectMessagingMessageRecor
 import java.util.Date
 import java.util.concurrent.TimeUnit
 
-object ConnectMessagingAttachmentAutoDownloadPolicy {
+object PersonalIdMessagingAttachmentAutoDownloadPolicy {
     const val MAX_AUTO_DOWNLOAD_AGE_DAYS = 7L
     const val NEWEST_INCOMING_MESSAGES_TO_AUTO_DOWNLOAD = 50
 

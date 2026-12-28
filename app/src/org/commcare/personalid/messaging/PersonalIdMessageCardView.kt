@@ -18,7 +18,7 @@ import java.io.File
  * an "Open" control, so the WebView never scrolls inside itself or fights the chat list for drags.
  * Full screen it fills this view and scrolls normally.
  */
-class ConnectMessageCardView
+class PersonalIdMessageCardView
     @JvmOverloads
     constructor(
         context: Context,
@@ -32,7 +32,7 @@ class ConnectMessageCardView
         }
 
         private val binding = ViewConnectMessageCardBinding.inflate(LayoutInflater.from(context), this)
-        private var webView: ConnectMessageCardWebView? = null
+        private var webView: PersonalIdMessageCardWebView? = null
         private var listener: Listener? = null
         private var files: Map<String, File> = emptyMap()
         private var inline = false
@@ -61,13 +61,13 @@ class ConnectMessageCardView
             }
 
         private val sandboxCallbacks =
-            object : ConnectMessageCardSandbox.Callbacks {
+            object : PersonalIdMessageCardSandbox.Callbacks {
                 override fun onHeightReported(cssPixels: Int) {
                     val id = messageId
                     if (!inline || id == null) {
                         return
                     }
-                    val height = ConnectMessageCardSizer.contentHeightPx(cssPixels, resources.displayMetrics.density) ?: return
+                    val height = PersonalIdMessageCardSizer.contentHeightPx(cssPixels, resources.displayMetrics.density) ?: return
                     heightCache.put(cacheKey(id, cardWidthPx), height)
                     if (pendingContentHeightPx == null) {
                         postOnAnimation(applyPendingHeight)
@@ -77,7 +77,7 @@ class ConnectMessageCardView
 
                 override fun onStopped() {
                     val id = messageId ?: return
-                    ConnectMessageCardSupport.markStopped(id)
+                    PersonalIdMessageCardSupport.markStopped(id)
                     destroy()
                     listener?.onCardStopped(id)
                 }
@@ -171,17 +171,17 @@ class ConnectMessageCardView
             this.messageId = messageId
             this.listener = listener
             this.files = files
-            val loader = ConnectMessageCardLoader.forMessage(messageId, files) ?: return false
+            val loader = PersonalIdMessageCardLoader.forMessage(messageId, files) ?: return false
             val view =
                 try {
-                    ConnectMessageCardWebView(context)
+                    PersonalIdMessageCardWebView(context)
                 } catch (e: RuntimeException) {
                     // No WebView provider, or one in the middle of an update
                     return false
                 }
             webView = view
             binding.flWebView.addView(view, params)
-            ConnectMessageCardSandbox.load(view, loader, sandboxCallbacks)
+            PersonalIdMessageCardSandbox.load(view, loader, sandboxCallbacks)
             return true
         }
 

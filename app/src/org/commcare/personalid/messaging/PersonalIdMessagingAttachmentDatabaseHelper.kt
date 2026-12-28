@@ -7,7 +7,7 @@ import org.commcare.models.database.SqlStorage
 import org.commcare.personalid.core.db.ConnectDatabaseHelper
 import java.util.Date
 
-object ConnectMessagingAttachmentDatabaseHelper {
+object PersonalIdMessagingAttachmentDatabaseHelper {
     private fun storage(): SqlStorage<ConnectMessagingAttachmentRecord> =
         ConnectDatabaseHelper.getConnectStorage(ConnectMessagingAttachmentRecord::class.java)
 
@@ -103,8 +103,8 @@ object ConnectMessagingAttachmentDatabaseHelper {
                 .map { it.channelId }
                 .distinct()
                 .associateWith { channelId ->
-                    ConnectMessagingAttachmentAutoDownloadPolicy.newestIncomingMessageIds(
-                        ConnectMessagingDatabaseHelper.getMessagingMessagesForChannel(channelId),
+                    PersonalIdMessagingAttachmentAutoDownloadPolicy.newestIncomingMessageIds(
+                        PersonalIdMessagingDatabaseHelper.getMessagingMessagesForChannel(channelId),
                     )
                 }
 
@@ -113,7 +113,7 @@ object ConnectMessagingAttachmentDatabaseHelper {
             val message = messagesById.getValue(attachment.messageId)
             val newestIncomingIds = newestIncomingIdsByChannel.getValue(message.channelId)
             attachment.downloadState =
-                ConnectMessagingAttachmentAutoDownloadPolicy.initialState(
+                PersonalIdMessagingAttachmentAutoDownloadPolicy.initialState(
                     message.timeStamp,
                     message.expiresAt,
                     automaticDownloadEnabled && message.messageId in newestIncomingIds,

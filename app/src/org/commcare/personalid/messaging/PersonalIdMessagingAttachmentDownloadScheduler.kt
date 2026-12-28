@@ -11,7 +11,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.workDataOf
-import org.commcare.personalid.messaging.ConnectMessagingPreferences.AttachmentAutoDownload
+import org.commcare.personalid.messaging.PersonalIdMessagingPreferences.AttachmentAutoDownload
 import org.commcare.personalid.notifications.PushNotificationApiHelper
 import org.commcare.utils.FirebaseMessagingUtil
 import java.util.concurrent.TimeUnit
@@ -27,7 +27,7 @@ data class ConnectMessagingAttachmentDownloadConditions(
         @JvmStatic
         fun fromPreferences(context: Context): ConnectMessagingAttachmentDownloadConditions? {
             val largeFileNetworkType =
-                when (ConnectMessagingPreferences.getAttachmentAutoDownload(context)) {
+                when (PersonalIdMessagingPreferences.getAttachmentAutoDownload(context)) {
                     AttachmentAutoDownload.MANUAL_ONLY -> return null
                     AttachmentAutoDownload.LARGE_ON_WIFI_ONLY -> NetworkType.UNMETERED
                     AttachmentAutoDownload.ANY_NETWORK -> NetworkType.CONNECTED
@@ -41,7 +41,7 @@ data class ConnectMessagingAttachmentDownloadConditions(
     }
 }
 
-object ConnectMessagingAttachmentDownloadScheduler {
+object PersonalIdMessagingAttachmentDownloadScheduler {
     private const val WORK_TAG = "connect_messaging_attachment_download"
     const val ALL_FILES_WORK_NAME = WORK_TAG
     const val SMALL_FILES_WORK_NAME = "${WORK_TAG}_small"
@@ -60,10 +60,10 @@ object ConnectMessagingAttachmentDownloadScheduler {
         workManager.cancelUniqueWork(ALL_FILES_WORK_NAME)
         workManager.cancelUniqueWork(SMALL_FILES_WORK_NAME)
         workManager.cancelUniqueWork(LARGE_FILES_WORK_NAME)
-        if (ConnectMessagingPreferences.isAutomaticDownloadEnabled(context)) {
+        if (PersonalIdMessagingPreferences.isAutomaticDownloadEnabled(context)) {
             enqueueAutomaticDownloads(context, ExistingWorkPolicy.REPLACE)
         } else {
-            ConnectMessagingAttachmentDatabaseHelper.returnPendingAttachmentsToWaiting()
+            PersonalIdMessagingAttachmentDatabaseHelper.returnPendingAttachmentsToWaiting()
             LocalBroadcastManager
                 .getInstance(context)
                 .sendBroadcast(Intent(FirebaseMessagingUtil.MESSAGING_UPDATE_BROADCAST))
@@ -113,8 +113,8 @@ object ConnectMessagingAttachmentDownloadScheduler {
         isBackgroundRetry: Boolean,
     ): Data =
         workDataOf(
-            ConnectMessagingAttachmentDownloadWorker.KEY_ATTACHMENT_ID to attachmentId,
-            ConnectMessagingAttachmentDownloadWorker.KEY_BACKGROUND_RETRY to isBackgroundRetry,
+            PersonalIdMessagingAttachmentDownloadWorker.KEY_ATTACHMENT_ID to attachmentId,
+            PersonalIdMessagingAttachmentDownloadWorker.KEY_BACKGROUND_RETRY to isBackgroundRetry,
         )
 
     private fun enqueueAutomaticDownloads(
@@ -144,8 +144,8 @@ object ConnectMessagingAttachmentDownloadScheduler {
 
     private fun sizeRangeData(sizeRange: LongRange): Data =
         workDataOf(
-            ConnectMessagingAttachmentDownloadWorker.KEY_MIN_SIZE_BYTES to sizeRange.first,
-            ConnectMessagingAttachmentDownloadWorker.KEY_MAX_SIZE_BYTES to sizeRange.last,
+            PersonalIdMessagingAttachmentDownloadWorker.KEY_MIN_SIZE_BYTES to sizeRange.first,
+            PersonalIdMessagingAttachmentDownloadWorker.KEY_MAX_SIZE_BYTES to sizeRange.last,
         )
 
     private fun enqueueWork(
@@ -158,7 +158,7 @@ object ConnectMessagingAttachmentDownloadScheduler {
     ) {
         val request =
             OneTimeWorkRequest
-                .Builder(ConnectMessagingAttachmentDownloadWorker::class.java)
+                .Builder(PersonalIdMessagingAttachmentDownloadWorker::class.java)
                 .addTag(WORK_TAG)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(networkType).build())
                 .setInitialDelay(initialDelayMinutes, TimeUnit.MINUTES)

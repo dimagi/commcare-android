@@ -18,13 +18,13 @@ import org.commcare.dalvik.databinding.ViewConnectMessageAttachmentImageBinding
 import org.commcare.dalvik.databinding.ViewConnectMessageAttachmentPendingBinding
 import java.io.File
 
-class ConnectMessageAttachmentsBinder(
+class PersonalIdMessageAttachmentsBinder(
     private val container: LinearLayout,
     private val listener: ConnectMessageAttachmentListener,
     private val cardsSupported: () -> Boolean,
 ) {
     constructor(container: LinearLayout, listener: ConnectMessageAttachmentListener) :
-        this(container, listener, ConnectMessageCardSupport::isDeviceSupported)
+        this(container, listener, PersonalIdMessageCardSupport::isDeviceSupported)
 
     class Layout(
         val fillsBubbleWidth: Boolean,
@@ -42,7 +42,7 @@ class ConnectMessageAttachmentsBinder(
     private val inflater = LayoutInflater.from(context)
 
     private val cardListener =
-        object : ConnectMessageCardView.Listener {
+        object : PersonalIdMessageCardView.Listener {
             override fun onCardStopped(messageId: String) {
                 val layout = bindNotice(R.string.connect_messaging_card_stopped)
                 layoutChangeListener?.onLayoutChanged(layout)
@@ -76,24 +76,24 @@ class ConnectMessageAttachmentsBinder(
      */
     fun bindCard(
         messageId: String,
-        attachments: List<ConnectMessageAttachmentItem>,
+        attachments: List<PersonalIdMessageAttachmentItem>,
         maxMediaWidth: Int,
         windowHeight: Int,
     ): Layout {
-        val notice = ConnectMessageCardSupport.unavailableNotice(messageId, attachments.map { it.name }, cardsSupported())
+        val notice = PersonalIdMessageCardSupport.unavailableNotice(messageId, attachments.map { it.name }, cardsSupported())
         if (notice != null) {
             return bindNotice(notice)
         }
-        val width = ConnectMessageCardSizer.widthPx(maxMediaWidth, context.resources.displayMetrics.density)
-        val maxHeight = ConnectMessageCardSizer.maxInlineHeightPx(windowHeight)
-        val shown = container.getChildAt(0) as? ConnectMessageCardView
+        val width = PersonalIdMessageCardSizer.widthPx(maxMediaWidth, context.resources.displayMetrics.density)
+        val maxHeight = PersonalIdMessageCardSizer.maxInlineHeightPx(windowHeight)
+        val shown = container.getChildAt(0) as? PersonalIdMessageCardView
         if (container.childCount == 1 && shown != null && shown.isShowing(messageId) && shown.cardWidthPx == width) {
             // Same card at the same width: keep its page, and only take the current cap
             shown.setMaxInlineHeight(maxHeight)
             return Layout(true, width)
         }
         clear()
-        val card = ConnectMessageCardView(context)
+        val card = PersonalIdMessageCardView(context)
         val files = attachments.mapNotNull { attachment -> attachment.file?.let { attachment.name to it } }.toMap()
         if (!card.showInline(messageId, files, width, maxHeight, cardListener)) {
             card.destroy()
@@ -107,7 +107,7 @@ class ConnectMessageAttachmentsBinder(
     /** Pauses or resumes any card shown, as the chat pauses and resumes. */
     fun setCardsActive(active: Boolean) {
         for (index in 0 until container.childCount) {
-            (container.getChildAt(index) as? ConnectMessageCardView)?.setActive(active)
+            (container.getChildAt(index) as? PersonalIdMessageCardView)?.setActive(active)
         }
     }
 
@@ -118,7 +118,7 @@ class ConnectMessageAttachmentsBinder(
 
     private fun clear() {
         for (index in 0 until container.childCount) {
-            (container.getChildAt(index) as? ConnectMessageCardView)?.destroy()
+            (container.getChildAt(index) as? PersonalIdMessageCardView)?.destroy()
         }
         container.removeAllViews()
     }
@@ -131,7 +131,7 @@ class ConnectMessageAttachmentsBinder(
     }
 
     fun bind(
-        attachments: List<ConnectMessageAttachmentItem>,
+        attachments: List<PersonalIdMessageAttachmentItem>,
         maxMediaWidth: Int,
         maxMediaHeight: Int,
     ): Layout {
@@ -148,7 +148,7 @@ class ConnectMessageAttachmentsBinder(
                     val pixelsPerDp = context.resources.displayMetrics.density
                     val minimumSize = context.resources.getDimensionPixelSize(R.dimen.connect_touch_target_min)
                     val fitted =
-                        ConnectMessageMediaSizer.fitImage(
+                        PersonalIdMessageMediaSizer.fitImage(
                             imageSize.width,
                             imageSize.height,
                             maxMediaWidth,
@@ -157,13 +157,13 @@ class ConnectMessageAttachmentsBinder(
                             minimumSize,
                         )
                     val opensViewer =
-                        ConnectMessageMediaSizer.isLargeEnoughToOpen(imageSize.width, imageSize.height, pixelsPerDp, minimumSize)
+                        PersonalIdMessageMediaSizer.isLargeEnoughToOpen(imageSize.width, imageSize.height, pixelsPerDp, minimumSize)
                     view = createImageView(attachment, fitted, opensViewer)
                     width = fitted.width
                 }
 
                 attachment.file != null && attachment.isAudio -> {
-                    view = ConnectMessageAudioAttachmentView(context).apply { bind(attachment) }
+                    view = PersonalIdMessageAudioAttachmentView(context).apply { bind(attachment) }
                     width = maxMediaWidth
                     fillsBubbleWidth = true
                 }
@@ -187,7 +187,7 @@ class ConnectMessageAttachmentsBinder(
             view.layoutParams?.let { LinearLayout.LayoutParams(it) }
                 ?: LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         params.gravity = Gravity.CENTER_HORIZONTAL
-        if (view is ConnectMessageAudioAttachmentView) {
+        if (view is PersonalIdMessageAudioAttachmentView) {
             params.width = ViewGroup.LayoutParams.MATCH_PARENT
         }
         if (index > 0) {
@@ -197,15 +197,15 @@ class ConnectMessageAttachmentsBinder(
     }
 
     private fun createImageView(
-        attachment: ConnectMessageAttachmentItem,
-        size: ConnectMessageMediaSizer.Size,
+        attachment: PersonalIdMessageAttachmentItem,
+        size: PersonalIdMessageMediaSizer.Size,
         opensViewer: Boolean,
     ): View {
         val binding = ViewConnectMessageAttachmentImageBinding.inflate(inflater, container, false)
         val imageView = binding.root
         imageView.layoutParams = ViewGroup.LayoutParams(size.width, size.height)
         imageView.contentDescription = attachment.name
-        imageView.transitionName = ConnectMessageImageViewerFragment.transitionNameFor(attachment.attachmentId)
+        imageView.transitionName = PersonalIdMessageImageViewerFragment.transitionNameFor(attachment.attachmentId)
         Glide
             .with(imageView)
             .load(attachment.file)
@@ -218,7 +218,7 @@ class ConnectMessageAttachmentsBinder(
         return imageView
     }
 
-    private fun createFileView(attachment: ConnectMessageAttachmentItem): View {
+    private fun createFileView(attachment: PersonalIdMessageAttachmentItem): View {
         val binding = ViewConnectMessageAttachmentFileBinding.inflate(inflater, container, false)
         binding.tvFileName.text = attachment.name
         binding.tvFileSize.text = Formatter.formatShortFileSize(context, attachment.sizeBytes)
@@ -276,13 +276,13 @@ class ConnectMessageAttachmentsBinder(
     private fun imageSize(
         attachmentId: String,
         file: File,
-    ): ConnectMessageMediaSizer.Size? {
+    ): PersonalIdMessageMediaSizer.Size? {
         imageSizes.get(attachmentId)?.let { return it }
-        return ConnectMessageImageDimensions.read(file)?.also { imageSizes.put(attachmentId, it) }
+        return PersonalIdMessageImageDimensions.read(file)?.also { imageSizes.put(attachmentId, it) }
     }
 
     private companion object {
         const val IMAGE_SIZE_CACHE_ENTRIES = 200
-        val imageSizes = LruCache<String, ConnectMessageMediaSizer.Size>(IMAGE_SIZE_CACHE_ENTRIES)
+        val imageSizes = LruCache<String, PersonalIdMessageMediaSizer.Size>(IMAGE_SIZE_CACHE_ENTRIES)
     }
 }

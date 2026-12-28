@@ -16,7 +16,7 @@ import java.io.File
 
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class ConnectMessageCardLoaderTest {
+class PersonalIdMessageCardLoaderTest {
     private val folder = File(ApplicationProvider.getApplicationContext<CommCareTestApplication>().cacheDir, "card")
     private val files =
         mapOf(
@@ -26,7 +26,7 @@ class ConnectMessageCardLoaderTest {
             "my chart.svg" to write("svg-file", "<svg/>"),
             "notes.exe" to write("exe-file", "MZ"),
         )
-    private val loader = ConnectMessageCardLoader.forMessage(MESSAGE_ID, files)!!
+    private val loader = PersonalIdMessageCardLoader.forMessage(MESSAGE_ID, files)!!
 
     @Test
     fun `S1 each card gets its own lower-case https origin`() {
@@ -36,7 +36,7 @@ class ConnectMessageCardLoaderTest {
 
     @Test
     fun `S1 cards share no parent domain that a cookie could be set on`() {
-        val other = ConnectMessageCardLoader.forMessage("8d2b0c4f-0000-4000-8000-0000000000ef", files)!!
+        val other = PersonalIdMessageCardLoader.forMessage("8d2b0c4f-0000-4000-8000-0000000000ef", files)!!
 
         // One label under .invalid: the only common suffix is the reserved name, which takes no cookies
         assertEquals("invalid", loader.host.substringAfter('.'))
@@ -45,8 +45,8 @@ class ConnectMessageCardLoaderTest {
 
     @Test
     fun `S1 a message id that cannot be a host name gets no loader`() {
-        assertNull(ConnectMessageCardLoader.forMessage("not a uuid/../x", files))
-        assertNull(ConnectMessageCardLoader.forMessage("", files))
+        assertNull(PersonalIdMessageCardLoader.forMessage("not a uuid/../x", files))
+        assertNull(PersonalIdMessageCardLoader.forMessage("", files))
     }
 
     @Test
@@ -84,7 +84,7 @@ class ConnectMessageCardLoaderTest {
                 "not a url",
             )
         for (url in otherUrls) {
-            assertNull(url, ConnectMessageCardLoader.resolve(url, "GET", loader.host, names))
+            assertNull(url, PersonalIdMessageCardLoader.resolve(url, "GET", loader.host, names))
         }
     }
 
@@ -113,7 +113,7 @@ class ConnectMessageCardLoaderTest {
 
     @Test
     fun `S2 a listed attachment whose file has gone is a 404`() {
-        val gone = ConnectMessageCardLoader.forMessage(MESSAGE_ID, mapOf("index.html" to File(folder, "deleted")))!!
+        val gone = PersonalIdMessageCardLoader.forMessage(MESSAGE_ID, mapOf("index.html" to File(folder, "deleted")))!!
 
         assertEquals(404, gone.respond(gone.entryUrl, "GET").statusCode)
     }
@@ -128,7 +128,7 @@ class ConnectMessageCardLoaderTest {
 
     @Test
     fun `S3 the policy blocks every network directive the spec lists`() {
-        val policy = ConnectMessageCardLoader.CONTENT_SECURITY_POLICY
+        val policy = PersonalIdMessageCardLoader.CONTENT_SECURITY_POLICY
         val directives =
             listOf(
                 "default-src 'self'",
@@ -152,17 +152,17 @@ class ConnectMessageCardLoaderTest {
             "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; " +
                 "img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; " +
                 "frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'",
-            ConnectMessageCardLoader.CONTENT_SECURITY_POLICY,
+            PersonalIdMessageCardLoader.CONTENT_SECURITY_POLICY,
         )
     }
 
     private fun resolve(
         path: String,
         method: String = "GET",
-    ) = ConnectMessageCardLoader.resolve(loader.origin + path, method, loader.host, files.keys)
+    ) = PersonalIdMessageCardLoader.resolve(loader.origin + path, method, loader.host, files.keys)
 
     private fun assertSandboxHeaders(headers: Map<String, String>) {
-        assertEquals(ConnectMessageCardLoader.CONTENT_SECURITY_POLICY, headers["Content-Security-Policy"])
+        assertEquals(PersonalIdMessageCardLoader.CONTENT_SECURITY_POLICY, headers["Content-Security-Policy"])
         assertEquals("nosniff", headers["X-Content-Type-Options"])
         assertEquals("no-store", headers["Cache-Control"])
     }

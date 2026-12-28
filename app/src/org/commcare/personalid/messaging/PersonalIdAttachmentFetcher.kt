@@ -7,7 +7,7 @@ import java.io.InputStream
 class PersonalIdAttachmentFetcher(
     private val userId: String,
     private val password: String,
-) : ConnectMessagingAttachmentFetcher {
+) : PersonalIdMessagingAttachmentFetcher {
     override fun fetch(
         messageId: String,
         attachmentId: String,

@@ -14,13 +14,13 @@ import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-class ConnectMessageAudioAttachmentView
+class PersonalIdMessageAudioAttachmentView
     @JvmOverloads
     constructor(
         context: Context,
         attrs: AttributeSet? = null,
     ) : LinearLayout(context, attrs),
-        ConnectMessageAudioPlayer.Listener {
+        PersonalIdMessageAudioPlayer.Listener {
         private val binding = ViewConnectMessageAttachmentAudioBinding.inflate(LayoutInflater.from(context), this)
         private var attachmentId: String? = null
         private var file: File? = null
@@ -35,7 +35,7 @@ class ConnectMessageAudioAttachmentView
             binding.slider.addOnChangeListener { _, value, fromUser ->
                 val id = attachmentId
                 if (fromUser && id != null) {
-                    ConnectMessageAudioPlayer.seekTo(id, value.toInt())
+                    PersonalIdMessageAudioPlayer.seekTo(id, value.toInt())
                 }
             }
             binding.slider.addOnSliderTouchListener(
@@ -52,7 +52,7 @@ class ConnectMessageAudioAttachmentView
             )
         }
 
-        fun bind(attachment: ConnectMessageAttachmentItem) {
+        fun bind(attachment: PersonalIdMessageAttachmentItem) {
             attachmentId = attachment.attachmentId
             file = attachment.file
             refresh()
@@ -60,12 +60,12 @@ class ConnectMessageAudioAttachmentView
 
         override fun onAttachedToWindow() {
             super.onAttachedToWindow()
-            ConnectMessageAudioPlayer.addListener(this)
+            PersonalIdMessageAudioPlayer.addListener(this)
             refresh()
         }
 
         override fun onDetachedFromWindow() {
-            ConnectMessageAudioPlayer.removeListener(this)
+            PersonalIdMessageAudioPlayer.removeListener(this)
             super.onDetachedFromWindow()
         }
 
@@ -77,7 +77,7 @@ class ConnectMessageAudioAttachmentView
             val id = attachmentId ?: return
             val audioFile = file ?: return
             try {
-                ConnectMessageAudioPlayer.togglePlayback(id, audioFile)
+                PersonalIdMessageAudioPlayer.togglePlayback(id, audioFile)
             } catch (e: IOException) {
                 Toast.makeText(context, R.string.connect_messaging_audio_play_failed, Toast.LENGTH_SHORT).show()
             }
@@ -86,7 +86,7 @@ class ConnectMessageAudioAttachmentView
         private fun refresh() {
             val id = attachmentId ?: return
             val audioFile = file ?: return
-            val playing = ConnectMessageAudioPlayer.isPlaying(id)
+            val playing = PersonalIdMessageAudioPlayer.isPlaying(id)
             binding.ivPlayIcon.setImageResource(
                 if (playing) R.drawable.ic_connect_message_pause else R.drawable.ic_connect_message_play,
             )
@@ -95,14 +95,14 @@ class ConnectMessageAudioAttachmentView
                     if (playing) R.string.connect_messaging_audio_pause else R.string.connect_messaging_audio_play,
                 )
 
-            val durationMs = ConnectMessageAudioPlayer.durationMs(id, audioFile)
-            val positionMs = ConnectMessageAudioPlayer.positionMs(id).coerceIn(0, maxOf(durationMs, 0))
+            val durationMs = PersonalIdMessageAudioPlayer.durationMs(id, audioFile)
+            val positionMs = PersonalIdMessageAudioPlayer.positionMs(id).coerceIn(0, maxOf(durationMs, 0))
             binding.slider.isEnabled = durationMs > 0
             if (!isDragging) {
                 binding.slider.valueTo = maxOf(durationMs, 1).toFloat()
                 binding.slider.value = positionMs.toFloat().coerceAtMost(binding.slider.valueTo)
             }
-            val shownMs = if (ConnectMessageAudioPlayer.hasStarted(id)) positionMs else durationMs
+            val shownMs = if (PersonalIdMessageAudioPlayer.hasStarted(id)) positionMs else durationMs
             binding.tvTime.text = formatTime(shownMs)
         }
 

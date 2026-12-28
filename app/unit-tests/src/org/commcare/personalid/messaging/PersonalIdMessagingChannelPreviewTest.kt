@@ -22,7 +22,7 @@ import java.util.Date
 
 @Config(application = CommCareTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class ConnectMessagingChannelPreviewTest {
+class PersonalIdMessagingChannelPreviewTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private lateinit var channel: ConnectMessagingChannelRecord
 
@@ -38,7 +38,7 @@ class ConnectMessagingChannelPreviewTest {
                 key = NotificationTestUtil.TEST_ENCRYPTION_KEY
                 channelName = ""
             }
-        ConnectMessagingDatabaseHelper.storeMessagingChannel(context, channel)
+        PersonalIdMessagingDatabaseHelper.storeMessagingChannel(context, channel)
     }
 
     @After
@@ -89,7 +89,7 @@ class ConnectMessagingChannelPreviewTest {
     }
 
     private fun previewText() =
-        ConnectMessagingDatabaseHelper
+        PersonalIdMessagingDatabaseHelper
             .getMessagingChannels(context)
             .single { it.channelId == CHANNEL_ID }
             .preview
@@ -114,12 +114,12 @@ class ConnectMessagingChannelPreviewTest {
                 ),
             )
         val message = ConnectMessagingMessageRecord.fromJson(json, listOf(channel))!!
-        ConnectMessagingDatabaseHelper.storeMessagingMessage(context, message)
+        PersonalIdMessagingDatabaseHelper.storeMessagingMessage(context, message)
     }
 
     private fun storeRichMessageWithAttachment(state: ConnectMessagingAttachmentState) {
         storeRichMessage(content = "Site visit notes", richText = null)
-        ConnectMessagingAttachmentDatabaseHelper.save(
+        PersonalIdMessagingAttachmentDatabaseHelper.save(
             ConnectMessagingAttachmentRecord().apply {
                 attachmentId = "attachment-1"
                 messageId = MESSAGE_ID

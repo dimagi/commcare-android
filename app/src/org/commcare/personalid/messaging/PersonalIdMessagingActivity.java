@@ -30,7 +30,7 @@ import static org.commcare.connect.core.utils.ConnectConstants.OPENED_FROM_NOTIF
 import static org.commcare.connect.core.utils.ConnectConstants.REDIRECT_ACTION;
 import static org.commcare.utils.FirebaseMessagingUtil.getNotificationActionFromIntent;
 
-public class ConnectMessagingActivity extends NavigationHostCommCareActivity<ConnectMessagingActivity> implements DialogController {
+public class PersonalIdMessagingActivity extends NavigationHostCommCareActivity<PersonalIdMessagingActivity> implements DialogController {
     public static final String CHANNEL_ID = "channel_id";
     private static final String KEY_PROGRESS_DIALOG_FRAGMENT = "progress_dialog_fragment";
     private static final int REQUEST_CODE_PERSONAL_ID_ACTIVITY = 1000;
@@ -177,7 +177,7 @@ public class ConnectMessagingActivity extends NavigationHostCommCareActivity<Con
 
     private void handleChannelForValidity(String channelId) {
         ConnectMessagingChannelRecord connectMessagingChannelRecord =
-                ConnectMessagingDatabaseHelper.getMessagingChannel(channelId);
+                PersonalIdMessagingDatabaseHelper.getMessagingChannel(channelId);
         if (connectMessagingChannelRecord == null) {
             handleNoChannel(channelId); //This happens if local DB doesn't have the channel yet
         } else {
@@ -189,7 +189,7 @@ public class ConnectMessagingActivity extends NavigationHostCommCareActivity<Con
         MessageManager.retrieveMessages(this, (success, error) -> {
             // This is required to update the local DB for channels
             ConnectMessagingChannelRecord connectMessagingChannelRecord =
-                    ConnectMessagingDatabaseHelper.getMessagingChannel(channelId);
+                    PersonalIdMessagingDatabaseHelper.getMessagingChannel(channelId);
             if (connectMessagingChannelRecord == null) {
                 showFailureMessage(getString(R.string.connect_messaging_pn_wrong_channel));
             } else {
