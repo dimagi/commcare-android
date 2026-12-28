@@ -1,6 +1,6 @@
 package org.commcare.connect.network.personalId;
 
-import org.commcare.connect.ConnectConstants;
+import org.commcare.connect.core.utils.ConnectConstants;
 import org.javarosa.core.io.StreamsUtil;
 import org.json.JSONException;
 import org.json.JSONObject;

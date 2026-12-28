@@ -17,7 +17,7 @@ import android.webkit.WebView;
 
 import org.commcare.CommCareApplication;
 import org.commcare.activities.CommonBaseActivity;
-import org.commcare.android.javarosa.IntentCallout;
+import org.commcare.android.javarosa.AndroidIntentCallout;
 import org.commcare.dalvik.R;
 import org.commcare.preferences.MainConfigurablePreferences;
 import org.commcare.suite.model.Detail;
@@ -269,7 +269,7 @@ public class TemplatePrinterActivity extends CommonBaseActivity implements Popul
         if(requestCode == CALLOUT_ZPL) {
             Intent response = new Intent();
             if(resultCode != AppCompatActivity.RESULT_CANCELED) {
-                response.putExtra(IntentCallout.INTENT_RESULT_VALUE, "");
+                response.putExtra(AndroidIntentCallout.INTENT_RESULT_VALUE, "");
             }
             this.setResult(resultCode, response);
             this.finish();

@@ -1,8 +1,5 @@
 package org.commcare.l10n
 
-import android.os.Bundle
-import androidx.navigation.NavController
-import androidx.navigation.NavDestination
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
@@ -13,14 +10,13 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.RecordedRequest
 import org.commcare.AppUtils
 import org.commcare.android.util.ConnectTestUtils
-import org.commcare.connect.MessageManager
 import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.connect.core.network.ConnectMockApiServer
+import org.commcare.connect.core.repository.ConnectRepository
+import org.commcare.connect.core.repository.ConnectRequestManager
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.ConnectMockApiServer
-import org.commcare.connect.repository.ConnectRepository
-import org.commcare.connect.repository.ConnectRequestManager
-import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.messaging.MessageManager
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.junit.After
 import org.junit.Before
@@ -70,17 +66,6 @@ abstract class BaseConnectScreenshotTest(
         mockkStatic(MessageManager::class)
         every { MessageManager.retrieveMessages(any(), any()) } returns Unit
         every { MessageManager.sendUnsentMessages(any()) } returns Unit
-
-        mockkStatic(FirebaseAnalyticsUtil::class)
-        every { FirebaseAnalyticsUtil.reportConnectTabChange(any(), any()) } returns Unit
-        every { FirebaseAnalyticsUtil.getNavControllerPageChangeLoggingListener() } returns
-            object : NavController.OnDestinationChangedListener {
-                override fun onDestinationChanged(
-                    controller: NavController,
-                    destination: NavDestination,
-                    arguments: Bundle?,
-                ) = Unit
-            }
 
         mockkStatic(AppUtils::class)
         every { AppUtils.isAppInstalled(any()) } returns true

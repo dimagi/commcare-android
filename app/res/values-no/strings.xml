@@ -244,6 +244,7 @@
     <string name="personalid_registration_ineligible">Du er ikke kvalifisert til å registrere en PersonalID-konto.</string>
     <string name="connect_opportunity_full_claim_error">Ingen flere betalte besøk tilgjengelig. Kontakt administratoren din.</string>
     <string name="connect_opportunity_ended_claim_error">Denne muligheten er avsluttet. Kontakt administratoren din.</string>
+    <string name="connect_opportunity_no_longer_available">Denne muligheten er ikke lenger tilgjengelig</string>
     <string name="connect_backup_code_mismatch">Reservekodene du taster inn, må stemme overens.</string>
     <string name="personalid_network_response_parsing_error">Feil ved lesing av data fra serveren. Kontakt kundestøtte.</string>
     <string name="personalid_email_appbar_title">E-post</string>
@@ -483,10 +484,16 @@
         <item quantity="one">Læringsmodul</item>
         <item quantity="other">Læringsmoduler</item>
     </plurals>
-    <plurals name="connect_opportunity_estimated_hours">
-        <item quantity="one">Estimert tid: %d time</item>
-        <item quantity="other">Estimert tid: %d timer</item>
+    <string name="connect_opportunity_estimated_time">Estimert tid: %s</string>
+    <plurals name="connect_learn_duration_hours">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d timer</item>
     </plurals>
+    <plurals name="connect_learn_duration_minutes">
+        <item quantity="one">%d minutt</item>
+        <item quantity="other">%d minutter</item>
+    </plurals>
+    <string name="connect_learn_duration_hours_minutes">%1$s og %2$s</string>
     <string name="connect_opportunity_delivery_section_title">Levering</string>
     <string name="connect_opportunity_delivery_section_subtitle">Fullfør besøk og send inn skjemaer for å motta betaling</string>
     <string name="connect_opportunity_max_visits_label">Totalt antall besøk</string>

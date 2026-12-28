@@ -32,7 +32,7 @@ import org.commcare.utils.CrashUtil;
 import org.commcare.activities.components.EntitySelectCalloutSetup;
 import org.commcare.activities.components.EntitySelectViewSetup;
 import org.commcare.adapters.EntityListAdapter;
-import org.commcare.android.javarosa.IntentCallout;
+import org.commcare.android.javarosa.AndroidIntentCallout;
 import org.commcare.android.logging.ReportingUtils;
 import org.commcare.cases.entity.Entity;
 import org.commcare.cases.entity.EntityLoadingProgressListener;
@@ -678,7 +678,7 @@ public class EntitySelectActivity extends SaveSessionCommCareActivity
 
     private void processCalloutResult(int resultCode, Intent intent) {
         if (resultCode == AppCompatActivity.RESULT_OK) {
-            if (intent.hasExtra(IntentCallout.INTENT_RESULT_VALUE)) {
+            if (intent.hasExtra(AndroidIntentCallout.INTENT_RESULT_VALUE)) {
                 handleSearchStringCallout(intent);
             } else if (IdentityCalloutHandler.isIdentificationResponse(intent)) {
                 handleFingerprintMatchCallout(intent, IdentityCalloutHandler.GENERALIZED_IDENTITY_PROVIDER);
@@ -693,7 +693,7 @@ public class EntitySelectActivity extends SaveSessionCommCareActivity
     }
 
     private void handleSearchStringCallout(Intent intent) {
-        String result = intent.getStringExtra(IntentCallout.INTENT_RESULT_VALUE);
+        String result = intent.getStringExtra(AndroidIntentCallout.INTENT_RESULT_VALUE);
         if (result != null) {
             entitySelectSearchUI.setSearchText(result.trim());
         } else {

@@ -8,12 +8,26 @@ import android.os.StrictMode;
 import android.util.Log;
 import android.view.View;
 
+import androidx.annotation.NonNull;
+import androidx.lifecycle.ProcessLifecycleOwner;
+import androidx.test.core.app.ApplicationProvider;
+import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitor;
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
+import androidx.test.runner.lifecycle.Stage;
 import androidx.work.Configuration;
+import androidx.work.WorkManager;
+import androidx.work.testing.SynchronousExecutor;
+import androidx.work.testing.WorkManagerTestInitHelper;
 
-import org.commcare.connect.database.ConnectDatabaseHelper;
+import com.google.android.gms.common.GoogleApiAvailabilityLight;
+import com.google.common.collect.Multimap;
+import com.google.firebase.analytics.FirebaseAnalytics;
+
 import org.commcare.android.database.app.models.UserKeyRecord;
 import org.commcare.android.mocks.ModernHttpRequesterMock;
 import org.commcare.android.util.TestUtils;
+import org.commcare.connect.database.ConnectDatabaseHelper;
 import org.commcare.core.encryption.CryptUtil;
 import org.commcare.core.interfaces.HttpResponseProcessor;
 import org.commcare.core.network.AuthInfo;
@@ -24,9 +38,9 @@ import org.commcare.heartbeat.HeartbeatRequester;
 import org.commcare.heartbeat.TestHeartbeatRequester;
 import org.commcare.models.AndroidPrototypeFactory;
 import org.commcare.models.database.AndroidPrototypeFactorySetup;
-import org.commcare.models.database.IDatabase;
 import org.commcare.models.database.HybridFileBackedSqlStorage;
 import org.commcare.models.database.HybridFileBackedSqlStorageMock;
+import org.commcare.models.database.IDatabase;
 import org.commcare.models.database.UnencryptedDatabaseAdapter;
 import org.commcare.models.database.app.DatabaseAppOpenHelperMock;
 import org.commcare.models.database.connect.DatabaseConnectOpenHelperMock;
@@ -35,9 +49,9 @@ import org.commcare.models.database.user.DatabaseUserOpenHelperMock;
 import org.commcare.models.encryption.ByteEncrypter;
 import org.commcare.network.DataPullRequester;
 import org.commcare.network.LocalReferencePullResponseFactory;
+import org.commcare.personalid.notifications.PushNotificationApiHelper;
 import org.commcare.services.CommCareSessionService;
 import org.commcare.utils.AndroidCacheDirSetup;
-import org.commcare.utils.PushNotificationApiHelper;
 import org.javarosa.core.model.User;
 import org.javarosa.core.reference.ReferenceHandler;
 import org.javarosa.core.reference.ReferenceManager;
@@ -57,27 +71,13 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 
-import androidx.annotation.NonNull;
-import androidx.lifecycle.ProcessLifecycleOwner;
-import androidx.test.core.app.ApplicationProvider;
-import androidx.test.platform.app.InstrumentationRegistry;
-import androidx.test.runner.lifecycle.ActivityLifecycleMonitor;
-import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
-import androidx.test.runner.lifecycle.Stage;
-import androidx.work.WorkManager;
-import androidx.work.testing.SynchronousExecutor;
-import androidx.work.testing.WorkManagerTestInitHelper;
-
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
 
 import static junit.framework.Assert.fail;
+
 import static org.mockito.Mockito.mock;
 import static org.robolectric.shadows.ShadowEnvironment.setExternalStorageState;
-
-import com.google.android.gms.common.GoogleApiAvailabilityLight;
-import com.google.common.collect.Multimap;
-import com.google.firebase.analytics.FirebaseAnalytics;
 
 /**
  * @author Phillip Mates (pmates@dimagi.com).

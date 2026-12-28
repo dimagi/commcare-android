@@ -9,6 +9,7 @@ import org.json.JSONObject;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.concurrent.TimeUnit;
 
 @Table(ConnectLearnModuleSummaryRecord.STORAGE_KEY)
 public class ConnectLearnModuleSummaryRecord extends Persisted implements Serializable {
@@ -32,6 +33,7 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
      * is stored in. Not a database field, so it is not a {@code META_} constant.
      */
     private static final String SERVER_ID = "id";
+    private static final String SERVER_ESTIMATE_MINUTES = "time_estimate_minutes";
 
     /**
      * Stands in for the server id on modules migrated from before it was persisted, until the next
@@ -53,7 +55,7 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
 
     @Persisting(4)
     @MetaField(META_ESTIMATE)
-    private int timeEstimate;
+    private int timeEstimateHours;
 
     @Persisting(5)
     @MetaField(META_JOB_ID)
@@ -78,6 +80,9 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
     @MetaField(META_MODULE_ID)
     private int moduleId;
 
+    @Persisting(10)
+    private int timeEstimateMinutes;
+
     public ConnectLearnModuleSummaryRecord() {
 
     }
@@ -88,7 +93,8 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
         info.slug = json.getString(META_SLUG);
         info.name = json.getString(META_NAME);
         info.description = json.getString(META_DESCRIPTION);
-        info.timeEstimate = json.getInt(META_ESTIMATE);
+        info.timeEstimateHours = json.optInt(META_ESTIMATE);
+        info.timeEstimateMinutes = json.optInt(SERVER_ESTIMATE_MINUTES, hoursToMinutes(info.timeEstimateHours));
         info.moduleId = json.getInt(SERVER_ID);
         info.lastUpdate = new Date();
 
@@ -98,19 +104,23 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
         return info;
     }
 
-    public static ConnectLearnModuleSummaryRecord fromV28(ConnectLearnModuleSummaryRecordV28 oldRecord) {
+    public static ConnectLearnModuleSummaryRecord fromV32(ConnectLearnModuleSummaryRecordV32 oldRecord) {
         ConnectLearnModuleSummaryRecord record = new ConnectLearnModuleSummaryRecord();
         record.slug = oldRecord.getSlug();
         record.name = oldRecord.getName();
         record.description = oldRecord.getDescription();
-        record.timeEstimate = oldRecord.getTimeEstimate();
+        record.timeEstimateHours = oldRecord.getTimeEstimate();
+        record.timeEstimateMinutes = hoursToMinutes(oldRecord.getTimeEstimate());
         record.jobId = oldRecord.getJobId();
         record.moduleIndex = oldRecord.getModuleIndex();
         record.lastUpdate = oldRecord.getLastUpdate();
         record.jobUUID = oldRecord.getJobUUID();
-        // Unknown until the next opportunities sync rewrites the module from the server payload.
-        record.moduleId = UNKNOWN_MODULE_ID;
+        record.moduleId = oldRecord.getModuleId();
         return record;
+    }
+
+    private static int hoursToMinutes(int hours) {
+        return (int)TimeUnit.HOURS.toMinutes(hours);
     }
 
     public void setJobId(int jobId) {
@@ -133,8 +143,12 @@ public class ConnectLearnModuleSummaryRecord extends Persisted implements Serial
         return name;
     }
 
-    public int getTimeEstimate() {
-        return timeEstimate;
+    public int getTimeEstimateHours() {
+        return timeEstimateHours;
+    }
+
+    public int getTimeEstimateMinutes() {
+        return timeEstimateMinutes;
     }
 
     public void setLastUpdate(Date lastUpdate) {

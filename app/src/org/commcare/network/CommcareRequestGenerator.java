@@ -37,8 +37,8 @@ import javax.annotation.Nullable;
 
 import okhttp3.MultipartBody;
 import okhttp3.ResponseBody;
-import org.commcare.personalId.PersonalIdAppStateEvaluator;
-import org.commcare.personalId.PersonalIdCredentialProvider;
+import org.commcare.personalid.PersonalIdAppStateEvaluator;
+import org.commcare.personalid.PersonalIdCredentialProvider;
 import retrofit2.Response;
 
 

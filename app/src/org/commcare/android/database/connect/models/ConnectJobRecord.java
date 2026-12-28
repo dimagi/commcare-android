@@ -6,7 +6,7 @@ import android.text.TextUtils;
 import androidx.annotation.Nullable;
 
 import org.commcare.android.storage.framework.Persisted;
-import org.commcare.connect.database.ConnectTaskUtils;
+import org.commcare.connect.core.db.ConnectTaskUtils;
 import org.commcare.dalvik.R;
 import org.commcare.models.framework.Persisting;
 import org.commcare.modern.database.Table;
@@ -835,11 +835,11 @@ public class ConnectJobRecord extends Persisted implements Serializable {
 
             int totalCount = total.containsKey(key) ? total.get(key) : 0;
             if (totalCount >= unit.getMaxTotal()) {
-                totalMaxes.add(unit.getName());
+                totalMaxes.add(unit.getDisplayName());
             } else {
                 int todayCount = today.containsKey(key) ? today.get(key) : 0;
                 if (unit.isDailyLimitReached(todayCount)) {
-                    dailyMaxes.add(unit.getName());
+                    dailyMaxes.add(unit.getDisplayName());
                 }
             }
         }

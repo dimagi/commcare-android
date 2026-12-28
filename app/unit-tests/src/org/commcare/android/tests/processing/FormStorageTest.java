@@ -64,8 +64,6 @@ public class FormStorageTest {
             "org.commcare.android.database.user.models.GeocodeCacheModel",
             "org.commcare.android.database.user.models.SessionStateDescriptor",
             "org.commcare.android.javarosa.AndroidLogEntry",
-            "org.commcare.android.javarosa.AndroidXFormExtensions",
-            "org.commcare.android.javarosa.IntentCallout",
             "org.commcare.android.javarosa.PollSensorAction",
             "org.commcare.android.javarosa.DeviceReportRecord",
             "org.commcare.android.logging.ForceCloseLogEntry",
@@ -433,9 +431,17 @@ public class FormStorageTest {
             "org.commcare.android.database.connect.models.ConnectMessagingMessageRecordV29",
             "org.commcare.android.database.connect.models.ConnectMessagingAttachmentRecord",
             "org.commcare.android.database.connect.models.ConnectUserRecordV30",
+            "org.commcare.android.database.connect.models.ConnectLearnModuleSummaryRecordV32",
             "org.javarosa.xpath.expr.XPathJsonArrayFunc",
             "org.javarosa.xpath.expr.XPathJsonObjectFunc",
-            "org.javarosa.xpath.expr.XPathJsonStringifyFunc"
+            "org.javarosa.xpath.expr.XPathJsonStringifyFunc",
+            "org.commcare.android.database.connect.models.ConnectPaymentUnitRecordV31",
+
+            // Moved to commcare-core
+            "org.javarosa.core.model.IntentCallout",
+            "org.javarosa.core.model.IntentCalloutExtensions",
+            "org.commcare.android.javarosa.AndroidXFormExtensions",
+            "org.commcare.android.javarosa.IntentCallout"
 
     );
 

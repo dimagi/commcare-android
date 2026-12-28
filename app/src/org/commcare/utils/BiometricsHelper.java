@@ -1,11 +1,5 @@
 package org.commcare.utils;
 
-import static androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG;
-import static androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL;
-
-import static org.commcare.android.database.connect.models.PersonalIdSessionData.BIOMETRIC_TYPE;
-import static org.commcare.android.database.connect.models.PersonalIdSessionData.PIN;
-
 import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.Context;
@@ -19,11 +13,17 @@ import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 
-import org.commcare.connect.ConnectConstants;
+import org.commcare.connect.core.utils.ConnectConstants;
 import org.commcare.dalvik.R;
 import org.javarosa.core.services.Logger;
 
 import java.util.Locale;
+
+import static androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG;
+import static androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL;
+
+import static org.commcare.android.database.connect.models.PersonalIdSessionData.BIOMETRIC_TYPE;
+import static org.commcare.android.database.connect.models.PersonalIdSessionData.PIN;
 
 /**
  * Helper class for biometric configuration and verification

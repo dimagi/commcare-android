@@ -2,10 +2,10 @@ package org.commcare.l10n
 
 import androidx.test.core.app.ApplicationProvider
 import org.commcare.CommCareTestApplication
-import org.commcare.activities.connect.ConnectActivity
-import org.commcare.connect.database.ConnectJobUtils
-import org.commcare.connect.repository.ConnectRepository
-import org.commcare.connect.repository.ConnectSyncPreferences
+import org.commcare.connect.core.db.ConnectJobUtils
+import org.commcare.connect.core.repository.ConnectRepository
+import org.commcare.connect.core.repository.ConnectSyncPreferences
+import org.commcare.connect.core.ui.ConnectActivity
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith

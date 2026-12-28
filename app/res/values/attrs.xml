@@ -191,6 +191,7 @@
         <attr name="valueTextColor" format="color" />
         <attr name="descriptionTextColor" format="color" />
         <attr name="strokeWidth" />
+        <attr name="arcInset" format="dimension" />
         <attr name="valueTextSize" format="dimension" />
         <attr name="descriptionTextSize" format="dimension" />
         <attr name="currentValue" format="integer" />

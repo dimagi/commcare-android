@@ -3,7 +3,7 @@ package org.commcare.provider;
 import android.content.Intent;
 import android.util.Base64;
 
-import org.commcare.android.javarosa.IntentCallout;
+import org.commcare.android.javarosa.AndroidIntentCallout;
 import org.commcare.commcaresupportlibrary.identity.BiometricIdentifier;
 import org.commcare.commcaresupportlibrary.identity.IdentityResponseBuilder;
 import org.commcare.commcaresupportlibrary.identity.model.IdentificationMatch;
@@ -100,7 +100,7 @@ public class IdentityCalloutHandler {
         storeValueFromCalloutInForm(formDef, responseToRefMap, intentQuestionRef,
                 REF_MATCH_STRENGTH, matchResult.getStrength().toString().toLowerCase());
 
-        IntentCallout.setNodeValue(formDef, intentQuestionRef, getStrengthText(matchResult.getStrength()));
+        AndroidIntentCallout.setNodeValue(formDef, intentQuestionRef, getStrengthText(matchResult.getStrength()));
         return !verificationMatch.getGuid().isEmpty();
     }
 
@@ -137,7 +137,7 @@ public class IdentityCalloutHandler {
             }
         }
 
-        IntentCallout.setNodeValue(formDef, intentQuestionRef, result);
+        AndroidIntentCallout.setNodeValue(formDef, intentQuestionRef, result);
 
         // Empty out any references present for duplicate handling
         storeValueFromCalloutInForm(formDef, responseToRefMap, intentQuestionRef, REF_MATCH_GUID, "");
@@ -216,7 +216,7 @@ public class IdentityCalloutHandler {
         }
         int dataType = node.getDataType();
 
-        IntentCallout.setValueInFormDef(formDef, fullRef, responseValue, dataType);
+        AndroidIntentCallout.setValueInFormDef(formDef, fullRef, responseValue, dataType);
     }
 
     /**

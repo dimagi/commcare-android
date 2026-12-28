@@ -143,7 +143,7 @@
             android:name="com.google.mlkit.vision.DEPENDENCIES"
             android:value="face" />
         <activity
-            android:name="org.commcare.activities.connect.ConnectMessagingActivity"
+            android:name="org.commcare.personalid.messaging.ConnectMessagingActivity"
             android:theme="@style/CommonTheme.NoActionBar">
         </activity>
         <activity
@@ -188,7 +188,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="org.commcare.activities.connect.PersonalIdActivity"
+            android:name="org.commcare.personalid.signup.PersonalIdActivity"
             android:screenOrientation="portrait"
             android:theme="@style/ConnectTheme"/>
         <activity
@@ -203,7 +203,7 @@
             android:theme="@style/CommonTheme.NoActionBar"/>
         <activity android:name="org.commcare.activities.MenuActivity" />
         <activity
-            android:name="org.commcare.activities.connect.ConnectActivity"
+            android:name="org.commcare.connect.core.ui.ConnectActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:theme="@style/ConnectTheme"/>
@@ -602,11 +602,11 @@
             tools:node="merge" />
 
         <activity
-            android:name="org.commcare.activities.connect.PersonalIdWorkHistoryActivity"
+            android:name="org.commcare.personalid.workhistory.PersonalIdWorkHistoryActivity"
             android:theme="@style/CommonTheme.NoActionBar"/>
 
         <activity
-            android:name="org.commcare.personalId.profile.PersonalIdProfileActivity"
+            android:name="org.commcare.personalid.profile.PersonalIdProfileActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:theme="@style/ConnectTheme"/>
@@ -619,7 +619,7 @@
             </intent-filter>
         </service>
 
-        <activity android:name="org.commcare.activities.PushNotificationActivity"
+        <activity android:name="org.commcare.personalid.notifications.PushNotificationActivity"
             android:theme="@style/ConnectTheme"/>
     </application>
 

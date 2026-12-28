@@ -1,7 +1,7 @@
 package org.commcare.android.database.connect.models
 
 import androidx.annotation.StringDef
-import org.commcare.personalId.profile.demographic.DemographicProfile
+import org.commcare.personalid.profile.demographic.DemographicProfile
 import java.io.Serializable
 import java.util.Date
 

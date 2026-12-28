@@ -3,19 +3,15 @@ package org.commcare.activities
 import android.content.Context
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
-import io.mockk.every
-import io.mockk.mockkStatic
-import org.commcare.activities.connect.ConnectActivity
-import org.commcare.activities.connect.ConnectMessagingActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.util.ActivityAssertions
 import org.commcare.android.util.ConnectTestUtils
-import org.commcare.connect.ConnectConstants
 import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.personalId.PersonalIdUserPreferences
-import org.commcare.pn.helper.NotificationTaskStack
-import org.junit.After
+import org.commcare.connect.core.ui.ConnectActivity
+import org.commcare.connect.core.utils.ConnectConstants
+import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.messaging.ConnectMessagingActivity
+import org.commcare.personalid.notifications.NotificationTaskStack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,15 +24,8 @@ class PushNotificationLaunchActivityTest : BaseHomeScreenActivityTest() {
 
     @Before
     fun setUpConnectUser() {
-        mockkStatic(FirebaseAnalyticsUtil::class)
-        every { FirebaseAnalyticsUtil.reportPersonalIdAccountForgotten(any()) } returns Unit
         ConnectTestUtils.signInToPersonalId(hasConnectAccess = true)
         ConnectTestUtils.storeJob(ConnectTestUtils.connectJob(jobUUID = LAST_ACCESSED_UUID))
-    }
-
-    @After
-    fun forgetPersonalIdUser() {
-        PersonalIdSessionManager.getInstance().forgetUser("push notification launch activity test teardown")
     }
 
     @Test

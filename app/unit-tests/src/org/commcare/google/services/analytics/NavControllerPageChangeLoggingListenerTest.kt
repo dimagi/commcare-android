@@ -12,7 +12,7 @@ import io.mockk.runs
 import io.mockk.unmockkAll
 import io.mockk.verify
 import org.commcare.CommCareTestApplication
-import org.commcare.fragments.connect.ConnectDeliveryVisitsDetailFragment
+import org.commcare.connect.delivery.ConnectDeliveryVisitsDetailFragment
 import org.junit.After
 import org.junit.Before
 import org.junit.Test

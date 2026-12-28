@@ -17,7 +17,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import com.google.android.material.button.MaterialButton;
 import org.commcare.activities.components.FormEntryConstants;
-import org.commcare.android.javarosa.IntentCallout;
+import org.commcare.android.javarosa.AndroidIntentCallout;
 import org.commcare.logic.PendingCalloutInterface;
 import org.commcare.utils.CompoundIntentList;
 import org.javarosa.core.model.FormDef;
@@ -44,7 +44,7 @@ public class IntentWidget extends QuestionWidget {
 
     @Nullable
     // This will be null for a BarcodeWidget because it uses a different callout mechanism
-    protected final IntentCallout ic;
+    protected final AndroidIntentCallout ic;
 
     protected final String missingCalloutKey;
     protected final boolean isEditable;
@@ -52,13 +52,13 @@ public class IntentWidget extends QuestionWidget {
     protected final FormDef formDef;
 
     public IntentWidget(Context context, FormEntryPrompt prompt,
-                        Intent in, IntentCallout ic, PendingCalloutInterface pendingCalloutInterface) {
+                        Intent in, AndroidIntentCallout ic, PendingCalloutInterface pendingCalloutInterface) {
         this(context, prompt, in, ic, pendingCalloutInterface,
                 "intent.callout.get", "intent.callout.update", "intent.callout.activity.missing",
                 false, ic.getAppearance(), ic.getFormDef());
     }
 
-    // Constructor for IntentWidgets not using an IntentCallout
+    // Constructor for IntentWidgets not using an AndroidIntentCallout
     public IntentWidget(Context context, FormEntryPrompt prompt, Intent intent,
                         PendingCalloutInterface pendingCalloutInterface,
                         String getButtonLocalizationKey, String updateButtonLocalizationKey,
@@ -68,7 +68,7 @@ public class IntentWidget extends QuestionWidget {
                 updateButtonLocalizationKey, missingCalloutKey, isEditable, appearance, formDef);
     }
 
-    protected IntentWidget(Context context, FormEntryPrompt prompt, Intent in, IntentCallout ic,
+    protected IntentWidget(Context context, FormEntryPrompt prompt, Intent in, AndroidIntentCallout ic,
                            PendingCalloutInterface pendingCalloutInterface,
                            String getButtonLocalizationKey, String updateButtonLocalizationKey,
                            String missingCalloutKey, boolean isEditable, String appearance,
@@ -155,7 +155,7 @@ public class IntentWidget extends QuestionWidget {
     protected void loadCurrentAnswerToIntent() {
         String data = mStringAnswer.getText().toString();
         if (!"".equals(data)) {
-            intent.putExtra(IntentCallout.INTENT_RESULT_VALUE, data);
+            intent.putExtra(AndroidIntentCallout.INTENT_RESULT_VALUE, data);
         }
     }
 
@@ -165,7 +165,7 @@ public class IntentWidget extends QuestionWidget {
 
     @Override
     public void clearAnswer() {
-        IntentCallout.setNodeValue(formDef, mPrompt.getIndex().getReference(), null);
+        AndroidIntentCallout.setNodeValue(formDef, mPrompt.getIndex().getReference(), null);
         mStringAnswer.setText(null);
         setButtonLabel();
     }
@@ -204,7 +204,7 @@ public class IntentWidget extends QuestionWidget {
         mStringAnswer.cancelLongPress();
     }
 
-    public IntentCallout getIntentCallout() {
+    public AndroidIntentCallout getIntentCallout() {
         //TODO: This is really not great, but the alternative
         //is doubling up all of this code in the ODKView, which
         //is silly. It's not generalizable
@@ -216,7 +216,7 @@ public class IntentWidget extends QuestionWidget {
     }
 
     public CompoundIntentList addToCompoundIntent(CompoundIntentList compoundedCallout) {
-        if (!intent.getBooleanExtra(IntentCallout.INTENT_EXTRA_CAN_AGGREGATE, false)) {
+        if (!intent.getBooleanExtra(AndroidIntentCallout.INTENT_EXTRA_CAN_AGGREGATE, false)) {
             return compoundedCallout;
         }
         if (compoundedCallout == null) {

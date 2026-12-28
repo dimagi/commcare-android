@@ -29,14 +29,13 @@
                 tools:text="Delivery Progress"
                 tools:visibility="visible" />
 
-            <org.commcare.views.connect.SemiCircleProgressBar
+            <org.commcare.connect.core.views.SemiCircleProgressBar
                 android:id="@+id/progress_card_semi_circle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/connect_progress_card_semi_circle_inset"
                 android:layout_marginTop="@dimen/connect_space_sm"
-                android:layout_marginEnd="@dimen/connect_progress_card_semi_circle_inset"
                 android:visibility="gone"
+                app:arcInset="@dimen/connect_progress_card_semi_circle_inset"
                 tools:visibility="visible" />
 
             <include

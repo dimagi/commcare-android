@@ -13,7 +13,7 @@ import org.commcare.connect.network.base.IApiCallback;
 import org.commcare.connect.network.base.NetworkUtils;
 import org.commcare.core.network.AuthInfo;
 import org.commcare.network.HttpUtils;
-import org.commcare.personalId.profile.demographic.DemographicProfile;
+import org.commcare.personalid.profile.demographic.DemographicProfile;
 import org.commcare.preferences.HiddenPreferences;
 import org.commcare.preferences.ServerUrls;
 import org.commcare.utils.FirebaseMessagingUtil;

@@ -6,14 +6,14 @@
         android:layout_height="match_parent"
         tools:theme="@style/ConnectTheme">
 
-        <org.commcare.views.connect.ConnectLearnProgressView
+        <org.commcare.connect.learn.ConnectLearnProgressView
             android:id="@+id/learnProgressView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="?attr/connectBackground"
             android:orientation="vertical" />
 
-        <org.commcare.views.connect.ConnectLearnCompleteView
+        <org.commcare.connect.learn.ConnectLearnCompleteView
             android:id="@+id/learnCompleteView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

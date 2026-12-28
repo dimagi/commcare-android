@@ -178,6 +178,7 @@ License.
     <string name="recovery_unable_to_claim_opportunity">अवसर का दावा करने में असमर्थ। कृपया पुनः प्रयास करें या सहायता से संपर्क करें।</string>
     <string name="connect_opportunity_full_claim_error">कोई और भुगतान वाली विज़िट उपलब्ध नहीं है। अपने व्यवस्थापक से संपर्क करें।</string>
     <string name="connect_opportunity_ended_claim_error">यह अवसर समाप्त हो गया है। अपने व्यवस्थापक से संपर्क करें।</string>
+    <string name="connect_opportunity_no_longer_available">यह अवसर अब उपलब्ध नहीं है</string>
     <string name="recovery_forms_send_error">फॉर्म भेजते समय त्रुटि</string>
     <string name="recovery_forms_state_unavailable">फॉर्म उपलब्ध नहीं हैं। जांचें कि आपके फ़ोन का संग्रहण स्थान उपलब्ध है।</string>
     <string name="recovery_network_unavailable">कोई नेटवर्क कनेक्शन नहीं। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।</string>
@@ -797,10 +798,16 @@ License.
         <item quantity="one">लर्न मॉड्यूल</item>
         <item quantity="other">लर्न मॉड्यूल</item>
     </plurals>
-    <plurals name="connect_opportunity_estimated_hours">
-        <item quantity="one">अनुमानित समय: %d घंटा</item>
-        <item quantity="other">अनुमानित समय: %d घंटे</item>
+    <string name="connect_opportunity_estimated_time">अनुमानित समय: %s</string>
+    <plurals name="connect_learn_duration_hours">
+        <item quantity="one">%d घंटा</item>
+        <item quantity="other">%d घंटे</item>
     </plurals>
+    <plurals name="connect_learn_duration_minutes">
+        <item quantity="one">%d मिनट</item>
+        <item quantity="other">%d मिनट</item>
+    </plurals>
+    <string name="connect_learn_duration_hours_minutes">%1$s %2$s</string>
     <string name="connect_opportunity_delivery_section_title">डिलीवरी</string>
     <string name="connect_opportunity_delivery_section_subtitle">भुगतान पाने के लिए विज़िट पूरी करें और फ़ॉर्म जमा करें</string>
     <string name="connect_opportunity_max_visits_label">कुल विज़िट</string>

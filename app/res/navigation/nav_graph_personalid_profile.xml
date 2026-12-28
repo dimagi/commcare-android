@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/personalid_profile_fragment"
-        android:name="org.commcare.personalId.profile.PersonalIdProfileFragment"
+        android:name="org.commcare.personalid.profile.PersonalIdProfileFragment"
         android:label="@string/personalid_profile_title">
         <action
             android:id="@+id/action_profile_to_profile_edit"
@@ -22,7 +22,7 @@
 
     <fragment
         android:id="@+id/personalid_profile_edit_fragment"
-        android:name="org.commcare.personalId.profile.PersonalIdProfileEditFragment"
+        android:name="org.commcare.personalid.profile.PersonalIdProfileEditFragment"
         android:label="@string/personalid_profile_edit_title">
         <action
             android:id="@+id/action_profile_edit_to_backup_code"
@@ -34,7 +34,7 @@
 
     <fragment
         android:id="@+id/personalid_email_verification_fragment"
-        android:name="org.commcare.fragments.personalId.PersonalIdProfileEmailVerificationFragment"
+        android:name="org.commcare.personalid.profile.PersonalIdProfileEmailVerificationFragment"
         android:label="@string/personalid_email_verification_appbar_title"
         tools:layout="@layout/fragment_personalid_email_verification">
         <argument
@@ -50,7 +50,7 @@
 
     <fragment
         android:id="@+id/personalid_email_verification_forgot_backup_code_fragment"
-        android:name="org.commcare.fragments.personalId.PersonalIdEmailVerificationForgotBackupCodeFragment"
+        android:name="org.commcare.personalid.profile.PersonalIdEmailVerificationForgotBackupCodeFragment"
         android:label="@string/personalid_email_verification_appbar_title"
         tools:layout="@layout/fragment_personalid_email_verification">
         <argument
@@ -71,7 +71,7 @@
 
     <fragment
         android:id="@+id/personalid_profile_backup_code_fragment"
-        android:name="org.commcare.personalId.profile.PersonalIdProfileBackupCodeFragment"
+        android:name="org.commcare.personalid.profile.PersonalIdProfileBackupCodeFragment"
         android:label="@string/connect_backup_code_title_confirm">
         <argument
             android:name="pendingEmail"
@@ -96,7 +96,7 @@
 
     <fragment
         android:id="@+id/personalid_profile_send_phone_otp_fragment"
-        android:name="org.commcare.personalId.profile.PersonalIdProfileSendPhoneOtpFragment"
+        android:name="org.commcare.personalid.profile.PersonalIdProfileSendPhoneOtpFragment"
         android:label="@string/connect_verify_phone_title"
         tools:layout="@layout/fragment_personalid_send_otp">
         <argument
@@ -109,7 +109,7 @@
 
     <fragment
         android:id="@+id/personalid_profile_phone_verification_fragment"
-        android:name="org.commcare.personalId.profile.PersonalIdProfilePhoneVerificationFragment"
+        android:name="org.commcare.personalid.profile.PersonalIdProfilePhoneVerificationFragment"
         android:label="@string/connect_verify_phone_title"
         tools:layout="@layout/screen_personalid_phone_verify">
         <argument
@@ -124,7 +124,7 @@
 
     <fragment
         android:id="@+id/personalid_send_email_otp_fragment"
-        android:name="org.commcare.fragments.personalId.PersonalIdProfileSendEmailOtpFragment">
+        android:name="org.commcare.personalid.profile.PersonalIdProfileSendEmailOtpFragment">
         <argument
             android:name="email"
             app:argType="string" />
@@ -145,7 +145,7 @@
 
     <fragment
         android:id="@+id/personalid_profile_set_new_backup_code_fragment"
-        android:name="org.commcare.personalId.profile.PersonalIdProfileSetNewBackupCodeFragment"
+        android:name="org.commcare.personalid.profile.PersonalIdProfileSetNewBackupCodeFragment"
         android:label="@string/personalid_set_new_backup_code_title">
         <argument
             android:name="backupCodeWorkflow"

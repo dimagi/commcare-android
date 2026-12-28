@@ -1,6 +1,7 @@
 package org.commcare.connect
 
 import android.content.Context
+import android.content.res.Resources
 import org.commcare.dalvik.R
 import java.text.DateFormat
 import java.text.ParseException
@@ -11,6 +12,8 @@ import java.util.Locale
 import java.util.TimeZone
 
 object ConnectDateUtils {
+    private const val MINUTES_PER_HOUR = 60
+
     @JvmStatic
     @JvmOverloads
     fun formatDate(
@@ -140,6 +143,31 @@ object ConnectDateUtils {
                         Locale.getDefault(),
                     ).format(date)
             }
+        }
+    }
+
+    /**
+     * Formats a learn module's estimated time, given in minutes, as the "Estimated time" label shown
+     * on the opportunity and learn screens, e.g. "Estimated time: 1 hour 30 minutes".
+     */
+    @JvmStatic
+    fun formatEstimatedTime(
+        resources: Resources,
+        totalMinutes: Int,
+    ): String = resources.getString(R.string.connect_opportunity_estimated_time, formatDuration(resources, totalMinutes))
+
+    private fun formatDuration(
+        resources: Resources,
+        totalMinutes: Int,
+    ): String {
+        val hours = totalMinutes / MINUTES_PER_HOUR
+        val minutes = totalMinutes % MINUTES_PER_HOUR
+        val hoursText = resources.getQuantityString(R.plurals.connect_learn_duration_hours, hours, hours)
+        val minutesText = resources.getQuantityString(R.plurals.connect_learn_duration_minutes, minutes, minutes)
+        return when {
+            hours == 0 -> minutesText
+            minutes == 0 -> hoursText
+            else -> resources.getString(R.string.connect_learn_duration_hours_minutes, hoursText, minutesText)
         }
     }
 }

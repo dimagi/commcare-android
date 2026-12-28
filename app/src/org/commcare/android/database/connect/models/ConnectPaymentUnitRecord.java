@@ -28,6 +28,7 @@ public class ConnectPaymentUnitRecord extends Persisted implements Serializable 
     public static final String META_AMOUNT = "amount";
     public static final String META_JOB_UUID = ConnectJobRecord.META_JOB_UUID;
     public static final String META_PAYMENT_UNIT_UUID = "payment_unit_id";
+    public static final String META_DISPLAY_NAME = "display_name";
 
     public static final int NO_DAILY_LIMIT = -1;
 
@@ -63,6 +64,10 @@ public class ConnectPaymentUnitRecord extends Persisted implements Serializable 
     @MetaField(META_PAYMENT_UNIT_UUID)
     private String unitUUID;
 
+    @Persisting(value = 9, nullable = true)
+    @MetaField(META_DISPLAY_NAME)
+    private String displayName;
+
     public ConnectPaymentUnitRecord() {
 
     }
@@ -78,6 +83,7 @@ public class ConnectPaymentUnitRecord extends Persisted implements Serializable 
             paymentUnit.unitUUID = json.getString(META_PAYMENT_UNIT_UUID);
 
             paymentUnit.name = json.getString(META_NAME);
+            paymentUnit.displayName = JsonExtensions.optNonBlankStringSafe(json, META_DISPLAY_NAME);
             paymentUnit.maxTotal = json.getInt(META_TOTAL);
             paymentUnit.maxDaily = JsonExtensions.optIntSafe(json, META_DAILY, NO_DAILY_LIMIT);
             paymentUnit.amount = json.getInt(META_AMOUNT);
@@ -89,16 +95,17 @@ public class ConnectPaymentUnitRecord extends Persisted implements Serializable 
         }
     }
 
-    public static ConnectPaymentUnitRecord fromV21(ConnectPaymentUnitRecordV21 connectPaymentUnitRecordV21) {
+    public static ConnectPaymentUnitRecord fromV31(ConnectPaymentUnitRecordV31 oldRecord) {
         ConnectPaymentUnitRecord paymentUnit = new ConnectPaymentUnitRecord();
-        paymentUnit.jobId = connectPaymentUnitRecordV21.getJobId();
-        paymentUnit.jobUUID = String.valueOf(connectPaymentUnitRecordV21.getJobId());
-        paymentUnit.unitId = connectPaymentUnitRecordV21.getUnitId();
-        paymentUnit.unitUUID = String.valueOf(connectPaymentUnitRecordV21.getUnitId());
-        paymentUnit.name = connectPaymentUnitRecordV21.getName();
-        paymentUnit.maxTotal = connectPaymentUnitRecordV21.getMaxTotal();
-        paymentUnit.maxDaily = connectPaymentUnitRecordV21.getMaxDaily();
-        paymentUnit.amount = connectPaymentUnitRecordV21.getAmount();
+        paymentUnit.jobId = oldRecord.getJobId();
+        paymentUnit.jobUUID = oldRecord.getJobUUID();
+        paymentUnit.unitId = oldRecord.getUnitId();
+        paymentUnit.unitUUID = oldRecord.getUnitUUID();
+        paymentUnit.name = oldRecord.getName();
+        paymentUnit.maxTotal = oldRecord.getMaxTotal();
+        paymentUnit.maxDaily = oldRecord.getMaxDaily();
+        paymentUnit.amount = oldRecord.getAmount();
+        paymentUnit.displayName = null;
         return paymentUnit;
     }
 
@@ -110,8 +117,8 @@ public class ConnectPaymentUnitRecord extends Persisted implements Serializable 
         this.jobId = jobId;
     }
 
-    public String getName() {
-        return name;
+    public String getDisplayName() {
+        return displayName != null ? displayName : name;
     }
 
     public int getMaxTotal() {

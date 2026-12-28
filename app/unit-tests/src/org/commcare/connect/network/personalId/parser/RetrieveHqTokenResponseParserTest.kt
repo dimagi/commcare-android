@@ -9,7 +9,7 @@ import io.mockk.unmockkStatic
 import org.commcare.CommCareApp
 import org.commcare.CommCareApplication
 import org.commcare.CommCareTestApplication
-import org.commcare.connect.ConnectConstants
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.network.personalId.SsoToken
 import org.commcare.core.network.AuthInfo

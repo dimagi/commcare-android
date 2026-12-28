@@ -3,7 +3,7 @@ package org.commcare.connect
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
-import org.commcare.personalId.PersonalIdDeviceCompatibility
+import org.commcare.personalid.PersonalIdDeviceCompatibility
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

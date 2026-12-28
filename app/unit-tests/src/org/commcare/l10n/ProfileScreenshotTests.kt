@@ -3,7 +3,7 @@ package org.commcare.l10n
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.dalvik.R
-import org.commcare.personalId.profile.BasePersonalIdProfileTest
+import org.commcare.personalid.profile.BasePersonalIdProfileTest
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TestRule

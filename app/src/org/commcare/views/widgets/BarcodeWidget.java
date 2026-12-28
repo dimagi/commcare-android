@@ -7,7 +7,7 @@ import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.Gravity;
 import com.google.zxing.integration.android.IntentIntegrator;
-import org.commcare.android.javarosa.IntentCallout;
+import org.commcare.android.javarosa.AndroidIntentCallout;
 import org.commcare.logic.PendingCalloutInterface;
 import org.javarosa.core.model.FormDef;
 import org.javarosa.core.model.data.IAnswerData;
@@ -40,7 +40,7 @@ public class BarcodeWidget extends IntentWidget implements TextWatcher {
 
     public void processBarcodeResponse(TreeReference intentQuestionRef, String scanResult) {
         scanResult = WidgetUtils.sanitizeXml(scanResult);
-        IntentCallout.setNodeValue(this.formDef, intentQuestionRef, scanResult);
+        AndroidIntentCallout.setNodeValue(this.formDef, intentQuestionRef, scanResult);
     }
 
     @Override

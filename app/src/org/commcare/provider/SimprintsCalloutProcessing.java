@@ -16,7 +16,7 @@ import org.javarosa.core.model.FormDef;
 import org.javarosa.core.model.instance.TreeReference;
 import org.javarosa.core.services.locale.Localization;
 import org.javarosa.core.util.OrderedHashtable;
-import org.commcare.android.javarosa.IntentCallout;
+import org.commcare.android.javarosa.AndroidIntentCallout;
 
 import java.util.Collections;
 import java.util.Hashtable;
@@ -108,7 +108,7 @@ public class SimprintsCalloutProcessing {
 
         String resultMessage =
                 Localization.get("fingerprints.scanned", new String[]{"" + numOfFingersScanned});
-        IntentCallout.setNodeValue(formDef, intentQuestionRef, resultMessage);
+        AndroidIntentCallout.setNodeValue(formDef, intentQuestionRef, resultMessage);
 
         return guid != null || numOfFingersScanned > 0;
     }
