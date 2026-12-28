@@ -24,7 +24,7 @@ Photo, name, and email are three independent saves — this is intentional, not 
   independently of the Name/Email form.
 * **Name** — written via the `update_profile` API when the form is saved.
 * **Email** — a change requires OTP verification. The edit fragment sends the OTP and navigates
-  to `PersonalIdEmailVerificationFragment` (`EXISTING_USER` workflow), which writes the new email
+  to `PersonalIdProfileEmailVerificationFragment` (`EXISTING_USER` workflow), which writes the new email
   to the record and finishes the activity. Before the OTP step the user confirms their backup
   code or, when none is stored, verifies their phone by OTP after a Send phone OTP screen; the
   PersonalID SMS fallback there uses the basic-auth `validate_phone` and `confirm_otp` endpoints.

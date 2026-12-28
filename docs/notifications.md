@@ -164,7 +164,7 @@ A tray tap opens its target in a new task with the user's home beneath when need
     `retrieveNotifications` API endpoint.
   * Upon receiving a successful response, the helper processes the data: it parses the incoming
     notifications, messages, and channels, and stores them in the local database using helpers
-    like `ConnectMessagingDatabaseHelper` and `NotificationRecordDatabaseHelper`.
+    like `PersonalIdMessagingDatabaseHelper` and `NotificationRecordDatabaseHelper`.
   * After successfully storing the data, it immediately calls `acknowledgeNotificationsReceipt`.
     This function makes a `POST` request to the `updateNotifications` API endpoint, sending the
     IDs of the received notifications to the server to confirm their delivery.
