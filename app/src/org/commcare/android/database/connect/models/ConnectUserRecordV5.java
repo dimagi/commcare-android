@@ -1,7 +1,7 @@
 package org.commcare.android.database.connect.models;
 
 import org.commcare.android.storage.framework.Persisted;
-import org.commcare.connect.ConnectConstants;
+import org.commcare.connect.core.utils.ConnectConstants;
 import org.commcare.models.framework.Persisting;
 import org.commcare.modern.database.Table;
 
@@ -17,7 +17,7 @@ import java.util.Date;
  * - Database upgrade mechanisms for version migrations
  *
  * @author dviggiano
- * @see org.commcare.connect.ConnectConstants
+ * @see org.commcare.connect.core.utils.ConnectConstants
  */
 @Table(ConnectUserRecordV5.STORAGE_KEY)
 public class ConnectUserRecordV5 extends Persisted {

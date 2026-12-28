@@ -26,13 +26,13 @@ import org.commcare.activities.BaseHomeScreenActivityTest
 import org.commcare.activities.CommCareActivity
 import org.commcare.activities.DispatchActivity
 import org.commcare.activities.LoginActivity
-import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
 import org.commcare.android.util.ActivityAssertions.assertStarted
 import org.commcare.android.util.ActivityAssertions.assertStartedNothing
 import org.commcare.android.util.ConnectTestUtils.signInToPersonalId
 import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.dalvik.R
 import org.commcare.personalid.PersonalIdUnlocker
 import org.commcare.personalid.messaging.ConnectMessagingActivity

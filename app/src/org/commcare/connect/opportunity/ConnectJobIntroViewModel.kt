@@ -5,9 +5,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import kotlinx.coroutines.Job
-import org.commcare.connect.repository.ConnectRepository
-import org.commcare.connect.repository.DataState
-import org.commcare.connect.viewmodel.collectInto
+import org.commcare.connect.core.repository.ConnectRepository
+import org.commcare.connect.core.repository.DataState
+import org.commcare.connect.core.viewmodel.collectInto
 
 class ConnectJobIntroViewModel(
     application: Application,

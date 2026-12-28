@@ -15,7 +15,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import org.commcare.activities.SettingsHelper;
 import org.commcare.android.database.connect.models.PersonalIdSessionData;
-import org.commcare.connect.ConnectConstants;
+import org.commcare.connect.core.utils.ConnectConstants;
 import org.commcare.dalvik.databinding.ScreenPersonalidMessageBinding;
 import org.commcare.utils.GeoUtils;
 

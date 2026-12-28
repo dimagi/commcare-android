@@ -11,7 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.activities.camera.MicroImageActivity
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.connect.ConnectConstants
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectDatabaseUtils
 import org.commcare.dalvik.R

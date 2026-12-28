@@ -14,9 +14,9 @@ import org.commcare.CommCareApplication;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
 import org.commcare.android.database.global.models.ApplicationRecord;
 import org.commcare.android.database.user.models.SessionStateDescriptor;
-import org.commcare.connect.ConnectNavHelper;
 import org.commcare.connect.PersonalIdSessionManager;
-import org.commcare.connect.database.ConnectJobUtils;
+import org.commcare.connect.core.db.ConnectJobUtils;
+import org.commcare.connect.core.navigation.ConnectNavHelper;
 import org.commcare.connect.opportunity.DeepLinkHelper;
 import org.commcare.dalvik.R;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
@@ -44,8 +44,8 @@ import javax.annotation.Nullable;
 import static org.commcare.activities.LoginActivity.EXTRA_APP_ID;
 import static org.commcare.activities.LoginActivity.EXTRA_FORCE_SINGLE_APP_MODE;
 import static org.commcare.commcaresupportlibrary.CommCareLauncher.SESSION_ENDPOINT_APP_ID;
-import static org.commcare.connect.ConnectConstants.NOTIFICATION_ID;
-import static org.commcare.connect.ConnectConstants.PERSONALID_MANAGED_LOGIN;
+import static org.commcare.connect.core.utils.ConnectConstants.NOTIFICATION_ID;
+import static org.commcare.connect.core.utils.ConnectConstants.PERSONALID_MANAGED_LOGIN;
 import static org.commcare.utils.FirebaseMessagingUtil.getNotificationActionFromIntent;
 
 /**

@@ -18,8 +18,8 @@ import org.commcare.android.database.connect.models.ConnectMessagingMessageRecor
 import org.commcare.android.util.ActivityAssertions
 import org.commcare.android.util.ConnectTestUtils.signInToPersonalId
 import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.ConnectConstants
 import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.connect.network.personalId.parser.NotificationTestUtil

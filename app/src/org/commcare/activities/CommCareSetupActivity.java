@@ -12,16 +12,24 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
+import androidx.lifecycle.ViewModelProvider;
+
 import org.commcare.AppUtils;
 import org.commcare.CommCareApp;
 import org.commcare.CommCareApplication;
 import org.commcare.android.database.connect.models.ConnectJobRecord;
-import org.commcare.connect.ConnectConstants;
-import org.commcare.connect.repository.ConnectRepository;
-import org.commcare.connect.ConnectNavHelper;
 import org.commcare.connect.PersonalIdSessionManager;
-import org.commcare.personalid.UnlockPolicy;
-import org.commcare.connect.database.ConnectJobUtils;
+import org.commcare.connect.core.db.ConnectJobUtils;
+import org.commcare.connect.core.navigation.ConnectNavHelper;
+import org.commcare.connect.core.repository.ConnectRepository;
+import org.commcare.connect.core.utils.ConnectConstants;
 import org.commcare.connect.database.ConnectUserDatabaseUtil;
 import org.commcare.dalvik.BuildConfig;
 import org.commcare.dalvik.R;
@@ -40,6 +48,7 @@ import org.commcare.logging.DataChangeLog;
 import org.commcare.logging.DataChangeLogger;
 import org.commcare.navdrawer.BaseDrawerActivity;
 import org.commcare.navdrawer.BaseDrawerController;
+import org.commcare.personalid.UnlockPolicy;
 import org.commcare.preferences.GlobalPrivilegesManager;
 import org.commcare.resources.ResourceManager;
 import org.commcare.resources.model.InvalidResourceException;
@@ -67,15 +76,6 @@ import java.io.IOException;
 import java.security.SignatureException;
 import java.util.List;
 import java.util.Map;
-
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
-import androidx.lifecycle.ViewModelProvider;
 
 /**
  * Responsible for identifying the state of the application (uninstalled,

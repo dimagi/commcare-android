@@ -12,8 +12,8 @@ import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.android.util.ConnectTestUtils
-import org.commcare.connect.ConnectConstants
 import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
 import org.commcare.fragments.personalId.EmailWorkFlow

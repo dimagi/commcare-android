@@ -7,19 +7,19 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavDirections
 import androidx.navigation.fragment.findNavController
-import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.ConnectOpportunityNavigator
-import org.commcare.connect.ConnectOpportunitySurface
-import org.commcare.connect.ConnectSyncBannerHost
-import org.commcare.connect.database.ConnectJobUtils
+import org.commcare.connect.core.db.ConnectJobUtils
+import org.commcare.connect.core.navigation.ConnectOpportunityNavigator
+import org.commcare.connect.core.navigation.ConnectOpportunitySurface
+import org.commcare.connect.core.navigation.ConnectSyncBannerHost
+import org.commcare.connect.core.repository.DataState
+import org.commcare.connect.core.ui.ConnectActivity
+import org.commcare.connect.core.ui.base.BaseConnectFragment
+import org.commcare.connect.core.viewmodel.ConnectAppInstallViewModel
 import org.commcare.connect.delivery.ConnectDeliveryHomeFragment
 import org.commcare.connect.learn.ConnectLearningProgressFragment
-import org.commcare.connect.repository.DataState
-import org.commcare.connect.viewmodel.ConnectAppInstallViewModel
 import org.commcare.dalvik.R
 import org.commcare.fragments.RefreshableFragment
-import org.commcare.fragments.base.BaseConnectFragment
 import org.commcare.fragments.extensions.hasLiveView
 import org.commcare.personalid.PersonalIdUserPreferences
 

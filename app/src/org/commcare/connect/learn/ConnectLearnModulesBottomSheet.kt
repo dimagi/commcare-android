@@ -9,7 +9,7 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import org.commcare.activities.connect.ConnectActivity
+import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectLearnModulesSheetBinding
 

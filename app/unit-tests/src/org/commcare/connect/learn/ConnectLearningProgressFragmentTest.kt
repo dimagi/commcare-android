@@ -24,31 +24,31 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.RecordedRequest
 import org.commcare.AppUtils
 import org.commcare.CommCareTestApplication
-import org.commcare.activities.connect.ConnectActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.ConnectAppUtils
-import org.commcare.connect.ConnectConstants
-import org.commcare.connect.ConnectJobTestData
 import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.connect.core.db.ConnectJobTestData
+import org.commcare.connect.core.db.ConnectJobUtils
+import org.commcare.connect.core.network.ConnectMockApiServer
+import org.commcare.connect.core.repository.ConnectRepository
+import org.commcare.connect.core.repository.ConnectRequestManager
+import org.commcare.connect.core.repository.DataState
+import org.commcare.connect.core.ui.ConnectActivity
+import org.commcare.connect.core.ui.isSyncMenuItemVisible
+import org.commcare.connect.core.utils.ConnectAppUtils
+import org.commcare.connect.core.utils.ConnectConstants
+import org.commcare.connect.core.viewmodel.ConnectAppInstallViewModel
+import org.commcare.connect.core.views.ConnectSuccessFailureCard
+import org.commcare.connect.core.views.ConnectSyncStatusCard
 import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.delivery.ConnectDeliveryHomeFragment
-import org.commcare.connect.network.ConnectMockApiServer
 import org.commcare.connect.opportunity.opportunityHomeSurface
-import org.commcare.connect.repository.ConnectRepository
-import org.commcare.connect.repository.ConnectRequestManager
-import org.commcare.connect.repository.DataState
-import org.commcare.connect.viewmodel.ConnectAppInstallViewModel
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
-import org.commcare.fragments.connect.isSyncMenuItemVisible
 import org.commcare.personalid.messaging.MessageManager
 import org.commcare.utils.coroutines.DispatcherProvider
-import org.commcare.views.connect.ConnectSuccessFailureCard
-import org.commcare.views.connect.ConnectSyncStatusCard
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -554,7 +554,7 @@ class ConnectLearningProgressFragmentTest {
     }
 
     /**
-     * Both the progress and the complete view carry a [org.commcare.views.connect.ConnectCtaBar], so
+     * Both the progress and the complete view carry a [org.commcare.connect.core.views.ConnectCtaBar], so
      * the lookup is scoped to the complete view rather than resolved from the fragment root.
      */
     private fun learnCompleteCta(fragment: ConnectLearningProgressFragment): MaterialButton =

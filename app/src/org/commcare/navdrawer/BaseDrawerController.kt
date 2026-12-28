@@ -14,9 +14,9 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
 import org.commcare.activities.CommCareActivity
 import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.ConnectConstants
-import org.commcare.connect.ConnectNavHelper
 import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.connect.core.navigation.ConnectNavHelper
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.BuildConfig
 import org.commcare.dalvik.R

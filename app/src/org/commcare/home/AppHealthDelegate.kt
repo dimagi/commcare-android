@@ -5,7 +5,7 @@ import androidx.lifecycle.Lifecycle
 import org.commcare.CommCareApplication
 import org.commcare.activities.DispatchActivity
 import org.commcare.activities.UpdateActivity
-import org.commcare.connect.database.ConnectTaskUtils
+import org.commcare.connect.core.db.ConnectTaskUtils
 import org.commcare.preferences.HiddenPreferences
 import org.commcare.recovery.measures.RecoveryMeasuresHelper
 import org.commcare.sync.FirebaseMessagingDataSyncer

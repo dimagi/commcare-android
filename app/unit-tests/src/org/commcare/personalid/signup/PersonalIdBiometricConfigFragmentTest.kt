@@ -12,7 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.android.security.AndroidKeyStore
-import org.commcare.connect.ConnectConstants
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.dalvik.R
 import org.commcare.fragments.personalId.PersonalIdWorkflow
 import org.commcare.google.services.analytics.AnalyticsParamValue

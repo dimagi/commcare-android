@@ -11,8 +11,8 @@ import org.commcare.activities.DispatchActivity;
 import org.commcare.activities.NavigationHostCommCareActivity;
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord;
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord;
-import org.commcare.connect.ConnectNavHelper;
 import org.commcare.connect.PersonalIdSessionManager;
+import org.commcare.connect.core.navigation.ConnectNavHelper;
 import org.commcare.dalvik.R;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
@@ -23,11 +23,11 @@ import org.commcare.personalid.notifications.NotificationRecordDatabaseHelper;
 import org.commcare.views.dialogs.CustomProgressDialog;
 import org.commcare.views.dialogs.DialogController;
 
-import static org.commcare.connect.ConnectConstants.CCC_MESSAGE;
-import static org.commcare.connect.ConnectConstants.NETWORK_ACTIVITY_MESSAGING_CHANNEL_ID;
-import static org.commcare.connect.ConnectConstants.NOTIFICATION_ID;
-import static org.commcare.connect.ConnectConstants.OPENED_FROM_NOTIFICATION_OR_INVITE;
-import static org.commcare.connect.ConnectConstants.REDIRECT_ACTION;
+import static org.commcare.connect.core.utils.ConnectConstants.CCC_MESSAGE;
+import static org.commcare.connect.core.utils.ConnectConstants.NETWORK_ACTIVITY_MESSAGING_CHANNEL_ID;
+import static org.commcare.connect.core.utils.ConnectConstants.NOTIFICATION_ID;
+import static org.commcare.connect.core.utils.ConnectConstants.OPENED_FROM_NOTIFICATION_OR_INVITE;
+import static org.commcare.connect.core.utils.ConnectConstants.REDIRECT_ACTION;
 import static org.commcare.utils.FirebaseMessagingUtil.getNotificationActionFromIntent;
 
 public class ConnectMessagingActivity extends NavigationHostCommCareActivity<ConnectMessagingActivity> implements DialogController {

@@ -6,7 +6,7 @@ import android.text.TextUtils;
 import androidx.annotation.Nullable;
 
 import org.commcare.android.storage.framework.Persisted;
-import org.commcare.connect.database.ConnectTaskUtils;
+import org.commcare.connect.core.db.ConnectTaskUtils;
 import org.commcare.dalvik.R;
 import org.commcare.models.framework.Persisting;
 import org.commcare.modern.database.Table;

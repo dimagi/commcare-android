@@ -33,8 +33,8 @@ import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.android.integrity.IntegrityTokenApiRequestHelper
 import org.commcare.android.integrity.IntegrityTokenViewModel
 import org.commcare.android.logging.ReportingUtils
-import org.commcare.connect.ConnectConstants
-import org.commcare.connect.ConnectConstants.NETWORK_ACTIVITY_ID
+import org.commcare.connect.core.utils.ConnectConstants
+import org.commcare.connect.core.utils.ConnectConstants.NETWORK_ACTIVITY_ID
 import org.commcare.connect.network.base.BaseApiHandler.PersonalIdApiSubErrorCodes
 import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
 import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler

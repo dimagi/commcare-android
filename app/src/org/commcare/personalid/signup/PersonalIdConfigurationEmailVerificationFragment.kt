@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.findNavController
 import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.ConnectConstants
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.connect.network.personalId.PersonalIdApiHandler
@@ -150,7 +150,7 @@ class PersonalIdConfigurationEmailVerificationFragment : BasePersonalIdEmailVeri
             getString(R.string.connect_recovery_success_title),
             getString(R.string.connect_recovery_success_message),
             isCancellable = false,
-            phase = org.commcare.connect.ConnectConstants.PERSONALID_RECOVERY_SUCCESS,
+            phase = org.commcare.connect.core.utils.ConnectConstants.PERSONALID_RECOVERY_SUCCESS,
             buttonText = R.string.ok,
         )
     }

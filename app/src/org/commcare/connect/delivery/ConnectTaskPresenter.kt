@@ -5,7 +5,7 @@ import org.commcare.activities.CommCareActivity
 import org.commcare.android.database.connect.models.ConnectTaskRecord
 import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.ConnectDateUtils
-import org.commcare.connect.ConnectNavHelper
+import org.commcare.connect.core.navigation.ConnectNavHelper
 import org.commcare.dalvik.R
 import org.commcare.personalid.UnlockPolicy
 import java.text.DateFormat

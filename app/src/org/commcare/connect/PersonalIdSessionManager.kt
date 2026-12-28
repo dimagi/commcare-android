@@ -9,10 +9,11 @@ import androidx.work.WorkManager
 import org.commcare.CommCareApplication
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.database.connect.models.PersonalIdSessionData
+import org.commcare.connect.core.repository.ConnectSyncPreferences
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.connect.database.ConnectAppDatabaseUtil
 import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.repository.ConnectSyncPreferences
 import org.commcare.connect.workers.ConnectHeartbeatWorker
 import org.commcare.connect.workers.ConnectReleaseTogglesWorker
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil

@@ -18,9 +18,9 @@ import org.commcare.activities.StandardHomeActivity
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.util.TestAppInstaller
 import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.database.ConnectAppDatabaseUtil
 import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
 import org.commcare.personalid.PersonalIdDeviceCompatibility

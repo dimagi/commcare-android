@@ -15,7 +15,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.findNavController
 import org.commcare.android.database.connect.models.PersonalIdSessionData.Companion.BIOMETRIC_TYPE
 import org.commcare.android.database.connect.models.PersonalIdSessionData.Companion.PIN
-import org.commcare.connect.ConnectConstants
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ScreenPersonalidVerifyBinding
 import org.commcare.fragments.personalId.BasePersonalIdFragment
