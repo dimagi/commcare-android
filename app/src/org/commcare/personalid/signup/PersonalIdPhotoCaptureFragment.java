@@ -23,8 +23,6 @@ import org.commcare.dalvik.BuildConfig;
 import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.ScreenPersonalidPhotoCaptureBinding;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
-import org.commcare.personalid.core.db.ConnectDatabaseHelper;
-import org.commcare.personalid.core.db.ConnectUserDatabaseUtil;
 import org.commcare.personalid.core.model.PersonalIdSessionData;
 import org.commcare.personalid.core.network.PersonalIdApiHandler;
 import org.commcare.personalid.core.network.base.PersonalIdOrConnectApiErrorHandler;

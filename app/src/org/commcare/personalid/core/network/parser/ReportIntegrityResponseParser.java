@@ -5,7 +5,6 @@ import androidx.annotation.Nullable;
 
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
 import org.commcare.personalid.core.model.PersonalIdSessionData;
-import org.commcare.personalid.core.network.base.BaseApiHandler;
 import org.commcare.personalid.core.network.base.BaseApiResponseParser;
 import org.commcare.utils.JsonExtensions;
 import org.javarosa.core.io.StreamsUtil;

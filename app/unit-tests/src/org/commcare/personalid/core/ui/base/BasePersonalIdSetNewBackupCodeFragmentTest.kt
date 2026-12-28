@@ -12,7 +12,6 @@ import org.commcare.CommCareTestApplication
 import org.commcare.dalvik.R
 import org.commcare.personalid.core.auth.PersonalIdUnlocker
 import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
-import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.core.session.PersonalIdUserPreferences
 import org.commcare.personalid.core.ui.BackupCodeWorkflow
 import org.commcare.personalid.core.ui.EmailWorkFlow

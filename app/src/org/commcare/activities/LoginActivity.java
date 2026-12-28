@@ -49,7 +49,6 @@ import org.commcare.login.LoginViewModel;
 import org.commcare.models.database.user.DemoUserBuilder;
 import org.commcare.navdrawer.BaseDrawerActivity;
 import org.commcare.navdrawer.BaseDrawerController;
-import org.commcare.personalid.core.auth.BiometricsHelper;
 import org.commcare.personalid.core.auth.PersonalIdCredentialProvider;
 import org.commcare.personalid.core.auth.PersonalIdUnlocker;
 import org.commcare.personalid.core.auth.UnlockPolicy;

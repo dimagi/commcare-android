@@ -10,7 +10,6 @@ import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
 import org.commcare.personalid.core.model.PersonalIdSessionData
 import org.commcare.personalid.core.network.PersonalIdApiHandler
-import org.commcare.personalid.core.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.personalid.core.session.PersonalIdUserPreferences
 import org.commcare.personalid.core.ui.EmailWorkFlow
 import org.commcare.personalid.core.ui.base.BasePersonalIdEmailVerificationFragment
