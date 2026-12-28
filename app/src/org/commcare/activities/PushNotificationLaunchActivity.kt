@@ -6,7 +6,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import org.commcare.google.services.analytics.AnalyticsParamValue
-import org.commcare.pn.helper.NotificationTaskStack
+import org.commcare.personalid.notifications.NotificationTaskStack
 import org.commcare.util.LogTypes
 import org.javarosa.core.services.Logger
 

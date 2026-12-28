@@ -3,7 +3,7 @@ package org.commcare.connect.network.personalId.parser
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.connect.ConnectConstants
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.core.network.AuthInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

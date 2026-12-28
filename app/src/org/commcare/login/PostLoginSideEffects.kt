@@ -3,10 +3,10 @@ package org.commcare.login
 import android.content.Context
 import org.commcare.CommCareApplication
 import org.commcare.activities.LoginActivity
-import org.commcare.connect.ConnectAppUtils
 import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectJobUtils
-import org.commcare.connect.repository.ConnectRepository
+import org.commcare.connect.core.db.ConnectJobUtils
+import org.commcare.connect.core.repository.ConnectRepository
+import org.commcare.connect.core.utils.ConnectAppUtils
 import org.commcare.utils.CrashUtil
 
 /**

@@ -69,7 +69,7 @@
             tools:visibility="visible" />
     </LinearLayout>
 
-    <org.commcare.views.connect.CircleProgressBar
+    <org.commcare.connect.core.views.CircleProgressBar
         android:id="@+id/progressBar"
         android:layout_width="@dimen/connect_job_badge_ring_size"
         android:layout_height="@dimen/connect_job_badge_ring_size"

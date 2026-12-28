@@ -51,7 +51,7 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <org.commcare.views.connect.ConnectCtaBar
+    <org.commcare.connect.core.views.ConnectCtaBar
         android:id="@+id/connect_delivery_cta_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -3,8 +3,8 @@ package org.commcare.personalid
 import org.commcare.CommCareApplication
 import org.commcare.android.database.app.models.UserKeyRecord
 import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.database.ConnectAppDatabaseUtil
-import org.commcare.connect.database.ConnectJobUtils
 import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.javarosa.core.services.Logger
 import java.util.Locale

@@ -36,6 +36,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Upgraded Firebase SDKs (BoM 34.19.0) and kotlinx-coroutines (1.9.0).
 - Connect no longer crashes when reopening an opportunity screen whose opportunity was removed while the app was in the background; it now says the opportunity is no longer available and returns to Connect.
 - PersonalID and Connect requests now send the installed app version in an X-CommCare-App-Version header, so the server can record each user's latest app version.
+- CommCare Support Library now targets Android 16 (API 36) and uses appcompat 1.7.0
 - On the Connect delivery dashboard, the Visit Progress numbers no longer overlap the gauge's arc with large visit counts or a large font size; they move below the arc when they would touch it.
 - Fetching saved forms from a file (a developer option) no longer also submits a quarantine report.
 - The developer option to fetch forms from a server or file now shows one error message instead of two, the second of which could be blank, when sync recovery fails.
@@ -101,6 +102,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - In Swahili and in Tigrinya, open About CommCare from the login screen menu; confirm it opens with the version, copyright and acknowledgements, and that Saved Forms has no option to fetch forms.
 - Upgrade from 2.65 while joined to an opportunity that is partway through learning; confirm Connect opens, each learn module still shows an estimated time, and completed modules are still marked complete on the learn progress screen.
 - After the opportunity list refreshes, confirm a learn module shorter than an hour shows its time in minutes (for example "Estimated time: 30 minutes") and the Learn card on the opportunity screen shows the total in hours and minutes.
+- After updating from the previous release while signed in to PersonalID, confirm that Connect notifications (messages and opportunity updates) still arrive and open the right screen.
 
 ## CommCare 2.65
 

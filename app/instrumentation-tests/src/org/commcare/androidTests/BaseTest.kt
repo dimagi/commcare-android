@@ -6,11 +6,14 @@ import androidx.test.espresso.Espresso
 import androidx.test.espresso.intent.rule.IntentsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.ActivityTestRule
 import androidx.test.rule.GrantPermissionRule
+import androidx.test.uiautomator.UiDevice
 import org.commcare.CommCareApplication
 import org.commcare.activities.DispatchActivity
 import org.commcare.utils.InstrumentationUtility
+import org.junit.After
 import org.junit.Rule
 import org.junit.runner.RunWith
 
@@ -28,6 +31,14 @@ abstract class BaseTest {
     @Rule
     @JvmField
     var permissionRule: GrantPermissionRule = GrantPermissionRule.grant(*getAppPermissions())
+
+    /**
+     * Has to run while the app is in front: once the launcher is, Android 16 brings a landscape rotation back later.
+     */
+    @After
+    fun restorePortrait() {
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).setOrientationNatural()
+    }
 
     protected open fun installApp(
         appName: String,

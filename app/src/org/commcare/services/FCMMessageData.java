@@ -1,10 +1,8 @@
 package org.commcare.services;
 
-import static org.commcare.connect.ConnectConstants.NOTIFICATION_BODY;
-import static org.commcare.connect.ConnectConstants.NOTIFICATION_TITLE;
-import static org.commcare.connect.ConnectConstants.REDIRECT_ACTION;
-
 import android.graphics.Bitmap;
+
+import androidx.core.app.NotificationCompat;
 
 import org.commcare.CommCareNoficationManager;
 import org.commcare.dalvik.R;
@@ -21,7 +19,9 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.Map;
 
-import androidx.core.app.NotificationCompat;
+import static org.commcare.connect.core.utils.ConnectConstants.NOTIFICATION_BODY;
+import static org.commcare.connect.core.utils.ConnectConstants.NOTIFICATION_TITLE;
+import static org.commcare.connect.core.utils.ConnectConstants.REDIRECT_ACTION;
 
 /**
  * This class is to facilitate handling the FCM Message Data object. It should contain all the

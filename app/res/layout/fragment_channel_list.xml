@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@color/white"
-    tools:context="org.commcare.fragments.connectMessaging.ConnectMessageChannelListFragment">
+    tools:context="org.commcare.personalid.messaging.ConnectMessageChannelListFragment">
 
         <androidx.recyclerview.widget.RecyclerView
             android:clipToPadding="false"

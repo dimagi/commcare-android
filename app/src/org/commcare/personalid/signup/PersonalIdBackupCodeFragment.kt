@@ -4,8 +4,8 @@ import android.view.View
 import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.ConnectConstants
 import org.commcare.connect.ReleaseToggleHelper
+import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.connect.network.personalId.PersonalIdApiHandler
 import org.commcare.dalvik.R

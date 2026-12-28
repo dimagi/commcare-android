@@ -75,7 +75,7 @@
                 android:textColor="?attr/connectOnSurfaceEmphasis"
                 tools:text="01/31/27" />
 
-            <org.commcare.views.connect.ConnectProgressCard
+            <org.commcare.connect.core.views.ConnectProgressCard
                 android:id="@+id/delivery_progress_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -83,7 +83,7 @@
                 android:layout_marginTop="@dimen/connect_space_lg"
                 app:contentPrimaryColor="?attr/connectOnSurfaceVariant" />
 
-            <org.commcare.views.connect.ConnectTaskCard
+            <org.commcare.connect.delivery.ConnectTaskCard
                 android:id="@+id/delivery_task_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -92,7 +92,7 @@
                 android:visibility="gone"
                 tools:visibility="visible" />
 
-            <org.commcare.views.connect.ConnectSyncStatusCard
+            <org.commcare.connect.core.views.ConnectSyncStatusCard
                 android:id="@+id/delivery_sync_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

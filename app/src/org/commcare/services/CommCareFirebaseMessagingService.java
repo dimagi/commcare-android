@@ -9,7 +9,7 @@ import com.google.firebase.messaging.RemoteMessage;
 import org.commcare.dalvik.R;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
-import org.commcare.pn.workermanager.NotificationsSyncWorkerManager;
+import org.commcare.personalid.notifications.NotificationsSyncWorkerManager;
 import org.commcare.util.LogTypes;
 import org.commcare.utils.FirebaseMessagingUtil;
 import org.javarosa.core.services.Logger;

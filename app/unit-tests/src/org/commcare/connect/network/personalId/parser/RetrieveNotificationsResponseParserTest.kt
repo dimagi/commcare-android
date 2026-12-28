@@ -5,7 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord
-import org.commcare.connect.database.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
 import org.javarosa.core.model.utils.DateUtils
 import org.json.JSONException
 import org.json.JSONObject

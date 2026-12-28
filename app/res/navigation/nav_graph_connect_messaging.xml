@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/channelListFragment"
-        android:name="org.commcare.fragments.connectMessaging.ConnectMessageChannelListFragment"
+        android:name="org.commcare.personalid.messaging.ConnectMessageChannelListFragment"
         android:label="@string/connect_messaging_channel_list_title"
         tools:layout="@layout/fragment_channel_list" >
         <action
@@ -20,13 +20,13 @@
 
     <fragment
         android:id="@+id/connectMessagingSettingsFragment"
-        android:name="org.commcare.fragments.connectMessaging.ConnectMessagingSettingsFragment"
+        android:name="org.commcare.personalid.messaging.ConnectMessagingSettingsFragment"
         android:label="@string/connect_messaging_settings_title"
         tools:layout="@layout/fragment_connect_messaging_settings" />
 
     <fragment
         android:id="@+id/connectMessageFragment"
-        android:name="org.commcare.fragments.connectMessaging.ConnectMessageFragment"
+        android:name="org.commcare.personalid.messaging.ConnectMessageFragment"
         android:label="Channel Name"
         tools:layout="@layout/fragment_connect_message">
         <argument
@@ -43,7 +43,7 @@
 
     <fragment
         android:id="@+id/connectMessageImageViewerFragment"
-        android:name="org.commcare.fragments.connectMessaging.ConnectMessageImageViewerFragment"
+        android:name="org.commcare.personalid.messaging.ConnectMessageImageViewerFragment"
         tools:layout="@layout/fragment_connect_message_image_viewer">
         <argument
             android:name="attachment_id"
@@ -53,7 +53,7 @@
 
     <fragment
         android:id="@+id/connectMessageCardViewerFragment"
-        android:name="org.commcare.fragments.connectMessaging.ConnectMessageCardViewerFragment"
+        android:name="org.commcare.personalid.messaging.ConnectMessageCardViewerFragment"
         tools:layout="@layout/fragment_connect_message_card_viewer">
         <argument
             android:name="message_id"

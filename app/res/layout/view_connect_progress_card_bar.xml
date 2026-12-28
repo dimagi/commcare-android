@@ -40,7 +40,7 @@
 
     </LinearLayout>
 
-    <org.commcare.views.connect.LinearProgressBar
+    <org.commcare.connect.core.views.LinearProgressBar
         android:id="@+id/progress_card_linear_bar"
         android:layout_width="match_parent"
         android:layout_height="@dimen/connect_progress_card_bar_height"
