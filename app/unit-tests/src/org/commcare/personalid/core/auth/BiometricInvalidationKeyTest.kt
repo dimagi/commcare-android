@@ -13,7 +13,6 @@ import io.mockk.verify
 import org.commcare.CommCareTestApplication
 import org.commcare.android.security.AndroidKeyStore
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.utils.EncryptionKeyProvider
 import org.commcare.utils.MockAndroidKeyStoreProvider
 import org.commcare.utils.MockKeyStore
 import org.junit.After
@@ -25,6 +24,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import java.security.KeyStore
 import javax.crypto.SecretKey
 
 @RunWith(AndroidJUnit4::class)
@@ -128,7 +128,7 @@ class BiometricInvalidationKeyTest {
         MockKeyStore.makeUnreadable(BIOMETRIC_INVALIDATION_KEY)
     }
 
-    private fun readKey() = EncryptionKeyProvider(context, true, BIOMETRIC_INVALIDATION_KEY).keyForDecryption.key
+    private fun readKey() = (AndroidKeyStore.instance.getEntry(BIOMETRIC_INVALIDATION_KEY, null) as KeyStore.SecretKeyEntry).secretKey
 
     private fun setFingerprintConfigured(isConfigured: Boolean) {
         every { biometricManager.canAuthenticate(any()) } returns
