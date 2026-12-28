@@ -6,11 +6,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
-import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.commcare.activities.SettingsHelper
-import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.dalvik.databinding.ScreenPersonalidMessageBinding
 import org.commcare.utils.GeoUtils
@@ -18,7 +16,6 @@ import org.commcare.utils.GeoUtils
 class PersonalIdMessageFragment : BottomSheetDialogFragment() {
     private val args by lazy { PersonalIdMessageFragmentArgs.fromBundle(requireArguments()) }
     private lateinit var binding: ScreenPersonalidMessageBinding
-    private var personalIdSessionData: PersonalIdSessionData? = null
 
     override fun getTheme(): Int = com.google.android.material.R.style.ThemeOverlay_MaterialComponents_BottomSheetDialog
 
@@ -28,8 +25,6 @@ class PersonalIdMessageFragment : BottomSheetDialogFragment() {
         savedInstanceState: Bundle?,
     ): View {
         binding = ScreenPersonalidMessageBinding.inflate(inflater, container, false)
-        personalIdSessionData =
-            ViewModelProvider(requireActivity())[PersonalIdSessionDataViewModel::class.java].personalIdSessionData
         binding.connectMessageButton.setOnClickListener { handleContinueButtonPress() }
         binding.connectMessageButton2.setOnClickListener { handleContinueButtonPress() }
         binding.connectMessageTitle.text = args.title
@@ -56,18 +51,13 @@ class PersonalIdMessageFragment : BottomSheetDialogFragment() {
             }
 
             ConnectConstants.PERSONALID_RECOVERY_WRONG_BACKUPCODE -> {
-                navigateToBackupCode()
+                findNavController().navigate(
+                    PersonalIdMessageFragmentDirections.actionPersonalidMessageToPersonalidBackupcode(),
+                )
             }
 
-            ConnectConstants.PERSONALID_DEVICE_CONFIGURATION_FAILED,
-            ConnectConstants.PERSONALID_RECOVERY_ACCOUNT_LOCKED,
-            -> {
+            ConnectConstants.PERSONALID_DEVICE_CONFIGURATION_FAILED -> {
                 activity.finish()
-            }
-
-            ConnectConstants.PERSONALID_RECOVERY_ACCOUNT_ORPHANED -> {
-                personalIdSessionData!!.accountExists = false
-                navigateToBackupCode()
             }
 
             ConnectConstants.PERSONALID_LOCATION_PERMISSION_FAILURE -> {
@@ -80,11 +70,5 @@ class PersonalIdMessageFragment : BottomSheetDialogFragment() {
                 findNavController().navigateUp()
             }
         }
-    }
-
-    private fun navigateToBackupCode() {
-        findNavController().navigate(
-            PersonalIdMessageFragmentDirections.actionPersonalidMessageToPersonalidBackupcode(),
-        )
     }
 }

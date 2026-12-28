@@ -211,15 +211,6 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
     }
 
     @Test
-    fun `locked account finishes the activity without an OK result`() {
-        openMessageSheet(callingClass = ConnectConstants.PERSONALID_RECOVERY_ACCOUNT_LOCKED)
-
-        clickButton(firstButton)
-
-        assertActivityFinishedWith(Activity.RESULT_CANCELED)
-    }
-
-    @Test
     fun `biometric enrollment failure opens security settings and stays open`() {
         openMessageSheet(callingClass = ConnectConstants.PERSONALID_BIOMETRIC_ENROLL_FAIL)
         clearStartedActivities()
@@ -239,16 +230,6 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
 
         assertOnBackupCodePage()
         assertEquals(true, currentSessionData().accountExists)
-    }
-
-    @Test
-    fun `orphaned account goes to the backup code page as a new account`() {
-        openMessageSheet(callingClass = ConnectConstants.PERSONALID_RECOVERY_ACCOUNT_ORPHANED)
-
-        clickButton(firstButton)
-
-        assertOnBackupCodePage()
-        assertEquals(false, currentSessionData().accountExists)
     }
 
     @Test
