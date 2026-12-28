@@ -58,7 +58,7 @@ import static org.commcare.google.services.analytics.AnalyticsParamValue.CCC_MES
 import static org.commcare.google.services.analytics.AnalyticsParamValue.CCC_MESSAGING_EVENT_TYPE_CONFIRM_UNSUBSCRIBE;
 import static org.commcare.google.services.analytics.AnalyticsParamValue.CCC_MESSAGING_EVENT_TYPE_CONSENT_API_RESULT;
 
-public class PersonalIdMessageChatFragment extends Fragment implements ConnectMessageAttachmentListener {
+public class PersonalIdMessageChatFragment extends Fragment implements PersonalIdMessageAttachmentListener {
     private static String activeChannel;
     private String channelId;
     private FragmentConnectMessageBinding binding;

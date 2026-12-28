@@ -34,7 +34,7 @@ class PersonalIdMessageAttachmentsBinderTest {
     private val openedAttachments = mutableListOf<String>()
     private val openedImages = mutableListOf<Pair<String, View>>()
     private val binderListener =
-        object : ConnectMessageAttachmentListener {
+        object : PersonalIdMessageAttachmentListener {
             override fun onMessageDownloadRequested(messageId: String) {
                 requestedDownloads.add(messageId)
             }

@@ -12,18 +12,18 @@ class PersonalIdAttachmentFetcher(
         messageId: String,
         attachmentId: String,
         expectedSize: Long,
-    ): ConnectMessagingAttachmentFetchResponse {
+    ): PersonalIdMessagingAttachmentFetchResponse {
         val response =
             ApiPersonalId
                 .buildMessageAttachmentDownloadCall(userId, password, messageId, attachmentId)
                 .execute()
         if (!response.isSuccessful) {
             response.errorBody()?.close()
-            return ConnectMessagingAttachmentFetchResponse(response.code(), null)
+            return PersonalIdMessagingAttachmentFetchResponse(response.code(), null)
         }
-        val body = response.body() ?: return ConnectMessagingAttachmentFetchResponse(response.code(), null)
+        val body = response.body() ?: return PersonalIdMessagingAttachmentFetchResponse(response.code(), null)
         return body.use {
-            ConnectMessagingAttachmentFetchResponse(response.code(), readAtMost(it.byteStream(), expectedSize + 1))
+            PersonalIdMessagingAttachmentFetchResponse(response.code(), readAtMost(it.byteStream(), expectedSize + 1))
         }
     }
 

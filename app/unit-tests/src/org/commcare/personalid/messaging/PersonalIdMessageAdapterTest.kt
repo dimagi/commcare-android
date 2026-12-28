@@ -338,7 +338,18 @@ class PersonalIdMessageAdapterTest {
 
     @Test
     fun `message too new for this app shows only the update placeholder`() {
-        val chat = PersonalIdMessageChatData("a", PersonalIdMessageAdapter.LEFTVIEW, "", "them", Date(TIMESTAMP), false, emptyList(), true, null)
+        val chat =
+            PersonalIdMessageChatData(
+                "a",
+                PersonalIdMessageAdapter.LEFTVIEW,
+                "",
+                "them",
+                Date(TIMESTAMP),
+                false,
+                emptyList(),
+                true,
+                null,
+            )
         adapter.updateData(listOf(chat))
         assertEquals(PersonalIdMessageAdapter.LEFT_RICH_VIEW, adapter.getItemViewType(0))
         val holder = adapter.onCreateViewHolder(FrameLayout(themedContext()), PersonalIdMessageAdapter.LEFT_RICH_VIEW)
@@ -429,9 +440,19 @@ class PersonalIdMessageAdapterTest {
         attachments: List<PersonalIdMessageAttachmentItem>,
         pendingState: ConnectMessagingAttachmentState?,
         text: String = "message $id",
-    ) = PersonalIdMessageChatData(id, PersonalIdMessageAdapter.LEFTVIEW, text, "them", Date(TIMESTAMP), false, attachments, false, pendingState)
+    ) = PersonalIdMessageChatData(
+        id,
+        PersonalIdMessageAdapter.LEFTVIEW,
+        text,
+        "them",
+        Date(TIMESTAMP),
+        false,
+        attachments,
+        false,
+        pendingState,
+    )
 
-    private object IgnoringAttachmentListener : ConnectMessageAttachmentListener {
+    private object IgnoringAttachmentListener : PersonalIdMessageAttachmentListener {
         override fun onMessageDownloadRequested(messageId: String) = Unit
 
         override fun onAttachmentOpenRequested(attachment: PersonalIdMessageAttachmentItem) = Unit

@@ -20,10 +20,10 @@ import java.io.File
 
 class PersonalIdMessageAttachmentsBinder(
     private val container: LinearLayout,
-    private val listener: ConnectMessageAttachmentListener,
+    private val listener: PersonalIdMessageAttachmentListener,
     private val cardsSupported: () -> Boolean,
 ) {
-    constructor(container: LinearLayout, listener: ConnectMessageAttachmentListener) :
+    constructor(container: LinearLayout, listener: PersonalIdMessageAttachmentListener) :
         this(container, listener, PersonalIdMessageCardSupport::isDeviceSupported)
 
     class Layout(

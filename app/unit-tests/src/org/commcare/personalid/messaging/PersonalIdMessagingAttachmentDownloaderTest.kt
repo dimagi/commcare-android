@@ -119,7 +119,7 @@ class PersonalIdMessagingAttachmentDownloaderTest {
     fun `server reporting the message gone marks the attachment expired`() {
         storeQueuedAttachment("attachment-1", "message-1")
 
-        runPassWith { _, _, _ -> ConnectMessagingAttachmentFetchResponse(410, null) }
+        runPassWith { _, _, _ -> PersonalIdMessagingAttachmentFetchResponse(410, null) }
 
         assertEquals(ConnectMessagingAttachmentState.EXPIRED, stateOf("attachment-1"))
     }
@@ -129,7 +129,7 @@ class PersonalIdMessagingAttachmentDownloaderTest {
         storeQueuedAttachment("attachment-1", "message-1", messageMinutesAgo = 2)
         storeQueuedAttachment("attachment-2", "message-2", messageMinutesAgo = 1)
 
-        val result = runPassWith { _, _, _ -> ConnectMessagingAttachmentFetchResponse(401, null) }
+        val result = runPassWith { _, _, _ -> PersonalIdMessagingAttachmentFetchResponse(401, null) }
 
         assertEquals(PersonalIdMessagingAttachmentDownloader.PassResult.STOPPED_BY_AUTH_FAILURE, result)
         assertEquals(listOf("attachment-1"), fetchedAttachmentIds)
@@ -204,7 +204,7 @@ class PersonalIdMessagingAttachmentDownloaderTest {
         return downloader.runPass({ requestedAttachmentId == null || it.attachmentId == requestedAttachmentId }) { false }
     }
 
-    private fun ok(body: ByteArray) = ConnectMessagingAttachmentFetchResponse(200, body)
+    private fun ok(body: ByteArray) = PersonalIdMessagingAttachmentFetchResponse(200, body)
 
     private fun storeQueuedAttachment(
         attachmentId: String,

@@ -35,12 +35,12 @@ public class PersonalIdMessageAdapter extends RecyclerView.Adapter<RecyclerView.
     private static final float TEXT_BUBBLE_WIDTH_FRACTION = 0.7f;
     private static final float MEDIA_BUBBLE_WIDTH_FRACTION = 1f;
     private List<PersonalIdMessageChatData> messages;
-    private final ConnectMessageAttachmentListener attachmentListener;
+    private final PersonalIdMessageAttachmentListener attachmentListener;
     /** Whether the chat is showing; cards run only while it is and their row is on screen. */
     private boolean cardsActive = true;
 
     public PersonalIdMessageAdapter(List<PersonalIdMessageChatData> messages,
-                                 ConnectMessageAttachmentListener attachmentListener) {
+                                 PersonalIdMessageAttachmentListener attachmentListener) {
         this.messages = messages;
         this.attachmentListener = attachmentListener;
     }

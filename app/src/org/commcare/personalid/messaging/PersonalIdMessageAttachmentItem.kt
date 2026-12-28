@@ -44,7 +44,7 @@ data class PersonalIdMessageAttachmentItem(
     }
 }
 
-interface ConnectMessageAttachmentListener {
+interface PersonalIdMessageAttachmentListener {
     fun onMessageDownloadRequested(messageId: String)
 
     fun onAttachmentOpenRequested(attachment: PersonalIdMessageAttachmentItem)

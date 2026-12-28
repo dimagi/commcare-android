@@ -8,10 +8,10 @@ fun interface PersonalIdMessagingAttachmentFetcher {
         messageId: String,
         attachmentId: String,
         expectedSize: Long,
-    ): ConnectMessagingAttachmentFetchResponse
+    ): PersonalIdMessagingAttachmentFetchResponse
 }
 
-class ConnectMessagingAttachmentFetchResponse(
+class PersonalIdMessagingAttachmentFetchResponse(
     val statusCode: Int,
     val body: ByteArray?,
 )

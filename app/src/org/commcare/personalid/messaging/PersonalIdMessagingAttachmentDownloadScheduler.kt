@@ -16,7 +16,7 @@ import org.commcare.personalid.notifications.PushNotificationApiHelper
 import org.commcare.utils.FirebaseMessagingUtil
 import java.util.concurrent.TimeUnit
 
-data class ConnectMessagingAttachmentDownloadConditions(
+data class PersonalIdMessagingAttachmentDownloadConditions(
     val networkType: NetworkType,
     val largeFileThresholdBytes: Long,
     val largeFileNetworkType: NetworkType,
@@ -25,14 +25,14 @@ data class ConnectMessagingAttachmentDownloadConditions(
         const val LARGE_FILE_THRESHOLD_BYTES = 1024L * 1024L
 
         @JvmStatic
-        fun fromPreferences(context: Context): ConnectMessagingAttachmentDownloadConditions? {
+        fun fromPreferences(context: Context): PersonalIdMessagingAttachmentDownloadConditions? {
             val largeFileNetworkType =
                 when (PersonalIdMessagingPreferences.getAttachmentAutoDownload(context)) {
                     AttachmentAutoDownload.MANUAL_ONLY -> return null
                     AttachmentAutoDownload.LARGE_ON_WIFI_ONLY -> NetworkType.UNMETERED
                     AttachmentAutoDownload.ANY_NETWORK -> NetworkType.CONNECTED
                 }
-            return ConnectMessagingAttachmentDownloadConditions(
+            return PersonalIdMessagingAttachmentDownloadConditions(
                 networkType = NetworkType.CONNECTED,
                 largeFileThresholdBytes = LARGE_FILE_THRESHOLD_BYTES,
                 largeFileNetworkType = largeFileNetworkType,
@@ -121,7 +121,7 @@ object PersonalIdMessagingAttachmentDownloadScheduler {
         context: Context,
         policy: ExistingWorkPolicy,
     ) {
-        val conditions = ConnectMessagingAttachmentDownloadConditions.fromPreferences(context) ?: return
+        val conditions = PersonalIdMessagingAttachmentDownloadConditions.fromPreferences(context) ?: return
         if (conditions.networkType == conditions.largeFileNetworkType) {
             enqueueWork(context, ALL_FILES_WORK_NAME, conditions.networkType, sizeRangeData(0L..Long.MAX_VALUE), policy)
             return
