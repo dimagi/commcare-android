@@ -103,6 +103,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Upgrade from 2.65 while joined to an opportunity that is partway through learning; confirm Connect opens, each learn module still shows an estimated time, and completed modules are still marked complete on the learn progress screen.
 - After the opportunity list refreshes, confirm a learn module shorter than an hour shows its time in minutes (for example "Estimated time: 30 minutes") and the Learn card on the opportunity screen shows the total in hours and minutes.
 - After updating from the previous release while signed in to PersonalID, confirm that Connect notifications (messages and opportunity updates) still arrive and open the right screen.
+- Regression check on callouts: The preconfigured callouts (Area mapper, Breath counter, Simprints) still work. Custom callout with callout.commcare.org.dummycallout.LAUNCH still works and returns values in refs as expected.
 
 ## CommCare 2.65
 
