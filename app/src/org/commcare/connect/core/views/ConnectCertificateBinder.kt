@@ -9,9 +9,9 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import com.google.android.material.color.MaterialColors
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.ConnectDateUtils
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ViewConnectLearnCertificateBinding
+import org.commcare.personalid.core.utils.ConnectDateUtils
 import java.text.DateFormat
 import java.util.Date
 

@@ -2,13 +2,13 @@ package org.commcare.personalid.profile
 
 import androidx.navigation.findNavController
 import org.commcare.activities.CommCareActivity
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
-import org.commcare.fragments.personalId.BasePersonalIdEmailVerificationFragment
-import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.utils.AccountSecurityAnalyticsMapper
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.ui.EmailWorkFlow
+import org.commcare.personalid.core.ui.base.BasePersonalIdEmailVerificationFragment
+import org.commcare.personalid.core.utils.AccountSecurityAnalyticsMapper
 import org.commcare.views.dialogs.StandardAlertDialog
 
 /**

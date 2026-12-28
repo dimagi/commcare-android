@@ -12,10 +12,10 @@ import org.commcare.CommCareTestApplication
 import org.commcare.activities.camera.MicroImageActivity
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.connect.core.utils.ConnectConstants
-import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectDatabaseUtils
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.db.ConnectDatabaseUtils
 import org.commcare.utils.MediaUtil
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.allOf

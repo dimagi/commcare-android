@@ -30,11 +30,11 @@ import org.commcare.android.database.connect.models.ConnectMessagingChannelRecor
 import org.commcare.android.util.ActivityAssertions.assertStarted
 import org.commcare.android.util.ActivityAssertions.assertStartedNothing
 import org.commcare.android.util.ConnectTestUtils.signInToPersonalId
-import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.dalvik.R
-import org.commcare.personalid.PersonalIdUnlocker
+import org.commcare.personalid.core.auth.PersonalIdUnlocker
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
 import org.commcare.personalid.messaging.ConnectMessagingActivity
 import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
 import org.commcare.personalid.messaging.MessageManager

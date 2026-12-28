@@ -11,9 +11,9 @@ import org.commcare.android.database.connect.models.ConnectMessagingAttachmentRe
 import org.commcare.android.database.connect.models.ConnectMessagingAttachmentState;
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord;
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord;
-import org.commcare.connect.database.ConnectDatabaseHelper;
 import org.commcare.dalvik.R;
 import org.commcare.models.database.SqlStorage;
+import org.commcare.personalid.core.db.ConnectDatabaseHelper;
 import org.commcare.utils.DimensionUtils;
 
 import java.util.HashMap;

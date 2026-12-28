@@ -4,8 +4,8 @@ import android.content.Context
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectTaskRecord
 import org.commcare.connect.core.utils.ConnectJobPreferences
-import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.models.database.SqlStorage
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
 import org.commcare.utils.SyncDetailCalculations
 import org.javarosa.core.model.utils.DateUtils
 import org.javarosa.core.services.Logger

@@ -3,11 +3,11 @@ package org.commcare.connect.delivery
 import android.content.Context
 import org.commcare.activities.CommCareActivity
 import org.commcare.android.database.connect.models.ConnectTaskRecord
-import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.core.navigation.ConnectNavHelper
 import org.commcare.dalvik.R
-import org.commcare.personalid.UnlockPolicy
+import org.commcare.personalid.core.auth.UnlockPolicy
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
+import org.commcare.personalid.core.utils.ConnectDateUtils
 import java.text.DateFormat
 
 /**

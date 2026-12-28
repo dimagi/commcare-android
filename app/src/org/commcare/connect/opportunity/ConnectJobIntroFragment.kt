@@ -11,7 +11,6 @@ import androidx.core.view.MenuProvider
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavDirections
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.navigation.ConnectOpportunityNavigator
 import org.commcare.connect.core.navigation.ConnectOpportunitySurface
@@ -19,12 +18,13 @@ import org.commcare.connect.core.repository.DataState
 import org.commcare.connect.core.ui.base.ConnectJobFragment
 import org.commcare.connect.core.utils.ConnectMoneyUtils
 import org.commcare.connect.core.viewmodel.AppInstallState
-import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectJobIntroBinding
 import org.commcare.fragments.extensions.hasLiveView
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.navdrawer.BaseDrawerActivity
+import org.commcare.personalid.core.network.base.PersonalIdOrConnectApiErrorHandler
+import org.commcare.personalid.core.utils.ConnectDateUtils
 import java.text.DateFormat
 
 /**

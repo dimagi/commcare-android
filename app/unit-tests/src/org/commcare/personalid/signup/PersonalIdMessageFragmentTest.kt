@@ -17,10 +17,10 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.button.MaterialButton
 import org.commcare.CommCareTestApplication
-import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.android.util.runTeardownSteps
 import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.dalvik.R
+import org.commcare.personalid.core.model.PersonalIdSessionData
 import org.commcare.utils.MockAndroidKeyStoreProvider
 import org.junit.After
 import org.junit.Assert.assertEquals

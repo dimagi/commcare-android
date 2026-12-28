@@ -15,7 +15,7 @@ import kotlinx.coroutines.test.runTest
 import org.commcare.activities.DataPullController.DataPullMode
 import org.commcare.activities.LoginMode
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecord
-import org.commcare.connect.PersonalIdSessionManager
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -2,11 +2,11 @@ package org.commcare.personalid.profile.demographic
 
 import android.widget.Toast
 import org.commcare.activities.CommCareActivity
-import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.navigation.ConnectNavHelper
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
 
 /**
  * Shows the [DemographicPromptDialog] when [DemographicPromptState] says it is due, and acts on its

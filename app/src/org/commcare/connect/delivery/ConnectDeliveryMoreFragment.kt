@@ -9,15 +9,15 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import org.commcare.activities.CommCareActivity
 import org.commcare.android.database.connect.models.ConnectTaskRecord
-import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.core.db.ConnectTaskUtils
 import org.commcare.connect.core.repository.DataState
 import org.commcare.connect.core.ui.base.ConnectJobFragment
 import org.commcare.connect.core.views.bindCertificate
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.FragmentConnectDeliveryMoreBinding
 import org.commcare.fragments.RefreshableTab
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.utils.ConnectDateUtils
 import org.commcare.utils.ConnectivityStatus
 import org.commcare.views.extensions.themeColor
 import java.text.DateFormat

@@ -1,10 +1,10 @@
 package org.commcare.startup
 
 import org.commcare.CommCareApplication
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.db.ConnectJobUtils
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.personalid.PersonalIdUserPreferences
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
 
 /** Provides the current [LandingState] from the session, the seated app, PersonalID and Connect storage. */
 object LandingStateProvider {

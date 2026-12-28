@@ -8,11 +8,11 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.color.MaterialColors
-import org.commcare.connect.ConnectDateUtils.formatDate
 import org.commcare.connect.core.db.ConnectJobUtils.isExpiryDateUnderFiveDays
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ConnectJobListItemBinding
 import org.commcare.dalvik.databinding.ConnectJobListItemSectionHeaderBinding
+import org.commcare.personalid.core.utils.ConnectDateUtils.formatDate
 import java.text.DateFormat
 
 class ConnectOpportunityListAdapter(

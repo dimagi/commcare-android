@@ -29,8 +29,6 @@ import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.database.connect.models.ConnectPaymentUnitRecord
 import org.commcare.android.database.connect.models.ConnectTaskRecord
 import org.commcare.android.database.connect.models.ConnectUserRecord
-import org.commcare.android.database.connect.models.PersonalIdSessionData
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.db.ConnectJobTestData
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.network.ConnectMockApiServer
@@ -40,12 +38,14 @@ import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.connect.core.utils.ConnectAppUtils
 import org.commcare.connect.core.views.ConnectSyncStatusCard
 import org.commcare.connect.core.views.SemiCircleProgressBar
-import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.connect.opportunity.opportunityHomeSurface
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.messaging.MessageManager
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.commcare.views.extensions.themeColor

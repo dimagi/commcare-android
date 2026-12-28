@@ -12,10 +12,10 @@ import androidx.work.WorkManager
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
 import org.commcare.android.util.ConnectTestUtils.signInToPersonalId
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.dalvik.R
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.network.PersonalIdMockApiServer
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.messaging.ConnectMessagingPreferences.AttachmentAutoDownload
 import org.junit.After
 import org.junit.Assert.assertEquals

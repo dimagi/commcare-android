@@ -1,8 +1,8 @@
 package org.commcare.connect.core.utils
 
 import android.content.Context
-import org.commcare.connect.database.ConnectAppDatabaseUtil
 import org.commcare.engine.resource.ResourceInstallUtils
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
 import org.commcare.tasks.ResourceEngineListener
 import org.commcare.tasks.templates.CommCareTask
 import org.commcare.tasks.templates.CommCareTaskConnector

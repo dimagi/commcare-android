@@ -3,10 +3,11 @@ package org.commcare.l10n
 import androidx.biometric.BiometricManager
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
-import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.android.shadows.ShadowPhoneAuthProvider
 import org.commcare.android.util.FirebaseTestUtils
 import org.commcare.dalvik.R
+import org.commcare.personalid.core.auth.OtpManager
+import org.commcare.personalid.core.model.PersonalIdSessionData
 import org.commcare.personalid.signup.BasePersonalIdBackupCodeFragmentTest
 import org.commcare.personalid.signup.BasePersonalIdBiometricConfigFragmentTest
 import org.commcare.personalid.signup.BasePersonalIdConfigurationTest
@@ -16,7 +17,6 @@ import org.commcare.personalid.signup.BasePersonalIdNameFragmentTest
 import org.commcare.personalid.signup.BasePersonalIdPhoneFragmentTest
 import org.commcare.personalid.signup.BasePersonalIdPhotoCaptureFragmentTest
 import org.commcare.personalid.signup.PersonalIdPhoneVerificationFragment
-import org.commcare.utils.OtpManager
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TestRule

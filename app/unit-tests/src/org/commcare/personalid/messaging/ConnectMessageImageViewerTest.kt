@@ -22,12 +22,12 @@ import org.commcare.android.database.connect.models.ConnectMessagingChannelRecor
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord
 import org.commcare.android.util.ConnectTestUtils.signInToPersonalId
 import org.commcare.android.util.runTeardownSteps
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.network.PersonalIdMockApiServer
-import org.commcare.connect.network.personalId.parser.NotificationTestUtil
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ItemChatLeftRichViewBinding
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.network.PersonalIdMockApiServer
+import org.commcare.personalid.core.network.parser.NotificationTestUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.json.JSONObject
 import org.junit.After

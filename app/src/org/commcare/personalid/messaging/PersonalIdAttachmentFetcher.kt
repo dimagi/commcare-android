@@ -1,6 +1,6 @@
 package org.commcare.personalid.messaging
 
-import org.commcare.connect.network.personalId.ApiPersonalId
+import org.commcare.personalid.core.network.ApiPersonalId
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 

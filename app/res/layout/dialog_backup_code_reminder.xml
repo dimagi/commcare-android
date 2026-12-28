@@ -84,7 +84,7 @@
                 app:tint="@color/connect_dark_blue_color" />
         </LinearLayout>
 
-        <org.commcare.views.connect.NumericCodeView
+        <org.commcare.personalid.core.ui.NumericCodeView
             android:id="@+id/backup_code_view"
             android:layout_width="0dp"
             android:layout_height="48dp"
