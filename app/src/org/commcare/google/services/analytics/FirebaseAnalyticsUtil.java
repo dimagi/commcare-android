@@ -679,6 +679,20 @@ public class FirebaseAnalyticsUtil {
         reportEvent(CCAnalyticsEvent.CCC_API_PAYMENT_CONFIRMATION, b);
     }
 
+    /**
+     * Sent once per network request, however many callers share it, unlike the other ccc_api_* progress events.
+     */
+    public static void reportCccApiFetch(String endpoint, boolean success) {
+        try {
+            Bundle b = new Bundle();
+            b.putString(CCAnalyticsParam.ENDPOINT, endpoint);
+            b.putLong(CCAnalyticsParam.SUCCESS, success ? 1 : 0);
+            reportEvent(CCAnalyticsEvent.CCC_API_FETCH, b);
+        } catch (Exception e) {
+            Logger.exception("Error logging analytics event", e);
+        }
+    }
+
     public static void reportPersonalIdAccountForgotten(String reason) {
         Bundle b = new Bundle();
         b.putString(CCAnalyticsParam.REASON, reason);
