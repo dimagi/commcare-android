@@ -15,8 +15,11 @@ import org.commcare.utils.SessionUnavailableException;
 import org.javarosa.core.reference.InvalidReferenceException;
 import org.javarosa.core.reference.ReferenceManager;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.Locale;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Vector;
 
@@ -67,11 +70,58 @@ public class CaseDataContentProvider extends ContentProvider {
 
     @Override
     public boolean onCreate() {
-        caseMetaIndexTable.put(CaseDataAPI.MetadataColumns.CASE_ID, Case.INDEX_CASE_ID);
-        caseMetaIndexTable.put(CaseDataAPI.MetadataColumns.CASE_TYPE, Case.INDEX_CASE_TYPE);
-        caseMetaIndexTable.put(CaseDataAPI.MetadataColumns.STATUS, Case.INDEX_CASE_STATUS);
-        caseMetaIndexTable.put(CaseDataAPI.MetadataColumns.OWNER_ID, Case.INDEX_OWNER_ID);
+        // Selection keys are matched case-insensitively, so index them
+        // normalised: OWNER_ID is "owner_ID", the only metadata column
+        // that is not already lowercase.
+        caseMetaIndexTable.put(normalizeSelectionKey(CaseDataAPI.MetadataColumns.CASE_ID), Case.INDEX_CASE_ID);
+        caseMetaIndexTable.put(normalizeSelectionKey(CaseDataAPI.MetadataColumns.CASE_TYPE), Case.INDEX_CASE_TYPE);
+        caseMetaIndexTable.put(normalizeSelectionKey(CaseDataAPI.MetadataColumns.STATUS), Case.INDEX_CASE_STATUS);
+        caseMetaIndexTable.put(normalizeSelectionKey(CaseDataAPI.MetadataColumns.OWNER_ID), Case.INDEX_OWNER_ID);
         return true;
+    }
+
+    static String normalizeSelectionKey(String key) {
+        return key.toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Parses a case metadata selection such as "owner_id = ?" into the
+     * storage index names and values to look up. Only the keys are
+     * normalised; values keep their case, as ids are case-sensitive.
+     *
+     * @return a two-element array of index names and values, in order
+     */
+    static String[][] parseCaseMetadataSelection(String selection, String[] selectionArgs,
+            Map<String, String> caseMetaIndexTable) {
+        Vector<String> keys = new Vector<>();
+        Vector<String> values = new Vector<>();
+        int currentArgVal = 0;
+        String[] selections = selection.split("(?i)\\sand\\s");
+        for (String individualSelection : selections) {
+            String[] parts = individualSelection.split("=", 2);
+
+            if (parts.length != 2) { throw new RuntimeException("Malformed content provider selection string component: " + individualSelection); }
+            String key = normalizeSelectionKey(parts[0].trim());
+            if (!caseMetaIndexTable.containsKey(key)) {
+                throw new RuntimeException("Invalid selection key for case metadata: " + key);
+            }
+
+            String indexName = caseMetaIndexTable.get(key);
+
+            //remove any quotation marks and trim
+            String value = parts[1].replace("\"", "").replace("'", "").trim();
+
+            //replace all "?"'s with arguments
+            while (value.contains("?")) {
+                if (currentArgVal >= selectionArgs.length) { throw new RuntimeException("Selection string missing required arguments" + selection); }
+                value = value.substring(0, value.indexOf("?")) + selectionArgs[currentArgVal] + value.substring(value.indexOf("?") + 1);
+                currentArgVal++;
+            }
+
+            keys.add(indexName);
+            values.add(value);
+        }
+        return new String[][]{keys.toArray(new String[keys.size()]), values.toArray(new String[values.size()])};
     }
 
     @Override
@@ -127,38 +177,11 @@ public class CaseDataContentProvider extends ContentProvider {
         
         //Allow for some selection processing, basically very simple AND filtering on indexes
         
-        Vector<String> keys = new Vector<>();
-        Vector<String> values = new Vector<>();
-
         //If we don't have any selection args, skip all of this
         if(selection != null) {
-            int currentArgVal = 0;
-            String[] selections = selection.toLowerCase().split("\\sand\\s");
-            for(String individualSelection : selections) {
-                String[] parts = individualSelection.split("=");
-                
-                if(parts.length != 2) { throw new RuntimeException("Malformed content provider selection string component: " + individualSelection); }
-                String key = parts[0].trim();
-                if(!caseMetaIndexTable.containsKey(key)) {
-                    throw new RuntimeException("Invalid selection key for case metadata: " + key);
-                }
-                
-                String indexName = caseMetaIndexTable.get(key);
-                
-                //remove any quotation marks and trim
-                String value = parts[1].replace("\"","").replace("'", "").trim();
-                
-
-                //replace all "?"'s with arguments
-                while(value.contains("?")) {
-                    if(currentArgVal >= selectionArgs.length) { throw new RuntimeException("Selection string missing required arguments" + selection); }
-                    value = value.substring(0, value.indexOf("?")) + selectionArgs[currentArgVal] + value.substring(value.indexOf("?") + 1);
-                    currentArgVal++;
-                }
-                
-                keys.add(indexName);
-                values.add(value);
-            }
+            String[][] parsedSelection = parseCaseMetadataSelection(selection, selectionArgs, caseMetaIndexTable);
+            Vector<String> keys = new Vector<>(Arrays.asList(parsedSelection[0]));
+            Vector<String> values = new Vector<>(Arrays.asList(parsedSelection[1]));
         
             //If we're matching a specific case (or trying to), add that as well)
             if(CaseDataAPI.UriMatch(uri) != CaseDataAPI.MetadataColumns.MATCH_CASES)  {
