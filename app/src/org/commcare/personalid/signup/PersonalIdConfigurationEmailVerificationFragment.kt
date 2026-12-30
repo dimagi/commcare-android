@@ -168,7 +168,6 @@ class PersonalIdConfigurationEmailVerificationFragment : BasePersonalIdEmailVeri
                     message.orEmpty(),
                     phase,
                     getString(buttonText),
-                    null,
                 ).setIsCancellable(isCancellable),
         )
     }

@@ -40,18 +40,6 @@
                 android:paddingBottom="@dimen/content_start"
                 android:text="@string/back" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/connect_message_button2"
-                style="@style/ConnectPrimaryButtonStyle"
-                android:layout_width="fill_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/connect_space_lg"
-                android:layout_marginBottom="@dimen/connect_space_lg"
-                android:paddingTop="@dimen/content_start"
-                android:paddingBottom="@dimen/content_start"
-                android:visibility="gone"
-                />
-
         </LinearLayout>
     </FrameLayout>
 </layout>

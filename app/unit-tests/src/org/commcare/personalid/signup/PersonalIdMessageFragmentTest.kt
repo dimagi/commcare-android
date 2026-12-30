@@ -53,9 +53,7 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
 
     private val messageView: TextView get() = findView(R.id.connect_message_message)
 
-    private val firstButton: MaterialButton get() = findView(R.id.connect_message_button)
-
-    private val secondButton: MaterialButton get() = findView(R.id.connect_message_button2)
+    private val button: MaterialButton get() = findView(R.id.connect_message_button)
 
     @Before
     override fun setUp() {
@@ -80,8 +78,8 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
 
         assertEquals(TITLE, titleView.text.toString())
         assertEquals(MESSAGE, messageView.text.toString())
-        assertEquals(BUTTON_TEXT, firstButton.text.toString())
-        assertEquals(View.VISIBLE, firstButton.visibility)
+        assertEquals(BUTTON_TEXT, button.text.toString())
+        assertEquals(View.VISIBLE, button.visibility)
     }
 
     @Test
@@ -95,29 +93,6 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
     }
 
     @Test
-    fun `second button is hidden without text for it`() {
-        openMessageSheet(secondButtonText = null)
-
-        assertEquals(View.GONE, secondButton.visibility)
-    }
-
-    @Test
-    fun `second button is hidden when its text is empty`() {
-        openMessageSheet(secondButtonText = "")
-
-        assertEquals(View.GONE, secondButton.visibility)
-    }
-
-    @Test
-    fun `second button shows its text`() {
-        openMessageSheet(secondButtonText = SECOND_BUTTON_TEXT)
-
-        assertEquals(View.VISIBLE, secondButton.visibility)
-        assertEquals(SECOND_BUTTON_TEXT, secondButton.text.toString())
-        assertEquals(BUTTON_TEXT, firstButton.text.toString())
-    }
-
-    @Test
     fun `opens and closes without session data`() {
         bootActivity()
         ViewModelProvider(activity)[PersonalIdSessionDataViewModel::class.java].let {
@@ -125,7 +100,7 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
         }
         showMessageSheet(messageArguments(callingClass = UNHANDLED_CALLING_CLASS))
 
-        clickButton(firstButton)
+        clickButton(button)
 
         assertSheetClosedToPhonePage()
     }
@@ -175,7 +150,7 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
     fun `registration success finishes the activity with an OK result`() {
         openMessageSheet(callingClass = ConnectConstants.PERSONALID_REGISTRATION_SUCCESS)
 
-        clickButton(firstButton)
+        clickButton(button)
 
         assertActivityFinishedWith(Activity.RESULT_OK)
     }
@@ -184,19 +159,7 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
     fun `recovery success finishes the activity with an OK result`() {
         openMessageSheet(callingClass = ConnectConstants.PERSONALID_RECOVERY_SUCCESS)
 
-        clickButton(firstButton)
-
-        assertActivityFinishedWith(Activity.RESULT_OK)
-    }
-
-    @Test
-    fun `second button does the same as the first`() {
-        openMessageSheet(
-            callingClass = ConnectConstants.PERSONALID_RECOVERY_SUCCESS,
-            secondButtonText = SECOND_BUTTON_TEXT,
-        )
-
-        clickButton(secondButton)
+        clickButton(button)
 
         assertActivityFinishedWith(Activity.RESULT_OK)
     }
@@ -205,7 +168,7 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
     fun `configuration failure finishes the activity without an OK result`() {
         openMessageSheet(callingClass = ConnectConstants.PERSONALID_DEVICE_CONFIGURATION_FAILED)
 
-        clickButton(firstButton)
+        clickButton(button)
 
         assertActivityFinishedWith(Activity.RESULT_CANCELED)
     }
@@ -215,7 +178,7 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
         openMessageSheet(callingClass = ConnectConstants.PERSONALID_BIOMETRIC_ENROLL_FAIL)
         clearStartedActivities()
 
-        clickButton(firstButton)
+        clickButton(button)
 
         assertEquals(Settings.ACTION_SECURITY_SETTINGS, nextStartedActivity()?.action)
         assertSheetOpen()
@@ -226,7 +189,7 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
     fun `wrong backup code goes to the backup code page and keeps the account`() {
         openMessageSheet(callingClass = ConnectConstants.PERSONALID_RECOVERY_WRONG_BACKUPCODE)
 
-        clickButton(firstButton)
+        clickButton(button)
 
         assertOnBackupCodePage()
         assertEquals(true, currentSessionData().accountExists)
@@ -238,7 +201,7 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
         setLocationEnabled(true)
         clearStartedActivities()
 
-        clickButton(firstButton)
+        clickButton(button)
 
         val settingsIntent = nextStartedActivity()
         assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, settingsIntent?.action)
@@ -253,7 +216,7 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
         setLocationEnabled(false)
         clearStartedActivities()
 
-        clickButton(firstButton)
+        clickButton(button)
 
         assertEquals(Settings.ACTION_LOCATION_SOURCE_SETTINGS, nextStartedActivity()?.action)
         assertEquals(R.id.personalid_phone_fragment, hostNavController.currentDestination?.id)
@@ -264,7 +227,7 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
     fun `configuration warning closes the sheet and stays in the activity`() {
         openMessageSheet(callingClass = ConnectConstants.PERSONALID_DEVICE_CONFIGURATION_ISSUE_WARNING)
 
-        clickButton(firstButton)
+        clickButton(button)
 
         assertSheetClosedToPhonePage()
         assertFalse(activity.isFinishing)
@@ -274,7 +237,7 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
     fun `unhandled calling class closes the sheet and stays in the activity`() {
         openMessageSheet(callingClass = UNHANDLED_CALLING_CLASS)
 
-        clickButton(firstButton)
+        clickButton(button)
 
         assertSheetClosedToPhonePage()
         assertFalse(activity.isFinishing)
@@ -286,7 +249,6 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
     fun `keeps its content, cancellability and action when the activity is recreated`() {
         openMessageSheet(
             callingClass = ConnectConstants.PERSONALID_RECOVERY_SUCCESS,
-            secondButtonText = SECOND_BUTTON_TEXT,
             isCancellable = false,
         )
 
@@ -294,12 +256,10 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
 
         assertEquals(TITLE, titleView.text.toString())
         assertEquals(MESSAGE, messageView.text.toString())
-        assertEquals(BUTTON_TEXT, firstButton.text.toString())
-        assertEquals(View.VISIBLE, secondButton.visibility)
-        assertEquals(SECOND_BUTTON_TEXT, secondButton.text.toString())
+        assertEquals(BUTTON_TEXT, button.text.toString())
         assertFalse(messageSheet.isCancelable)
 
-        clickButton(firstButton)
+        clickButton(button)
 
         assertActivityFinishedWith(Activity.RESULT_OK)
     }
@@ -308,7 +268,6 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
 
     private fun openMessageSheet(
         callingClass: Int = UNHANDLED_CALLING_CLASS,
-        secondButtonText: String? = null,
         isCancellable: Boolean? = false,
     ) {
         bootActivityAndSeedSession(
@@ -318,19 +277,17 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
                 accountExists = true,
             ),
         )
-        showMessageSheet(messageArguments(callingClass, secondButtonText, isCancellable))
+        showMessageSheet(messageArguments(callingClass, isCancellable))
     }
 
     private fun messageArguments(
         callingClass: Int,
-        secondButtonText: String? = null,
         isCancellable: Boolean? = false,
     ) = Bundle().apply {
         putString("title", TITLE)
         putString("message", MESSAGE)
         putInt("callingClass", callingClass)
         putString("buttonText", BUTTON_TEXT)
-        putString("button2Text", secondButtonText)
         isCancellable?.let { putBoolean("isCancellable", it) }
     }
 
@@ -416,8 +373,7 @@ class PersonalIdMessageFragmentTest : BasePersonalIdConfigurationTest<PersonalId
     companion object {
         private const val TITLE = "Test title"
         private const val MESSAGE = "Test message"
-        private const val BUTTON_TEXT = "First"
-        private const val SECOND_BUTTON_TEXT = "Second"
+        private const val BUTTON_TEXT = "Continue"
         private const val UNHANDLED_CALLING_CLASS = -1
     }
 }

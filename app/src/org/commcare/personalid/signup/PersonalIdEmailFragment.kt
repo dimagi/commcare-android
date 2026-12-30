@@ -223,7 +223,6 @@ class PersonalIdEmailFragment : BasePersonalIdFragment() {
                     message.orEmpty(),
                     phase,
                     getString(buttonText),
-                    null,
                 ).setIsCancellable(isCancellable)
         binding.root.findNavController().navigate(action)
     }

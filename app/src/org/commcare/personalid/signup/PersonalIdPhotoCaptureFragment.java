@@ -203,7 +203,7 @@ public class PersonalIdPhotoCaptureFragment extends BasePersonalIdFragment {
     protected void navigateToMessageDisplay(@NotNull String title,
             @org.jetbrains.annotations.Nullable String message, boolean isCancellable, int phase, int buttonText) {
         NavDirections directions = PersonalIdPhotoCaptureFragmentDirections
-                .actionPersonalidPhotoCaptureToPersonalidMessage(title, message, phase, getString(buttonText), null)
+                .actionPersonalidPhotoCaptureToPersonalidMessage(title, message, phase, getString(buttonText))
                 .setIsCancellable(isCancellable);
         Navigation.findNavController(viewBinding.getRoot()).navigate(directions);
     }
