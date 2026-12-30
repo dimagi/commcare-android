@@ -30,6 +30,14 @@ task jacocoTestReport(type: JacocoReport, dependsOn: ['testCommcareDebugUnitTest
             dir: "${project.buildDir}/intermediates/built_in_kotlinc/commcareDebug/compileCommcareDebugKotlin/classes/",
             excludes: fileFilter)
     getClassDirectories().setFrom(files([javaClasses, kotlinClasses]))
+    // These AGP-internal folders can move on upgrade, which would silently drop their classes from the report
+    doFirst {
+        [javaClasses, kotlinClasses].each { classes ->
+            if (classes.isEmpty()) {
+                throw new GradleException("No compiled classes for the coverage report in ${classes.dir}")
+            }
+        }
+    }
 
     def sourceFiles = "${project.projectDir}/src/org/commcare"
     getSourceDirectories().setFrom(files([sourceFiles]))
