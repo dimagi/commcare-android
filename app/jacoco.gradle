@@ -27,7 +27,7 @@ task jacocoTestReport(type: JacocoReport, dependsOn: ['testCommcareDebugUnitTest
             dir: "${project.buildDir}/intermediates/javac/commcareDebug/compileCommcareDebugJavaWithJavac/classes/",
             excludes: fileFilter)
     def kotlinClasses = fileTree(
-            dir: "${project.buildDir}/tmp/kotlin-classes/commcareDebug/",
+            dir: "${project.buildDir}/intermediates/built_in_kotlinc/commcareDebug/compileCommcareDebugKotlin/classes/",
             excludes: fileFilter)
     getClassDirectories().setFrom(files([javaClasses, kotlinClasses]))
 
