@@ -234,7 +234,6 @@ class ConnectJobIntroFragment :
                     title,
                     message,
                     getString(buttonText),
-                    null,
                 ).setIsCancellable(isCancellable),
         )
     }

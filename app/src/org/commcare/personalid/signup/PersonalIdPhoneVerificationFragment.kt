@@ -74,7 +74,7 @@ class PersonalIdPhoneVerificationFragment : BasePersonalIdPhoneVerificationFragm
     ) {
         val directions =
             PersonalIdPhoneVerificationFragmentDirections
-                .actionPersonalidOtpPageToPersonalidMessage(title, message.orEmpty(), phase, getString(buttonText), null)
+                .actionPersonalidOtpPageToPersonalidMessage(title, message.orEmpty(), phase, getString(buttonText))
                 .setIsCancellable(isCancellable)
         Navigation.findNavController(binding.root).navigate(directions)
     }

@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.view.isVisible
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.commcare.activities.SettingsHelper
@@ -26,12 +25,9 @@ class PersonalIdMessageFragment : BottomSheetDialogFragment() {
     ): View {
         binding = ScreenPersonalidMessageBinding.inflate(inflater, container, false)
         binding.connectMessageButton.setOnClickListener { handleContinueButtonPress() }
-        binding.connectMessageButton2.setOnClickListener { handleContinueButtonPress() }
         binding.connectMessageTitle.text = args.title
         binding.connectMessageMessage.text = args.message
         binding.connectMessageButton.text = args.buttonText
-        binding.connectMessageButton2.isVisible = !args.button2Text.isNullOrEmpty()
-        binding.connectMessageButton2.text = args.button2Text
         isCancelable = args.isCancellable
         return binding.root
     }

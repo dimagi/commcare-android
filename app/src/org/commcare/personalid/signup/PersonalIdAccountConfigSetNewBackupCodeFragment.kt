@@ -23,7 +23,6 @@ class PersonalIdAccountConfigSetNewBackupCodeFragment : BasePersonalIdSetNewBack
                     message.orEmpty(),
                     phase,
                     getString(buttonText),
-                    null,
                 ).setIsCancellable(isCancellable),
         )
     }

@@ -364,7 +364,6 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
                     requireNotNull(message),
                     phase,
                     getString(buttonText),
-                    null,
                 ).setIsCancellable(isCancellable)
         binding.root.findNavController().navigate(navDirections)
     }

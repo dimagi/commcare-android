@@ -586,7 +586,6 @@ class PersonalIdPhoneFragment :
                     message.orEmpty(),
                     phase,
                     getString(buttonText),
-                    null,
                 ).setIsCancellable(isCancellable)
         binding.personalidPhoneContinueButton.findNavController().navigate(navDirections)
     }

@@ -136,7 +136,7 @@ public class PersonalIdNameFragment extends BasePersonalIdFragment {
     protected void navigateToMessageDisplay(@NotNull String title, @Nullable String message, boolean isCancellable,
             int phase, int buttonText) {
         NavDirections action = PersonalIdNameFragmentDirections
-                .actionPersonalidNameToPersonalidMessage(title, message, phase, getString(buttonText), null)
+                .actionPersonalidNameToPersonalidMessage(title, message, phase, getString(buttonText))
                 .setIsCancellable(isCancellable);
         Navigation.findNavController(binding.getRoot()).navigate(action);
     }
