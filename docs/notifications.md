@@ -34,16 +34,20 @@ There are three main types of notifications:
 
 1. **FCM Message Reception**: The `CommCareFirebaseMessagingService` receives all incoming push
    notifications from FCM.
-2. **Sync Trigger**: If the notification contains a `sync` action, the
+2. **Sync Trigger**: If the notification has one of the `ccc_` actions above, the
    `NotificationsSyncWorkerManager` is invoked to start a background sync. The
    `NotificationsSyncWorkerManager` is responsible for creating and enqueueing a`OneTimeWorkRequest`
    for the `NotificationsSyncWorker`. This ensures that the sync operation is executed in a reliable
-   and battery-efficient manner, even if the app is not in the foreground.
+   and battery-efficient manner, even if the app is not in the foreground. Every push also queues
+   a fetch of the latest PersonalID notifications if the user is logged in to PersonalID; for
+   `ccc_message`, that fetch is the sync itself. A `sync` action is then passed by
+   `FirebaseMessagingUtil` to `FirebaseMessagingDataSyncer`, which syncs the CommCare app's data.
 3. **Sync Execution**: The `NotificationsSyncWorker` performs the actual data sync. It runs in the
    background and is managed by Android's `WorkManager`. This worker is responsible for
    communicating with the server, making sure that required data is retrieved and processed.
-4. **Notification Display**: If the notification is a standard notification (without a `sync`
-   action), `FirebaseMessagingUtil` is used to display the notification to the user.
+4. **Notification Display**: `FirebaseMessagingUtil` displays standard notifications immediately. For
+   a `ccc_` action, the worker displays it after the sync succeeds or finally fails, unless it has
+   already been read or the opportunity's status no longer matches the one in the push.
 5. **Notification History**: The `PushNotificationActivity` displays a history of all received
    notifications.
 6. **API Interaction**: The `PushNotificationApiHelper` is responsible for all communication with
@@ -57,15 +61,24 @@ sequenceDiagram
     participant NotificationsSyncWorkerManager
     participant NotificationsSyncWorker
     participant FirebaseMessagingUtil
+    participant FirebaseMessagingDataSyncer
 
     FCM->>CommCareFirebaseMessagingService: onMessageReceived(remoteMessage)
-    alt remoteMessage contains 'sync' action
-        CommCareFirebaseMessagingService->>NotificationsSyncWorkerManager: startSyncWorker(data)
-        NotificationsSyncWorkerManager->>NotificationsSyncWorker: enqueue(workRequest)
+    CommCareFirebaseMessagingService->>NotificationsSyncWorkerManager: startSyncWorker(data)
+    opt logged in to PersonalID
+        NotificationsSyncWorkerManager->>NotificationsSyncWorker: enqueue(SYNC_PERSONALID_NOTIFICATIONS)
+    end
+    alt remoteMessage contains a supported 'ccc_' action
+        NotificationsSyncWorkerManager->>NotificationsSyncWorker: enqueue(workRequest) // ccc_message uses the request above
         NotificationsSyncWorker->>NotificationsSyncWorker: doWork()
-        NotificationsSyncWorker->>FirebaseMessagingUtil: handleNotification(data)
-        FirebaseMessagingUtil->>FirebaseMessagingUtil: buildNotification(data) // add pending intents if any
-        FirebaseMessagingUtil->>FirebaseMessagingUtil: showNotification(data)
+        opt not already read and opportunity status matches
+            NotificationsSyncWorker->>FirebaseMessagingUtil: handleNotification(data)
+            FirebaseMessagingUtil->>FirebaseMessagingUtil: buildNotification(data) // add pending intents if any
+            FirebaseMessagingUtil->>FirebaseMessagingUtil: showNotification(data)
+        end
+    else remoteMessage contains 'sync' action
+        CommCareFirebaseMessagingService->>FirebaseMessagingUtil: handleNotification(data)
+        FirebaseMessagingUtil->>FirebaseMessagingDataSyncer: syncData(data)
     else
         CommCareFirebaseMessagingService->>FirebaseMessagingUtil: handleNotification(data)
         FirebaseMessagingUtil->>FirebaseMessagingUtil: buildNotification(data) // add pending intents if any
@@ -116,10 +129,10 @@ A tray tap opens its target in a new task with the user's home beneath when need
 
 - **`CommCareFirebaseMessagingService`**: The entry point for all FCM messages. It parses the
   incoming message and delegates to the appropriate handler.
-  * If the message contains a `sync` action, the `NotificationsSyncWorkerManager` is invoked to
+  * If the message has a supported `ccc_` action, the `NotificationsSyncWorkerManager` is invoked to
     start a background sync and push notification is shown after that sync.
-  * If the message is a standard notification, `FirebaseMessagingUtil` is used to display the
-    notification to the user immediately, without any sync action.
+  * Any other message goes to `FirebaseMessagingUtil`, which starts a data sync for a `sync` action
+    and otherwise displays the notification to the user immediately.
 - **`FirebaseMessagingUtil`**: A utility class for handling and displaying notifications. Its
   `handleNotification` method is the main entry point for processing notifications. It first checks
   if the notification is a CCC-related notification by looking for a "ccc_" prefix in the action
@@ -134,22 +147,22 @@ A tray tap opens its target in a new task with the user's home beneath when need
   * It is responsible for creating and enqueueing a `OneTimeWorkRequest` for the
     `NotificationsSyncWorker` using Android's `WorkManager`.
   * This manager class passes the necessary notification data from the FCM message to the worker
-    as input, ensuring the sync is performed for the correct user and domain.
+    as input.
   * The hourly periodic sync is scheduled via `PeriodicWorkScheduler`, which replaces the job if it
     has `FAILED`.
-- **`NotificationsSyncWorker`**: A background worker that performs a data sync when triggered by a
-  push notification.
+- **`NotificationsSyncWorker`**: A background worker that syncs Connect and PersonalID data when
+  triggered by a push notification, and PersonalID notifications every hour.
   * It runs in the background, managed by `WorkManager`, ensuring the sync operation is reliable
     and executes even if the app is not in the foreground.
-  * This worker is responsible for executing the `DataPullTask`, which communicates with the
-    server, downloads the latest data, and updates the local database. After the sync is complete,
-    it triggers a local notification to inform the user about the sync's completion.
+  * It fetches the latest data through `ConnectRepository` and `PushNotificationApiHelper`, which
+    update the local database. It then shows the push notification if the conditions under
+    Notification Display above are met.
   * It supports the following sync actions:
     - `SYNC_OPPORTUNITY`: Syncs all the opportunities.
     - `SYNC_PERSONALID_NOTIFICATIONS`: Syncs all the notifications for the current user.
     - `SYNC_DELIVERY_PROGRESS`: Syncs the delivery progress for a specific opportunity.
     - `SYNC_LEARNING_PROGRESS`: Syncs the learning progress for a specific opportunity.
-    - `SYNC_GENERIC_OPPORTUNITY` : Syncs the opportunity learn/deliver progress or payment
+    - `SYNC_UPDATE_PROGRESS`: Syncs the opportunity learn/deliver progress or payment
       depending upon the payload.
 - **`PushNotificationActivity`**: An activity that displays a list of all received notifications.
   * When a user clicks on a notification in the list, the `onNotificationClick` listener is
@@ -164,7 +177,7 @@ A tray tap opens its target in a new task with the user's home beneath when need
     `retrieveNotifications` API endpoint.
   * Upon receiving a successful response, the helper processes the data: it parses the incoming
     notifications, messages, and channels, and stores them in the local database using helpers
-    like `ConnectMessagingDatabaseHelper` and `NotificationRecordDatabaseHelper`.
+    like `PersonalIdMessagingDatabaseHelper` and `NotificationRecordDatabaseHelper`.
   * After successfully storing the data, it immediately calls `acknowledgeNotificationsReceipt`.
     This function makes a `POST` request to the `updateNotifications` API endpoint, sending the
     IDs of the received notifications to the server to confirm their delivery.

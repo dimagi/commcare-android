@@ -25,7 +25,7 @@ messages behave as before. Visual design: https://claude.ai/artifact/QvRs3amdJSE
    attachment, keyed by the server's attachment id. Re-delivered attachments keep their state.
    Decrypted files live in `filesDir/connect_messaging_attachments/<attachment id>` and are
    deleted, with the download job cancelled, on PersonalID logout.
-3. **Download.** `ConnectMessagingAttachmentDownloadWorker` downloads queued attachments oldest
+3. **Download.** `PersonalIdMessagingAttachmentDownloadWorker` downloads queued attachments oldest
    message first, checks the size, decrypts with the channel key (AES-256-GCM, nonce +
    ciphertext + tag) and writes the file atomically. Automatic downloads run as unique work
    scheduled after every sync; tapping a message gives each of its unfinished attachments its
@@ -38,7 +38,7 @@ messages behave as before. Visual design: https://claude.ai/artifact/QvRs3amdJSE
 
 ## Formats
 
-`ConnectMessagingFormat` decides which `format` values the app can show. No format,
+`PersonalIdMessagingFormat` decides which `format` values the app can show. No format,
 `media-gallery`, its older names `gallery` and `attachment` (PersonalID's default when a sender
 attaches files and names none), and any other `media-` value use the layout below; `card-html` is
 an HTML card (`messaging-cards.md`). Any other format is treated like an unsupported version: the
@@ -48,7 +48,7 @@ stored, acked and downloaded, so it shows once the app is updated.
 ## Automatic download setting
 
 Messaging home › ⋮ › Settings › "Download attachments automatically", stored in
-`ConnectMessagingPreferences` and cleared on PersonalID logout:
+`PersonalIdMessagingPreferences` and cleared on PersonalID logout:
 
 | Option | Automatic downloads |
 |---|---|
@@ -93,7 +93,7 @@ resets the count. 401/403 stop the pass without counting an attempt.
   is enlarged until its shorter side reaches 48dp, within those limits, and can't be tapped.
   Dimensions follow the EXIF orientation, as Glide does when drawing. Corners 6. Loaded with
   Glide without a disk cache, so no decrypted copies leave the attachment directory.
-- **Lightbox.** Tapping an image opens `ConnectMessageImageViewerFragment`: black background,
+- **Lightbox.** Tapping an image opens `PersonalIdMessageImageViewerFragment`: black background,
   the message's date and time as the title, and the caption (up to 3 lines) on a `black_60`
   strip. Subsampling Scale Image View shows the file in place. It opens at the smaller of
   fit-to-screen and natural size in dp, and pinch-zooms to the larger of 2 screen pixels per
