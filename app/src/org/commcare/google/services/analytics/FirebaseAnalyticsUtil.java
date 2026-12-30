@@ -741,7 +741,7 @@ public class FirebaseAnalyticsUtil {
 
     /**
      * Whether this device's WebView supports profiles and can show message cards, reported once per
-     * device (see ConnectMessageCardSupportReport).
+     * device (see PersonalIdMessageCardSupportReport).
      */
     public static void reportMessageCardDeviceSupport(boolean multiProfile, boolean cardsSupported,
                                                       String webViewProvider, String webViewMajorVersion) {

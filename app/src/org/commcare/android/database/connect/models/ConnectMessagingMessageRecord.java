@@ -6,7 +6,7 @@ import org.commcare.android.storage.framework.Persisted;
 import org.commcare.models.framework.Persisting;
 import org.commcare.modern.database.Table;
 import org.commcare.modern.models.MetaField;
-import org.commcare.personalid.messaging.ConnectMessagingFormat;
+import org.commcare.personalid.messaging.PersonalIdMessagingFormat;
 import org.commcare.util.Base64;
 import org.commcare.util.Base64DecoderException;
 import org.commcare.util.EncryptionUtils;
@@ -336,7 +336,7 @@ public class ConnectMessagingMessageRecord extends Persisted implements Serializ
 
     /** Whether this app cannot show the message: its version is newer, or its format is unknown. */
     public boolean needsAppUpdate() {
-        return isUnsupportedVersion() || !ConnectMessagingFormat.canShow(format);
+        return isUnsupportedVersion() || !PersonalIdMessagingFormat.canShow(format);
     }
 
     @Nullable

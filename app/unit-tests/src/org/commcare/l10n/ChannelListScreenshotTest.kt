@@ -2,8 +2,8 @@ package org.commcare.l10n
 
 import androidx.test.core.app.ApplicationProvider
 import org.commcare.CommCareTestApplication
-import org.commcare.personalid.messaging.ConnectMessagingActivity
-import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.messaging.PersonalIdMessagingActivity
+import org.commcare.personalid.messaging.PersonalIdMessagingDatabaseHelper
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,15 +21,15 @@ class ChannelListScreenshotTest(
     @Before
     fun seedMessaging() {
         val context = ApplicationProvider.getApplicationContext<CommCareTestApplication>()
-        ConnectScreenshotData.buildChannels().forEach { ConnectMessagingDatabaseHelper.storeMessagingChannel(context, it) }
-        ConnectScreenshotData.buildMessages().forEach { ConnectMessagingDatabaseHelper.storeMessagingMessage(context, it) }
+        ConnectScreenshotData.buildChannels().forEach { PersonalIdMessagingDatabaseHelper.storeMessagingChannel(context, it) }
+        ConnectScreenshotData.buildMessages().forEach { PersonalIdMessagingDatabaseHelper.storeMessagingMessage(context, it) }
     }
 
     @Test
     fun channelList() {
         val controller =
             Robolectric
-                .buildActivity(ConnectMessagingActivity::class.java)
+                .buildActivity(PersonalIdMessagingActivity::class.java)
                 .create()
                 .postCreate(null)
                 .start()

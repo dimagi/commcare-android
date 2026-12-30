@@ -3,7 +3,7 @@ package org.commcare.androidTests.cards
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import org.commcare.personalid.messaging.ConnectMessageCardSupport
+import org.commcare.personalid.messaging.PersonalIdMessageCardSupport
 import org.json.JSONArray
 import org.json.JSONTokener
 import org.junit.Assert.assertEquals
@@ -32,7 +32,7 @@ class CardPackageCheck {
         val arguments = InstrumentationRegistry.getArguments()
         val name = arguments.getString("cardPackage")
         assumeTrue("Pass -e cardPackage <folder> to check a card", name != null)
-        assumeTrue("This device does not show cards (S10)", ConnectMessageCardSupport.isDeviceSupported())
+        assumeTrue("This device does not show cards (S10)", PersonalIdMessageCardSupport.isDeviceSupported())
         val seconds = arguments.getString("seconds")?.toLongOrNull() ?: DEFAULT_SECONDS
 
         CardSandboxDevice().use { device ->

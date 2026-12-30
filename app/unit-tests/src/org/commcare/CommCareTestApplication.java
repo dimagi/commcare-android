@@ -240,7 +240,7 @@ public class CommCareTestApplication extends CommCareApplication implements Test
 
     @Override
     protected void reportMessageCardSupport() {
-        // No WebView to probe under Robolectric; ConnectMessageCardSupportReportTest covers the rules
+        // No WebView to probe under Robolectric; PersonalIdMessageCardSupportReportTest covers the rules
     }
 
     @Override

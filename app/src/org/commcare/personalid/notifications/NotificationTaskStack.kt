@@ -10,7 +10,7 @@ import org.commcare.connect.core.utils.ConnectConstants.OPPORTUNITY_UUID
 import org.commcare.connect.opportunity.ConnectOpportunityHomeState
 import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.core.session.PersonalIdUserPreferences
-import org.commcare.personalid.messaging.ConnectMessagingActivity
+import org.commcare.personalid.messaging.PersonalIdMessagingActivity
 import org.commcare.startup.LandingScreen
 import org.commcare.startup.LandingStateProvider
 
@@ -29,7 +29,7 @@ object NotificationTaskStack {
     ): Array<Intent> {
         val targetClassName = targetIntent.component?.className
         if (targetClassName == ConnectActivity::class.java.name ||
-            targetClassName == ConnectMessagingActivity::class.java.name
+            targetClassName == PersonalIdMessagingActivity::class.java.name
         ) {
             targetIntent.putExtra(OPENED_FROM_NOTIFICATION_OR_INVITE, true)
         }
@@ -40,7 +40,7 @@ object NotificationTaskStack {
                     null
                 }
 
-                targetClassName == ConnectMessagingActivity::class.java.name -> {
+                targetClassName == PersonalIdMessagingActivity::class.java.name -> {
                     buildHomeIntent(context, null)
                 }
 

@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:background="@color/white">
 
-    <org.commcare.personalid.messaging.ConnectMessageCardView
+    <org.commcare.personalid.messaging.PersonalIdMessageCardView
         android:id="@+id/card"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />

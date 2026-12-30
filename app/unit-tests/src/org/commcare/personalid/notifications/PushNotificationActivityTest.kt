@@ -32,8 +32,8 @@ import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
 import org.commcare.personalid.core.network.PersonalIdMockApiServer
 import org.commcare.personalid.core.session.PersonalIdSessionManager
-import org.commcare.personalid.messaging.ConnectMessagingActivity
-import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.messaging.PersonalIdMessagingActivity
+import org.commcare.personalid.messaging.PersonalIdMessagingDatabaseHelper
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -96,8 +96,8 @@ class PushNotificationActivityTest {
         mockkStatic(ConnectUserDatabaseUtil::class)
         every { ConnectUserDatabaseUtil.getUser() } returns user
 
-        mockkStatic(ConnectMessagingDatabaseHelper::class)
-        every { ConnectMessagingDatabaseHelper.getMessagingChannels(any()) } returns emptyList()
+        mockkStatic(PersonalIdMessagingDatabaseHelper::class)
+        every { PersonalIdMessagingDatabaseHelper.getMessagingChannels(any()) } returns emptyList()
 
         mockkObject(NotificationRecordDatabaseHelper)
         every { NotificationRecordDatabaseHelper.getAllNotifications(any()) } answers {
@@ -461,13 +461,13 @@ class PushNotificationActivityTest {
     }
 
     @Test
-    fun `clicking a message notification opens ConnectMessagingActivity`() {
+    fun `clicking a message notification opens PersonalIdMessagingActivity`() {
         val record = buildRecord("a", action = ConnectConstants.CCC_MESSAGE)
 
         launchAndClickFirstNotification(record)
 
         val started = shadowOf(activity).nextStartedActivity
-        assertEquals(ConnectMessagingActivity::class.java.name, started.component!!.className)
+        assertEquals(PersonalIdMessagingActivity::class.java.name, started.component!!.className)
         assertEquals(ConnectConstants.CCC_MESSAGE, started.getStringExtra(ConnectConstants.REDIRECT_ACTION))
     }
 

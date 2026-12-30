@@ -16,7 +16,7 @@ import org.commcare.personalid.core.auth.UnlockPolicy
 import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
 import org.commcare.personalid.core.session.PersonalIdUserPreferences
 import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
-import org.commcare.personalid.messaging.ConnectMessagingActivity
+import org.commcare.personalid.messaging.PersonalIdMessagingActivity
 import org.commcare.personalid.notifications.PushNotificationActivity
 import org.commcare.personalid.profile.PersonalIdProfileActivity
 import org.commcare.personalid.signup.PersonalIdActivity
@@ -61,9 +61,9 @@ object ConnectNavHelper {
         context: Context,
         channelId: String? = null,
     ) {
-        val i = Intent(context, ConnectMessagingActivity::class.java)
+        val i = Intent(context, PersonalIdMessagingActivity::class.java)
         if (!channelId.isNullOrEmpty()) {
-            i.putExtra(ConnectMessagingActivity.CHANNEL_ID, channelId)
+            i.putExtra(PersonalIdMessagingActivity.CHANNEL_ID, channelId)
         }
         context.startActivity(i)
     }

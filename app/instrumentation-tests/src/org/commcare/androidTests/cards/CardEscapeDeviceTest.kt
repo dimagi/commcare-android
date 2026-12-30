@@ -1,7 +1,7 @@
 package org.commcare.androidTests.cards
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import org.commcare.personalid.messaging.ConnectMessageCardSupport
+import org.commcare.personalid.messaging.PersonalIdMessageCardSupport
 import org.json.JSONObject
 import org.junit.AfterClass
 import org.junit.Assert.assertEquals
@@ -114,7 +114,7 @@ class CardEscapeDeviceTest {
         @BeforeClass
         @JvmStatic
         fun runProbe() {
-            assumeTrue("This device does not show cards (S10)", ConnectMessageCardSupport.isDeviceSupported())
+            assumeTrue("This device does not show cards (S10)", PersonalIdMessageCardSupport.isDeviceSupported())
             device = CardSandboxDevice()
             card = device.show(device.packageFromAssets("escape"))
             results = card.awaitProbe(timeoutMs = 90_000).getJSONObject("results")

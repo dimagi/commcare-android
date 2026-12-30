@@ -40,8 +40,8 @@ import org.commcare.personalid.core.db.ConnectDatabaseHelper
 import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
 import org.commcare.personalid.core.model.PersonalIdSessionData
 import org.commcare.personalid.core.session.PersonalIdSessionManager
-import org.commcare.personalid.messaging.ConnectMessagingActivity
 import org.commcare.personalid.messaging.MessageManager
+import org.commcare.personalid.messaging.PersonalIdMessagingActivity
 import org.commcare.views.dialogs.CustomProgressDialog
 import org.json.JSONObject
 import org.junit.After
@@ -206,8 +206,8 @@ class ConnectDeliveryMoreFragmentTest {
 
         val started = shadowOf(activity).nextStartedActivity
         assertNotNull("messaging should have been launched", started)
-        assertEquals(ConnectMessagingActivity::class.java.name, started.component?.className)
-        assertEquals("channel-7", started.getStringExtra(ConnectMessagingActivity.CHANNEL_ID))
+        assertEquals(PersonalIdMessagingActivity::class.java.name, started.component?.className)
+        assertEquals("channel-7", started.getStringExtra(PersonalIdMessagingActivity.CHANNEL_ID))
     }
 
     @Test

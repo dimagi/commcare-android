@@ -10,7 +10,7 @@ import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.core.session.PersonalIdUserPreferences
-import org.commcare.personalid.messaging.ConnectMessagingActivity
+import org.commcare.personalid.messaging.PersonalIdMessagingActivity
 import org.commcare.personalid.notifications.NotificationTaskStack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -35,7 +35,7 @@ class PushNotificationLaunchActivityTest : BaseHomeScreenActivityTest() {
         val (bottomIntent, targetIntent) = ActivityAssertions.assertTwoScreenTask(launchNotification(buildMessagingIntent()))
 
         assertOpportunityHomeAtTaskBottom(bottomIntent, LAST_ACCESSED_UUID)
-        assertOpenedFromNotificationOrInvite(targetIntent, ConnectMessagingActivity::class.java)
+        assertOpenedFromNotificationOrInvite(targetIntent, PersonalIdMessagingActivity::class.java)
     }
 
     @Test
@@ -43,7 +43,7 @@ class PushNotificationLaunchActivityTest : BaseHomeScreenActivityTest() {
         val (bottomIntent, targetIntent) = ActivityAssertions.assertTwoScreenTask(launchNotification(buildMessagingIntent()))
 
         assertOpportunityListAtTaskBottom(bottomIntent)
-        assertOpenedFromNotificationOrInvite(targetIntent, ConnectMessagingActivity::class.java)
+        assertOpenedFromNotificationOrInvite(targetIntent, PersonalIdMessagingActivity::class.java)
     }
 
     @Test
@@ -94,7 +94,7 @@ class PushNotificationLaunchActivityTest : BaseHomeScreenActivityTest() {
         val stack = NotificationTaskStack.build(context, buildMessagingIntent())
 
         assertEquals(ConnectActivity::class.java.name, stack[0].component?.className)
-        assertEquals(ConnectMessagingActivity::class.java.name, stack[1].component?.className)
+        assertEquals(PersonalIdMessagingActivity::class.java.name, stack[1].component?.className)
     }
 
     @Test
@@ -103,7 +103,7 @@ class PushNotificationLaunchActivityTest : BaseHomeScreenActivityTest() {
 
         val targetIntent = ActivityAssertions.assertOnly(launchNotification(buildMessagingIntent()))
 
-        assertEquals(ConnectMessagingActivity::class.java.name, targetIntent.component?.className)
+        assertEquals(PersonalIdMessagingActivity::class.java.name, targetIntent.component?.className)
         assertTaskRoot(targetIntent)
     }
 
@@ -118,7 +118,7 @@ class PushNotificationLaunchActivityTest : BaseHomeScreenActivityTest() {
     }
 
     private fun buildMessagingIntent(): Intent =
-        Intent(context, ConnectMessagingActivity::class.java)
+        Intent(context, PersonalIdMessagingActivity::class.java)
             .putExtra(ConnectConstants.REDIRECT_ACTION, ConnectConstants.CCC_MESSAGE)
 
     private fun buildOpportunityIntent(opportunityUuid: String): Intent =

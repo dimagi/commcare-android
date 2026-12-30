@@ -3,10 +3,10 @@ package org.commcare.personalid.core.db;
 import org.commcare.CommCareApplication;
 import org.commcare.android.database.connect.models.ConnectUserRecord;
 import org.commcare.android.database.global.models.ConnectKeyRecord;
-import org.commcare.personalid.messaging.ConnectMessageCardSandbox;
-import org.commcare.personalid.messaging.ConnectMessagingAttachmentDownloadScheduler;
-import org.commcare.personalid.messaging.ConnectMessagingAttachmentFileStore;
-import org.commcare.personalid.messaging.ConnectMessagingPreferences;
+import org.commcare.personalid.messaging.PersonalIdMessageCardSandbox;
+import org.commcare.personalid.messaging.PersonalIdMessagingAttachmentDownloadScheduler;
+import org.commcare.personalid.messaging.PersonalIdMessagingAttachmentFileStore;
+import org.commcare.personalid.messaging.PersonalIdMessagingPreferences;
 
 public class ConnectUserDatabaseUtil {
 
@@ -30,10 +30,10 @@ public class ConnectUserDatabaseUtil {
     }
 
     public static void forgetUser() {
-        ConnectMessagingAttachmentDownloadScheduler.cancelDownloads(CommCareApplication.instance());
-        ConnectMessagingAttachmentFileStore.deleteAll(CommCareApplication.instance());
-        ConnectMessageCardSandbox.clearStoredData(CommCareApplication.instance());
-        ConnectMessagingPreferences.clear(CommCareApplication.instance());
+        PersonalIdMessagingAttachmentDownloadScheduler.cancelDownloads(CommCareApplication.instance());
+        PersonalIdMessagingAttachmentFileStore.deleteAll(CommCareApplication.instance());
+        PersonalIdMessageCardSandbox.clearStoredData(CommCareApplication.instance());
+        PersonalIdMessagingPreferences.clear(CommCareApplication.instance());
         DatabaseConnectOpenHelper.deleteDb();
         CommCareApplication.instance().getGlobalStorage(ConnectKeyRecord.class).removeAll();
         ConnectDatabaseHelper.dbBroken = false;

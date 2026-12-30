@@ -97,8 +97,8 @@ import org.commcare.network.OkHttpBuilderCustomConfig;
 import org.commcare.personalid.core.auth.PersonalIdUnlocker;
 import org.commcare.personalid.core.db.ConnectDatabaseUtils;
 import org.commcare.personalid.core.db.DatabaseConnectOpenHelper;
-import org.commcare.personalid.messaging.ConnectMessageCardSandbox;
-import org.commcare.personalid.messaging.ConnectMessageCardSupportReport;
+import org.commcare.personalid.messaging.PersonalIdMessageCardSandbox;
+import org.commcare.personalid.messaging.PersonalIdMessageCardSupportReport;
 import org.commcare.personalid.notifications.NotificationsSyncWorkerManager;
 import org.commcare.preferences.DevSessionRestorer;
 import org.commcare.preferences.DeveloperPreferences;
@@ -293,13 +293,13 @@ public class CommCareApplication extends Application implements LifecycleEventOb
         // Message cards' WebView storage that a logout could not delete, because WebView only lets a
         // profile be deleted before the process loads it. A preferences read unless a logout left a
         // sentinel; never throws.
-        ConnectMessageCardSandbox.deleteStaleProfilesIfPending(this);
+        PersonalIdMessageCardSandbox.deleteStaleProfilesIfPending(this);
         reportMessageCardSupport();
     }
 
     // Overridden in tests: Robolectric has no WebView to probe
     protected void reportMessageCardSupport() {
-        ConnectMessageCardSupportReport.reportOnce(this);
+        PersonalIdMessageCardSupportReport.reportOnce(this);
     }
 
     protected void loadSqliteLibs() {
