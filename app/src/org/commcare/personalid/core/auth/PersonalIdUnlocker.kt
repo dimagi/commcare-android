@@ -1,12 +1,10 @@
 package org.commcare.personalid.core.auth
 
-import android.content.Context
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.annotation.VisibleForTesting
 import androidx.biometric.BiometricPrompt
 import org.commcare.activities.CommCareActivity
-import org.commcare.android.security.AndroidKeyStore
 import org.commcare.dalvik.BuildConfig
 import org.commcare.dalvik.R
 import org.commcare.google.services.analytics.AnalyticsParamValue
@@ -15,12 +13,10 @@ import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
 import org.commcare.personalid.core.model.PersonalIdSessionData
 import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
-import org.commcare.utils.EncryptionKeyProvider
 import org.javarosa.core.services.Logger
 import kotlin.time.Duration.Companion.minutes
 
 private val SESSION_UNLOCK_THRESHOLD_MS = 10.minutes.inWholeMilliseconds
-internal const val BIOMETRIC_INVALIDATION_KEY = "biometric-invalidation-key"
 
 /** Middleware to manage Personal ID unlock prompts with session-based bypass logic. */
 object PersonalIdUnlocker {
@@ -90,8 +86,8 @@ object PersonalIdUnlocker {
             return
         }
 
-        logBiometricInvalidations(activity)
         val bioManager = BiometricsHelper.getBiometricManager(activity)
+        BiometricInvalidationKey.replaceIfInvalidated(activity, bioManager)
         val user = ConnectUserDatabaseUtil.getUser()
 
         val promptStartTime = SystemClock.elapsedRealtime()
@@ -211,16 +207,6 @@ object PersonalIdUnlocker {
             fingerprintConfigured && errorCode in plausibleLockoutErrors -> R.string.personalid_biometric_error_lockout
             !fingerprintConfigured -> R.string.personalid_configuration_process_biometric_unavailable_message
             else -> R.string.personalid_authentication_failed
-        }
-    }
-
-    private fun logBiometricInvalidations(activity: Context) {
-        if (!AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY)) return
-        val provider = EncryptionKeyProvider(activity, true, BIOMETRIC_INVALIDATION_KEY)
-        if (!provider.isKeyValid) {
-            FirebaseAnalyticsUtil.reportBiometricInvalidated()
-            provider.deleteKey()
-            provider.getKeyForEncryption()
         }
     }
 

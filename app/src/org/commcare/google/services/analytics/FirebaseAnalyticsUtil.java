@@ -847,8 +847,12 @@ public class FirebaseAnalyticsUtil {
         );
     }
 
-    public static void reportBiometricInvalidated() {
-        reportEvent(CCAnalyticsEvent.CCC_BIOMETRIC_INVALIDATED);
+    public static void reportBiometricInvalidated(String reason) {
+        reportEvent(
+                CCAnalyticsEvent.CCC_BIOMETRIC_INVALIDATED,
+                new String[]{CCAnalyticsParam.REASON},
+                new String[]{reason}
+        );
     }
 
     public static void reportPersonalIdConfigurationFailure(String failureCause) {

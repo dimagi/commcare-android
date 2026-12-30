@@ -7,6 +7,8 @@ import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.KeyStoreSpi;
 import java.security.PrivateKey;
+import java.security.UnrecoverableEntryException;
+import java.security.UnrecoverableKeyException;
 import java.security.cert.Certificate;
 import java.util.Date;
 import java.util.Enumeration;
@@ -25,6 +27,21 @@ public class MockKeyStore extends KeyStoreSpi {
 
     private static HashMap<String, Key> keys = new HashMap<>();
     private static HashMap<String, Certificate> certs = new HashMap<>();
+    private static final Set<String> unreadableAliases = new HashSet<>();
+
+    /**
+     * Makes the key behave as on Android 11 once the screen lock is removed: it exists but can't be
+     * read, and deleting it removes it but still throws.
+     */
+    public static void makeUnreadable(String alias) {
+        unreadableAliases.add(alias);
+    }
+
+    public static void reset() {
+        keys.clear();
+        certs.clear();
+        unreadableAliases.clear();
+    }
 
     @Override
     public void engineSetKeyEntry(String alias, Key key, char[] password, Certificate[] chain) {
@@ -35,6 +52,9 @@ public class MockKeyStore extends KeyStoreSpi {
     public void engineDeleteEntry(String alias) throws KeyStoreException {
         keys.remove(alias);
         certs.remove(alias);
+        if (unreadableAliases.remove(alias)) {
+            throw new KeyStoreException("Failed to delete entry: " + alias);
+        }
     }
 
     @Override
@@ -61,7 +81,11 @@ public class MockKeyStore extends KeyStoreSpi {
     }
 
     @Override
-    public KeyStore.Entry engineGetEntry(String alias, KeyStore.ProtectionParameter protParam) {
+    public KeyStore.Entry engineGetEntry(String alias, KeyStore.ProtectionParameter protParam)
+            throws UnrecoverableEntryException {
+        if (unreadableAliases.contains(alias)) {
+            throw new UnrecoverableKeyException("Failed to obtain information about key");
+        }
         Key key = keys.get(alias);
         if (key != null) {
             if (key instanceof SecretKey){

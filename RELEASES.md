@@ -30,6 +30,7 @@ This file is meant as an easy way for us to collate notes and change logs across
 - Connect payment amounts now show their decimal part (for example 12.46 instead of 12) in the Payment tab, the payment confirmation dialog and the Transferred total.
 - Long notifications in the Notifications list now show in full instead of being cut off at the top.
 - Fixed a crash when opening About CommCare in Swahili, and Swahili and Tigrinya messages that failed or were missing details.
+- Fixed a crash that kept users from unlocking PersonalID and logging in after the phone's screen lock was removed.
 
 #### Internal Release Notes
 

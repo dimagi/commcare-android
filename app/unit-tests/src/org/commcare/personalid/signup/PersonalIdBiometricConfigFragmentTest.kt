@@ -19,8 +19,10 @@ import org.commcare.personalid.core.auth.BIOMETRIC_INVALIDATION_KEY
 import org.commcare.personalid.core.auth.BiometricsHelper
 import org.commcare.personalid.core.model.PersonalIdSessionData
 import org.commcare.personalid.core.ui.PersonalIdWorkflow
+import org.commcare.utils.MockKeyStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -672,18 +674,30 @@ class PersonalIdBiometricConfigFragmentTest : BasePersonalIdBiometricConfigFragm
 
     @Test
     fun `successful fingerprint authentication stores the biometric invalidation key`() {
-        AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
+        MockKeyStore.reset()
 
         setUpAndClickFingerprintButton(true)
 
         assertTrue(AndroidKeyStore.doesKeyExist(BIOMETRIC_INVALIDATION_KEY))
-        AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
+        MockKeyStore.reset()
+    }
+
+    @Test
+    fun `successful fingerprint authentication replaces an unreadable biometric invalidation key`() {
+        setUpAndClickFingerprintButton(true)
+        MockKeyStore.makeUnreadable(BIOMETRIC_INVALIDATION_KEY)
+
+        setUpAndClickFingerprintButton(true)
+
+        assertEquals(R.id.personalid_otp_page, navController.currentDestination?.id)
+        assertNotNull(AndroidKeyStore.instance.getEntry(BIOMETRIC_INVALIDATION_KEY, null))
+        MockKeyStore.reset()
     }
 
     @Test
     @Config(sdk = [Build.VERSION_CODES.R]) // BiometricManager.Authenticators.DEVICE_CREDENTIAL requires API 30+
     fun `successful PIN authentication without fingerprint does not store the biometric invalidation key`() {
-        AndroidKeyStore.deleteKey(BIOMETRIC_INVALIDATION_KEY)
+        MockKeyStore.reset()
 
         setUpAndClickPinButton(true)
 

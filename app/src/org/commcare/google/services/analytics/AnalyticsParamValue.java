@@ -295,6 +295,9 @@ public class AnalyticsParamValue {
     public static final String UNLOCK_FAILURE_NO_UNLOCK_METHOD = "no_unlock_method";
     public static final String UNLOCK_FAILURE_OTHER = "other";
 
+    public static final String BIOMETRIC_KEY_INVALIDATED = "invalidated";
+    public static final String BIOMETRIC_KEY_UNREADABLE = "unreadable";
+
     // Param values for account security analytics
     public static final String ACCOUNT_SECURITY_WORKFLOW_CHANGE_BACKUP_CODE = "change_backup_code";
     public static final String ACCOUNT_SECURITY_WORKFLOW_RECOVERY_ACCOUNT_CONFIG =

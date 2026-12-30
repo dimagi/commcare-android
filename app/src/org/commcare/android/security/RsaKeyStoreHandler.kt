@@ -1,6 +1,5 @@
 package org.commcare.android.security
 
-
 import android.content.Context
 import android.security.KeyPairGeneratorSpec
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
@@ -18,59 +17,53 @@ import javax.security.auth.x500.X500Principal
 class RsaKeyStoreHandler(
     private val context: Context,
     private val alias: String,
-    private val isEncryptMode: Boolean
+    private val isEncryptMode: Boolean,
 ) : KeyStoreHandler {
-
     override fun getKeyOrGenerate(): EncryptionKeyAndTransform {
         if (doesKeyExist()) {
             val entry = AndroidKeyStore.instance.getEntry(alias, null) as KeyStore.PrivateKeyEntry
             val key = entry.privateKey
-            FirebaseAnalyticsUtil.reportRsaKeyUse();
+            FirebaseAnalyticsUtil.reportRsaKeyUse()
             return EncryptionKeyAndTransform(key, "RSA/ECB/PKCS1Padding")
         } else {
             return generateRsaKey()
         }
     }
 
-    override fun isKeyValid(): Boolean {
-        return doesKeyExist()
-    }
-
-    override fun deleteKey() {
-        AndroidKeyStore.instance.deleteEntry(alias)
-    }
+    override fun isKeyValid(): Boolean = doesKeyExist()
 
     fun doesKeyExist(): Boolean {
         val keystore = AndroidKeyStore.instance
         if (keystore.containsAlias(alias)) {
             val entry = keystore.getEntry(alias, null)
             if (entry is KeyStore.PrivateKeyEntry) {
-                return true;
+                return true
             }
         }
-        return false;
+        return false
     }
 
     private fun generateRsaKey(): EncryptionKeyAndTransform {
         val start = Calendar.getInstance()
         val end = Calendar.getInstance().apply { add(Calendar.YEAR, 100) }
 
-        val spec = KeyPairGeneratorSpec.Builder(context)
-            .setAlias(alias)
-            .setSubject(X500Principal("CN=$alias"))
-            .setSerialNumber(BigInteger.ONE)
-            .setStartDate(start.time)
-            .setEndDate(end.time)
-            .build()
+        val spec =
+            KeyPairGeneratorSpec
+                .Builder(context)
+                .setAlias(alias)
+                .setSubject(X500Principal("CN=$alias"))
+                .setSerialNumber(BigInteger.ONE)
+                .setStartDate(start.time)
+                .setEndDate(end.time)
+                .build()
 
-        val generator = KeyPairGenerator.getInstance("RSA", "AndroidKeyStore").apply {
-            initialize(spec)
-        }
+        val generator =
+            KeyPairGenerator.getInstance("RSA", "AndroidKeyStore").apply {
+                initialize(spec)
+            }
 
         val keyPair: KeyPair = generator.generateKeyPair()
         val key = if (isEncryptMode) keyPair.public else keyPair.private
         return EncryptionKeyAndTransform(key, "RSA/ECB/PKCS1Padding")
     }
 }
-
-
