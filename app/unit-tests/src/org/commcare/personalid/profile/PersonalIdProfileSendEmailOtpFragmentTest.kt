@@ -11,7 +11,7 @@ import com.google.android.material.button.MaterialButton
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
 import org.commcare.dalvik.R
-import org.commcare.fragments.personalId.EmailWorkFlow
+import org.commcare.personalid.core.ui.EmailWorkFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before

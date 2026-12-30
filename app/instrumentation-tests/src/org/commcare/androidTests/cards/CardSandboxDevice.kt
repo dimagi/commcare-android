@@ -20,9 +20,9 @@ import android.webkit.WebViewClient
 import androidx.annotation.RequiresApi
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewCompat
-import org.commcare.personalid.messaging.ConnectMessageCardLoader
-import org.commcare.personalid.messaging.ConnectMessageCardSandbox
-import org.commcare.personalid.messaging.ConnectMessageCardWebView
+import org.commcare.personalid.messaging.PersonalIdMessageCardLoader
+import org.commcare.personalid.messaging.PersonalIdMessageCardSandbox
+import org.commcare.personalid.messaging.PersonalIdMessageCardWebView
 import org.json.JSONObject
 import org.json.JSONTokener
 import java.io.Closeable
@@ -79,9 +79,9 @@ class CardSandboxDevice : Closeable {
         messageId: String = UUID.randomUUID().toString(),
         extraStartScript: String? = null,
     ): ShownCard {
-        val loader = requireNotNull(ConnectMessageCardLoader.forMessage(messageId, files)) { "Not a card message id: $messageId" }
+        val loader = requireNotNull(PersonalIdMessageCardLoader.forMessage(messageId, files)) { "Not a card message id: $messageId" }
         return onMain {
-            val webView = ConnectMessageCardWebView(context)
+            val webView = PersonalIdMessageCardWebView(context)
             val density = context.resources.displayMetrics.density
             val width = (CARD_WIDTH_DP * density).toInt()
             val height = (WINDOW_HEIGHT_DP * density).toInt()
@@ -92,11 +92,11 @@ class CardSandboxDevice : Closeable {
             webView.layout(0, 0, width, height)
             val card = ShownCard(messageId, loader, webView)
             // The sandbox exactly as the app sets it up, with recorders in front of its two clients
-            ConnectMessageCardSandbox.install(webView, loader, card.callbacks)
+            PersonalIdMessageCardSandbox.install(webView, loader, card.callbacks)
             webView.webViewClient = RecordingClient(webView.webViewClient, card)
             webView.webChromeClient = RecordingChromeClient(requireNotNull(webView.webChromeClient), card)
             extraStartScript?.let { WebViewCompat.addDocumentStartJavaScript(webView, it, setOf(loader.origin)) }
-            ConnectMessageCardSandbox.startPage(webView, loader, card.callbacks)
+            PersonalIdMessageCardSandbox.startPage(webView, loader, card.callbacks)
             cards += card
             card
         }
@@ -104,7 +104,7 @@ class CardSandboxDevice : Closeable {
 
     /** Logs the cards out, as PersonalID logout does: later cards start with empty storage. */
     fun logOutCards() {
-        ConnectMessageCardSandbox.clearStoredData(context)
+        PersonalIdMessageCardSandbox.clearStoredData(context)
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
     }
 
@@ -160,7 +160,7 @@ class CardSandboxDevice : Closeable {
 /** One card in the sandbox, and what it has done so far. */
 class ShownCard(
     val messageId: String,
-    val loader: ConnectMessageCardLoader,
+    val loader: PersonalIdMessageCardLoader,
     val webView: WebView,
 ) {
     val requests = CopyOnWriteArrayList<String>()
@@ -179,7 +179,7 @@ class ShownCard(
     var killed = false
 
     val callbacks =
-        object : ConnectMessageCardSandbox.Callbacks {
+        object : PersonalIdMessageCardSandbox.Callbacks {
             override fun onHeightReported(cssPixels: Int) {
                 heights += cssPixels
             }

@@ -2,7 +2,7 @@ package org.commcare.androidTests.cards
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.webkit.WebViewFeature
-import org.commcare.personalid.messaging.ConnectMessageCardSupport
+import org.commcare.personalid.messaging.PersonalIdMessageCardSupport
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,7 +22,7 @@ import java.util.UUID
 class CardStorageDeviceTest {
     @Before
     fun requireCards() {
-        assumeTrue("This device does not show cards (S10)", ConnectMessageCardSupport.isDeviceSupported())
+        assumeTrue("This device does not show cards (S10)", PersonalIdMessageCardSupport.isDeviceSupported())
     }
 
     @Test

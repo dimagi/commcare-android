@@ -17,14 +17,14 @@ import org.commcare.activities.LoginActivity
 import org.commcare.activities.StandardHomeActivity
 import org.commcare.android.database.connect.models.ConnectUserRecord
 import org.commcare.android.util.TestAppInstaller
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.db.ConnectJobUtils
-import org.commcare.connect.database.ConnectAppDatabaseUtil
-import org.commcare.connect.database.ConnectDatabaseHelper
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
-import org.commcare.personalid.PersonalIdDeviceCompatibility
-import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.utils.PersonalIdDeviceCompatibility
+import org.commcare.personalid.messaging.PersonalIdMessagingDatabaseHelper
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -70,13 +70,13 @@ class PersonalIdDrawerVisibilityTest {
         mockkStatic(
             ConnectDatabaseHelper::class,
             ConnectJobUtils::class,
-            ConnectMessagingDatabaseHelper::class,
+            PersonalIdMessagingDatabaseHelper::class,
             ConnectAppDatabaseUtil::class,
             ConnectUserDatabaseUtil::class,
         )
         every { ConnectDatabaseHelper.isDbBroken() } returns false
         every { ConnectJobUtils.getAppRecord(any()) } returns null
-        every { ConnectMessagingDatabaseHelper.getMessagingChannels(any()) } returns emptyList()
+        every { PersonalIdMessagingDatabaseHelper.getMessagingChannels(any()) } returns emptyList()
         every { ConnectAppDatabaseUtil.getReleaseToggles() } returns emptyList()
 
         // The drawer header reads the signed-in user's name off getUser(). hasConnectAccess() is

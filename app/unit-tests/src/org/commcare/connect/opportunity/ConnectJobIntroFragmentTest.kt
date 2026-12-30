@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.flow
 import org.commcare.AppUtils
 import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.ConnectDateUtils
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.repository.ConnectRepository
 import org.commcare.connect.core.repository.DataState
@@ -26,9 +25,10 @@ import org.commcare.connect.core.utils.ConnectAppUtils
 import org.commcare.connect.core.utils.ConnectMoneyUtils
 import org.commcare.connect.core.viewmodel.ConnectAppInstallViewModel
 import org.commcare.connect.core.views.ConnectInfoCard
-import org.commcare.connect.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
 import org.commcare.dalvik.R
 import org.commcare.engine.resource.AppInstallStatus
+import org.commcare.personalid.core.network.base.BaseApiHandler.PersonalIdOrConnectApiErrorCodes
+import org.commcare.personalid.core.utils.ConnectDateUtils
 import org.commcare.personalid.signup.PersonalIdMessageFragment
 import org.commcare.personalid.signup.PersonalIdMessageFragmentArgs
 import org.junit.Assert.assertEquals

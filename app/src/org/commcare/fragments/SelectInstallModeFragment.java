@@ -12,23 +12,22 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
+
 import com.google.zxing.BarcodeFormat;
 
 import org.commcare.CommCareApplication;
 import org.commcare.CommCareNoficationManager;
 import org.commcare.activities.CommCareSetupActivity;
-import org.commcare.connect.PersonalIdSessionManager;
 import org.commcare.dalvik.R;
+import org.commcare.personalid.core.session.PersonalIdSessionManager;
 import org.commcare.utils.StringUtils;
 import org.commcare.views.RectangleButtonWithText;
 import org.commcare.views.widgets.WidgetUtils;
 import org.javarosa.core.services.locale.Localization;
-
-
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
 
 /**
  * Fragment for choosing app installation mode (barcode or manual install).

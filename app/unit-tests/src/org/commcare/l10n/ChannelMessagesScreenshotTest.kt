@@ -5,8 +5,8 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.test.core.app.ApplicationProvider
 import org.commcare.CommCareTestApplication
 import org.commcare.dalvik.R
-import org.commcare.personalid.messaging.ConnectMessagingActivity
-import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.messaging.PersonalIdMessagingActivity
+import org.commcare.personalid.messaging.PersonalIdMessagingDatabaseHelper
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,15 +25,15 @@ class ChannelMessagesScreenshotTest(
     @Before
     fun seedMessaging() {
         val context = ApplicationProvider.getApplicationContext<CommCareTestApplication>()
-        ConnectScreenshotData.buildChannels().forEach { ConnectMessagingDatabaseHelper.storeMessagingChannel(context, it) }
-        ConnectScreenshotData.buildMessages().forEach { ConnectMessagingDatabaseHelper.storeMessagingMessage(context, it) }
+        ConnectScreenshotData.buildChannels().forEach { PersonalIdMessagingDatabaseHelper.storeMessagingChannel(context, it) }
+        ConnectScreenshotData.buildMessages().forEach { PersonalIdMessagingDatabaseHelper.storeMessagingMessage(context, it) }
     }
 
     @Test
     fun channelMessages() {
         val controller =
             Robolectric
-                .buildActivity(ConnectMessagingActivity::class.java)
+                .buildActivity(PersonalIdMessagingActivity::class.java)
                 .create()
                 .postCreate(null)
                 .start()
@@ -42,7 +42,7 @@ class ChannelMessagesScreenshotTest(
             controller.get().supportFragmentManager.findFragmentById(R.id.nav_host_fragment_connect_messaging) as NavHostFragment
         navHost.navController.navigate(
             R.id.connectMessageFragment,
-            Bundle().apply { putString(ConnectMessagingActivity.CHANNEL_ID, ConnectScreenshotData.CONVERSATION_CHANNEL_ID) },
+            Bundle().apply { putString(PersonalIdMessagingActivity.CHANNEL_ID, ConnectScreenshotData.CONVERSATION_CHANNEL_ID) },
         )
         ShadowLooper.idleMainLooper()
         L10nScreenshots.capture(controller, target, "31_connect_channel_messages")

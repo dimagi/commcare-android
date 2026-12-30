@@ -8,8 +8,8 @@ import io.mockk.slot
 import io.mockk.unmockkStatic
 import io.mockk.verify
 import org.commcare.android.database.connect.models.ConnectLinkedAppRecord
-import org.commcare.connect.database.ConnectAppDatabaseUtil
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
+import org.commcare.personalid.core.db.ConnectAppDatabaseUtil
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame

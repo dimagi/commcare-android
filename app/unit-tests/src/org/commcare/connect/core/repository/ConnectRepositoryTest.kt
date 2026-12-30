@@ -22,7 +22,7 @@ import org.commcare.connect.core.network.models.ConnectPaymentConfirmationModel
 import org.commcare.connect.core.network.models.DeliveryAppProgressResponseModel
 import org.commcare.connect.core.network.models.LearningAppProgressResponseModel
 import org.commcare.connect.core.utils.ConnectConstants
-import org.commcare.connect.database.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

@@ -6,9 +6,9 @@ import android.util.Log;
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord;
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord;
 import org.commcare.android.database.connect.models.ConnectUserRecord;
-import org.commcare.connect.ConnectActivityCompleteListener;
-import org.commcare.connect.database.ConnectUserDatabaseUtil;
-import org.commcare.connect.network.personalId.PersonalIdApiHandler;
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil;
+import org.commcare.personalid.core.network.PersonalIdApiHandler;
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener;
 import org.commcare.personalid.notifications.PushNotificationApiHelper;
 import org.javarosa.core.services.Logger;
 
@@ -19,7 +19,7 @@ public class MessageManager {
 
     public static ConnectMessagingChannelRecord handleReceivedChannel(Context context, Map<String, String> payloadData) {
         ConnectMessagingChannelRecord channel = ConnectMessagingChannelRecord.fromMessagePayload(payloadData);
-        ConnectMessagingDatabaseHelper.storeMessagingChannel(context, channel);
+        PersonalIdMessagingDatabaseHelper.storeMessagingChannel(context, channel);
 
         return channel;
     }
@@ -34,7 +34,7 @@ public class MessageManager {
         new PersonalIdApiHandler<Boolean>() {
             @Override
             public void onSuccess(Boolean success) {
-                ConnectMessagingDatabaseHelper.storeMessagingChannel(context, channel);
+                PersonalIdMessagingDatabaseHelper.storeMessagingChannel(context, channel);
 
                 if (channel.getConsented()) {
                     getChannelEncryptionKey(context, channel, listener);
@@ -68,7 +68,7 @@ public class MessageManager {
     }
 
     public static void sendUnsentMessages(Context context) {
-        List<ConnectMessagingMessageRecord> messages = ConnectMessagingDatabaseHelper.getMessagingMessagesAll();
+        List<ConnectMessagingMessageRecord> messages = PersonalIdMessagingDatabaseHelper.getMessagingMessagesAll();
         for (ConnectMessagingMessageRecord message : messages) {
             if (message.getIsOutgoing() && !message.getConfirmed()) {
                 sendMessage(context, message, (success,error) -> {
@@ -81,7 +81,7 @@ public class MessageManager {
 
     public static void sendMessage(Context context, ConnectMessagingMessageRecord message,
                                    ConnectActivityCompleteListener listener) {
-        ConnectMessagingChannelRecord channel = ConnectMessagingDatabaseHelper.getMessagingChannel(
+        ConnectMessagingChannelRecord channel = PersonalIdMessagingDatabaseHelper.getMessagingChannel(
                 message.getChannelId());
 
         if (!channel.getKey().isEmpty()) {
@@ -91,7 +91,7 @@ public class MessageManager {
                 @Override
                 public void onSuccess(Boolean success) {
                     message.setConfirmed(true);
-                    ConnectMessagingDatabaseHelper.storeMessagingMessage(context, message);
+                    PersonalIdMessagingDatabaseHelper.storeMessagingMessage(context, message);
                     listener.connectActivityComplete(true,null);
                 }
 

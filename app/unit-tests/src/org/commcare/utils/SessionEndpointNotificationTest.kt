@@ -6,11 +6,11 @@ import org.commcare.CommCareTestApplication
 import org.commcare.activities.DispatchActivity
 import org.commcare.android.database.connect.models.PushNotificationRecord
 import org.commcare.commcaresupportlibrary.CommCareLauncher
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.connect.core.utils.ConnectAppUtils
 import org.commcare.connect.core.utils.ConnectConstants
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.utils.FirebaseMessagingUtil.handleNotification
 import org.junit.After
 import org.junit.Assert.assertEquals

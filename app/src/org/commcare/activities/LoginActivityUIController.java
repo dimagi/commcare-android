@@ -1,9 +1,5 @@
 package org.commcare.activities;
 
-import static org.commcare.activities.LoginActivity.EXTRA_FORCE_SINGLE_APP_MODE;
-import static org.commcare.connect.PersonalIdSessionManager.ConnectAppManagement.Connect;
-import static org.commcare.connect.PersonalIdSessionManager.ConnectAppManagement.Unmanaged;
-
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
@@ -31,12 +27,12 @@ import org.commcare.CommCareApplication;
 import org.commcare.CommCareNoficationManager;
 import org.commcare.android.database.app.models.UserKeyRecord;
 import org.commcare.android.database.global.models.ApplicationRecord;
-import org.commcare.connect.PersonalIdSessionManager;
-import org.commcare.connect.database.ConnectUserDatabaseUtil;
 import org.commcare.dalvik.R;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
 import org.commcare.interfaces.CommCareActivityUIController;
 import org.commcare.models.database.SqlStorage;
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil;
+import org.commcare.personalid.core.session.PersonalIdSessionManager;
 import org.commcare.preferences.DevSessionRestorer;
 import org.commcare.preferences.HiddenPreferences;
 import org.commcare.utils.MultipleAppsUtil;
@@ -52,6 +48,10 @@ import java.util.ArrayList;
 import java.util.Vector;
 
 import javax.annotation.Nullable;
+
+import static org.commcare.activities.LoginActivity.EXTRA_FORCE_SINGLE_APP_MODE;
+import static org.commcare.personalid.core.session.PersonalIdSessionManager.ConnectAppManagement.Connect;
+import static org.commcare.personalid.core.session.PersonalIdSessionManager.ConnectAppManagement.Unmanaged;
 
 /**
  * Handles login activity UI

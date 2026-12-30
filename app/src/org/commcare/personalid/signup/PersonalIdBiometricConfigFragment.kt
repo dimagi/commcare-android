@@ -13,19 +13,19 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.findNavController
-import org.commcare.android.database.connect.models.PersonalIdSessionData.Companion.BIOMETRIC_TYPE
-import org.commcare.android.database.connect.models.PersonalIdSessionData.Companion.PIN
 import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.ScreenPersonalidVerifyBinding
-import org.commcare.fragments.personalId.BasePersonalIdFragment
-import org.commcare.fragments.personalId.PersonalIdWorkflow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.personalid.core.auth.BiometricInvalidationKey
+import org.commcare.personalid.core.auth.BiometricsHelper
+import org.commcare.personalid.core.auth.BiometricsHelper.ConfigurationStatus
+import org.commcare.personalid.core.model.PersonalIdSessionData.Companion.BIOMETRIC_TYPE
+import org.commcare.personalid.core.model.PersonalIdSessionData.Companion.PIN
+import org.commcare.personalid.core.ui.PersonalIdWorkflow
+import org.commcare.personalid.core.ui.base.BasePersonalIdFragment
 import org.commcare.util.LogTypes
-import org.commcare.utils.BiometricsHelper
-import org.commcare.utils.BiometricsHelper.ConfigurationStatus
 import org.commcare.views.ViewUtil.showSnackBarWithOk
 import org.javarosa.core.services.Logger
 
@@ -354,7 +354,6 @@ open class PersonalIdBiometricConfigFragment : BasePersonalIdFragment() {
                     requireNotNull(message),
                     phase,
                     getString(buttonText),
-                    null,
                 ).setIsCancellable(isCancellable)
         binding.root.findNavController().navigate(navDirections)
     }

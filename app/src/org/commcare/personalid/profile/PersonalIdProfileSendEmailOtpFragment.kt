@@ -3,13 +3,13 @@ package org.commcare.personalid.profile
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.findNavController
-import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.dalvik.R
-import org.commcare.fragments.personalId.BasePersonalIdSendEmailOtpFragment
-import org.commcare.fragments.personalId.EmailWorkFlow
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.utils.AccountSecurityAnalyticsMapper
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.ui.EmailWorkFlow
+import org.commcare.personalid.core.ui.base.BasePersonalIdSendEmailOtpFragment
+import org.commcare.personalid.core.utils.AccountSecurityAnalyticsMapper
 
 /**
  * Screen that sends an email OTP to the user during the profile (existing-user) flow and

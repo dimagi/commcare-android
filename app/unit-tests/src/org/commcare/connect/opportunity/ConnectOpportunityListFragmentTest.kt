@@ -25,7 +25,6 @@ import org.commcare.CommCareTestApplication
 import org.commcare.android.database.connect.models.ConnectJobRecord
 import org.commcare.android.util.ActivityAssertions
 import org.commcare.android.util.ConnectTestUtils
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.db.ConnectJobTestData
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.network.ConnectMockApiServer
@@ -35,10 +34,11 @@ import org.commcare.connect.core.repository.ConnectSyncPreferences
 import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.connect.core.utils.ConnectConstants
 import org.commcare.connect.core.views.CircleProgressBar
-import org.commcare.connect.database.ConnectDatabaseHelper
 import org.commcare.connect.delivery.ConnectDeliveryHomeFragment
 import org.commcare.connect.learn.ConnectLearningProgressFragment
 import org.commcare.dalvik.R
+import org.commcare.personalid.core.db.ConnectDatabaseHelper
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.personalid.messaging.MessageManager
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.junit.After

@@ -4,10 +4,10 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import org.commcare.CommCareApplication
-import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.PersonalIdSessionManager
-import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
 import org.commcare.personalid.messaging.MessageManager
+import org.commcare.personalid.messaging.PersonalIdMessagingDatabaseHelper
 import org.commcare.personalid.notifications.NotificationsSyncWorkerManager.Companion.schedulePushNotificationRetrievalWith
 
 class MessagingChannelsKeySyncWorker(
@@ -19,7 +19,7 @@ class MessagingChannelsKeySyncWorker(
             return Result.success()
         }
 
-        val existingChannels = ConnectMessagingDatabaseHelper.getMessagingChannels(context)
+        val existingChannels = PersonalIdMessagingDatabaseHelper.getMessagingChannels(context)
         existingChannels?.let {
             existingChannels.filter { it.consented && it.key.isEmpty() }.map {
                 MessageManager.getChannelEncryptionKey(

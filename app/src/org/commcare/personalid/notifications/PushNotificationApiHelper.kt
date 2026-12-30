@@ -20,8 +20,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.commcare.android.database.connect.models.PushNotificationRecord
 import org.commcare.android.database.connect.models.PushNotificationRecord.Companion.META_REQUIRE_APP_SYNC
 import org.commcare.android.database.connect.models.PushNotificationRecord.Companion.META_SESSION_ENDPOINT_ID
-import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.utils.ConnectConstants.NOTIFICATION_BODY
 import org.commcare.connect.core.utils.ConnectConstants.NOTIFICATION_CHANNEL_ID
 import org.commcare.connect.core.utils.ConnectConstants.NOTIFICATION_ID
@@ -36,14 +34,16 @@ import org.commcare.connect.core.utils.ConnectConstants.OPPORTUNITY_UUID
 import org.commcare.connect.core.utils.ConnectConstants.PAYMENT_ID
 import org.commcare.connect.core.utils.ConnectConstants.PAYMENT_UUID
 import org.commcare.connect.core.utils.ConnectConstants.REDIRECT_ACTION
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler
-import org.commcare.connect.network.personalId.PersonalIdApiHandler
-import org.commcare.connect.network.personalId.parser.NotificationParseResult
-import org.commcare.personalid.messaging.ConnectMessagingAttachmentDatabaseHelper
-import org.commcare.personalid.messaging.ConnectMessagingAttachmentDownloadScheduler
-import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
-import org.commcare.personalid.messaging.ConnectMessagingPreferences
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.network.PersonalIdApiHandler
+import org.commcare.personalid.core.network.base.PersonalIdOrConnectApiErrorHandler
+import org.commcare.personalid.core.network.parser.NotificationParseResult
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
+import org.commcare.personalid.messaging.PersonalIdMessagingAttachmentDatabaseHelper
+import org.commcare.personalid.messaging.PersonalIdMessagingAttachmentDownloadScheduler
+import org.commcare.personalid.messaging.PersonalIdMessagingDatabaseHelper
+import org.commcare.personalid.messaging.PersonalIdMessagingPreferences
 import org.commcare.utils.coroutines.DispatcherProvider
 import org.javarosa.core.services.Logger
 import java.util.concurrent.TimeUnit
@@ -120,7 +120,7 @@ object PushNotificationApiHelper {
                                 continuation.resume(Result.failure(e))
                                 return@launch
                             }
-                        ConnectMessagingAttachmentDownloadScheduler.scheduleQueuedDownloads(context)
+                        PersonalIdMessagingAttachmentDownloadScheduler.scheduleQueuedDownloads(context)
 
                         // Update notification preferences and send broadcasts
                         if (savedNotificationIds.isNotEmpty()) {
@@ -169,18 +169,18 @@ object PushNotificationApiHelper {
     ): Pair<List<PushNotificationRecord>, List<String>> {
         // Store messaging channels
         if (parseResult.channels.isNotEmpty()) {
-            ConnectMessagingDatabaseHelper.storeMessagingChannels(context, parseResult.channels, true)
+            PersonalIdMessagingDatabaseHelper.storeMessagingChannels(context, parseResult.channels, true)
         }
 
         // Store messaging messages
         if (parseResult.messages.isNotEmpty()) {
-            ConnectMessagingDatabaseHelper.storeMessagingMessages(context, parseResult.messages, false)
+            PersonalIdMessagingDatabaseHelper.storeMessagingMessages(context, parseResult.messages, false)
         }
 
         if (parseResult.attachments.isNotEmpty()) {
-            ConnectMessagingAttachmentDatabaseHelper.storeNewAttachments(
+            PersonalIdMessagingAttachmentDatabaseHelper.storeNewAttachments(
                 parseResult.attachments,
-                ConnectMessagingPreferences.isAutomaticDownloadEnabled(context),
+                PersonalIdMessagingPreferences.isAutomaticDownloadEnabled(context),
             )
         }
 

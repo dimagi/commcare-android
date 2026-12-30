@@ -47,7 +47,6 @@ import org.commcare.android.logging.ForceCloseLogEntry;
 import org.commcare.android.logging.ForceCloseLogger;
 import org.commcare.android.logging.ReportingUtils;
 import org.commcare.connect.core.repository.ConnectSyncPreferences;
-import org.commcare.connect.database.ConnectDatabaseUtils;
 import org.commcare.core.graph.util.GraphUtil;
 import org.commcare.core.interfaces.HttpResponseProcessor;
 import org.commcare.core.network.AuthInfo;
@@ -83,7 +82,6 @@ import org.commcare.models.database.IDatabase;
 import org.commcare.models.database.MigrationException;
 import org.commcare.models.database.SqlStorage;
 import org.commcare.models.database.app.DatabaseAppOpenHelper;
-import org.commcare.models.database.connect.DatabaseConnectOpenHelper;
 import org.commcare.models.database.global.DatabaseGlobalOpenHelper;
 import org.commcare.models.database.user.DatabaseUserOpenHelper;
 import org.commcare.models.database.user.UserSandboxUtils;
@@ -96,9 +94,11 @@ import org.commcare.network.DataPullRequester;
 import org.commcare.network.DataPullResponseFactory;
 import org.commcare.network.HttpUtils;
 import org.commcare.network.OkHttpBuilderCustomConfig;
-import org.commcare.personalid.PersonalIdUnlocker;
-import org.commcare.personalid.messaging.ConnectMessageCardSandbox;
-import org.commcare.personalid.messaging.ConnectMessageCardSupportReport;
+import org.commcare.personalid.core.auth.PersonalIdUnlocker;
+import org.commcare.personalid.core.db.ConnectDatabaseUtils;
+import org.commcare.personalid.core.db.DatabaseConnectOpenHelper;
+import org.commcare.personalid.messaging.PersonalIdMessageCardSandbox;
+import org.commcare.personalid.messaging.PersonalIdMessageCardSupportReport;
 import org.commcare.personalid.notifications.NotificationsSyncWorkerManager;
 import org.commcare.preferences.DevSessionRestorer;
 import org.commcare.preferences.DeveloperPreferences;
@@ -293,13 +293,13 @@ public class CommCareApplication extends Application implements LifecycleEventOb
         // Message cards' WebView storage that a logout could not delete, because WebView only lets a
         // profile be deleted before the process loads it. A preferences read unless a logout left a
         // sentinel; never throws.
-        ConnectMessageCardSandbox.deleteStaleProfilesIfPending(this);
+        PersonalIdMessageCardSandbox.deleteStaleProfilesIfPending(this);
         reportMessageCardSupport();
     }
 
     // Overridden in tests: Robolectric has no WebView to probe
     protected void reportMessageCardSupport() {
-        ConnectMessageCardSupportReport.reportOnce(this);
+        PersonalIdMessageCardSupportReport.reportOnce(this);
     }
 
     protected void loadSqliteLibs() {

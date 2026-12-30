@@ -5,12 +5,11 @@ import io.mockk.mockkObject
 import io.mockk.verify
 import org.commcare.android.util.ActivityAssertions.assertStarted
 import org.commcare.android.util.ConnectTestUtils.signInToPersonalId
-import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.navdrawer.BaseDrawerController.NavItemType
-import org.commcare.personalid.PersonalIdUnlocker
-import org.commcare.personalid.messaging.ConnectMessagingActivity
+import org.commcare.personalid.core.auth.PersonalIdUnlocker
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
+import org.commcare.personalid.messaging.PersonalIdMessagingActivity
 import org.commcare.personalid.workhistory.PersonalIdWorkHistoryActivity
 import org.junit.Before
 import org.junit.Test
@@ -66,7 +65,7 @@ class HomeConnectDrawerNavigationTest : BaseHomeScreenActivityTest() {
 
         home.handleDrawerItemClick(NavItemType.MESSAGING)
 
-        assertStarted(home, ConnectMessagingActivity::class.java)
+        assertStarted(home, PersonalIdMessagingActivity::class.java)
         verify(exactly = 0) { PersonalIdUnlocker.unlock(any(), any(), any()) }
     }
 
@@ -77,7 +76,7 @@ class HomeConnectDrawerNavigationTest : BaseHomeScreenActivityTest() {
         home.handleDrawerItemClick(NavItemType.MESSAGING)
 
         verify(exactly = 1) { PersonalIdUnlocker.unlock(home, any(), any()) }
-        assertStarted(home, ConnectMessagingActivity::class.java)
+        assertStarted(home, PersonalIdMessagingActivity::class.java)
     }
 
     // ---- WORK_HISTORY ----

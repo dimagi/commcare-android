@@ -10,6 +10,7 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import org.commcare.CommCareTestApplication
+import org.commcare.android.util.WorkManagerTestUtils
 import org.commcare.personalid.notifications.NotificationsSyncWorker
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -132,11 +133,7 @@ class PeriodicWorkSchedulerTest {
             .setInitialDelay(1, TimeUnit.DAYS)
             .build()
 
-    private fun activeJob(): WorkInfo {
-        val active = allJobs().filter { it.state != WorkInfo.State.CANCELLED && it.state != WorkInfo.State.FAILED }
-        assertEquals(1, active.size)
-        return active.single()
-    }
+    private fun activeJob() = WorkManagerTestUtils.getSingleActiveWork(context, workName)
 
     private fun info(state: WorkInfo.State) = WorkInfo(UUID.randomUUID(), state, emptySet())
 }

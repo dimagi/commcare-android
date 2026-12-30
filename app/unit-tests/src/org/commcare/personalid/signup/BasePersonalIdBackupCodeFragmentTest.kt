@@ -8,9 +8,9 @@ import androidx.annotation.CallSuper
 import androidx.annotation.IdRes
 import com.google.android.material.button.MaterialButton
 import org.commcare.android.database.connect.models.ConnectReleaseToggleRecord
-import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.dalvik.R
-import org.commcare.views.connect.NumericCodeView
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.ui.NumericCodeView
 import org.json.JSONObject
 import org.junit.After
 import org.robolectric.shadows.ShadowLooper

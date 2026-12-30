@@ -5,7 +5,6 @@ import androidx.biometric.BiometricManager
 import org.commcare.android.security.AndroidKeyStore
 import org.commcare.google.services.analytics.AnalyticsParamValue
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
-import org.commcare.utils.BiometricsHelper
 import org.commcare.utils.EncryptionKeyProvider
 import org.javarosa.core.services.Logger
 import java.security.UnrecoverableKeyException

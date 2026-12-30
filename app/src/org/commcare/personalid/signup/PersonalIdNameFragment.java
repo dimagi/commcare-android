@@ -15,14 +15,14 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavDirections;
 import androidx.navigation.Navigation;
 
-import org.commcare.android.database.connect.models.PersonalIdSessionData;
-import org.commcare.connect.network.base.PersonalIdOrConnectApiErrorHandler;
-import org.commcare.connect.network.personalId.PersonalIdApiHandler;
 import org.commcare.dalvik.R;
 import org.commcare.dalvik.databinding.ScreenPersonalidNameBinding;
-import org.commcare.fragments.personalId.BasePersonalIdFragment;
-import org.commcare.fragments.personalId.PersonalIdWorkflow;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
+import org.commcare.personalid.core.model.PersonalIdSessionData;
+import org.commcare.personalid.core.network.PersonalIdApiHandler;
+import org.commcare.personalid.core.network.base.PersonalIdOrConnectApiErrorHandler;
+import org.commcare.personalid.core.ui.PersonalIdWorkflow;
+import org.commcare.personalid.core.ui.base.BasePersonalIdFragment;
 import org.commcare.utils.KeyboardHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -136,7 +136,7 @@ public class PersonalIdNameFragment extends BasePersonalIdFragment {
     protected void navigateToMessageDisplay(@NotNull String title, @Nullable String message, boolean isCancellable,
             int phase, int buttonText) {
         NavDirections action = PersonalIdNameFragmentDirections
-                .actionPersonalidNameToPersonalidMessage(title, message, phase, getString(buttonText), null)
+                .actionPersonalidNameToPersonalidMessage(title, message, phase, getString(buttonText))
                 .setIsCancellable(isCancellable);
         Navigation.findNavController(binding.getRoot()).navigate(action);
     }

@@ -12,11 +12,11 @@ import androidx.core.view.MenuProvider
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
-import org.commcare.connect.database.ConnectUserDatabaseUtil
 import org.commcare.dalvik.R
 import org.commcare.dalvik.databinding.PersonalidProfileScreenBinding
-import org.commcare.fragments.personalId.BackupCodeWorkflow
-import org.commcare.fragments.personalId.EmailWorkFlow
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.ui.BackupCodeWorkflow
+import org.commcare.personalid.core.ui.EmailWorkFlow
 
 class PersonalIdProfileFragment : BasePersonalIdProfileFragment() {
     private var _binding: PersonalidProfileScreenBinding? = null

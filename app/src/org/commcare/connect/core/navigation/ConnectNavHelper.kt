@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import org.commcare.activities.CommCareActivity
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.ConnectActivityCompleteListener
 import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.connect.core.utils.ConnectConstants.CCC_DEST_OPPORTUNITY_LIST
 import org.commcare.connect.core.utils.ConnectConstants.CCC_GENERIC_OPPORTUNITY
@@ -12,11 +11,12 @@ import org.commcare.connect.core.utils.ConnectConstants.FROM_STARTUP_ROUTING
 import org.commcare.connect.core.utils.ConnectConstants.GO_TO_JOB_STATUS
 import org.commcare.connect.core.utils.ConnectConstants.OPPORTUNITY_UUID
 import org.commcare.connect.core.utils.ConnectConstants.REDIRECT_ACTION
-import org.commcare.connect.database.ConnectUserDatabaseUtil
-import org.commcare.personalid.PersonalIdUnlocker
-import org.commcare.personalid.PersonalIdUserPreferences
-import org.commcare.personalid.UnlockPolicy
-import org.commcare.personalid.messaging.ConnectMessagingActivity
+import org.commcare.personalid.core.auth.PersonalIdUnlocker
+import org.commcare.personalid.core.auth.UnlockPolicy
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil
+import org.commcare.personalid.core.session.PersonalIdUserPreferences
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
+import org.commcare.personalid.messaging.PersonalIdMessagingActivity
 import org.commcare.personalid.notifications.PushNotificationActivity
 import org.commcare.personalid.profile.PersonalIdProfileActivity
 import org.commcare.personalid.signup.PersonalIdActivity
@@ -61,9 +61,9 @@ object ConnectNavHelper {
         context: Context,
         channelId: String? = null,
     ) {
-        val i = Intent(context, ConnectMessagingActivity::class.java)
+        val i = Intent(context, PersonalIdMessagingActivity::class.java)
         if (!channelId.isNullOrEmpty()) {
-            i.putExtra(ConnectMessagingActivity.CHANNEL_ID, channelId)
+            i.putExtra(PersonalIdMessagingActivity.CHANNEL_ID, channelId)
         }
         context.startActivity(i)
     }

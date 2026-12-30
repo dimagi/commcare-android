@@ -32,19 +32,19 @@ import org.commcare.activities.PushNotificationLaunchActivity;
 import org.commcare.android.database.connect.models.ConnectMessagingChannelRecord;
 import org.commcare.android.database.connect.models.ConnectMessagingMessageRecord;
 import org.commcare.android.database.connect.models.PushNotificationRecord;
-import org.commcare.connect.PersonalIdSessionManager;
 import org.commcare.connect.core.db.ConnectJobUtils;
 import org.commcare.connect.core.ui.ConnectActivity;
 import org.commcare.connect.core.utils.ConnectConstants;
-import org.commcare.connect.database.ConnectUserDatabaseUtil;
 import org.commcare.dalvik.BuildConfig;
 import org.commcare.dalvik.R;
 import org.commcare.google.services.analytics.AnalyticsParamValue;
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil;
-import org.commcare.personalid.messaging.ConnectMessageChannelListFragment;
-import org.commcare.personalid.messaging.ConnectMessageFragment;
-import org.commcare.personalid.messaging.ConnectMessagingActivity;
+import org.commcare.personalid.core.db.ConnectUserDatabaseUtil;
+import org.commcare.personalid.core.session.PersonalIdSessionManager;
 import org.commcare.personalid.messaging.MessageManager;
+import org.commcare.personalid.messaging.PersonalIdMessageChannelListFragment;
+import org.commcare.personalid.messaging.PersonalIdMessageChatFragment;
+import org.commcare.personalid.messaging.PersonalIdMessagingActivity;
 import org.commcare.personalid.notifications.PushNotificationApiHelper;
 import org.commcare.services.FCMMessageData;
 import org.commcare.sync.FirebaseMessagingDataSyncer;
@@ -495,13 +495,13 @@ public class FirebaseMessagingUtil {
         Intent broadcastIntent = new Intent(MESSAGING_UPDATE_BROADCAST);
         LocalBroadcastManager.getInstance(context).sendBroadcast(broadcastIntent);
 
-        if (!ConnectMessageChannelListFragment.isActive &&
-                !channelId.equals(ConnectMessageFragment.getActiveChannel())) {
+        if (!PersonalIdMessageChannelListFragment.isActive &&
+                !channelId.equals(PersonalIdMessageChatFragment.getActiveChannel())) {
             //Show push notification
             fcmMessageData.setNotificationTitle(context.getString(notificationTitleId));
             fcmMessageData.setNotificationText(notificationMessage);
 
-            intent = new Intent(context, ConnectMessagingActivity.class);
+            intent = new Intent(context, PersonalIdMessagingActivity.class);
             intent.putExtra(fcmMessageData.getAction(), fcmMessageData.getAction());
             intent.putExtra(ConnectMessagingMessageRecord.META_MESSAGE_CHANNEL_ID, channelId);
             intent.putExtra(REDIRECT_ACTION, fcmMessageData.getAction());

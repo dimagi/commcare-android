@@ -6,3 +6,21 @@ coverage:
     patch:
       default:
         informational: true
+
+# CI checks this repo out into a commcare-android/ subfolder; strip it so report paths match the repo
+fixes:
+  - "commcare-android/::"
+
+comment:
+  layout: "header, diff, components, files, footer"
+
+component_management:
+  individual_components:
+    - component_id: connect
+      name: Connect
+      paths:
+        - app/src/org/commcare/connect/**
+    - component_id: personalid
+      name: PersonalID
+      paths:
+        - app/src/org/commcare/personalid/**

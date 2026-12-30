@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import org.commcare.CommCareApplication
 import org.commcare.activities.LoginMode
 import org.commcare.android.database.app.models.UserKeyRecord
-import org.commcare.connect.network.personalId.LoginInvalidatedException
 import org.commcare.google.services.analytics.FirebaseAnalyticsUtil
 import org.commcare.login.AuthSource
 import org.commcare.login.LoginError
@@ -19,6 +18,7 @@ import org.commcare.login.LoginRequest
 import org.commcare.login.LoginResult
 import org.commcare.login.PostLoginOutcome
 import org.commcare.login.SeatResult
+import org.commcare.personalid.core.network.LoginInvalidatedException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

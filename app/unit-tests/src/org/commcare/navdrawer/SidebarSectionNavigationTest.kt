@@ -30,14 +30,14 @@ import org.commcare.android.database.connect.models.ConnectMessagingChannelRecor
 import org.commcare.android.util.ActivityAssertions.assertStarted
 import org.commcare.android.util.ActivityAssertions.assertStartedNothing
 import org.commcare.android.util.ConnectTestUtils.signInToPersonalId
-import org.commcare.connect.ConnectActivityCompleteListener
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.ui.ConnectActivity
 import org.commcare.dalvik.R
-import org.commcare.personalid.PersonalIdUnlocker
-import org.commcare.personalid.messaging.ConnectMessagingActivity
-import org.commcare.personalid.messaging.ConnectMessagingDatabaseHelper
+import org.commcare.personalid.core.auth.PersonalIdUnlocker
+import org.commcare.personalid.core.session.PersonalIdSessionManager
+import org.commcare.personalid.core.utils.ConnectActivityCompleteListener
 import org.commcare.personalid.messaging.MessageManager
+import org.commcare.personalid.messaging.PersonalIdMessagingActivity
+import org.commcare.personalid.messaging.PersonalIdMessagingDatabaseHelper
 import org.commcare.personalid.workhistory.PersonalIdWorkHistoryActivity
 import org.commcare.personalid.workhistory.PersonalIdWorkHistoryViewModel
 import org.junit.Assert.assertEquals
@@ -106,7 +106,7 @@ class SidebarSectionNavigationTest : BaseHomeScreenActivityTest() {
 
         clickDrawerItem(workHistoryScreen, R.string.connect_messaging_title)
 
-        assertStarted(workHistoryScreen, ConnectMessagingActivity::class.java)
+        assertStarted(workHistoryScreen, PersonalIdMessagingActivity::class.java)
         assertTrue(workHistoryScreen.isFinishing)
     }
 
@@ -224,7 +224,7 @@ class SidebarSectionNavigationTest : BaseHomeScreenActivityTest() {
 
         val messagingScreen =
             buildMessagingScreen {
-                putExtra(ConnectMessagingActivity.CHANNEL_ID, CHANNEL_ID)
+                putExtra(PersonalIdMessagingActivity.CHANNEL_ID, CHANNEL_ID)
             }
 
         assertEquals(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, getDrawerLockMode(messagingScreen))
@@ -232,8 +232,8 @@ class SidebarSectionNavigationTest : BaseHomeScreenActivityTest() {
 
     private fun buildWorkHistoryScreen(): PersonalIdWorkHistoryActivity = launchActivity(PersonalIdWorkHistoryActivity::class.java)
 
-    private fun buildMessagingScreen(configureIntent: (Intent.() -> Unit)? = null): ConnectMessagingActivity =
-        launchActivity(ConnectMessagingActivity::class.java, configureIntent)
+    private fun buildMessagingScreen(configureIntent: (Intent.() -> Unit)? = null): PersonalIdMessagingActivity =
+        launchActivity(PersonalIdMessagingActivity::class.java, configureIntent)
 
     private fun <T : Activity> launchActivity(
         clazz: Class<T>,
@@ -262,14 +262,14 @@ class SidebarSectionNavigationTest : BaseHomeScreenActivityTest() {
         return toolbar.children.filterIsInstance<ImageButton>().first { it.drawable === toolbar.navigationIcon }
     }
 
-    private fun getNavController(messaging: ConnectMessagingActivity): NavController =
+    private fun getNavController(messaging: PersonalIdMessagingActivity): NavController =
         (messaging.supportFragmentManager.findFragmentById(R.id.nav_host_fragment_connect_messaging) as NavHostFragment)
             .navController
 
-    private fun openChat(messaging: ConnectMessagingActivity) {
+    private fun openChat(messaging: PersonalIdMessagingActivity) {
         getNavController(messaging).navigate(
             R.id.connectMessageFragment,
-            bundleOf(ConnectMessagingActivity.CHANNEL_ID to CHANNEL_ID),
+            bundleOf(PersonalIdMessagingActivity.CHANNEL_ID to CHANNEL_ID),
         )
         ShadowLooper.idleMainLooper()
     }
@@ -321,7 +321,7 @@ class SidebarSectionNavigationTest : BaseHomeScreenActivityTest() {
                 key = "test-key"
                 channelName = "Test Channel"
             }
-        ConnectMessagingDatabaseHelper.storeMessagingChannel(CommCareApplication.instance(), channel)
+        PersonalIdMessagingDatabaseHelper.storeMessagingChannel(CommCareApplication.instance(), channel)
     }
 
     companion object {

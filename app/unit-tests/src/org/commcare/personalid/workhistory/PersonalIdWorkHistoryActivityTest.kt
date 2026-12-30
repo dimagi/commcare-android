@@ -5,8 +5,8 @@ import androidx.recyclerview.widget.RecyclerView
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.activities.BaseHomeScreenActivityTest
 import org.commcare.android.util.ConnectTestUtils.signInToPersonalId
-import org.commcare.connect.network.PersonalIdMockApiServer
 import org.commcare.dalvik.R
+import org.commcare.personalid.core.network.PersonalIdMockApiServer
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After

@@ -14,11 +14,11 @@ import org.commcare.CommCareApp
 import org.commcare.CommCareApplication
 import org.commcare.CommCareNoficationManager
 import org.commcare.android.database.connect.models.ConnectJobRecord
-import org.commcare.connect.PersonalIdSessionManager
 import org.commcare.connect.core.db.ConnectJobUtils
 import org.commcare.connect.core.repository.ConnectRepository
 import org.commcare.connect.core.repository.DataState
 import org.commcare.connect.core.utils.ConnectAppUtils
+import org.commcare.personalid.core.session.PersonalIdSessionManager
 import org.commcare.utils.CrashUtil
 import org.junit.After
 import org.junit.Assert.assertEquals

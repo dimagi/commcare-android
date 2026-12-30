@@ -7,9 +7,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.button.MaterialButton
 import okhttp3.mockwebserver.MockResponse
 import org.commcare.CommCareTestApplication
-import org.commcare.android.database.connect.models.PersonalIdSessionData
 import org.commcare.dalvik.R
-import org.commcare.fragments.personalId.EmailWorkFlow
+import org.commcare.personalid.core.model.PersonalIdSessionData
+import org.commcare.personalid.core.ui.EmailWorkFlow
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
